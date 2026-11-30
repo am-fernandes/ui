@@ -497,6 +497,79 @@ export const FullToolbar: Story = {
   },
 }
 
+export const ToolbarSlots: Story = {
+  render: () => (
+    <div className="p-4">
+      <DataTable
+        aria-label="Contratos"
+        columns={columns}
+        data={contratos}
+        searchableColumns={["numero", "cliente"]}
+        toolbarStart={<Button variant="outline">Exibir vencidos</Button>}
+        toolbarEnd={<Button>Novo contrato</Button>}
+      />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`toolbarStart` fica logo depois da busca e `toolbarEnd` antes de Limpar filtros e Exportar. Num telefone a barra quebra linha.",
+      },
+    },
+  },
+}
+
+export const ToolbarSlotsWithoutSearch: Story = {
+  render: () => (
+    <div className="p-4">
+      <DataTable
+        aria-label="Contratos"
+        columns={columns}
+        data={contratos}
+        toolbarEnd={<Button>Novo contrato</Button>}
+      />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Sem `searchableColumns` e sem `globalFilter`, a barra mostra só o que está em `toolbarEnd`.",
+      },
+    },
+  },
+}
+
+export const ControlledGlobalFilterWithoutList: Story = {
+  render: () => {
+    function Wrapper() {
+      const [busca, setBusca] = useState("")
+      return (
+        <div className="p-4">
+          <DataTable
+            aria-label="Contratos"
+            columns={columns}
+            data={contratos}
+            searchable
+            globalFilter={busca}
+            onGlobalFilterChange={setBusca}
+          />
+        </div>
+      )
+    }
+    return <Wrapper />
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `searchable` e um `globalFilter` controlado, a busca aparece sem `searchableColumns` e pesquisa todas as colunas visíveis.",
+      },
+    },
+  },
+}
+
 interface Endereco {
   numero: string
   endereco: string

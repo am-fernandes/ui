@@ -201,12 +201,33 @@ describe("DataTable", () => {
     expect(screen.queryByText("Alpha")).not.toBeInTheDocument()
   })
 
-  it("searches every visible column when no searchableColumns are given", () => {
-    // Controlled globalFilter without `searchableColumns`: no search input is
-    // rendered, but the filter still applies to every visible column.
-    render(<DataTable columns={columns} data={data} globalFilter="alp" />)
+  it("searches every visible column when searchable is set without searchableColumns", () => {
+    render(<DataTable columns={columns} data={data} searchable globalFilter="alp" />)
+    expect(screen.getByRole("textbox", { name: "Buscar na tabela" })).toHaveValue("alp")
     expect(screen.getByText("Alpha")).toBeInTheDocument()
     expect(screen.queryByText("Bravo")).not.toBeInTheDocument()
+  })
+
+  it("keeps the search box hidden for a controlled globalFilter unless searchable is set", () => {
+    render(<DataTable columns={columns} data={data} globalFilter="alp" />)
+    expect(screen.queryByRole("textbox", { name: "Buscar na tabela" })).not.toBeInTheDocument()
+    expect(screen.getByText("Alpha")).toBeInTheDocument()
+    expect(screen.queryByText("Bravo")).not.toBeInTheDocument()
+  })
+
+  it("reports typing in the search when searchable is set without searchableColumns", async () => {
+    const onGlobalFilterChange = vi.fn()
+    render(
+      <DataTable
+        columns={columns}
+        data={data}
+        searchable
+        globalFilter=""
+        onGlobalFilterChange={onGlobalFilterChange}
+      />,
+    )
+    await userEvent.type(screen.getByRole("textbox", { name: "Buscar na tabela" }), "a")
+    expect(onGlobalFilterChange).toHaveBeenCalledWith("a")
   })
 
   it("shows row count via the default rowCount formatter when showRowCount=true", async () => {
@@ -1433,6 +1454,78 @@ describe("DataTable", () => {
       render(<DataTable columns={clienteColumns} data={clientes} globalFilter="alvares" />)
       expect(screen.getByText("João Álvares")).toBeInTheDocument()
       expect(screen.queryByText("Maria Souza")).not.toBeInTheDocument()
+    })
+  })
+
+  describe("toolbar slots", () => {
+    function toolbarOf(container: HTMLElement) {
+      return container.querySelector<HTMLElement>('[data-slot="data-table-toolbar"]')
+    }
+
+    function isBefore(first: HTMLElement, second: HTMLElement) {
+      return first.compareDocumentPosition(second) === Node.DOCUMENT_POSITION_FOLLOWING
+    }
+
+    it("places toolbarStart in the toolbar, right after the search", () => {
+      const { container } = render(
+        <DataTable
+          columns={columns}
+          data={data}
+          searchableColumns={["name"]}
+          toolbarStart={<button type="button">Exibir removidos</button>}
+        />,
+      )
+      const search = screen.getByRole("textbox", { name: "Buscar na tabela" })
+      const slot = screen.getByRole("button", { name: "Exibir removidos" })
+      expect(toolbarOf(container)).toContainElement(slot)
+      expect(isBefore(search, slot)).toBe(true)
+    })
+
+    it("places toolbarEnd in the toolbar, before the clear and export buttons", () => {
+      const { container } = render(
+        <DataTable
+          columns={columns}
+          data={data}
+          onClearFilters={vi.fn()}
+          downloadable
+          toolbarEnd={<button type="button">Novo usuário</button>}
+        />,
+      )
+      const novo = screen.getByRole("button", { name: "Novo usuário" })
+      expect(toolbarOf(container)).toContainElement(novo)
+      expect(isBefore(novo, screen.getByRole("button", { name: "Limpar filtros" }))).toBe(true)
+      expect(isBefore(novo, screen.getByRole("button", { name: "Exportar para Excel" }))).toBe(true)
+    })
+
+    it("shows the toolbar when only toolbarStart is given", () => {
+      const { container } = render(
+        <DataTable
+          columns={columns}
+          data={data}
+          toolbarStart={<button type="button">Exibir removidos</button>}
+        />,
+      )
+      expect(toolbarOf(container)).toContainElement(
+        screen.getByRole("button", { name: "Exibir removidos" }),
+      )
+    })
+
+    it("shows the toolbar when only toolbarEnd is given", () => {
+      const { container } = render(
+        <DataTable
+          columns={columns}
+          data={data}
+          toolbarEnd={<button type="button">Novo usuário</button>}
+        />,
+      )
+      expect(toolbarOf(container)).toContainElement(
+        screen.getByRole("button", { name: "Novo usuário" }),
+      )
+    })
+
+    it("renders no toolbar when there is no search, export, clear or slot", () => {
+      const { container } = render(<DataTable columns={columns} data={data} />)
+      expect(toolbarOf(container)).toBeNull()
     })
   })
 

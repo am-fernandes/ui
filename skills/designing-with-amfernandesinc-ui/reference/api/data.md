@@ -286,9 +286,10 @@ export interface TruncateOption {
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `ref` | `React.Ref<HTMLDivElement>` | — | The root `<div>` (toolbar, table and footer). |
-| `columns` | `ColumnDef<TData>[]` | **obrigatória** | — |
-| `data` | `TData[]` | **obrigatória** | — |
+| `columns` | `ColumnDef<TData>[]` | **obrigatória** | Column definitions, as TanStack's `ColumnDef`. A column's `accessorKey` or `id` is the name the column lists use (`searchableColumns`, `sortableColumns`, `pinnedColumns`). A column with `columns` inside it is a header group. |
+| `data` | `TData[]` | **obrigatória** | The rows, one object per row. With `manualPagination` the table does not slice it: `data` is the page on screen. Pass `getRowId` to keep each row's state when the data changes. |
 | `searchableColumns` | `DataTableColumnKey<TData>[]` | — | Shows the search box; the columns listed are the only ones searched. The search ignores accents and case and compares the text the cell shows: a column's `meta.searchText` (filled by `dateColumn` and `formattedColumn`) or the value as a string. With a controlled `globalFilter` and no list, every visible column is searched. Entries are column ids: a column's `id`, or its `accessorKey` (nested keys as written, `"cliente.nome"`, or as TanStack's id, `"cliente_nome"`). |
+| `searchable` | `boolean` | — | Shows the search box even without `searchableColumns`, searching every visible column; with `searchableColumns`, only the listed ones. Without this prop, the box shows only when `searchableColumns` is given, also with a controlled `globalFilter`. |
 | `sortableColumns` | `DataTableColumnKey<TData>[]` | — | Whitelist of column ids (typically `accessorKey`) whose headers are sortable. When omitted, **no** header is sortable. Mirrors the `searchableColumns` opt-in pattern. Replaces the per-column `enableSorting` flag in the columnDef. Text sorts in Portuguese order (accents and case ignored, "Bloco 2" before "Bloco 10"), numbers by value and dates by time. A column's own `sortingFn` still wins. Entries are column ids, as in `searchableColumns`. |
 | `searchPlaceholder` | `string` | — | Placeholder for the search input. |
 | `searchClassName` | `string` | — | Extra classes for the search input's wrapper. Use to override the default `w-full max-w-sm` width when you want the search to align with an external filter grid. Tip: pass `"w-full max-w-none"` to make it span all available space, or `"max-w-[200px]"` to clamp to a specific cell width. |
@@ -332,6 +333,8 @@ export interface TruncateOption {
 | `clearFiltersDisabled` | `boolean` | — | Disable the clear-filters button (e.g. when no filters are active). |
 | `clearFiltersClassName` | `string` | — | Extra classes for the clear-filters button (e.g. width override). |
 | `downloadTriggerClassName` | `string` | — | Extra classes for the export trigger button (e.g. width override). |
+| `toolbarStart` | `React.ReactNode` | — | Content of the toolbar, on the same row, right after the search box (at the start of the toolbar when there is no search box). Alone, it also shows the toolbar. |
+| `toolbarEnd` | `React.ReactNode` | — | Content of the toolbar, on the same row, before the "Limpar filtros" and "Exportar" buttons. Alone, it also shows the toolbar. |
 
 Repassa também: atributos HTML do React (`HTMLAttributes`).
 
@@ -551,7 +554,18 @@ export interface DataTableProps<TData>
   > {
   /** The root `<div>` (toolbar, table and footer). */
   ref?: React.Ref<HTMLDivElement>
+  /**
+   * Column definitions, as TanStack's `ColumnDef`. A column's `accessorKey` or
+   * `id` is the name the column lists use (`searchableColumns`,
+   * `sortableColumns`, `pinnedColumns`). A column with `columns` inside it is a
+   * header group.
+   */
   columns: ColumnDef<TData>[]
+  /**
+   * The rows, one object per row. With `manualPagination` the table does not
+   * slice it: `data` is the page on screen. Pass `getRowId` to keep each row's
+   * state when the data changes.
+   */
   data: TData[]
   /**
    * Shows the search box; the columns listed are the only ones searched. The
@@ -564,6 +578,13 @@ export interface DataTableProps<TData>
    * keys as written, `"cliente.nome"`, or as TanStack's id, `"cliente_nome"`).
    */
   searchableColumns?: DataTableColumnKey<TData>[]
+  /**
+   * Shows the search box even without `searchableColumns`, searching every
+   * visible column; with `searchableColumns`, only the listed ones. Without
+   * this prop, the box shows only when `searchableColumns` is given, also
+   * with a controlled `globalFilter`.
+   */
+  searchable?: boolean
   /**
    * Whitelist of column ids (typically `accessorKey`) whose headers are sortable.
    * When omitted, **no** header is sortable. Mirrors the `searchableColumns`
@@ -761,6 +782,17 @@ export interface DataTableProps<TData>
   clearFiltersClassName?: string
   /** Extra classes for the export trigger button (e.g. width override). */
   downloadTriggerClassName?: string
+  /**
+   * Content of the toolbar, on the same row, right after the search box (at the
+   * start of the toolbar when there is no search box). Alone, it also shows
+   * the toolbar.
+   */
+  toolbarStart?: React.ReactNode
+  /**
+   * Content of the toolbar, on the same row, before the "Limpar filtros" and
+   * "Exportar" buttons. Alone, it also shows the toolbar.
+   */
+  toolbarEnd?: React.ReactNode
 }
 ```
 
