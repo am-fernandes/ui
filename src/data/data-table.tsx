@@ -230,6 +230,7 @@ export interface DataTableProps<TData>
    * keys as written, `"cliente.nome"`, or as TanStack's id, `"cliente_nome"`).
    */
   searchableColumns?: DataTableColumnKey<TData>[]
+  searchable?: boolean
   /**
    * Whitelist of column ids (typically `accessorKey`) whose headers are sortable.
    * When omitted, **no** header is sortable. Mirrors the `searchableColumns`
@@ -427,6 +428,8 @@ export interface DataTableProps<TData>
   clearFiltersClassName?: string
   /** Extra classes for the export trigger button (e.g. width override). */
   downloadTriggerClassName?: string
+  toolbarStart?: React.ReactNode
+  toolbarEnd?: React.ReactNode
 }
 
 export interface DataTableDownloadable<TData> {
@@ -615,6 +618,7 @@ function DataTable<TData>({
   columns,
   data,
   searchableColumns,
+  searchable,
   sortableColumns,
   searchPlaceholder,
   searchClassName,
@@ -654,6 +658,8 @@ function DataTable<TData>({
   clearFiltersDisabled,
   clearFiltersClassName,
   downloadTriggerClassName,
+  toolbarStart,
+  toolbarEnd,
   sorting: sortingProp,
   onSortingChange: onSortingChangeProp,
   manualSorting,
@@ -1139,9 +1145,11 @@ function DataTable<TData>({
   // Totals and other footers: `columnDef.footer` of any column.
   const hasFooter = table.getAllFlatColumns().some((column) => column.columnDef.footer != null)
 
-  const hasSearch = !!(searchableColumns && searchableColumns.length > 0)
+  const hasSearch = searchable || !!(searchableColumns && searchableColumns.length > 0)
+  const hasLeftGroup = hasSearch || toolbarStart != null
   const hasDownload = !!downloadable
   const hasClearFilters = typeof onClearFilters === "function"
+  const hasToolbar = hasLeftGroup || hasDownload || hasClearFilters || toolbarEnd != null
   const downloadConfig: DataTableDownloadable<TData> | undefined =
     downloadable && typeof downloadable === "object" ? downloadable : undefined
 
@@ -1311,47 +1319,53 @@ function DataTable<TData>({
       data-density={density}
       aria-busy={loading || rootProps["aria-busy"] || undefined}
     >
-      {hasSearch || hasDownload || hasClearFilters ? (
+      {hasToolbar ? (
         // Wraps on a phone: the actions go under the search instead of
         // squeezing it (or leaving the box).
         <div
           data-slot="data-table-toolbar"
           className="flex flex-wrap items-center justify-between gap-2"
         >
-          {hasSearch ? (
-            // Always-mounted input. Previously the loading state swapped the
-            // input for a skeleton div, which made React unmount + remount the
-            // <Input> and the user's keyboard focus jumped out every time the
-            // debounce fired. Now we keep the input stable and pulse the
-            // search icon as a subtle loading cue — the table body skeleton
-            // below already communicates "fetching".
-            <div
-              data-slot="data-table-search"
-              data-loading={loading || undefined}
-              className={cn(
-                "relative w-full min-w-0 flex-[1_1_12rem] sm:max-w-sm",
-                searchClassName,
-              )}
-            >
-              <Search
-                className={cn(
-                  "pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground",
-                  loading && "animate-pulse",
-                )}
-                aria-hidden
-              />
-              <Input
-                value={globalFilter}
-                onChange={(e) => handleGlobalFilterChange(e.target.value)}
-                placeholder={resolvedSearchPlaceholder}
-                className="pl-9"
-                aria-label={mergedLabels.searchAriaLabel}
-              />
+          {hasLeftGroup ? (
+            <div className="flex min-w-0 flex-[1_1_12rem] flex-wrap items-center gap-2">
+              {hasSearch ? (
+                // Always-mounted input. Previously the loading state swapped the
+                // input for a skeleton div, which made React unmount + remount the
+                // <Input> and the user's keyboard focus jumped out every time the
+                // debounce fired. Now we keep the input stable and pulse the
+                // search icon as a subtle loading cue — the table body skeleton
+                // below already communicates "fetching".
+                <div
+                  data-slot="data-table-search"
+                  data-loading={loading || undefined}
+                  className={cn(
+                    "relative w-full min-w-0 flex-[1_1_12rem] sm:max-w-sm",
+                    searchClassName,
+                  )}
+                >
+                  <Search
+                    className={cn(
+                      "pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground",
+                      loading && "animate-pulse",
+                    )}
+                    aria-hidden
+                  />
+                  <Input
+                    value={globalFilter}
+                    onChange={(e) => handleGlobalFilterChange(e.target.value)}
+                    placeholder={resolvedSearchPlaceholder}
+                    className="pl-9"
+                    aria-label={mergedLabels.searchAriaLabel}
+                  />
+                </div>
+              ) : null}
+              {toolbarStart}
             </div>
           ) : (
             <span aria-hidden />
           )}
           <div className="flex flex-wrap items-center gap-2">
+            {toolbarEnd}
             {hasClearFilters ? (
               <Button
                 type="button"

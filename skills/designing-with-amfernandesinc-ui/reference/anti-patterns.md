@@ -115,7 +115,7 @@ export function JeitoCerto({ excluir }: { excluir: () => Promise<void> }) {
 | Máscara de CPF/CNPJ/telefone caseira | Duplica a lib e erra colagem e CNPJ alfanumérico | Os inputs de domínio + `isValid*` + `format*` |
 | Guardar o CPF com máscara | O valor da lib é só dígitos | Guarde dígitos; exiba com `formatCPF` |
 | `maxSize={2097152}` | Número mágico | `maxSize={mb(2)}` |
-| `DataTable` esperando busca/ordenação sozinha | São opt-in | `searchableColumns`, `sortableColumns` |
+| `DataTable` esperando busca/ordenação sozinha | São opt-in | `searchableColumns` (ou `searchable`), `sortableColumns` |
 | `DataTable` sem `getRowId` com dados que mudam | Estado de linha pula para outra linha | `getRowId={(r) => r.id}` |
 | Paginação no servidor sem `rowCount`/`manualPagination` | Total e páginas errados | `manualPagination`, `pageIndex`, `onPaginationChange`, `rowCount` |
 | Export no servidor sem `fetchAll` | Exporta só a página atual | `downloadable={{ fetchAll }}` |

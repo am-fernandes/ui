@@ -289,6 +289,7 @@ export interface TruncateOption {
 | `columns` | `ColumnDef<TData>[]` | **obrigatória** | — |
 | `data` | `TData[]` | **obrigatória** | — |
 | `searchableColumns` | `DataTableColumnKey<TData>[]` | — | Shows the search box; the columns listed are the only ones searched. The search ignores accents and case and compares the text the cell shows: a column's `meta.searchText` (filled by `dateColumn` and `formattedColumn`) or the value as a string. With a controlled `globalFilter` and no list, every visible column is searched. Entries are column ids: a column's `id`, or its `accessorKey` (nested keys as written, `"cliente.nome"`, or as TanStack's id, `"cliente_nome"`). |
+| `searchable` | `boolean` | — | — |
 | `sortableColumns` | `DataTableColumnKey<TData>[]` | — | Whitelist of column ids (typically `accessorKey`) whose headers are sortable. When omitted, **no** header is sortable. Mirrors the `searchableColumns` opt-in pattern. Replaces the per-column `enableSorting` flag in the columnDef. Text sorts in Portuguese order (accents and case ignored, "Bloco 2" before "Bloco 10"), numbers by value and dates by time. A column's own `sortingFn` still wins. Entries are column ids, as in `searchableColumns`. |
 | `searchPlaceholder` | `string` | — | Placeholder for the search input. |
 | `searchClassName` | `string` | — | Extra classes for the search input's wrapper. Use to override the default `w-full max-w-sm` width when you want the search to align with an external filter grid. Tip: pass `"w-full max-w-none"` to make it span all available space, or `"max-w-[200px]"` to clamp to a specific cell width. |
@@ -332,6 +333,8 @@ export interface TruncateOption {
 | `clearFiltersDisabled` | `boolean` | — | Disable the clear-filters button (e.g. when no filters are active). |
 | `clearFiltersClassName` | `string` | — | Extra classes for the clear-filters button (e.g. width override). |
 | `downloadTriggerClassName` | `string` | — | Extra classes for the export trigger button (e.g. width override). |
+| `toolbarStart` | `React.ReactNode` | — | — |
+| `toolbarEnd` | `React.ReactNode` | — | — |
 
 Repassa também: atributos HTML do React (`HTMLAttributes`).
 
@@ -564,6 +567,7 @@ export interface DataTableProps<TData>
    * keys as written, `"cliente.nome"`, or as TanStack's id, `"cliente_nome"`).
    */
   searchableColumns?: DataTableColumnKey<TData>[]
+  searchable?: boolean
   /**
    * Whitelist of column ids (typically `accessorKey`) whose headers are sortable.
    * When omitted, **no** header is sortable. Mirrors the `searchableColumns`
@@ -761,6 +765,8 @@ export interface DataTableProps<TData>
   clearFiltersClassName?: string
   /** Extra classes for the export trigger button (e.g. width override). */
   downloadTriggerClassName?: string
+  toolbarStart?: React.ReactNode
+  toolbarEnd?: React.ReactNode
 }
 ```
 
