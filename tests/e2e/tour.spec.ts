@@ -156,6 +156,17 @@ test.describe("Tour", () => {
     await expect(page.getByRole("button", { name: "Exportar" })).toBeVisible()
   })
 
+  test("in the dark theme the spotlight veil is darker than in the light one", async ({ page }) => {
+    await gotoTour(page)
+    await startTour(page)
+    const spotlight = page.locator('[data-slot="tour-spotlight"]')
+    const alpha = (color: string) => Number(color.match(/([\d.]+)\)$/)?.[1])
+    const lightVeil = await spotlight.evaluate((el) => getComputedStyle(el).outlineColor)
+    await page.evaluate(() => document.documentElement.classList.add("dark"))
+    const darkVeil = await spotlight.evaluate((el) => getComputedStyle(el).outlineColor)
+    expect(alpha(darkVeil)).toBeGreaterThan(alpha(lightVeil))
+  })
+
   // The target was looked up once per step: one that appears later (data
   // still loading) was never found, and the callout stayed in the fallback.
   test("a target that appears after the step opened is found and pointed at", async ({ page }) => {

@@ -172,7 +172,7 @@ describe("Tour", () => {
       const { onClose } = renderTour({ defaultStep: 2 })
       expect(screen.queryByRole("button", { name: "Próximo" })).not.toBeInTheDocument()
       await userEvent.click(screen.getByRole("button", { name: "Concluir" }))
-      expect(onClose).toHaveBeenCalledWith("completed")
+      expect(onClose).toHaveBeenCalledWith("completed", false)
     })
 
     it("can be controlled", async () => {
@@ -223,13 +223,13 @@ describe("Tour", () => {
     it("dismisses from the close button", async () => {
       const { onClose } = renderTour()
       await userEvent.click(screen.getByRole("button", { name: "Fechar tour" }))
-      expect(onClose).toHaveBeenCalledWith("dismissed")
+      expect(onClose).toHaveBeenCalledWith("dismissed", false)
     })
 
     it("dismisses on Escape", async () => {
       const { onClose } = renderTour()
       await userEvent.keyboard("{Escape}")
-      expect(onClose).toHaveBeenCalledWith("dismissed")
+      expect(onClose).toHaveBeenCalledWith("dismissed", false)
     })
 
     it("does not end when the user clicks elsewhere on the page", async () => {
@@ -473,6 +473,72 @@ describe("Tour", () => {
     })
   })
 
+  describe("hideCloseButton", () => {
+    it("hides the X, and Escape still dismisses the tour", async () => {
+      const { onClose } = renderTour({ hideCloseButton: true })
+      expect(screen.queryByRole("button", { name: "Fechar tour" })).not.toBeInTheDocument()
+      await userEvent.keyboard("{Escape}")
+      expect(onClose).toHaveBeenCalledWith("dismissed", false)
+    })
+  })
+
+  describe("withDontShowAgain", () => {
+    const checkbox = () => screen.getByRole("checkbox", { name: "Não mostrar novamente" })
+
+    it("renders no checkbox unless asked", () => {
+      renderTour()
+      expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
+    })
+
+    it("offers the checkbox only on the last step", async () => {
+      renderTour({ withDontShowAgain: true })
+      expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
+      await userEvent.click(screen.getByRole("button", { name: "Próximo" }))
+      expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
+      await userEvent.click(screen.getByRole("button", { name: "Próximo" }))
+      expect(checkbox()).toBeInTheDocument()
+    })
+
+    it("reports the choice when the tour completes", async () => {
+      const { onClose } = renderTour({ defaultStep: 2, withDontShowAgain: true })
+      await userEvent.click(checkbox())
+      await userEvent.click(screen.getByRole("button", { name: "Concluir" }))
+      expect(onClose).toHaveBeenCalledWith("completed", true)
+    })
+
+    it("reports the choice when dismissed", async () => {
+      const { onClose } = renderTour({ defaultStep: 2, withDontShowAgain: true })
+      await userEvent.click(checkbox())
+      await userEvent.keyboard("{Escape}")
+      expect(onClose).toHaveBeenCalledWith("dismissed", true)
+    })
+
+    it("starts unchecked each time the tour opens", async () => {
+      function Harness() {
+        const [open, setOpen] = React.useState(true)
+        return (
+          <Page>
+            <button type="button" onClick={() => setOpen(true)}>
+              Reabrir
+            </button>
+            <Tour
+              steps={steps}
+              open={open}
+              defaultStep={2}
+              withDontShowAgain
+              onClose={() => setOpen(false)}
+            />
+          </Page>
+        )
+      }
+      render(<Harness />)
+      await userEvent.click(checkbox())
+      await userEvent.keyboard("{Escape}")
+      await userEvent.click(screen.getByRole("button", { name: "Reabrir" }))
+      expect(checkbox()).not.toBeChecked()
+    })
+  })
+
   describe("spotlight", () => {
     it("outlines the target with padding and follows scroll and resize", () => {
       render(<Page />)
@@ -543,16 +609,19 @@ describe("Tour", () => {
       expect(defaultTourLabels.next).toBe("Próximo")
       expect(defaultTourLabels.finish).toBe("Concluir")
       expect(defaultTourLabels.close).toBe("Fechar tour")
+      expect(defaultTourLabels.dontShowAgain).toBe("Não mostrar novamente")
       expect(defaultTourLabels.progress(2, 5)).toBe("2 de 5")
     })
 
     it("overrides any label", async () => {
       renderTour({
+        withDontShowAgain: true,
         labels: {
           next: "Seguir",
           previous: "Antes",
           finish: "Pronto",
           close: "Sair do tour",
+          dontShowAgain: "Não exibir mais",
           progress: (c, t) => `${c}/${t}`,
         },
       })
@@ -562,6 +631,7 @@ describe("Tour", () => {
       expect(screen.getByRole("button", { name: "Antes" })).toBeInTheDocument()
       await userEvent.click(screen.getByRole("button", { name: "Seguir" }))
       expect(screen.getByRole("button", { name: "Pronto" })).toBeInTheDocument()
+      expect(screen.getByRole("checkbox", { name: "Não exibir mais" })).toBeInTheDocument()
     })
   })
 })
