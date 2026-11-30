@@ -4,7 +4,7 @@ import { Meta } from "@storybook/addon-docs/blocks"
 
 # @amfernandesinc/ui
 
-Design system oficial da AM Fernandes — 61 componentes React acessíveis, theming em OKLCH, tema claro e escuro, fonte Geist self-hosted.
+Design system oficial da AM Fernandes — 62 componentes React acessíveis, theming em OKLCH, tema claro e escuro, fonte Geist self-hosted.
 
 > **Vindo da 0.5?** A 0.6 quebra tokens, layout e datas. Siga a página **Migração 0.6** antes de atualizar.
 
@@ -18,7 +18,7 @@ Design system oficial da AM Fernandes — 61 componentes React acessíveis, them
 
 - **Claro e escuro.** O tema escuro liga com a classe `dark` no `<html>`. Os componentes são os mesmos; quem muda são os tokens de cor.
 - **Flat.** Sem `box-shadow`, sem elevação. Hierarquia se faz com cor, peso e espaço.
-- **Raio por papel, em três níveis:** `inner` 4px, `element` 8px e `container` 12px (veja [Radius](?path=/docs/foundations-radius--docs)).
+- **Raio por papel, em três níveis:** `inner` 4px, `element` 6px e `container` 10px (veja [Radius](?path=/docs/foundations-radius--docs)).
 - **Densidade enterprise.** Default é `text-sm` (14px) e `py-3`. Pensado para apps internos com formulários longos e tabelas densas.
 - **Acessibilidade ≥ WCAG AA.** Contraste, foco visível, ARIA correta, suporte a `prefers-reduced-motion`.
 - **Cursor pointer em tudo clicável.** Botões, links, rows interativas, tabs — sempre `cursor: pointer` (não `default`).
@@ -92,7 +92,7 @@ export function Demo() {
 ## Conceitos
 
 - **Tokens são a API.** Consuma cor/raio/espaço via classe Tailwind (`bg-primary`, `rounded-md`), nunca hardcoded.
-- **Acessibilidade ≥ AA.** Componentes seguem padrões ARIA; status badges, contraste e foco validados via `addon-a11y` no Storybook e `injectAxe`/`checkA11y` em CI.
+- **Acessibilidade ≥ AA**, com uma exceção aceita: o texto branco sobre `warning` (3,2:1). Componentes seguem padrões ARIA; status badges, contraste e foco validados via `addon-a11y` no Storybook e `injectAxe`/`checkA11y` em CI.
 - **API plana por padrão.** Cada componente expõe um único export com `title`/`description`/`children` (overlays) ou `items` (navegação). Slots `headerAction`/`footer`/`trigger`/`action` cobrem os edge cases sem expor subcomponentes Radix.
 - **Forms sem wrapper.** Combine os controles (`Combobox`, `DateInput`, `Calendar`, etc.) com `react-hook-form` direto — todos eles aceitam `label`/`description`/`error` nativamente. `react-hook-form` é uma **devDependency**: o consumer instala a própria versão.
 - **i18n por componente.** Todo texto que um componente escreve sozinho sai de `labels?: Partial<XLabels>`, com padrão em pt-BR (28 objetos, `defaultXLabels` exportados). Veja **Foundations/i18n**.
@@ -113,7 +113,7 @@ bun run test
 | **Overlays** | 11 | Alert, AlertDialog, Collapsible, Dialog, DropdownMenu, Popover, Progress, Sheet, Toaster (Sonner), Tooltip, Tour |
 | **Navigation** | 7 | Accordion, AppShell, Breadcrumb, CommandPalette, Pagination, Stepper, Tabs |
 | **Forms** | 6 | Calendar, Combobox, DateInput, DateRangePicker, Select, TimePicker |
-| **Data** | 11 | BarChart, Card, DataTable, EmptyState, Image, LineChart, Schedule, ScrollArea, Sparkline, Tree, Video, (table primitives) |
+| **Data** | 12 | BarChart, Card, DataTable, EmptyState, Image, LineChart, Schedule, ScrollArea, Sparkline, Timeline, Tree, Video, (table primitives) |
 | **Domain** | 9 | CEPInput, CNPJInput, CPFInput, CurrencyInput, FileUpload, InputOTP, MultiInput, PercentageInput, PhoneInput |
 | **Hooks** | — | `useIsMobile`, `useComboboxOptions`, helpers de className, BRL, bytes, validadores brasileiros |
 | **Foundations** | — | Cores, tipografia, espaçamento, iconografia, motion, z-index |

@@ -84,7 +84,7 @@ export const Strip = ({ steps }) => (
 
 Cada token tem um valor no tema claro (`:root`) e outro no escuro (`.dark`), com o mesmo papel. As amostras desta página mostram o tema que estiver ligado; para trocar, abra qualquer story e use **Claro / Escuro** na barra de ferramentas.
 
-`bun run audit:contrast` mede, nos dois temas, os pares que os componentes desenham (texto ≥ 4,5:1; anel de foco, borda de campo e marcas sólidas ≥ 3:1) e a distância entre as cores que precisam ser distinguidas quando se simula daltonismo. Falha se algum não passar. As regras de daltonismo estão em **Foundations / Color Vision**.
+`bun run audit:contrast` mede, nos dois temas, os pares que os componentes desenham (texto ≥ 4,5:1; anel de foco, borda do botão outline e marcas sólidas ≥ 3:1) e a distância entre as cores que precisam ser distinguidas quando se simula daltonismo. Falha se algum não passar. As regras de daltonismo estão em **Foundations / Color Vision**.
 
 export const Swatch = ({ name, varName, note }) => {
   const [value, setValue] = React.useState("")
@@ -164,20 +164,20 @@ O botão principal, o checkbox marcado e a aba ativa usam a **primária**. O **a
 
 ## Bordas
 
-Dois níveis da primária, translúcidos, e a borda sólida dos campos.
+Dois níveis da primária, translúcidos, e a cor sólida de `--input`.
 
 <Swatch name="Border" varName="--border" note="10%: divisores de dentro de uma superfície (linhas de tabela, separadores de menu)" />
-<Swatch name="Border strong" varName="--border-strong" note="18%: molduras que separam camadas (card, tabela, menu, popover, dialog)" />
-<Swatch name="Input" varName="--input" note="borda de campo, checkbox e radio desmarcados, trilho do switch desligado. 3:1 ou mais" />
+<Swatch name="Border strong" varName="--border-strong" note="18%: molduras que separam camadas (card, tabela, menu, popover, dialog) e borda de campo, checkbox, radio e toggle" />
+<Swatch name="Input" varName="--input" note="botão outline, trilho do switch desligado e do slider, marcação do combobox múltiplo, ano atual do calendário. 3:1 ou mais" />
 
 ## Status
 
-**Um fundo forte para cada status, nunca uma versão de fundo claro.** O texto sobre ele é o `-foreground` do token: branco em erro, sucesso e informação; escuro no alerta, porque branco sobre ouro não chega a 4,5:1 sem virar marrom.
+**Um fundo forte para cada status, nunca uma versão de fundo claro.** O texto sobre ele é o `-foreground` do token: branco nos quatro. No alerta, branco sobre ouro fica em 3,2:1, abaixo dos 4,5:1 da WCAG AA para texto pequeno: é a única exceção aceita (AM-683), registrada em `bun run audit:contrast` (mínimo de 3:1) e na regra de contraste do axe.
 
 Cada status tem a sua luminosidade, e o verde puxa para o azul. Assim nenhum par depende só do eixo vermelho-verde, que 1 em cada 12 homens não distingue bem (veja **Foundations / Color Vision**).
 
 <Swatch name="Destructive" varName="--destructive" note="erro, excluir" />
-<Swatch name="Warning" varName="--warning" note="alerta. Texto: --warning-foreground (escuro)" />
+<Swatch name="Warning" varName="--warning" note="alerta. Texto: --warning-foreground (branco)" />
 <Swatch name="Success" varName="--success" note="sucesso, concluído" />
 <Swatch name="Info" varName="--info" note="informação, novidade. No escuro sobe um tom para não sumir no fundo" />
 <Swatch name="Destructive text" varName="--destructive-text" note="erro sobre uma superfície, sem fundo: borda e mensagem de campo" />

@@ -4,7 +4,7 @@
 
 Tabela completa sobre o TanStack Table: busca, ordenação, paginação (no cliente ou no servidor), seleção, colunas fixas, linhas clicáveis, estados de carregando/erro/vazio e export para Excel ou CSV. As colunas são `ColumnDef` do TanStack (o tipo sai da lib: `import type { ColumnDef } from "@amfernandesinc/ui"`).
 
-Tudo é **opt-in**: sem `searchableColumns` não há busca; sem `sortableColumns`, nenhuma coluna ordena; sem `pagination`, sem paginação.
+Tudo é **opt-in**: sem `searchableColumns` (ou `searchable`) não há busca; sem `sortableColumns`, nenhuma coluna ordena; sem `pagination`, sem paginação.
 
 ### Colunas
 
@@ -264,6 +264,7 @@ export function UnidadesSelecionaveis({
 - `density="compact"` para telas densas; `maxHeight` + `stickyHeader` (ligado por padrão com `maxHeight`).
 - `rowClassName` para destacar linhas (use tokens: `bg-accent`, não cores fixas).
 - `onClearFilters` mostra "Limpar filtros" na barra (os filtros são seus; você decide o que zerar).
+- Barra: `toolbarStart` fica logo depois da busca, e `toolbarEnd` antes de "Limpar filtros" e "Exportar", na mesma linha. Uma tabela com `globalFilter` controlado só mostra a busca com `searchable` (ou `searchableColumns`), e nesse caso pesquisa todas as colunas visíveis quando a lista não é dada.
 - Export: `filename` terminado em `.csv` gera CSV para o Excel brasileiro (`;`, vírgula decimal, datas `dd/mm/aaaa`, proteção contra fórmula). `meta.export`/`meta.exportOnly` controlam colunas; `onExportError` recebe falhas.
 - Textos (busca, paginação, vazio, export) em `labels` (`defaultDataTableLabels`).
 
@@ -350,6 +351,38 @@ export function SemLeads({ novo }: { novo: () => void }) {
       title="Nenhum lead ainda"
       description="Os leads dos portais e do site aparecem aqui."
       actions={<Button onClick={novo}>Cadastrar lead</Button>}
+    />
+  )
+}
+```
+
+## Timeline
+
+Histórico de eventos: atividades de um chamado, trocas de responsável, avaliações. `items: TimelineItemData[]`, na ordem em que aparecem:
+
+- `id` e `content` (obrigatórios): o conteúdo é livre, quebra linha e nunca é cortado. Texto digitado pelo usuário pede `whitespace-pre-wrap`.
+- `actorName` e `avatarUrl`: o avatar do marcador, com as iniciais das duas primeiras palavras. Sem nome, "Sistema".
+- `icon` (componente): substitui o avatar.
+
+`orientation` é `"vertical"` (padrão) ou `"horizontal"`, que divide a largura entre os eventos: use com poucos eventos e textos curtos. `allowedProtocols` vale para todas as fotos. Dê um `aria-label` que diga qual histórico é (padrão "Histórico"). Para o progresso de um fluxo em etapas, use `Stepper`.
+
+```tsx
+import { UserCheck } from "lucide-react"
+import { Timeline } from "@amfernandesinc/ui"
+
+type Atividade = { id: string; autor?: string; foto: string | null; texto: string; atribuicao: boolean }
+
+export function Atividades({ atividades }: { atividades: Atividade[] }) {
+  return (
+    <Timeline
+      aria-label="Atividades do chamado"
+      items={atividades.map((atividade) => ({
+        id: atividade.id,
+        actorName: atividade.autor,
+        avatarUrl: atividade.foto,
+        icon: atividade.atribuicao ? UserCheck : undefined,
+        content: <p className="whitespace-pre-wrap">{atividade.texto}</p>,
+      }))}
     />
   )
 }
