@@ -812,18 +812,20 @@ export interface TooltipProps {
 
 `import { Tour } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/tour"`
 
-Guided product tour (onboarding). Points a callout at one element of the page per step, with "Voltar" / "Próximo" / "Concluir", an optional spotlight around the target and "2 de 5" progress. Non-modal: the page stays usable, clicks outside don't end the tour, Escape and the X dismiss it. Focus moves into the callout on each step and goes back to where it was when the tour ends; Tab past the callout's controls goes to the target and on through the page. Keep tours short and never put must-know information only in a tour.
+Guided product tour (onboarding). Points a callout at one element of the page per step, with "Voltar" / "Próximo" / "Concluir", an optional spotlight around the target and "2 de 5" progress. Non-modal: the page stays usable, clicks outside don't end the tour, Escape dismisses it, and so does the X unless `hideCloseButton` hides it. Focus moves into the callout on each step and goes back to where it was when the tour ends; Tab past the callout's controls goes to the target and on through the page. Keep tours short and never put must-know information only in a tour.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `steps` | `TourStep[]` | **obrigatória** | — |
 | `open` | `boolean` | **obrigatória** | Whether the tour is running. Start it when it makes sense for the user. |
-| `onClose` | `(reason: TourCloseReason) => void` | — | Called when the tour ends. Persist completion here (e.g. localStorage) so the user doesn't see the same tour on every visit. |
+| `onClose` | `(reason: TourCloseReason, dontShowAgain: boolean) => void` | — | Called when the tour ends. Persist completion here (e.g. localStorage) so the user doesn't see the same tour on every visit. |
 | `step` | `number` | — | Controlled step index (0-based). |
 | `defaultStep` | `number` | `0` | Step shown when the tour opens, uncontrolled. |
 | `onStepChange` | `(index: number) => void` | — | — |
 | `spotlight` | `boolean` | `true` | Dim the page around the target. |
 | `showProgress` | `boolean` | `true` | Show "2 de 5" in each step. |
+| `hideCloseButton` | `boolean` | — | — |
+| `withDontShowAgain` | `boolean` | — | — |
 | `labels` | `Partial<TourLabels>` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="tour-step"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
@@ -838,6 +840,7 @@ const defaultTourLabels: TourLabels = {
   next: "Próximo",
   finish: "Concluir",
   close: "Fechar tour",
+  dontShowAgain: "Não mostrar novamente",
   progress: (current, total) => `${current} de ${total}`,
 }
 ```
@@ -862,6 +865,7 @@ export interface TourLabels {
   next: string
   finish: string
   close: string
+  dontShowAgain: string
   progress: (current: number, total: number) => string
 }
 ```
@@ -879,7 +883,7 @@ export interface TourProps {
    * Called when the tour ends. Persist completion here (e.g. localStorage) so
    * the user doesn't see the same tour on every visit.
    */
-  onClose?: (reason: TourCloseReason) => void
+  onClose?: (reason: TourCloseReason, dontShowAgain: boolean) => void
   /** Controlled step index (0-based). */
   step?: number
   /** Step shown when the tour opens, uncontrolled. @default 0 */
@@ -889,6 +893,8 @@ export interface TourProps {
   spotlight?: boolean
   /** Show "2 de 5" in each step. @default true */
   showProgress?: boolean
+  hideCloseButton?: boolean
+  withDontShowAgain?: boolean
   labels?: Partial<TourLabels>
   /** The content panel (`[data-slot="tour-step"]`). */
   ref?: React.Ref<HTMLDivElement>
