@@ -3,7 +3,6 @@
 import * as PopoverPrimitive from "@radix-ui/react-popover"
 import { X } from "lucide-react"
 import * as React from "react"
-import { createPortal } from "react-dom"
 
 import { cn } from "@/lib/utils"
 import { Button } from "../primitives/button"
@@ -132,21 +131,15 @@ function useTargetBox(element: HTMLElement | null, active: boolean): Box | null 
       setBox(null)
       return
     }
-    const update = () => {
+    let frame = 0
+    const track = () => {
       const r = element.getBoundingClientRect()
       const next = { top: r.top, left: r.left, width: r.width, height: r.height }
       setBox((current) => (sameBox(current, next) ? current : next))
+      frame = requestAnimationFrame(track)
     }
-    update()
-    window.addEventListener("scroll", update, true)
-    window.addEventListener("resize", update)
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update)
-    observer?.observe(element)
-    return () => {
-      window.removeEventListener("scroll", update, true)
-      window.removeEventListener("resize", update)
-      observer?.disconnect()
-    }
+    track()
+    return () => cancelAnimationFrame(frame)
   }, [element, active])
 
   return box
@@ -283,7 +276,7 @@ function Tour({
     onStepChange?.(next)
   }
 
-  const close = (reason: TourCloseReason) => onClose?.(reason, dontShowAgain)
+  const close = (reason: TourCloseReason) => onClose?.(reason, isLast && dontShowAgain)
 
   if (!current) return null
 
@@ -295,28 +288,6 @@ function Tour({
 
   return (
     <>
-      {open && spotlight && box
-        ? createPortal(
-            <div
-              aria-hidden="true"
-              data-slot="tour-spotlight"
-              // The page is dimmed by a huge translucent outline. Forced
-              // colours would make it opaque and hide the page: there it is
-              // a ring of the system highlight around the target instead.
-              className={cn(
-                "pointer-events-none fixed z-(--z-overlay) rounded-element outline-[9999px] outline-solid outline-scrim-light forced-colors:outline-2 forced-colors:outline-[Highlight]",
-                theme,
-              )}
-              style={{
-                top: box.top - SPOTLIGHT_PADDING,
-                left: box.left - SPOTLIGHT_PADDING,
-                width: box.width + SPOTLIGHT_PADDING * 2,
-                height: box.height + SPOTLIGHT_PADDING * 2,
-              }}
-            />,
-            document.body,
-          )
-        : null}
       <PopoverPrimitive.Root
         open={open}
         onOpenChange={(next) => {
@@ -324,6 +295,29 @@ function Tour({
         }}
       >
         <PopoverPrimitive.Anchor virtualRef={virtualRef} />
+        <PopoverPrimitive.Portal>
+          <div>
+            {open && spotlight && box ? (
+              <div
+                aria-hidden="true"
+                data-slot="tour-spotlight"
+                // The page is dimmed by a huge translucent outline. Forced
+                // colours would make it opaque and hide the page: there it is
+                // a ring of the system highlight around the target instead.
+                className={cn(
+                  "pointer-events-none fixed z-(--z-modal) rounded-element outline-[9999px] outline-solid outline-scrim-light forced-colors:outline-2 forced-colors:outline-[Highlight]",
+                  theme,
+                )}
+                style={{
+                  top: box.top - SPOTLIGHT_PADDING,
+                  left: box.left - SPOTLIGHT_PADDING,
+                  width: box.width + SPOTLIGHT_PADDING * 2,
+                  height: box.height + SPOTLIGHT_PADDING * 2,
+                }}
+              />
+            ) : null}
+          </div>
+        </PopoverPrimitive.Portal>
         <PopoverPrimitive.Portal>
           <PopoverPrimitive.Content
             {...contentProps}

@@ -167,6 +167,58 @@ test.describe("Tour", () => {
     expect(alpha(darkVeil)).toBeGreaterThan(alpha(lightVeil))
   })
 
+  test("the spotlight is drawn over the Sheet it points into, and the callout over the spotlight", async ({
+    page,
+  }) => {
+    await gotoTour(page, "overlays-tour--target-inside-sheet")
+    await page.getByRole("button", { name: "Iniciar tour" }).click()
+    const spotlight = page.locator('[data-slot="tour-spotlight"]')
+    await expect(spotlight).toBeAttached({ timeout: 15_000 })
+    const layers = await spotlight.evaluate((el) => {
+      const follows = (a: Node, b: Node) =>
+        Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+      const backdrop = document.querySelector<HTMLElement>('[data-slot="sheet-overlay"]')!
+      const callout = document.querySelector<HTMLElement>('[data-slot="tour-step"]')!
+      return {
+        spotlightZ: getComputedStyle(el).zIndex,
+        backdropZ: getComputedStyle(backdrop).zIndex,
+        spotlightAfterBackdrop: follows(backdrop, el),
+        calloutAfterSpotlight: follows(el, callout),
+      }
+    })
+    expect(layers).toEqual({
+      spotlightZ: "50",
+      backdropZ: "50",
+      spotlightAfterBackdrop: true,
+      calloutAfterSpotlight: true,
+    })
+  })
+
+  test("Próximo inside a Sheet keeps the Sheet open", async ({ page }) => {
+    await gotoTour(page, "overlays-tour--target-inside-sheet")
+    await page.getByRole("button", { name: "Iniciar tour" }).click()
+    const callout = page.locator('[data-slot="tour-step"]')
+    await expect(callout).toHaveAttribute("data-step", "0")
+    await page.getByRole("button", { name: "Próximo" }).click()
+    await expect(callout).toHaveAttribute("data-step", "1")
+    await expect(page.locator('[data-slot="sheet-content"]')).toBeVisible()
+  })
+
+  test("the spotlight reaches the first step's target once the Sheet has finished opening", async ({
+    page,
+  }) => {
+    await gotoTour(page, "overlays-tour--target-inside-sheet")
+    await page.getByRole("button", { name: "Iniciar tour" }).click()
+    const spotlight = page.locator('[data-slot="tour-spotlight"]')
+    await expect
+      .poll(async () => {
+        const s = (await spotlight.boundingBox())!
+        const t = (await page.locator("#tour-sheet-filtrar").boundingBox())!
+        return Math.abs(s.x - (t.x - 4)) + Math.abs(s.y - (t.y - 4))
+      })
+      .toBeLessThanOrEqual(0.5)
+  })
+
   // The target was looked up once per step: one that appears later (data
   // still loading) was never found, and the callout stayed in the fallback.
   test("a target that appears after the step opened is found and pointed at", async ({ page }) => {

@@ -18,6 +18,7 @@ import {
 } from "./_internal/modal-state"
 import { OverlayContainerProvider, useOverlayContainerState } from "./_internal/overlay-container"
 import { isToastFocused, isToastPress } from "./_internal/toasts"
+import { isTourPress } from "./_internal/tour-press"
 import { asTriggerElement } from "./_internal/trigger-child"
 
 export interface DialogProps {
@@ -154,13 +155,13 @@ function Dialog({
           // dialog (they also render inside its content) is a press inside.
           // The dialog used to add guesses of its own, down to "is there a
           // grid anywhere in the document", and stopped closing on a page
-          // with a table, a date field or a command list. The one exception
-          // is a toast: it floats above the dialog and belongs to no modal.
+          // with a table, a date field or a command list. The exceptions
+          // are a toast or a Tour step: they float above the dialog and belong to no modal.
           onPointerDownOutside={(e) => {
-            if (!dismissible || isToastPress(e)) e.preventDefault()
+            if (!dismissible || isToastPress(e) || isTourPress(e)) e.preventDefault()
           }}
           onInteractOutside={(e) => {
-            if (!dismissible || isToastPress(e)) e.preventDefault()
+            if (!dismissible || isToastPress(e) || isTourPress(e)) e.preventDefault()
           }}
         >
           <OverlayContainerProvider container={overlayContainer}>

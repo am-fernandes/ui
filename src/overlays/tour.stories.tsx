@@ -6,6 +6,7 @@ import * as React from "react"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
 import { Dialog } from "./dialog"
+import { Sheet } from "./sheet"
 import { Tour, type TourCloseReason, type TourProps, type TourStep } from "./tour"
 
 const steps: TourStep[] = [
@@ -144,6 +145,78 @@ export const WithoutCloseButton: Story = {
 
 export const WithDontShowAgain: Story = {
   render: () => <TourDemo withDontShowAgain />,
+}
+
+function TargetInsideSheetDemo() {
+  const [sheetOpen, setSheetOpen] = React.useState(false)
+  const [tourOpen, setTourOpen] = React.useState(false)
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <Button
+        variant="secondary"
+        onClick={() => {
+          setSheetOpen(true)
+          setTourOpen(true)
+        }}
+      >
+        Iniciar tour
+      </Button>
+      <Sheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        title="Filtros"
+        description="Refine a lista de leads."
+      >
+        <div className="flex flex-col items-start gap-2">
+          <Button id="tour-sheet-filtrar" variant="outline">
+            <Filter /> Filtrar
+          </Button>
+          <Button id="tour-sheet-buscar" variant="outline">
+            <Search /> Buscar
+          </Button>
+          <Button id="tour-sheet-exportar" variant="outline">
+            <Download /> Exportar
+          </Button>
+        </div>
+      </Sheet>
+      <Tour
+        open={tourOpen}
+        onClose={() => {
+          setTourOpen(false)
+          setSheetOpen(false)
+        }}
+        steps={[
+          {
+            target: "#tour-sheet-filtrar",
+            title: "Filtre a lista",
+            content: "Use os filtros para achar um lead.",
+          },
+          {
+            target: "#tour-sheet-buscar",
+            title: "Busque um lead",
+            content: "Digite nome, telefone ou CPF.",
+          },
+          {
+            target: "#tour-sheet-exportar",
+            title: "Exporte o resultado",
+            content: "Baixe a lista em CSV.",
+          },
+        ]}
+      />
+    </div>
+  )
+}
+
+export const TargetInsideSheet: Story = {
+  render: () => <TargetInsideSheetDemo />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O botão de fora abre a `Sheet` e o tour, que percorre três passos dentro dela. Clicar em “Próximo” não fecha a `Sheet`. O spotlight precisa ficar por cima do véu da `Sheet`; se ficar embaixo, o recorte não aparece.",
+      },
+    },
+  },
 }
 
 function LateTargetDemo() {

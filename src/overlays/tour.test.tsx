@@ -513,6 +513,14 @@ describe("Tour", () => {
       expect(onClose).toHaveBeenCalledWith("dismissed", true)
     })
 
+    it("does not report a choice made on a step where the checkbox is hidden", async () => {
+      const { onClose } = renderTour({ defaultStep: 2, withDontShowAgain: true })
+      await userEvent.click(checkbox())
+      await userEvent.click(screen.getByRole("button", { name: "Voltar" }))
+      await userEvent.keyboard("{Escape}")
+      expect(onClose).toHaveBeenCalledWith("dismissed", false)
+    })
+
     it("starts unchecked each time the tour opens", async () => {
       function Harness() {
         const [open, setOpen] = React.useState(true)
@@ -540,7 +548,7 @@ describe("Tour", () => {
   })
 
   describe("spotlight", () => {
-    it("outlines the target with padding and follows scroll and resize", () => {
+    it("outlines the target with padding and follows it as it moves, with no event", async () => {
       render(<Page />)
       const target = document.getElementById("novo") as HTMLElement
       const rect = mockRect(target, { x: 100, y: 200, width: 80, height: 30 })
@@ -554,22 +562,10 @@ describe("Tour", () => {
       expect(spot.style.height).toBe("38px")
 
       rect.mockImplementation(() => new DOMRect(100, 150, 80, 30))
-      act(() => {
-        window.dispatchEvent(new Event("scroll"))
-      })
-      expect(spot.style.top).toBe("146px")
+      await waitFor(() => expect(spot.style.top).toBe("146px"))
 
       rect.mockImplementation(() => new DOMRect(60, 150, 120, 30))
-      act(() => {
-        window.dispatchEvent(new Event("resize"))
-      })
-      expect(spot.style.left).toBe("56px")
-      expect(spot.style.width).toBe("128px")
-
-      // Same rect again: no re-render needed, values stay.
-      act(() => {
-        window.dispatchEvent(new Event("resize"))
-      })
+      await waitFor(() => expect(spot.style.left).toBe("56px"))
       expect(spot.style.width).toBe("128px")
     })
 
@@ -578,27 +574,15 @@ describe("Tour", () => {
       expect(document.querySelector('[data-slot="tour-spotlight"]')).toBeNull()
     })
 
-    it("works where ResizeObserver is unavailable", () => {
-      vi.stubGlobal("ResizeObserver", undefined)
-      try {
-        renderTour()
-        expect(document.querySelector('[data-slot="tour-spotlight"]')).not.toBeNull()
-      } finally {
-        vi.unstubAllGlobals()
-      }
-    })
-
-    it("stops listening when the tour closes", () => {
-      const remove = vi.spyOn(window, "removeEventListener")
+    it("stops tracking when the tour closes", () => {
+      const cancel = vi.spyOn(window, "cancelAnimationFrame")
       const { rerender, onClose } = renderTour()
       rerender(
         <Page>
           <Tour steps={steps} open={false} onClose={onClose} />
         </Page>,
       )
-      const removed = remove.mock.calls.map((c) => c[0])
-      expect(removed).toContain("scroll")
-      expect(removed).toContain("resize")
+      expect(cancel).toHaveBeenCalled()
       expect(document.querySelector('[data-slot="tour-spotlight"]')).toBeNull()
     })
   })

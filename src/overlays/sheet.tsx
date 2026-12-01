@@ -19,6 +19,7 @@ import {
 } from "./_internal/modal-state"
 import { OverlayContainerProvider, useOverlayContainerState } from "./_internal/overlay-container"
 import { isToastFocused, isToastPress } from "./_internal/toasts"
+import { isTourPress } from "./_internal/tour-press"
 import { asTriggerElement } from "./_internal/trigger-child"
 
 // The panel is a column: title, description and footer keep their size, the
@@ -188,10 +189,10 @@ function Sheet({
             if (!dismissible || isToastFocused()) e.preventDefault()
           }}
           onPointerDownOutside={(e) => {
-            if (!dismissible || isToastPress(e)) e.preventDefault()
+            if (!dismissible || isToastPress(e) || isTourPress(e)) e.preventDefault()
           }}
           onInteractOutside={(e) => {
-            if (!dismissible || isToastPress(e)) e.preventDefault()
+            if (!dismissible || isToastPress(e) || isTourPress(e)) e.preventDefault()
           }}
         >
           <OverlayContainerProvider container={overlayContainer}>
