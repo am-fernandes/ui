@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.0
+
+### Minor Changes
+
+- 10e59cc: `Tour` ganha `withDontShowAgain`, que adiciona um checkbox "Não mostrar novamente" ao balão, na última etapa. `onClose` passa a receber um segundo argumento, `dontShowAgain`, com o estado do checkbox ao fim do tour (`false` quando a prop não é usada). O rótulo vem de `labels.dontShowAgain`. Quem salva a escolha é o app, no `onClose`.
+- 10e59cc: `Tour` ganha `hideCloseButton` para esconder o X de fechar. Sem a prop, o X continua aparecendo. Com ela, o Esc continua encerrando o tour.
+
+### Patch Changes
+
+- 82e75aa: `Tour`: o balão continua acessível a leitores de tela quando abre junto de uma `Sheet` ou de um `Dialog`. Antes, o overlay escondia o balão da árvore de acessibilidade.
+- 10e59cc: **`Tour` no dark mode:** o véu em volta do alvo do spotlight passa a 80% de preto no tema escuro (o mesmo do fundo dos modais), para o alvo se destacar. No tema claro, o véu continua a 50%.
+- 79ea071: `Tour`: clicar em um botão do balão não fecha mais a `Sheet` nem o `Dialog` aberto sob ele, mesmo quando o `Tour` está fora deles. `Sheet` e `Dialog` passam a ignorar cliques e foco no balão, como já fazem com os toasts.
+- 79ea071: `Tour`: o spotlight acompanha o alvo a cada quadro. Antes, o recorte era calculado uma vez, no início do passo. Um alvo que ainda estava em animação, como o painel de uma `Sheet` que está abrindo, ficava com o recorte no lugar errado.
+- 79ea071: `Tour`: o spotlight aparece também quando o alvo está dentro de uma `Sheet` ou de um `Dialog`. Antes, o véu desses overlays ficava por cima do recorte e o destaque sumia.
+
 ## 0.7.0
 
 ### Minor Changes
