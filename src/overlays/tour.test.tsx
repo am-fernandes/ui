@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { Dialog } from "./dialog"
 import { Tour, type TourProps, type TourStep, defaultTourLabels } from "./tour"
 
 function Page({ children }: { children?: React.ReactNode }) {
@@ -470,6 +471,20 @@ describe("Tour", () => {
       rerender(<Screen loaded />)
       await waitFor(() => expect(spotlight()).not.toBeNull())
       expect(dialog()).toHaveAttribute("data-align", "start")
+    })
+  })
+
+  describe("with a modal open", () => {
+    it("keeps the callout reachable for assistive technology while a Dialog is open", () => {
+      render(
+        <>
+          <Dialog open title="Filtros">
+            <p>Refine a lista.</p>
+          </Dialog>
+          <Tour steps={steps} open />
+        </>,
+      )
+      expect(screen.getByRole("button", { name: "Próximo" })).toBeInTheDocument()
     })
   })
 

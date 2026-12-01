@@ -324,6 +324,7 @@ function Tour({
             ref={ref}
             data-slot="tour-step"
             data-step={index}
+            aria-live="off"
             aria-labelledby={titleId}
             aria-describedby={current.content ? descriptionId : undefined}
             side={side}
