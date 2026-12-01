@@ -685,11 +685,15 @@
 
 /* ---- Veils ------------------------------------------------------------------
    The backdrop behind a modal (Dialog, AlertDialog, Sheet) and the dimming
-   around a Tour's target. The same in both themes: they darken whatever is
-   behind. As colours of the theme they give `bg-scrim` and `outline-scrim-light`. */
+   around a Tour's target. They darken whatever is behind. As colours of the
+   theme they give `bg-scrim` and `outline-scrim-light`. */
 @theme {
   --color-scrim: oklch(0 0 0 / 80%);
   --color-scrim-light: oklch(0 0 0 / 50%);
+}
+
+.dark {
+  --color-scrim-light: oklch(0 0 0 / 80%);
 }
 
 /* ---- Toaster (Sonner) -------------------------------------------------------

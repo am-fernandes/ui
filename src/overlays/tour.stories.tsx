@@ -6,6 +6,7 @@ import * as React from "react"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
 import { Dialog } from "./dialog"
+import { Sheet } from "./sheet"
 import { Tour, type TourCloseReason, type TourProps, type TourStep } from "./tour"
 
 const steps: TourStep[] = [
@@ -110,8 +111,8 @@ const meta = {
           "Tour guiado (onboarding): um balão por etapa, apontando para um elemento da página.",
           "",
           "- `steps` — `{ target, title, content?, side?, align? }`. O `target` pode ser um ref, um seletor CSS ou uma função que devolve o elemento.",
-          '- `open` controla quando o tour roda; `onClose(reason)` avisa como terminou: `"completed"` (Concluir na última etapa) ou `"dismissed"` (X ou Esc). Salve a conclusão ali para não repetir o tour.',
-          "- `spotlight` escurece a página em volta do alvo (padrão ligado). `showProgress` mostra “2 de 5”.",
+          '- `open` controla quando o tour roda; `onClose(reason, dontShowAgain)` avisa como terminou: `"completed"` (Concluir na última etapa) ou `"dismissed"` (X ou Esc). `dontShowAgain` é o estado do checkbox. Salve a conclusão ali para não repetir o tour.',
+          "- `spotlight` escurece a página em volta do alvo (padrão ligado). `showProgress` mostra “2 de 5”. `hideCloseButton` esconde o X. `withDontShowAgain` adiciona o checkbox “Não mostrar novamente” na última etapa.",
           "",
           "Não é modal: a página continua usável e clicar fora não encerra o tour. O foco vai para o balão a cada etapa e volta para onde estava no fim; o Tab, passando dos botões do balão, vai para o alvo e segue pela página.",
           "Mantenha tours curtos e nunca deixe informação essencial só dentro deles.",
@@ -136,6 +137,86 @@ export const WithoutSpotlight: Story = {
 
 export const WithoutProgress: Story = {
   render: () => <TourDemo showProgress={false} />,
+}
+
+export const WithoutCloseButton: Story = {
+  render: () => <TourDemo hideCloseButton />,
+}
+
+export const WithDontShowAgain: Story = {
+  render: () => <TourDemo withDontShowAgain />,
+}
+
+function TargetInsideSheetDemo() {
+  const [sheetOpen, setSheetOpen] = React.useState(false)
+  const [tourOpen, setTourOpen] = React.useState(false)
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <Button
+        variant="secondary"
+        onClick={() => {
+          setSheetOpen(true)
+          setTourOpen(true)
+        }}
+      >
+        Iniciar tour
+      </Button>
+      <Sheet
+        open={sheetOpen}
+        onOpenChange={setSheetOpen}
+        title="Filtros"
+        description="Refine a lista de leads."
+      >
+        <div className="flex flex-col items-start gap-2">
+          <Button id="tour-sheet-filtrar" variant="outline">
+            <Filter /> Filtrar
+          </Button>
+          <Button id="tour-sheet-buscar" variant="outline">
+            <Search /> Buscar
+          </Button>
+          <Button id="tour-sheet-exportar" variant="outline">
+            <Download /> Exportar
+          </Button>
+        </div>
+      </Sheet>
+      <Tour
+        open={tourOpen}
+        onClose={() => {
+          setTourOpen(false)
+          setSheetOpen(false)
+        }}
+        steps={[
+          {
+            target: "#tour-sheet-filtrar",
+            title: "Filtre a lista",
+            content: "Use os filtros para achar um lead.",
+          },
+          {
+            target: "#tour-sheet-buscar",
+            title: "Busque um lead",
+            content: "Digite nome, telefone ou CPF.",
+          },
+          {
+            target: "#tour-sheet-exportar",
+            title: "Exporte o resultado",
+            content: "Baixe a lista em CSV.",
+          },
+        ]}
+      />
+    </div>
+  )
+}
+
+export const TargetInsideSheet: Story = {
+  render: () => <TargetInsideSheetDemo />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "O botão de fora abre a `Sheet` e o tour, que percorre três passos dentro dela. Clicar em “Próximo” não fecha a `Sheet`. O spotlight precisa ficar por cima do véu da `Sheet`; se ficar embaixo, o recorte não aparece.",
+      },
+    },
+  },
 }
 
 function LateTargetDemo() {

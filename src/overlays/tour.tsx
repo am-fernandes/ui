@@ -3,10 +3,10 @@
 import * as PopoverPrimitive from "@radix-ui/react-popover"
 import { X } from "lucide-react"
 import * as React from "react"
-import { createPortal } from "react-dom"
 
 import { cn } from "@/lib/utils"
 import { Button } from "../primitives/button"
+import { Checkbox } from "../primitives/checkbox"
 import { IconButton } from "../primitives/icon-button"
 import { motionPopover } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
@@ -33,6 +33,7 @@ export interface TourLabels {
   next: string
   finish: string
   close: string
+  dontShowAgain: string
   progress: (current: number, total: number) => string
 }
 
@@ -41,6 +42,7 @@ export const defaultTourLabels: TourLabels = {
   next: "Próximo",
   finish: "Concluir",
   close: "Fechar tour",
+  dontShowAgain: "Não mostrar novamente",
   progress: (current, total) => `${current} de ${total}`,
 }
 
@@ -52,7 +54,7 @@ export interface TourProps {
    * Called when the tour ends. Persist completion here (e.g. localStorage) so
    * the user doesn't see the same tour on every visit.
    */
-  onClose?: (reason: TourCloseReason) => void
+  onClose?: (reason: TourCloseReason, dontShowAgain: boolean) => void
   /** Controlled step index (0-based). */
   step?: number
   /** Step shown when the tour opens, uncontrolled. @default 0 */
@@ -62,6 +64,8 @@ export interface TourProps {
   spotlight?: boolean
   /** Show "2 de 5" in each step. @default true */
   showProgress?: boolean
+  hideCloseButton?: boolean
+  withDontShowAgain?: boolean
   labels?: Partial<TourLabels>
   /** The content panel (`[data-slot="tour-step"]`). */
   ref?: React.Ref<HTMLDivElement>
@@ -127,21 +131,15 @@ function useTargetBox(element: HTMLElement | null, active: boolean): Box | null 
       setBox(null)
       return
     }
-    const update = () => {
+    let frame = 0
+    const track = () => {
       const r = element.getBoundingClientRect()
       const next = { top: r.top, left: r.left, width: r.width, height: r.height }
       setBox((current) => (sameBox(current, next) ? current : next))
+      frame = requestAnimationFrame(track)
     }
-    update()
-    window.addEventListener("scroll", update, true)
-    window.addEventListener("resize", update)
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update)
-    observer?.observe(element)
-    return () => {
-      window.removeEventListener("scroll", update, true)
-      window.removeEventListener("resize", update)
-      observer?.disconnect()
-    }
+    track()
+    return () => cancelAnimationFrame(frame)
   }, [element, active])
 
   return box
@@ -153,9 +151,10 @@ function useTargetBox(element: HTMLElement | null, active: boolean): Box | null 
  * spotlight around the target and "2 de 5" progress.
  *
  * Non-modal: the page stays usable, clicks outside don't end the tour,
- * Escape and the X dismiss it. Focus moves into the callout on each step and
- * goes back to where it was when the tour ends; Tab past the callout's
- * controls goes to the target and on through the page.
+ * Escape dismisses it, and so does the X unless `hideCloseButton` hides it.
+ * Focus moves into the callout on each step and goes back to where it was
+ * when the tour ends; Tab past the callout's controls goes to the target and
+ * on through the page.
  *
  * Keep tours short and never put must-know information only in a tour.
  */
@@ -168,6 +167,8 @@ function Tour({
   onStepChange,
   spotlight = true,
   showProgress = true,
+  hideCloseButton,
+  withDontShowAgain,
   labels,
   ref,
   contentProps,
@@ -187,13 +188,17 @@ function Tour({
   const titleRef = React.useRef<HTMLHeadingElement>(null)
   const descriptionRef = React.useRef<HTMLDivElement>(null)
   const [announcement, setAnnouncement] = React.useState("")
+  const [dontShowAgain, setDontShowAgain] = React.useState(false)
 
   // An uncontrolled tour restarts from `defaultStep` every time it opens
   // (adjusted during render, so the old step never flashes).
   const [wasOpen, setWasOpen] = React.useState(open)
   if (open !== wasOpen) {
     setWasOpen(open)
-    if (open) setInternalStep(defaultStep)
+    if (open) {
+      setInternalStep(defaultStep)
+      setDontShowAgain(false)
+    }
   }
 
   // Remember where focus was, to give it back when the tour ends. Layout
@@ -271,7 +276,7 @@ function Tour({
     onStepChange?.(next)
   }
 
-  const close = (reason: TourCloseReason) => onClose?.(reason)
+  const close = (reason: TourCloseReason) => onClose?.(reason, isLast && dontShowAgain)
 
   if (!current) return null
 
@@ -283,28 +288,6 @@ function Tour({
 
   return (
     <>
-      {open && spotlight && box
-        ? createPortal(
-            <div
-              aria-hidden="true"
-              data-slot="tour-spotlight"
-              // The page is dimmed by a huge translucent outline. Forced
-              // colours would make it opaque and hide the page: there it is
-              // a ring of the system highlight around the target instead.
-              className={cn(
-                "pointer-events-none fixed z-(--z-overlay) rounded-element outline-[9999px] outline-solid outline-scrim-light forced-colors:outline-2 forced-colors:outline-[Highlight]",
-                theme,
-              )}
-              style={{
-                top: box.top - SPOTLIGHT_PADDING,
-                left: box.left - SPOTLIGHT_PADDING,
-                width: box.width + SPOTLIGHT_PADDING * 2,
-                height: box.height + SPOTLIGHT_PADDING * 2,
-              }}
-            />,
-            document.body,
-          )
-        : null}
       <PopoverPrimitive.Root
         open={open}
         onOpenChange={(next) => {
@@ -313,11 +296,35 @@ function Tour({
       >
         <PopoverPrimitive.Anchor virtualRef={virtualRef} />
         <PopoverPrimitive.Portal>
+          <div>
+            {open && spotlight && box ? (
+              <div
+                aria-hidden="true"
+                data-slot="tour-spotlight"
+                // The page is dimmed by a huge translucent outline. Forced
+                // colours would make it opaque and hide the page: there it is
+                // a ring of the system highlight around the target instead.
+                className={cn(
+                  "pointer-events-none fixed z-(--z-modal) rounded-element outline-[9999px] outline-solid outline-scrim-light forced-colors:outline-2 forced-colors:outline-[Highlight]",
+                  theme,
+                )}
+                style={{
+                  top: box.top - SPOTLIGHT_PADDING,
+                  left: box.left - SPOTLIGHT_PADDING,
+                  width: box.width + SPOTLIGHT_PADDING * 2,
+                  height: box.height + SPOTLIGHT_PADDING * 2,
+                }}
+              />
+            ) : null}
+          </div>
+        </PopoverPrimitive.Portal>
+        <PopoverPrimitive.Portal>
           <PopoverPrimitive.Content
             {...contentProps}
             ref={ref}
             data-slot="tour-step"
             data-step={index}
+            aria-live="off"
             aria-labelledby={titleId}
             aria-describedby={current.content ? descriptionId : undefined}
             side={side}
@@ -374,14 +381,16 @@ function Tour({
               >
                 {current.title}
               </h2>
-              <IconButton
-                icon={<X />}
-                label={l.close}
-                size="sm"
-                tooltip={false}
-                className="-mr-2 -mt-2"
-                onClick={() => close("dismissed")}
-              />
+              {hideCloseButton ? null : (
+                <IconButton
+                  icon={<X />}
+                  label={l.close}
+                  size="sm"
+                  tooltip={false}
+                  className="-mr-2 -mt-2"
+                  onClick={() => close("dismissed")}
+                />
+              )}
             </div>
             {current.content ? (
               <div
@@ -390,6 +399,15 @@ function Tour({
                 className="mt-1 text-sm text-muted-foreground"
               >
                 {current.content}
+              </div>
+            ) : null}
+            {withDontShowAgain && isLast ? (
+              <div className="mt-3">
+                <Checkbox
+                  label={l.dontShowAgain}
+                  checked={dontShowAgain}
+                  onCheckedChange={setDontShowAgain}
+                />
               </div>
             ) : null}
             <div className="mt-4 flex items-center gap-2">
