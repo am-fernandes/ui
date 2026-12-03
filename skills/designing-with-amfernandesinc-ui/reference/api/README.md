@@ -174,7 +174,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `toggleVariants` → [primitives.md](./primitives.md)
 - `typographyVariants` → [primitives.md](./primitives.md)
 
-## Tipos (159)
+## Tipos (160)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -309,6 +309,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `TextareaProps` → [primitives.md](./primitives.md)
 - `Theme` → [hooks.md](./hooks.md)
 - `ThemeOptions` → [hooks.md](./hooks.md)
+- `ThemePreference` → [hooks.md](./hooks.md)
 - `TimelineItemData` → [data.md](./data.md)
 - `TimelineLabels` → [data.md](./data.md)
 - `TimelineProps` → [data.md](./data.md)

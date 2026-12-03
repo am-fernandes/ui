@@ -48,11 +48,9 @@ createTheme({ storageKey }: ThemeOptions): Theme
 
 ### Theme
 
-`import type { Theme, ThemePreference } from "@amfernandesinc/ui"`
+`import type { Theme } from "@amfernandesinc/ui"`
 
 ```ts
-export type ThemePreference = "light" | "dark" | "system"
-
 export interface Theme {
   installTheme: () => void
   toggleTheme: () => void
@@ -70,4 +68,12 @@ export interface Theme {
 export interface ThemeOptions {
   storageKey: string
 }
+```
+
+### ThemePreference
+
+`import type { ThemePreference } from "@amfernandesinc/ui"`
+
+```ts
+export type ThemePreference = "light" | "dark" | "system"
 ```

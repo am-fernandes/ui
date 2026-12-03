@@ -280,6 +280,7 @@ type CurrencyInputProps = CurrencyInputZeroProps | CurrencyInputNullProps
 | `dropzoneClassName` | `string` | — | Class on the dropzone clickable area. |
 | `removable` | `boolean` | `true` | Show the per-row remove button. Set `false` to hide it: files can still be opened/previewed and new ones added through the dropzone (append-only). Default `true`. |
 | `downloadable` | `boolean` | `false` | Show the download button in the image lightbox. Default `false` (view only). |
+| `lightboxActions` | `(image: LightboxImage) => React.ReactNode` | — | — |
 | `labels` | `Partial<FileUploadLabels>` | — | Override individual UI strings. Defaults are pt-BR. |
 | `id` | `string` | — | `id` of the dropzone button, for a `<label htmlFor>` or a link to the field. |
 | `name` | `string` | — | Name of the field in a native form: a hidden `<input type="file">` carries the files of the list, so `FormData` gets them under this name. `items` are not sent: they are already on the server. |
@@ -527,6 +528,7 @@ export interface FileUploadProps {
   removable?: boolean
   /** Show the download button in the image lightbox. Default `false` (view only). */
   downloadable?: boolean
+  lightboxActions?: (image: LightboxImage) => React.ReactNode
   /** Override individual UI strings. Defaults are pt-BR. */
   labels?: Partial<FileUploadLabels>
   /** `id` of the dropzone button, for a `<label htmlFor>` or a link to the field. */
