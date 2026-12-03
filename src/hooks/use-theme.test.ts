@@ -65,6 +65,26 @@ describe("createTheme", () => {
     expect(isDarkApplied()).toBe(true)
   })
 
+  it("mantém a escolha manual quando o sistema muda com o armazenamento bloqueado", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("bloqueado", "SecurityError")
+    })
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("bloqueado", "SecurityError")
+    })
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    const theme = createTheme({ storageKey: STORAGE_KEY })
+    theme.installTheme()
+
+    theme.toggleTheme()
+    systemPrefersDark = true
+    for (const listener of schemeChangeListeners) listener()
+    systemPrefersDark = false
+    for (const listener of schemeChangeListeners) listener()
+
+    expect(isDarkApplied()).toBe(true)
+  })
+
   it("alterna entre claro e escuro e guarda a escolha na chave informada", () => {
     const theme = createTheme({ storageKey: STORAGE_KEY })
     theme.installTheme()

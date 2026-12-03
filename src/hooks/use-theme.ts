@@ -43,10 +43,7 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
       ? window.matchMedia(DARK_SCHEME_QUERY).matches
       : value === "dark"
 
-  const commitTheme = () => {
-    preference = readStoredPreference()
-    applyTheme(resolveDark(preference))
-  }
+  const applyPreference = () => applyTheme(resolveDark(preference))
 
   const subscribe = (listener: () => void) => {
     listeners.add(listener)
@@ -62,13 +59,14 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
     } catch (error) {
       console.warn("Não foi possível salvar a preferência de tema.", error)
     }
-    applyTheme(resolveDark(value))
+    applyPreference()
   }
 
   return {
     installTheme() {
-      window.matchMedia(DARK_SCHEME_QUERY).addEventListener("change", commitTheme)
-      commitTheme()
+      preference = readStoredPreference()
+      window.matchMedia(DARK_SCHEME_QUERY).addEventListener("change", applyPreference)
+      applyPreference()
     },
     toggleTheme() {
       setPreference(isDarkApplied() ? "light" : "dark")
