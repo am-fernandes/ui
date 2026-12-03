@@ -48,12 +48,16 @@ createTheme({ storageKey }: ThemeOptions): Theme
 
 ### Theme
 
-`import type { Theme } from "@amfernandesinc/ui"`
+`import type { Theme, ThemePreference } from "@amfernandesinc/ui"`
 
 ```ts
+export type ThemePreference = "light" | "dark" | "system"
+
 export interface Theme {
   installTheme: () => void
   toggleTheme: () => void
+  setPreference: (preference: ThemePreference) => void
+  usePreference: () => ThemePreference
   useIsDark: () => boolean
 }
 ```

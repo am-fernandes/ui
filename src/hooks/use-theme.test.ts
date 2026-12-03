@@ -114,4 +114,55 @@ describe("createTheme", () => {
 
     expect(result.current).toBe(true)
   })
+
+  it("setPreference guarda a escolha na chave informada e aplica o tema dela", () => {
+    const theme = createTheme({ storageKey: STORAGE_KEY })
+    theme.installTheme()
+
+    theme.setPreference("dark")
+    expect(isDarkApplied()).toBe(true)
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe("dark")
+
+    theme.setPreference("light")
+    expect(isDarkApplied()).toBe(false)
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe("light")
+  })
+
+  it("setPreference com system volta a seguir o sistema", () => {
+    systemPrefersDark = true
+    const theme = createTheme({ storageKey: STORAGE_KEY })
+    theme.installTheme()
+    theme.setPreference("light")
+    expect(isDarkApplied()).toBe(false)
+
+    theme.setPreference("system")
+
+    expect(isDarkApplied()).toBe(true)
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBe("system")
+  })
+
+  it("usePreference reflete a preferência escolhida", () => {
+    const theme = createTheme({ storageKey: STORAGE_KEY })
+    theme.installTheme()
+    const { result } = renderHook(() => theme.usePreference())
+
+    expect(result.current).toBe("system")
+
+    act(() => theme.setPreference("dark"))
+
+    expect(result.current).toBe("dark")
+  })
+
+  it("setPreference aplica a escolha mesmo quando a escrita é bloqueada, avisando no console", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("bloqueado", "SecurityError")
+    })
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const theme = createTheme({ storageKey: STORAGE_KEY })
+    theme.installTheme()
+
+    expect(() => theme.setPreference("dark")).not.toThrow()
+    expect(isDarkApplied()).toBe(true)
+    expect(warn).toHaveBeenCalledTimes(1)
+  })
 })

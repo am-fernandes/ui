@@ -4,7 +4,7 @@ import * as React from "react"
 
 const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)"
 
-type ThemePreference = "light" | "dark" | "system"
+export type ThemePreference = "light" | "dark" | "system"
 
 export interface ThemeOptions {
   storageKey: string
@@ -13,13 +13,16 @@ export interface ThemeOptions {
 export interface Theme {
   installTheme: () => void
   toggleTheme: () => void
+  setPreference: (preference: ThemePreference) => void
+  usePreference: () => ThemePreference
   useIsDark: () => boolean
 }
 
 export function createTheme({ storageKey }: ThemeOptions): Theme {
   const listeners = new Set<() => void>()
+  let preference: ThemePreference = "system"
 
-  const readPreference = (): ThemePreference => {
+  const readStoredPreference = (): ThemePreference => {
     try {
       const stored = window.localStorage.getItem(storageKey)
       return stored === "light" || stored === "dark" ? stored : "system"
@@ -35,13 +38,14 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
     for (const listener of listeners) listener()
   }
 
+  const resolveDark = (value: ThemePreference) =>
+    value === "system"
+      ? window.matchMedia(DARK_SCHEME_QUERY).matches
+      : value === "dark"
+
   const commitTheme = () => {
-    const preference = readPreference()
-    applyTheme(
-      preference === "system"
-        ? window.matchMedia(DARK_SCHEME_QUERY).matches
-        : preference === "dark",
-    )
+    preference = readStoredPreference()
+    applyTheme(resolveDark(preference))
   }
 
   const subscribe = (listener: () => void) => {
@@ -51,19 +55,27 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
     }
   }
 
+  const setPreference = (value: ThemePreference) => {
+    preference = value
+    try {
+      window.localStorage.setItem(storageKey, value)
+    } catch (error) {
+      console.warn("Não foi possível salvar a preferência de tema.", error)
+    }
+    applyTheme(resolveDark(value))
+  }
+
   return {
     installTheme() {
       window.matchMedia(DARK_SCHEME_QUERY).addEventListener("change", commitTheme)
       commitTheme()
     },
     toggleTheme() {
-      const dark = !isDarkApplied()
-      try {
-        window.localStorage.setItem(storageKey, dark ? "dark" : "light")
-      } catch (error) {
-        console.warn("Não foi possível salvar a preferência de tema.", error)
-      }
-      applyTheme(dark)
+      setPreference(isDarkApplied() ? "light" : "dark")
+    },
+    setPreference,
+    usePreference() {
+      return React.useSyncExternalStore(subscribe, () => preference)
     },
     useIsDark() {
       return React.useSyncExternalStore(subscribe, isDarkApplied)
