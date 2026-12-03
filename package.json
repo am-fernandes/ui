@@ -275,6 +275,10 @@
       "types": "./dist/hooks/use-is-mobile.d.ts",
       "import": "./dist/hooks/use-is-mobile.js"
     },
+    "./hooks/use-theme": {
+      "types": "./dist/hooks/use-theme.d.ts",
+      "import": "./dist/hooks/use-theme.js"
+    },
     "./lib/brazil": {
       "types": "./dist/lib/brazil.d.ts",
       "import": "./dist/lib/brazil.js"
