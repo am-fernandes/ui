@@ -106,22 +106,22 @@ Os helpers de `@amfernandesinc/ui/lib/*` (datas, dinheiro, validadores) não tê
 - Ajustes só do escuro: variante `dark:` do Tailwind (já configurada para a classe `dark`).
 - Os gráficos têm cores próprias validadas para cada tema; não as troque.
 
+Crie o tema uma vez, em um módulo próprio, e chame `theme.installTheme()` no ponto de entrada, antes de renderizar a aplicação. Os componentes usam o mesmo objeto:
+
 ```tsx
 import { Moon, Sun } from "lucide-react"
-import * as React from "react"
 import { IconButton } from "@amfernandesinc/ui"
+import { createTheme } from "@amfernandesinc/ui/hooks/use-theme"
+
+export const theme = createTheme({ storageKey: "meu-app-tema" })
 
 export function ThemeToggle() {
-  const [dark, setDark] = React.useState(() => document.documentElement.classList.contains("dark"))
-  const toggle = () => {
-    document.documentElement.classList.toggle("dark", !dark)
-    setDark(!dark)
-  }
+  const isDark = theme.useIsDark()
   return (
     <IconButton
-      icon={dark ? <Sun /> : <Moon />}
-      label={dark ? "Usar tema claro" : "Usar tema escuro"}
-      onClick={toggle}
+      icon={isDark ? <Sun /> : <Moon />}
+      label={isDark ? "Usar tema claro" : "Usar tema escuro"}
+      onClick={() => theme.toggleTheme()}
     />
   )
 }
