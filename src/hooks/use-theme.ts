@@ -39,9 +39,7 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
   }
 
   const resolveDark = (value: ThemePreference) =>
-    value === "system"
-      ? window.matchMedia(DARK_SCHEME_QUERY).matches
-      : value === "dark"
+    value === "system" ? window.matchMedia(DARK_SCHEME_QUERY).matches : value === "dark"
 
   const applyPreference = () => applyTheme(resolveDark(preference))
 
