@@ -183,6 +183,25 @@ describe("FileUpload", () => {
     expect(screen.getByRole("button", { name: "Fechar" })).toBeInTheDocument()
   })
 
+  it("lightboxActions renders extra actions in the lightbox and receives the shown image", () => {
+    const onCopy = vi.fn()
+    render(
+      <FileUpload
+        accept="image/*"
+        downloadable
+        lightboxActions={(image) => (
+          <button type="button" onClick={() => onCopy(image.name)}>
+            Copiar imagem
+          </button>
+        )}
+        value={[makeFile("photo.png", "image/png", 100)]}
+      />,
+    )
+    fireEvent.click(screen.getByRole("button", { name: /Ampliar photo\.png/ }))
+    fireEvent.click(screen.getByRole("button", { name: "Copiar imagem" }))
+    expect(onCopy).toHaveBeenCalledWith("photo.png")
+  })
+
   it("renders an image preview thumbnail (img element) for image files", () => {
     render(<FileUpload accept="image/*" />)
     const input = document.querySelector("input[type=file]") as HTMLInputElement

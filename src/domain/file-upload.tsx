@@ -240,6 +240,7 @@ export interface FileUploadProps {
   removable?: boolean
   /** Show the download button in the image lightbox. Default `false` (view only). */
   downloadable?: boolean
+  lightboxActions?: (image: LightboxImage) => React.ReactNode
   /** Override individual UI strings. Defaults are pt-BR. */
   labels?: Partial<FileUploadLabels>
   /** `id` of the dropzone button, for a `<label htmlFor>` or a link to the field. */
@@ -347,6 +348,7 @@ function FileUpload({
   dropzoneClassName,
   removable = true,
   downloadable = false,
+  lightboxActions,
   labels,
   id,
   name,
@@ -740,6 +742,7 @@ function FileUpload({
         image={lightbox}
         onOpenChange={() => setLightbox(null)}
         downloadable={downloadable}
+        lightboxActions={lightboxActions}
         labels={mergedLabels}
       />
     </div>
@@ -1057,11 +1060,13 @@ function ImageLightbox({
   image,
   onOpenChange,
   downloadable,
+  lightboxActions,
   labels,
 }: {
   image: LightboxImage | null
   onOpenChange: (open: boolean) => void
   downloadable: boolean
+  lightboxActions?: (image: LightboxImage) => React.ReactNode
   labels: ResolvedFileUploadLabels
 }) {
   const file = image?.file ?? null
@@ -1136,6 +1141,7 @@ function ImageLightbox({
             {labels.imageDownload}
           </Button>
         ) : null}
+        {image && lightboxActions ? lightboxActions(image) : null}
         <Button
           ref={closeButtonRef}
           type="button"
