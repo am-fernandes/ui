@@ -35,3 +35,35 @@ useDebounce<T>(value: T, delay: number): T
 ```ts
 useIsMobile(): boolean
 ```
+
+## `hooks/use-theme` — `@amfernandesinc/ui/hooks/use-theme`
+
+### createTheme
+
+`import { createTheme } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/hooks/use-theme"`
+
+```ts
+createTheme({ storageKey }: ThemeOptions): Theme
+```
+
+### Theme
+
+`import type { Theme } from "@amfernandesinc/ui"`
+
+```ts
+export interface Theme {
+  installTheme: () => void
+  toggleTheme: () => void
+  useIsDark: () => boolean
+}
+```
+
+### ThemeOptions
+
+`import type { ThemeOptions } from "@amfernandesinc/ui"`
+
+```ts
+export interface ThemeOptions {
+  storageKey: string
+}
+```

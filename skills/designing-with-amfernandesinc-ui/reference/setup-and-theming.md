@@ -102,7 +102,7 @@ Os helpers de `@amfernandesinc/ui/lib/*` (datas, dinheiro, validadores) não tê
 ## Tema escuro
 
 - Ligue com a classe `dark` no `<html>` (ou num ancestral da parte que deve ficar escura). Os tokens trocam sozinhos e `color-scheme` acompanha, então barras de rolagem e campos nativos também escurecem.
-- Não há provider da lib. Para seguir o sistema ou guardar a escolha, use `next-themes` (`attribute="class"`) ou alterne a classe você mesmo.
+- Não há provider da lib. Para guardar a escolha do usuário, use `createTheme({ storageKey })` de `@amfernandesinc/ui/hooks/use-theme`: `installTheme()` no boot, `toggleTheme()` no botão e `useIsDark()` onde a tela precisa saber o tema. Também funcionam `next-themes` (`attribute="class"`) ou alternar a classe você mesmo.
 - Ajustes só do escuro: variante `dark:` do Tailwind (já configurada para a classe `dark`).
 - Os gráficos têm cores próprias validadas para cada tema; não as troque.
 
