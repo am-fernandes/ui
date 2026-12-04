@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.0
+
+### Minor Changes
+
+- e348ed3: `FileUpload` ganha `lightboxActions`: ações extras no lightbox de imagem, ao lado de "Baixar imagem" e antes de "Fechar". Recebe a imagem exibida (`name`, `file` ou `url`), para o app adicionar, por exemplo, um botão "Copiar imagem".
+- 23c8bac: Adiciona `createTheme({ storageKey })` em `@amfernandesinc/ui/hooks/use-theme`: aplica o tema guardado pelo app, alterna entre claro e escuro com `toggleTheme()`, define a escolha com `setPreference('light' | 'dark' | 'system')`, lê com `usePreference()` (para um seletor Sistema, Claro e Escuro) e expõe `useIsDark()`. Cada app guarda a escolha na própria chave, e falhas do armazenamento não quebram o tema. A escolha acompanha outras abas, funciona na renderização no servidor, e `themeInitScript(storageKey)` (também em `@amfernandesinc/ui/lib/theme-init-script`) gera o script que aplica o tema antes da primeira pintura.
+- 89c144d: Adiciona `useTablePagination(resetDeps)`: devolve `pageIndex` e `onPaginationChange` para o `DataTable` e volta à primeira página quando as dependências mudam, como filtros feitos pelo próprio app. Os apps deixam de copiar esse hook.
+
+### Patch Changes
+
+- 9d69974: `DataTable`: o ícone de busca volta a aparecer. Ele ficava posicionado por fora do `Input`, e a caixa do campo (`relative`, com fundo `bg-card`) o cobria, deixando só o espaço em branco. Agora o ícone vai no `leadingIcon` do `Input`, dentro da caixa, e continua pulsando durante o `loading`.
+
 ## 0.8.0
 
 ### Minor Changes
