@@ -142,7 +142,7 @@ export function ContratosTable({
 
 ### Voltar à primeira página quando um filtro do app muda
 
-Filtros feitos fora da tabela (um select, abas) trocam o `data` sem passar pela busca interna, então a tabela mantém a página. `useTablePagination` volta à página 0 quando os valores passados mudam, comparados pelo JSON. Passe os mesmos valores que definem o filtro: objetos e arrays criados no render funcionam. Funções e `undefined` viram `null` e não disparam o reset. BigInt e referência circular lançam erro:
+Filtros feitos fora da tabela (um select, abas) trocam o `data` sem passar pela busca interna, então a tabela mantém a página. `useTablePagination` volta à página 0 quando os valores passados mudam, comparados pelo JSON. Passe os mesmos valores que definem o filtro: objetos e arrays criados no render funcionam. Trocar o conteúdo de um `Set` ou `Map` não dispara o reset: passe um array (`[...filtros]`). Em um array, função e `undefined` viram `null`, então trocar uma função não reseta. Em um objeto, essas propriedades somem. BigInt e referência circular lançam erro:
 
 ```tsx
 import { type ColumnDef, DataTable, useTablePagination } from "@amfernandesinc/ui"

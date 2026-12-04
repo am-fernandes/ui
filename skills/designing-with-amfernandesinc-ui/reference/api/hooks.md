@@ -42,7 +42,7 @@ useIsMobile(): boolean
 
 `import { useTablePagination } from "@amfernandesinc/ui"`
 
-Volta à página 0 quando os valores de `resetDeps` mudam, comparados pelo JSON: funções e `undefined` viram `null`, e BigInt ou referência circular lançam erro no render.
+Volta à página 0 quando os valores de `resetDeps` mudam, comparados pelo JSON. Set e Map viram `{}`: passe um array (`[...filtros]`). Em um array, função e `undefined` viram `null`; em um objeto, essas propriedades somem. BigInt e referência circular lançam erro no render.
 
 ```ts
 useTablePagination(resetDeps: readonly unknown[]): { pageIndex: number; onPaginationChange: (updater: React.SetStateAction<PaginationState>) => void; }
