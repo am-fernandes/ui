@@ -81,6 +81,7 @@ export { useCopyToClipboard } from "./hooks/use-copy-to-clipboard"
 export { useDebounce } from "./hooks/use-debounce"
 export { useIsMobile } from "./hooks/use-is-mobile"
 export { createTheme, type Theme, type ThemeOptions, type ThemePreference } from "./hooks/use-theme"
+export { useTablePagination } from "./hooks/use-table-pagination"
 
 // Lib
 export { isValidCEP, isValidCNPJ, isValidCPF, isValidPhone } from "./lib/brazil"

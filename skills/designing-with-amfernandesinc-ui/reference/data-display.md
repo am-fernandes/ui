@@ -140,6 +140,38 @@ export function ContratosTable({
 - Busca ignora acento e caixa e compara o texto que a célula mostra (`formatCPF` → acha "123.456").
 - O nome da tabela: `aria-label`, `aria-labelledby` (um título visível) ou `caption`.
 
+### Voltar à primeira página quando um filtro do app muda
+
+Filtros feitos fora da tabela (um select, abas) trocam o `data` sem passar pela busca interna, então a tabela mantém a página. `useTablePagination` volta à página 0 quando os valores passados mudam. Passe os mesmos valores que definem o filtro:
+
+```tsx
+import { type ColumnDef, DataTable, useTablePagination } from "@amfernandesinc/ui"
+
+type Contrato = { id: string; numero: string; status: string }
+
+const colunas: ColumnDef<Contrato>[] = [
+  { accessorKey: "numero", header: "Contrato" },
+  { accessorKey: "status", header: "Status" },
+]
+
+export function Contratos({ contratos, status }: { contratos: Contrato[]; status: string }) {
+  const filtrados = contratos.filter((contrato) => status === "todos" || contrato.status === status)
+  const { pageIndex, onPaginationChange } = useTablePagination([status])
+
+  return (
+    <DataTable
+      aria-label="Contratos"
+      columns={colunas}
+      data={filtrados}
+      getRowId={(row) => row.id}
+      pagination={{ pageSize: 20 }}
+      pageIndex={pageIndex}
+      onPaginationChange={onPaginationChange}
+    />
+  )
+}
+```
+
 ### Paginação, busca e ordenação no servidor
 
 Com `manualPagination`/`manualSorting`/`manualFiltering`, a tabela só mostra o que recebe e avisa as mudanças. `rowCount` dá o total.

@@ -71,13 +71,14 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `Typography` → [primitives.md](./primitives.md)
 - `Video` → [data.md](./data.md)
 
-## Hooks (5)
+## Hooks (6)
 
 - `useAppShell` → [navigation.md](./navigation.md)
 - `useComboboxOptions` → [forms.md](./forms.md)
 - `useCopyToClipboard` → [hooks.md](./hooks.md)
 - `useDebounce` → [hooks.md](./hooks.md)
 - `useIsMobile` → [hooks.md](./hooks.md)
+- `useTablePagination` → [hooks.md](./hooks.md)
 
 ## Funções (49)
 

@@ -36,6 +36,16 @@ useDebounce<T>(value: T, delay: number): T
 useIsMobile(): boolean
 ```
 
+## `hooks/use-table-pagination`
+
+### useTablePagination
+
+`import { useTablePagination } from "@amfernandesinc/ui"`
+
+```ts
+useTablePagination(resetDeps: readonly unknown[]): { pageIndex: number; onPaginationChange: (updater: React.SetStateAction<PaginationState>) => void; }
+```
+
 ## `hooks/use-theme` — `@amfernandesinc/ui/hooks/use-theme`
 
 ### createTheme
