@@ -102,26 +102,33 @@ Os helpers de `@amfernandesinc/ui/lib/*` (datas, dinheiro, validadores) não tê
 ## Tema escuro
 
 - Ligue com a classe `dark` no `<html>` (ou num ancestral da parte que deve ficar escura). Os tokens trocam sozinhos e `color-scheme` acompanha, então barras de rolagem e campos nativos também escurecem.
-- Não há provider da lib. Para seguir o sistema ou guardar a escolha, use `next-themes` (`attribute="class"`) ou alterne a classe você mesmo.
+- Não há provider da lib. Para guardar a escolha do usuário, use `createTheme({ storageKey })` de `@amfernandesinc/ui/hooks/use-theme`: `installTheme()` no boot, `toggleTheme()` no botão e `useIsDark()` onde a tela precisa saber o tema. Também funcionam `next-themes` (`attribute="class"`) ou alternar a classe você mesmo.
 - Ajustes só do escuro: variante `dark:` do Tailwind (já configurada para a classe `dark`).
 - Os gráficos têm cores próprias validadas para cada tema; não as troque.
 
+Para o tema não piscar ao carregar, o `<head>` precisa do script devolvido por `themeInitScript(storageKey)`, antes de qualquer conteúdo. Use a mesma `storageKey` do `createTheme`.
+
+- **Next.js (App Router):** no layout raiz (Server Component), renderize `<script dangerouslySetInnerHTML={{ __html: themeInitScript("meu-app-tema") }} />` dentro de `<head>` e marque `<html suppressHydrationWarning>`, porque o script muda a classe antes da hidratação. Importe de `@amfernandesinc/ui/lib/theme-init-script`: é código sem React, então roda no servidor.
+- **SPA (Vite e similares):** o bundle carrega depois do HTML. Gere o texto uma vez com `node -e 'import("@amfernandesinc/ui/lib/theme-init-script").then(({ themeInitScript }) => console.log(themeInitScript("meu-app-tema")))'` e cole o resultado num `<script>` no `<head>` do `index.html`. Se a página tem CSP sem `'unsafe-inline'`, sirva esse texto como arquivo em `public/`.
+
+Com o script no lugar, `installTheme()` só precisa rodar no boot.
+
+Crie o tema uma vez, em um módulo próprio, e chame `theme.installTheme()` no ponto de entrada, antes de renderizar a aplicação. Os componentes usam o mesmo objeto:
+
 ```tsx
 import { Moon, Sun } from "lucide-react"
-import * as React from "react"
 import { IconButton } from "@amfernandesinc/ui"
+import { createTheme } from "@amfernandesinc/ui/hooks/use-theme"
+
+export const theme = createTheme({ storageKey: "meu-app-tema" })
 
 export function ThemeToggle() {
-  const [dark, setDark] = React.useState(() => document.documentElement.classList.contains("dark"))
-  const toggle = () => {
-    document.documentElement.classList.toggle("dark", !dark)
-    setDark(!dark)
-  }
+  const isDark = theme.useIsDark()
   return (
     <IconButton
-      icon={dark ? <Sun /> : <Moon />}
-      label={dark ? "Usar tema claro" : "Usar tema escuro"}
-      onClick={toggle}
+      icon={isDark ? <Sun /> : <Moon />}
+      label={isDark ? "Usar tema claro" : "Usar tema escuro"}
+      onClick={() => theme.toggleTheme()}
     />
   )
 }

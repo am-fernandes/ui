@@ -47,6 +47,9 @@ export function subpathsBySource(exportsMap: Record<string, unknown>): Map<strin
 }
 
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim()
+const printer = ts.createPrinter({ removeComments: true })
+const inline = (node: ts.Node) =>
+  oneLine(printer.printNode(ts.EmitHint.Unspecified, node, node.getSourceFile()))
 /** The checker qualifies outside types with `import("/abs/path").`: drop it. */
 const typeString = (checker: ts.TypeChecker, type: ts.Type, node: ts.Node) =>
   checker
@@ -217,8 +220,8 @@ function signatureText(fn: ts.SignatureDeclaration, name: string, checker: ts.Ty
   const typeParams = fn.typeParameters?.length
     ? `<${fn.typeParameters.map((p) => p.getText()).join(", ")}>`
     : ""
-  const params = fn.parameters.map((p) => oneLine(p.getText())).join(", ")
-  let ret = fn.type ? oneLine(fn.type.getText()) : ""
+  const params = fn.parameters.map((p) => inline(p)).join(", ")
+  let ret = fn.type ? inline(fn.type) : ""
   if (!ret) {
     const sig = checker.getSignatureFromDeclaration(fn)
     ret = sig ? typeString(checker, sig.getReturnType(), fn) : "void"

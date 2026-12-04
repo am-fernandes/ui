@@ -35,3 +35,57 @@ useDebounce<T>(value: T, delay: number): T
 ```ts
 useIsMobile(): boolean
 ```
+
+## `hooks/use-table-pagination`
+
+### useTablePagination
+
+`import { useTablePagination } from "@amfernandesinc/ui"`
+
+Volta à página 0 quando os valores de `resetDeps` mudam, comparados pelo JSON. Set e Map viram `{}`: passe um array (`[...filtros]`). Em um array, função e `undefined` viram `null`; em um objeto, essas propriedades somem. BigInt e referência circular lançam erro no render.
+
+```ts
+useTablePagination(resetDeps: readonly unknown[]): { pageIndex: number; onPaginationChange: (updater: React.SetStateAction<PaginationState>) => void; }
+```
+
+## `hooks/use-theme` — `@amfernandesinc/ui/hooks/use-theme`
+
+### createTheme
+
+`import { createTheme } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/hooks/use-theme"`
+
+```ts
+createTheme({ storageKey }: ThemeOptions): Theme
+```
+
+### Theme
+
+`import type { Theme } from "@amfernandesinc/ui"`
+
+```ts
+export interface Theme {
+  installTheme: () => void
+  toggleTheme: () => void
+  setPreference: (preference: ThemePreference) => void
+  usePreference: () => ThemePreference
+  useIsDark: () => boolean
+}
+```
+
+### ThemeOptions
+
+`import type { ThemeOptions } from "@amfernandesinc/ui"`
+
+```ts
+export interface ThemeOptions {
+  storageKey: string
+}
+```
+
+### ThemePreference
+
+`import type { ThemePreference } from "@amfernandesinc/ui"`
+
+```ts
+export type ThemePreference = "light" | "dark" | "system"
+```

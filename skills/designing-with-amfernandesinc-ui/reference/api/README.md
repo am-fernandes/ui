@@ -71,15 +71,16 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `Typography` → [primitives.md](./primitives.md)
 - `Video` → [data.md](./data.md)
 
-## Hooks (5)
+## Hooks (6)
 
 - `useAppShell` → [navigation.md](./navigation.md)
 - `useComboboxOptions` → [forms.md](./forms.md)
 - `useCopyToClipboard` → [hooks.md](./hooks.md)
 - `useDebounce` → [hooks.md](./hooks.md)
 - `useIsMobile` → [hooks.md](./hooks.md)
+- `useTablePagination` → [hooks.md](./hooks.md)
 
-## Funções (47)
+## Funções (49)
 
 - `addDays` → [helpers.md](./helpers.md)
 - `addMonths` → [helpers.md](./helpers.md)
@@ -88,6 +89,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `cn` → [helpers.md](./helpers.md)
 - `compareDates` → [helpers.md](./helpers.md)
 - `compareText` → [helpers.md](./helpers.md)
+- `createTheme` → [hooks.md](./hooks.md)
 - `dateColumn` → [data.md](./data.md)
 - `diffInDays` → [helpers.md](./helpers.md)
 - `endOfDay` → [helpers.md](./helpers.md)
@@ -126,6 +128,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `startOfMonth` → [helpers.md](./helpers.md)
 - `subDays` → [helpers.md](./helpers.md)
 - `tableStyles` → [data.md](./data.md)
+- `themeInitScript` → [helpers.md](./helpers.md)
 - `toBRLMoney` → [helpers.md](./helpers.md)
 - `toCents` → [helpers.md](./helpers.md)
 
@@ -173,7 +176,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `toggleVariants` → [primitives.md](./primitives.md)
 - `typographyVariants` → [primitives.md](./primitives.md)
 
-## Tipos (157)
+## Tipos (161)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -242,6 +245,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `FileSizeUnits` → [domain.md](./domain.md)
 - `FileUploadItem` → [domain.md](./domain.md)
 - `FileUploadLabels` → [domain.md](./domain.md)
+- `FileUploadLightboxImage` → [domain.md](./domain.md)
 - `FileUploadProps` → [domain.md](./domain.md)
 - `FileUploadRejection` → [domain.md](./domain.md)
 - `FileUploadRejectionReason` → [domain.md](./domain.md)
@@ -306,6 +310,9 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `TabsProps` → [navigation.md](./navigation.md)
 - `TextareaLabels` → [primitives.md](./primitives.md)
 - `TextareaProps` → [primitives.md](./primitives.md)
+- `Theme` → [hooks.md](./hooks.md)
+- `ThemeOptions` → [hooks.md](./hooks.md)
+- `ThemePreference` → [hooks.md](./hooks.md)
 - `TimelineItemData` → [data.md](./data.md)
 - `TimelineLabels` → [data.md](./data.md)
 - `TimelineProps` → [data.md](./data.md)

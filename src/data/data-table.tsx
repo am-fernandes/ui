@@ -1364,23 +1364,15 @@ function DataTable<TData>({
                 <div
                   data-slot="data-table-search"
                   data-loading={loading || undefined}
-                  className={cn(
-                    "relative w-full min-w-0 flex-[1_1_12rem] sm:max-w-sm",
-                    searchClassName,
-                  )}
+                  className={cn("w-full min-w-0 flex-[1_1_12rem] sm:max-w-sm", searchClassName)}
                 >
-                  <Search
-                    className={cn(
-                      "pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground",
-                      loading && "animate-pulse",
-                    )}
-                    aria-hidden
-                  />
                   <Input
                     value={globalFilter}
                     onChange={(e) => handleGlobalFilterChange(e.target.value)}
                     placeholder={resolvedSearchPlaceholder}
-                    className="pl-9"
+                    leadingIcon={
+                      <Search className={cn("size-4", loading && "animate-pulse")} aria-hidden />
+                    }
                     aria-label={mergedLabels.searchAriaLabel}
                   />
                 </div>

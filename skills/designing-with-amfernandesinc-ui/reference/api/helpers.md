@@ -455,6 +455,16 @@ Tira acentos e caixa: `"João Álvares"` vira `"joao alvares"`.
 normalizeText(text: string): string
 ```
 
+## `lib/theme-init-script` — `@amfernandesinc/ui/lib/theme-init-script`
+
+### themeInitScript
+
+`import { themeInitScript } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/theme-init-script"`
+
+```ts
+themeInitScript(storageKey: string): string
+```
+
 ## `lib/url` — `@amfernandesinc/ui/lib/url`
 
 ### isAllowedUrl

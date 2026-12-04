@@ -1087,7 +1087,7 @@ Calendar of events with month, week, day and list views. Data-driven: pass `even
 The period a view shows, the same one `onRangeChange` reports: `start` is the first visible day at 00:00 and `end` the day after the last one (exclusive), midnights of `timeZone` (São Paulo unless you pass the schedule's). Use it to fetch the events before the first render.
 
 ```ts
-getScheduleRange(view: ScheduleView, date: Date, options: { weekStartsOn?: WeekStart; listDays?: number; timeZone?: string } = {}): { start: Date; end: Date }
+getScheduleRange(view: ScheduleView, date: Date, options: { weekStartsOn?: WeekStart; listDays?: number; timeZone?: string; } = {}): { start: Date; end: Date; }
 ```
 
 ### defaultScheduleLabels

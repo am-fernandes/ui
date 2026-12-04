@@ -9,7 +9,7 @@ Tudo é **opt-in**: sem `searchableColumns` (ou `searchable`) não há busca; se
 ### Colunas
 
 | Helper | Para |
-|---|---|
+| --- | --- |
 | `{ accessorKey, header }` | texto simples |
 | `dateColumn({ accessorKey, header, showTime })` | datas: `dd/MM/yyyy` (ou com hora), ordena e exporta como data, fuso `America/Sao_Paulo`; data pura nunca muda de dia |
 | `formattedColumn({ accessorKey, header, format, align, truncate })` | exibição formatada (dinheiro, CPF, telefone, status) mantendo o valor bruto para ordenar e exportar; números alinham à direita sozinhos |
@@ -139,6 +139,38 @@ export function ContratosTable({
 - `onRowClick` torna a linha clicável com um botão real na primeira célula (teclado e leitor de tela chegam nele). Ações dentro da linha não disparam o clique da linha.
 - Busca ignora acento e caixa e compara o texto que a célula mostra (`formatCPF` → acha "123.456").
 - O nome da tabela: `aria-label`, `aria-labelledby` (um título visível) ou `caption`.
+
+### Voltar à primeira página quando um filtro do app muda
+
+Filtros feitos fora da tabela (um select, abas) trocam o `data` sem passar pela busca interna, então a tabela mantém a página. `useTablePagination` volta à página 0 quando os valores passados mudam, comparados pelo JSON. Passe os mesmos valores que definem o filtro: objetos e arrays criados no render funcionam. Trocar o conteúdo de um `Set` ou `Map` não dispara o reset: passe um array (`[...filtros]`). Em um array, função e `undefined` viram `null`, então trocar uma função não reseta. Em um objeto, essas propriedades somem. BigInt e referência circular lançam erro:
+
+```tsx
+import { type ColumnDef, DataTable, useTablePagination } from "@amfernandesinc/ui"
+
+type Contrato = { id: string; numero: string; status: string }
+
+const colunas: ColumnDef<Contrato>[] = [
+  { accessorKey: "numero", header: "Contrato" },
+  { accessorKey: "status", header: "Status" },
+]
+
+export function Contratos({ contratos, status }: { contratos: Contrato[]; status: string }) {
+  const filtrados = contratos.filter((contrato) => status === "todos" || contrato.status === status)
+  const { pageIndex, onPaginationChange } = useTablePagination([status])
+
+  return (
+    <DataTable
+      aria-label="Contratos"
+      columns={colunas}
+      data={filtrados}
+      getRowId={(row) => row.id}
+      pagination={{ pageSize: 20 }}
+      pageIndex={pageIndex}
+      onPaginationChange={onPaginationChange}
+    />
+  )
+}
+```
 
 ### Paginação, busca e ordenação no servidor
 
