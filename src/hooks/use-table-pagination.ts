@@ -9,7 +9,15 @@ function sameDeps(a: readonly unknown[], b: readonly unknown[]) {
   return a.length === b.length && a.every((value, index) => Object.is(value, b[index]))
 }
 
-export function useTablePagination(resetDeps: readonly unknown[]) {
+/**
+ * Volta à página 0 quando algum valor de `resetDeps` muda (comparação com
+ * `Object.is`, como no `useEffect`). Passe primitivos: um objeto criado a
+ * cada render muda a cada render.
+ */
+export function useTablePagination(resetDeps: readonly unknown[]): {
+  pageIndex: number
+  onPaginationChange: (updater: React.SetStateAction<PaginationState>) => void
+} {
   const [state, setState] = React.useState({ resetDeps, pagination: INITIAL_PAGINATION })
 
   let current = state

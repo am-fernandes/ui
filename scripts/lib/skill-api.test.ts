@@ -52,4 +52,9 @@ describe("skill API reference", () => {
     expect(all).not.toContain(root)
     expect(all).not.toMatch(/import\("/)
   })
+
+  it("keeps the separators of a type written over several lines", () => {
+    const hooks = files.get("hooks.md") ?? ""
+    expect(hooks).toContain("{ pageIndex: number; onPaginationChange: ")
+  })
 })
