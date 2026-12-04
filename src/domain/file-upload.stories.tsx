@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { userEvent, within } from "@storybook/test"
 import { useEffect, useState } from "react"
 
 import { mb } from "@/lib/size"
@@ -259,6 +260,58 @@ export const WithDownload: Story = {
       description: {
         story:
           "`downloadable` exibe o botão de download no lightbox (`showSaveFilePicker` com fallback `<a download>`). Sem a prop, o lightbox é só visualização.",
+      },
+    },
+  },
+}
+
+async function toPngBlob(url: string) {
+  const bitmap = await createImageBitmap(await (await fetch(url)).blob())
+  const canvas = Object.assign(document.createElement("canvas"), {
+    width: bitmap.width,
+    height: bitmap.height,
+  })
+  canvas.getContext("2d")?.drawImage(bitmap, 0, 0)
+  const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"))
+  if (!png) throw new Error("A imagem não pôde ser convertida para PNG")
+  return png
+}
+
+function copyImage(url: string) {
+  navigator.clipboard.write([new ClipboardItem({ "image/png": toPngBlob(url) })]).then(
+    () => toast.success("Imagem copiada"),
+    () => toast.error("Não foi possível copiar a imagem"),
+  )
+}
+
+export const WithLightboxActions: Story = {
+  render: () => (
+    <div className="w-[460px]">
+      <FileUpload
+        accept="image/*"
+        downloadable
+        items={[{ id: "foto", name: "foto.png", url: "https://picsum.photos/id/237/200/300" }]}
+        label="Evidências"
+        lightboxActions={(image) => (
+          <Button variant="outline" onClick={() => copyImage(image.url ?? "")}>
+            Copiar imagem
+          </Button>
+        )}
+      />
+      <Toaster />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const body = within(document.body)
+    await userEvent.click(within(canvasElement).getByRole("button", { name: /Ampliar foto\.png/ }))
+    await body.findByRole("button", { name: "Copiar imagem" })
+    await body.findByRole("button", { name: "Baixar imagem" })
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`lightboxActions` renderiza ações extras no lightbox, ao lado de "Baixar imagem" (`downloadable`) e antes de "Fechar". Aqui, "Copiar imagem" copia a imagem exibida para a área de transferência, em PNG. Clique na miniatura para abrir o lightbox.',
       },
     },
   },
