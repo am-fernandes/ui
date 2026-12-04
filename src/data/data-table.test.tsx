@@ -2006,6 +2006,27 @@ describe("DataTable", () => {
       expect(container.querySelector('[data-slot="data-table-search"][data-loading]')).toBeTruthy()
     })
 
+    it("renders the search icon in the input's leading slot, inside the field box", () => {
+      const { container } = render(
+        <DataTable columns={columns} data={[]} searchableColumns={["name"]} />,
+      )
+      const leading = container.querySelector(
+        '[data-slot="data-table-search"] [data-slot="input-wrapper"] > [data-slot="input-leading"]',
+      )
+      expect(leading?.querySelector("svg")).toBeTruthy()
+      expect(container.querySelector('[data-slot="data-table-search"] > svg')).toBeNull()
+    })
+
+    it("pulses the search icon while loading", () => {
+      const { container } = render(
+        <DataTable columns={columns} data={[]} loading searchableColumns={["name"]} />,
+      )
+      const icon = container.querySelector(
+        '[data-slot="data-table-search"] [data-slot="input-leading"] svg',
+      )
+      expect(icon?.getAttribute("class")).toContain("animate-pulse")
+    })
+
     it("does not flag data-loading on the search wrapper when loading=false", () => {
       const { container } = render(
         <DataTable columns={columns} data={[]} searchableColumns={["name"]} />,
