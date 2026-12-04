@@ -176,7 +176,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `toggleVariants` → [primitives.md](./primitives.md)
 - `typographyVariants` → [primitives.md](./primitives.md)
 
-## Tipos (160)
+## Tipos (161)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -245,6 +245,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `FileSizeUnits` → [domain.md](./domain.md)
 - `FileUploadItem` → [domain.md](./domain.md)
 - `FileUploadLabels` → [domain.md](./domain.md)
+- `FileUploadLightboxImage` → [domain.md](./domain.md)
 - `FileUploadProps` → [domain.md](./domain.md)
 - `FileUploadRejection` → [domain.md](./domain.md)
 - `FileUploadRejectionReason` → [domain.md](./domain.md)

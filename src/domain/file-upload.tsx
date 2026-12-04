@@ -240,7 +240,8 @@ export interface FileUploadProps {
   removable?: boolean
   /** Show the download button in the image lightbox. Default `false` (view only). */
   downloadable?: boolean
-  lightboxActions?: (image: LightboxImage) => React.ReactNode
+  /** Extra actions in the image lightbox, after the download button and before close. Receives the image shown: `name`, `file` or `url`. */
+  lightboxActions?: (image: FileUploadLightboxImage) => React.ReactNode
   /** Override individual UI strings. Defaults are pt-BR. */
   labels?: Partial<FileUploadLabels>
   /** `id` of the dropzone button, for a `<label htmlFor>` or a link to the field. */
@@ -373,7 +374,7 @@ function FileUpload({
   const [rejected, setRejected] = React.useState<FileUploadRejection[]>([])
   const [isDragging, setDragging] = React.useState(false)
   const [cameraOpen, setCameraOpen] = React.useState(false)
-  const [lightbox, setLightbox] = React.useState<LightboxImage | null>(null)
+  const [lightbox, setLightbox] = React.useState<FileUploadLightboxImage | null>(null)
 
   const isControlled = value !== undefined
   const files = isControlled ? value : internal
@@ -997,7 +998,7 @@ function ItemRow({
 }
 
 /** What the lightbox shows: a chosen file, or the URL of a saved image. */
-interface LightboxImage {
+export interface FileUploadLightboxImage {
   name: string
   file?: File
   url?: string
@@ -1063,10 +1064,10 @@ function ImageLightbox({
   lightboxActions,
   labels,
 }: {
-  image: LightboxImage | null
+  image: FileUploadLightboxImage | null
   onOpenChange: (open: boolean) => void
   downloadable: boolean
-  lightboxActions?: (image: LightboxImage) => React.ReactNode
+  lightboxActions?: (image: FileUploadLightboxImage) => React.ReactNode
   labels: ResolvedFileUploadLabels
 }) {
   const file = image?.file ?? null

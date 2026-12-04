@@ -192,6 +192,7 @@ export {
   type FileSizeUnits,
   type FileUploadItem,
   type FileUploadLabels,
+  type FileUploadLightboxImage,
   type FileUploadProps,
   type FileUploadRejection,
   type FileUploadRejectionReason,

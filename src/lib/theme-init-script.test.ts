@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { createTheme } from "../hooks/use-theme"
 import { themeInitScript } from "./theme-init-script"
 
 const STORAGE_KEY = "app:theme"
@@ -76,4 +77,26 @@ describe("themeInitScript", () => {
   it("não deixa a chave fechar a tag <script> da página", () => {
     expect(themeInitScript("</script><b>x")).not.toContain("</script>")
   })
+
+  it.each([
+    { saved: "light", systemDark: true },
+    { saved: "dark", systemDark: false },
+    { saved: "invalido", systemDark: true },
+    { saved: null, systemDark: true },
+    { saved: null, systemDark: false },
+  ])(
+    "aplica o mesmo tema que createTheme com salvo=$saved e sistema escuro=$systemDark",
+    ({ saved, systemDark }) => {
+      if (saved !== null) window.localStorage.setItem(STORAGE_KEY, saved)
+      systemPrefersDark = systemDark
+
+      runScript(STORAGE_KEY)
+      const darkFromScript = isDarkApplied()
+
+      document.documentElement.className = ""
+      createTheme({ storageKey: STORAGE_KEY }).installTheme()
+
+      expect(isDarkApplied()).toBe(darkFromScript)
+    },
+  )
 })
