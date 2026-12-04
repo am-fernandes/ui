@@ -9,7 +9,7 @@ Tudo é **opt-in**: sem `searchableColumns` (ou `searchable`) não há busca; se
 ### Colunas
 
 | Helper | Para |
-|---|---|
+| --- | --- |
 | `{ accessorKey, header }` | texto simples |
 | `dateColumn({ accessorKey, header, showTime })` | datas: `dd/MM/yyyy` (ou com hora), ordena e exporta como data, fuso `America/Sao_Paulo`; data pura nunca muda de dia |
 | `formattedColumn({ accessorKey, header, format, align, truncate })` | exibição formatada (dinheiro, CPF, telefone, status) mantendo o valor bruto para ordenar e exportar; números alinham à direita sozinhos |
