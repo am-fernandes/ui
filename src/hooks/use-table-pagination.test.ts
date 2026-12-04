@@ -81,6 +81,7 @@ describe("useTablePagination", () => {
       initialProps: { filtros: new Set(["ativo"]) },
     })
     act(() => result.current.onPaginationChange({ pageIndex: 2, pageSize: 20 }))
+    expect(result.current.pageIndex).toBe(2)
 
     rerender({ filtros: new Set(["inativo"]) })
 
