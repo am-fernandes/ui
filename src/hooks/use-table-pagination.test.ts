@@ -44,14 +44,16 @@ describe("useTablePagination", () => {
     expect(result.current.pageIndex).toBe(2)
   })
 
-  it("volta à página 0 quando um valor passa de undefined para null", () => {
-    const { result, rerender } = renderHook(({ deps }) => useTablePagination(deps), {
-      initialProps: { deps: [undefined] as readonly unknown[] },
+  it("não entra em loop com um literal criado no corpo do componente", () => {
+    const { result, rerender } = renderHook(({ status }) => useTablePagination([{ status }]), {
+      initialProps: { status: "ativo" },
     })
     act(() => result.current.onPaginationChange({ pageIndex: 2, pageSize: 20 }))
 
-    rerender({ deps: [null] })
+    rerender({ status: "ativo" })
+    expect(result.current.pageIndex).toBe(2)
 
+    rerender({ status: "inativo" })
     expect(result.current.pageIndex).toBe(0)
   })
 

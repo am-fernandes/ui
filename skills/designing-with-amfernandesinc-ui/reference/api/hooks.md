@@ -42,7 +42,7 @@ useIsMobile(): boolean
 
 `import { useTablePagination } from "@amfernandesinc/ui"`
 
-Volta à página 0 quando algum valor de `resetDeps` muda (comparação com `Object.is`, como no `useEffect`). Passe primitivos: um objeto criado a cada render muda a cada render.
+Volta à página 0 quando os valores de `resetDeps` mudam, comparados pelo JSON: funções e `undefined` viram `null`, e BigInt ou referência circular lançam erro no render.
 
 ```ts
 useTablePagination(resetDeps: readonly unknown[]): { pageIndex: number; onPaginationChange: (updater: React.SetStateAction<PaginationState>) => void; }
