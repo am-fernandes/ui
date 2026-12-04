@@ -142,7 +142,7 @@ export function ContratosTable({
 
 ### Voltar à primeira página quando um filtro do app muda
 
-Filtros feitos fora da tabela (um select, abas) trocam o `data` sem passar pela busca interna, então a tabela mantém a página. `useTablePagination` volta à página 0 quando os valores passados mudam. Passe os mesmos valores que definem o filtro:
+Filtros feitos fora da tabela (um select, abas) trocam o `data` sem passar pela busca interna, então a tabela mantém a página. `useTablePagination` volta à página 0 quando os valores passados mudam, comparados com `Object.is` como as dependências do `useEffect`. Passe os mesmos valores que definem o filtro, de preferência primitivos: um objeto criado a cada render volta à página 0 a cada render:
 
 ```tsx
 import { type ColumnDef, DataTable, useTablePagination } from "@amfernandesinc/ui"

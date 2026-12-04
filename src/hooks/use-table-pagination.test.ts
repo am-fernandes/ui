@@ -44,6 +44,17 @@ describe("useTablePagination", () => {
     expect(result.current.pageIndex).toBe(2)
   })
 
+  it("volta à página 0 quando um valor passa de undefined para null", () => {
+    const { result, rerender } = renderHook(({ deps }) => useTablePagination(deps), {
+      initialProps: { deps: [undefined] as readonly unknown[] },
+    })
+    act(() => result.current.onPaginationChange({ pageIndex: 2, pageSize: 20 }))
+
+    rerender({ deps: [null] })
+
+    expect(result.current.pageIndex).toBe(0)
+  })
+
   it("não renderiza a página antiga no mesmo ciclo em que o reset acontece", () => {
     const pagesSeen: number[] = []
     const { result, rerender } = renderHook(

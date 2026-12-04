@@ -5,13 +5,16 @@ import * as React from "react"
 
 const INITIAL_PAGINATION: PaginationState = { pageIndex: 0, pageSize: 20 }
 
+function sameDeps(a: readonly unknown[], b: readonly unknown[]) {
+  return a.length === b.length && a.every((value, index) => Object.is(value, b[index]))
+}
+
 export function useTablePagination(resetDeps: readonly unknown[]) {
-  const resetKey = JSON.stringify(resetDeps)
-  const [state, setState] = React.useState({ resetKey, pagination: INITIAL_PAGINATION })
+  const [state, setState] = React.useState({ resetDeps, pagination: INITIAL_PAGINATION })
 
   let current = state
-  if (state.resetKey !== resetKey) {
-    current = { resetKey, pagination: { ...state.pagination, pageIndex: 0 } }
+  if (!sameDeps(state.resetDeps, resetDeps)) {
+    current = { resetDeps, pagination: { ...state.pagination, pageIndex: 0 } }
     setState(current)
   }
 
