@@ -75,4 +75,15 @@ describe("useTablePagination", () => {
     expect(pagesSeen).not.toContain(2)
     expect(result.current.pageIndex).toBe(0)
   })
+
+  it("volta à página 0 quando um filtro em Set vira array e muda de conteúdo", () => {
+    const { result, rerender } = renderHook(({ filtros }) => useTablePagination([[...filtros]]), {
+      initialProps: { filtros: new Set(["ativo"]) },
+    })
+    act(() => result.current.onPaginationChange({ pageIndex: 2, pageSize: 20 }))
+
+    rerender({ filtros: new Set(["inativo"]) })
+
+    expect(result.current.pageIndex).toBe(0)
+  })
 })
