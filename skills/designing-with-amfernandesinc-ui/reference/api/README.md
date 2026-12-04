@@ -79,7 +79,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `useDebounce` → [hooks.md](./hooks.md)
 - `useIsMobile` → [hooks.md](./hooks.md)
 
-## Funções (48)
+## Funções (49)
 
 - `addDays` → [helpers.md](./helpers.md)
 - `addMonths` → [helpers.md](./helpers.md)
@@ -127,6 +127,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `startOfMonth` → [helpers.md](./helpers.md)
 - `subDays` → [helpers.md](./helpers.md)
 - `tableStyles` → [data.md](./data.md)
+- `themeInitScript` → [helpers.md](./helpers.md)
 - `toBRLMoney` → [helpers.md](./helpers.md)
 - `toCents` → [helpers.md](./helpers.md)
 

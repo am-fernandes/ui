@@ -311,6 +311,10 @@
       "types": "./dist/lib/text.d.ts",
       "import": "./dist/lib/text.js"
     },
+    "./lib/theme-init-script": {
+      "types": "./dist/lib/theme-init-script.d.ts",
+      "import": "./dist/lib/theme-init-script.js"
+    },
     "./lib/url": {
       "types": "./dist/lib/url.d.ts",
       "import": "./dist/lib/url.js"

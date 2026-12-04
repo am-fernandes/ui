@@ -119,6 +119,7 @@ export { formatCEP, formatCNPJ, formatCPF, formatPhone } from "./lib/format"
 export type { RenderLink, RenderLinkProps } from "./lib/render-link"
 export { bytes, gb, kb, mb } from "./lib/size"
 export { compareText, matchesSearch, normalizeText } from "./lib/text"
+export { themeInitScript } from "./lib/theme-init-script"
 export {
   DEFAULT_ALLOWED_LINK_PROTOCOLS,
   DEFAULT_ALLOWED_RESOURCE_PROTOCOLS,

@@ -1,4 +1,6 @@
 import { act, renderHook } from "@testing-library/react"
+import * as React from "react"
+import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { createTheme } from "./use-theme"
@@ -184,5 +186,53 @@ describe("createTheme", () => {
     expect(() => theme.setPreference("dark")).not.toThrow()
     expect(isDarkApplied()).toBe(true)
     expect(warn).toHaveBeenCalledTimes(1)
+  })
+
+  it("renderiza no servidor sem quebrar, com o padrão do sistema", () => {
+    const theme = createTheme({ storageKey: STORAGE_KEY })
+    function Probe() {
+      return React.createElement("span", null, `${theme.usePreference()}|${theme.useIsDark()}`)
+    }
+
+    expect(renderToString(React.createElement(Probe))).toBe("<span>system|false</span>")
+  })
+
+  it("installTheme instala uma vez, mesmo quando chamado de novo", () => {
+    const theme = createTheme({ storageKey: STORAGE_KEY })
+    theme.installTheme()
+    theme.installTheme()
+
+    expect(schemeChangeListeners).toHaveLength(1)
+  })
+
+  it("acompanha a escolha salva em outra aba", () => {
+    const theme = createTheme({ storageKey: STORAGE_KEY })
+    theme.installTheme()
+
+    window.localStorage.setItem(STORAGE_KEY, "dark")
+    window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY }))
+
+    expect(isDarkApplied()).toBe(true)
+  })
+
+  it("ignora mudanças de outras chaves", () => {
+    const theme = createTheme({ storageKey: STORAGE_KEY })
+    theme.installTheme()
+
+    window.localStorage.setItem("outro-app", "dark")
+    window.dispatchEvent(new StorageEvent("storage", { key: "outro-app" }))
+
+    expect(isDarkApplied()).toBe(false)
+  })
+
+  it("volta a seguir o sistema quando outra aba limpa o armazenamento", () => {
+    const theme = createTheme({ storageKey: STORAGE_KEY })
+    theme.installTheme()
+    theme.setPreference("dark")
+
+    window.localStorage.clear()
+    window.dispatchEvent(new StorageEvent("storage", { key: null }))
+
+    expect(isDarkApplied()).toBe(false)
   })
 })

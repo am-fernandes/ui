@@ -21,6 +21,7 @@ export interface Theme {
 export function createTheme({ storageKey }: ThemeOptions): Theme {
   const listeners = new Set<() => void>()
   let preference: ThemePreference = "system"
+  let installed = false
 
   const readStoredPreference = (): ThemePreference => {
     try {
@@ -60,10 +61,20 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
     applyPreference()
   }
 
+  const syncFromOtherTab = (event: StorageEvent) => {
+    if (event.key === null || event.key === storageKey) {
+      preference = readStoredPreference()
+      applyPreference()
+    }
+  }
+
   return {
     installTheme() {
+      if (installed) return
+      installed = true
       preference = readStoredPreference()
       window.matchMedia(DARK_SCHEME_QUERY).addEventListener("change", applyPreference)
+      window.addEventListener("storage", syncFromOtherTab)
       applyPreference()
     },
     toggleTheme() {
@@ -71,10 +82,14 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
     },
     setPreference,
     usePreference() {
-      return React.useSyncExternalStore(subscribe, () => preference)
+      return React.useSyncExternalStore<ThemePreference>(
+        subscribe,
+        () => preference,
+        () => "system",
+      )
     },
     useIsDark() {
-      return React.useSyncExternalStore(subscribe, isDarkApplied)
+      return React.useSyncExternalStore(subscribe, isDarkApplied, () => false)
     },
   }
 }
