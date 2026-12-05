@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { Tooltip } from "../overlays/tooltip"
 import {
   ChartFrame,
   type ChartLabels,
@@ -311,6 +312,7 @@ function BarChart<T extends Record<string, unknown>>({
       <span id={hintId} hidden>
         {labels.keyboardHint}
       </span>
+      {/* biome-ignore lint/a11y/noSvgWithoutTitle: named by aria-labelledby (the visible title); a <title> would also open the browser's tooltip over the chart's. */}
       <svg
         role="img"
         // Focusable: the arrows move through the categories, showing each value.
@@ -326,8 +328,6 @@ function BarChart<T extends Record<string, unknown>>({
         onBlur={cursor.clear}
         onPointerLeave={cursor.clear}
       >
-        {/* role="img" makes everything inside presentational; the title names it. */}
-        <title>{title}</title>
         {/* Grid: hairlines on the value ticks, the zero line a step stronger. */}
         <g>
           {scale.ticks.map((tick) => {
@@ -372,7 +372,7 @@ function BarChart<T extends Record<string, unknown>>({
           {categories.map((name, i) => {
             if (i % stride !== 0) return null
             const shown = truncateToWidth(name, labelRoom, (t) => measureText(t))
-            return (
+            const label = (
               <text
                 // biome-ignore lint/suspicious/noArrayIndexKey: categories may repeat a name.
                 key={i}
@@ -383,9 +383,18 @@ function BarChart<T extends Record<string, unknown>>({
                 dominantBaseline={horizontal ? "middle" : "auto"}
                 className="fill-muted-foreground text-xs forced-colors:fill-[CanvasText]"
               >
-                {shown !== name ? <title>{name}</title> : null}
                 {shown}
               </text>
+            )
+            // A cut name shows whole in the lib's tooltip, on hover (the
+            // keyboard reaches it in the chart's own tooltip, with the arrows).
+            return shown === name ? (
+              label
+            ) : (
+              // biome-ignore lint/suspicious/noArrayIndexKey: categories may repeat a name.
+              <Tooltip key={i} content={name}>
+                {label}
+              </Tooltip>
             )
           })}
         </g>

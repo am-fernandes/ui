@@ -368,6 +368,35 @@ describe("FileUpload", () => {
     expect(dialogImages.length).toBeGreaterThan(1)
   })
 
+  it("names each tile's action in the lib's tooltip, not the browser's title", async () => {
+    const items: FileUploadItem[] = [
+      { id: "1", name: "planta.png", url: "https://example.com/planta.png" },
+      { id: "2", name: "memorial.pdf", url: "https://example.com/memorial.pdf" },
+    ]
+    render(<FileUpload multiple items={items} />)
+    const input = document.querySelector("input[type=file]") as HTMLInputElement
+    fireEvent.change(input, { target: { files: [makeFile("notes.txt")] } })
+    const tiles = [
+      screen.getByRole("button", { name: "Ampliar planta.png" }),
+      screen.getByRole("link", { name: "Abrir memorial.pdf em nova aba" }),
+      screen.getByRole("button", { name: "Baixar notes.txt" }),
+    ]
+    for (const tile of tiles) expect(tile).not.toHaveAttribute("title")
+    fireEvent.pointerMove(tiles[1] as HTMLElement, { pointerType: "mouse" })
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="tooltip-content"]')).toHaveTextContent(
+        "Abrir memorial.pdf em nova aba",
+      ),
+    )
+  })
+
+  it("gives a disabled tile no tooltip", () => {
+    render(<FileUpload disabled items={[{ id: "1", name: "planta.png", url: "/planta.png" }]} />)
+    const tile = screen.getByRole("button", { name: "Ampliar planta.png" })
+    expect(tile).not.toHaveAttribute("title")
+    expect(tile).not.toHaveAttribute("data-state")
+  })
+
   it("opening a non-image file calls window.open in a new tab", () => {
     const openSpy = vi.spyOn(window, "open").mockImplementation(() => null)
     render(<FileUpload multiple />)
