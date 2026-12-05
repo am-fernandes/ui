@@ -143,6 +143,10 @@
       "types": "./dist/overlays/sonner.d.ts",
       "import": "./dist/overlays/sonner.js"
     },
+    "./title-tooltips": {
+      "types": "./dist/overlays/title-tooltips.d.ts",
+      "import": "./dist/overlays/title-tooltips.js"
+    },
     "./tooltip": {
       "types": "./dist/overlays/tooltip.d.ts",
       "import": "./dist/overlays/tooltip.js"

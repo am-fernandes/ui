@@ -60,7 +60,7 @@ Para conferir: abra um `Dialog` no app. Se ele aparece centralizado, com fundo `
 // fora da verificação: arquivo de entrada do Vite (depende do index.html do app)
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
-import { Toaster } from "@amfernandesinc/ui"
+import { TitleTooltips, Toaster } from "@amfernandesinc/ui"
 import "./index.css"
 import { App } from "./App"
 
@@ -68,6 +68,7 @@ createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
     <App />
     <Toaster />
+    <TitleTooltips />
   </StrictMode>,
 )
 ```
@@ -80,7 +81,7 @@ Os componentes da lib já trazem `"use client"`, então dá para importá-los de
 // fora da verificação: depende de next e next-themes
 // app/layout.tsx
 import { ThemeProvider } from "next-themes"
-import { Toaster } from "@amfernandesinc/ui"
+import { TitleTooltips, Toaster } from "@amfernandesinc/ui"
 import "./globals.css"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -90,6 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}
           <Toaster />
+          <TitleTooltips />
         </ThemeProvider>
       </body>
     </html>

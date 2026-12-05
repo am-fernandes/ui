@@ -284,6 +284,7 @@ export {
   type ToasterLabels,
   type ToasterProps,
 } from "./overlays/sonner"
+export { TitleTooltips, type TitleTooltipsProps } from "./overlays/title-tooltips"
 export { Tooltip, type TooltipProps } from "./overlays/tooltip"
 export {
   Tour,

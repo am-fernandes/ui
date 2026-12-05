@@ -188,7 +188,7 @@ export type CollapsibleProps = CollapsibleBaseProps &
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `dismissible` | `boolean` | `true` | When `false`, prevents Escape key and overlay click from closing the dialog, and hides the X close button. Useful for required confirmations or step flows. Default `true`. |
 | `hideCloseButton` | `boolean` | `false` | — |
-| `closeLabel` | `string` | `DEFAULT_CLOSE_LABEL` | Name of the X. |
+| `closeLabel` | `string` | `"Fechar"` | Name of the X. |
 | `onOpenAutoFocus` | `(event: Event) => void` | — | Handler do auto-focus do Radix ao abrir (ex.: direcionar o foco inicial). |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o diálogo abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
 | `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Visual size of the modal. |
@@ -601,7 +601,7 @@ export interface ProgressProps
 | `defaultOpen` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `dismissible` | `boolean` | `true` | When `false`, Escape and a press outside do not close the panel, and the X is hidden: for a step that has to end on one of the footer's buttons. |
-| `closeLabel` | `string` | `DEFAULT_CLOSE_LABEL` | Name of the X. |
+| `closeLabel` | `string` | `"Fechar"` | Name of the X. |
 | `hideCloseButton` | `boolean` | `false` | — |
 | `onOpenAutoFocus` | `(event: Event) => void` | — | Radix's auto-focus on open (e.g. to choose the first focused field). |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o painel abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
@@ -745,6 +745,35 @@ export interface ToasterProps extends SonnerToasterProps {
    * `toastOptions.closeButtonAriaLabel` still work, and win when given.
    */
   labels?: Partial<ToasterLabels>
+}
+```
+
+## `overlays/title-tooltips` — `@amfernandesinc/ui/title-tooltips`
+
+### TitleTooltips
+
+`import { TitleTooltips } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/title-tooltips"`
+
+Shows the `title` of any element in the lib's tooltip instead of the browser's: the same look, wait and placement as `Tooltip`. Mount it once, at the root, next to `<Toaster />`. The app keeps writing `title="…"`. - Under the pointer the title is blank (`title=""`), so the browser shows nothing; its text stays on `aria-label` (when it was the element's only name, as on an icon button) or `aria-description`, and the title comes back when the pointer leaves. - On keyboard focus the tooltip opens too, which the browser's never does. - Fields (`input`, `select`, `textarea`), `iframe`, `object`, `embed` and `option` keep the native title: the browser uses it for something else. `data-native-title` on an element or an ancestor keeps it too. - Touch shows nothing, as in the browser: what matters cannot live only in a tooltip.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `delayDuration` | `number` | `200` | Wait, in milliseconds, between the pointer resting on an element and its tooltip opening: the same as `Tooltip`. Right after a tooltip closes, the next element's opens at once, as the browser does. Keyboard focus opens it at once. |
+
+### TitleTooltipsProps
+
+`import type { TitleTooltipsProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface TitleTooltipsProps {
+  /**
+   * Wait, in milliseconds, between the pointer resting on an element and its
+   * tooltip opening: the same as `Tooltip`. Right after a tooltip closes, the
+   * next element's opens at once, as the browser does. Keyboard focus opens
+   * it at once.
+   * @default 200
+   */
+  delayDuration?: number
 }
 ```
 

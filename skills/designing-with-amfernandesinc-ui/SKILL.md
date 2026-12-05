@@ -41,19 +41,21 @@ No CSS de entrada do app (`src/index.css`, `app/globals.css`):
 - **Não** escreva `@import "tailwindcss"` de novo: `./styles` já faz isso.
 - **Na 0.5.x, acrescente** `@source "../node_modules/@amfernandesinc/ui/dist";` (caminho relativo a esse CSS). O Tailwind v4 não lê `node_modules`; sem a linha, as classes usadas só dentro da lib não existem e Dialog, Popover, Select e DataTable aparecem sem estilo. Na 0.6 o `styles` já declara isso (a linha a mais não atrapalha).
 - **Monte `<Toaster />` uma vez**, na raiz. Sem ele, `toast(...)` não mostra nada.
+- **Monte `<TitleTooltips />` uma vez**, ao lado dele: o `title` de qualquer elemento (do app ou de outra lib) passa a abrir o tooltip da lib, não o do navegador, e abre também no foco pelo teclado.
 - **Tema escuro:** classe `dark` no `<html>` (ou num ancestral). Para guardar a escolha do usuário, use `createTheme({ storageKey })` de `@amfernandesinc/ui/hooks/use-theme`; não há provider da lib. Outro gerenciador (`next-themes` com `attribute="class"`) também serve.
 - **Peer deps:** `react@^19`, `react-dom@^19`, `tailwindcss@^4.1`. React 18 não funciona (`ref` como prop). `react-hook-form` e `@tanstack/react-table` (tipos de coluna) são do app.
 
 Detalhes, Next.js, Vite e verificação em [`reference/setup-and-theming.md`](reference/setup-and-theming.md).
 
 ```tsx
-import { Toaster } from "@amfernandesinc/ui"
+import { TitleTooltips, Toaster } from "@amfernandesinc/ui"
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <>
       {children}
       <Toaster />
+      <TitleTooltips />
     </>
   )
 }
@@ -146,7 +148,7 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Painel lateral (filtros, detalhe) | `Sheet` (`side`, `size`) |
 | Conteúdo interativo ancorado | `Popover` |
 | Menu de ações | `DropdownMenu` (itens, checkbox, radio, submenu, links) |
-| Dica curta ao passar o mouse | `Tooltip` (nunca informação essencial) |
+| Dica curta ao passar o mouse | `Tooltip` (nunca informação essencial); num `title` solto, `<TitleTooltips />` na raiz |
 | Tour guiado | `Tour` (`steps` com `target`) |
 | Seção que abre/fecha | `Collapsible` (uma) / `Accordion` (lista) |
 | Progresso | `Progress` (`value` 0–100; `null` = indeterminado) |
@@ -304,7 +306,7 @@ Catálogo com correções em [`reference/anti-patterns.md`](reference/anti-patte
 
 ## Fluxo para construir uma tela
 
-1. Setup conferido (CSS, `@source` na 0.5.x, `<Toaster />`).
+1. Setup conferido (CSS, `@source` na 0.5.x, `<Toaster />`, `<TitleTooltips />`).
 2. Escolha os componentes pelo mapa; leia as props em `reference/api/`.
 3. Monte o layout com Tailwind; componha com os componentes da lib, sem reestilizar.
 4. Campos pelo contrato de campo; dinheiro e datas pelos helpers.
@@ -322,7 +324,7 @@ Receitas completas (cadastro, listagem com filtros, detalhe em Sheet, dashboard,
 | [`reference/forms.md`](reference/forms.md) | Cada campo, valores, react-hook-form, `FormData`, reset, validação, `readOnly`, layouts de formulário |
 | [`reference/data-display.md`](reference/data-display.md) | `DataTable` a fundo (servidor, seleção, export), colunas, `Card`, `EmptyState`, `Tree`, `Timeline`, `Schedule`, `Image`, `Video` |
 | [`reference/charts.md`](reference/charts.md) | `BarChart`, `LineChart`, `Sparkline` e as regras de visualização |
-| [`reference/overlays.md`](reference/overlays.md) | `Dialog`, `Sheet`, `AlertDialog`, `Popover`, `DropdownMenu`, `Tooltip`, toasts, `Tour` |
+| [`reference/overlays.md`](reference/overlays.md) | `Dialog`, `Sheet`, `AlertDialog`, `Popover`, `DropdownMenu`, `Tooltip`, `TitleTooltips`, toasts, `Tour` |
 | [`reference/navigation.md`](reference/navigation.md) | `AppShell`, roteadores (`renderLink`), `Breadcrumb`, `Tabs`, `Accordion`, `Pagination`, `Stepper`, `CommandPalette` |
 | [`reference/helpers.md`](reference/helpers.md) | Dinheiro, números, datas e fusos, validadores e máscaras, bytes, busca sem acento, URLs seguras, hooks |
 | [`reference/i18n.md`](reference/i18n.md) | `labels`, plural, inglês, locale da agenda |
