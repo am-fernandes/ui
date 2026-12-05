@@ -44,6 +44,14 @@ describe("skill API reference", () => {
     expect(primitives).toMatch(/\| `range` \| `true` \| \*\*obrigatória\*\* \|/)
   })
 
+  it("shows the value of a default that names a constant, not the constant", () => {
+    const overlays = files.get("overlays.md") ?? ""
+    const tooltip = overlays.slice(overlays.indexOf("### Tooltip\n"))
+    // `delayDuration = TOOLTIP_DELAY`, a constant shared with TitleTooltips.
+    expect(tooltip).toMatch(/\| `delayDuration` \| `number` \| `200` \|/)
+    expect(overlays).not.toContain("TOOLTIP_DELAY")
+  })
+
   it("prints the default labels and never a path of this machine", () => {
     const all = [...files.values()].join("\n")
     expect(all).toContain(

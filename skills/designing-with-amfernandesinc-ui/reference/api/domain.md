@@ -599,7 +599,7 @@ export type FileUploadRejectionReason = "type" | "size" | "max-files"
 | `defaultValue` | `string` | — | Initial code of an uncontrolled field. |
 | `onValueChange` | `(value: string) => void` | — | — |
 | `onComplete` | `(value: string) => void` | — | — |
-| `pattern` | `string` | `REGEXP_ONLY_DIGITS` | Regular expression every character must match. Default: digits only. |
+| `pattern` | `string` | `"^\\d+$"` | Regular expression every character must match. Default: digits only. |
 | `inputMode` | `"numeric" \| "text"` | — | Virtual keyboard on phones. Default: `"numeric"` when `pattern` accepts only digits, `"text"` when it accepts letters. |
 | `label` | `React.ReactNode` | — | — |
 | `description` | `React.ReactNode` | — | — |
