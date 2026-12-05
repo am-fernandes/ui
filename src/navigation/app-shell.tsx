@@ -362,9 +362,7 @@ function AppShell({
                 />
               ) : null}
               {!collapsed && brandText ? (
-                <span className="truncate font-mono text-[32px] font-semibold leading-none">
-                  {brandText}
-                </span>
+                <span className="truncate text-2xl font-semibold tracking-tight">{brandText}</span>
               ) : null}
             </div>
           ) : null}
@@ -451,9 +449,7 @@ function AppShell({
                   />
                 ) : null}
                 {brandText ? (
-                  <span className="truncate font-mono text-xl font-semibold leading-none">
-                    {brandText}
-                  </span>
+                  <span className="truncate text-xl font-semibold tracking-tight">{brandText}</span>
                 ) : null}
               </div>
 
@@ -485,7 +481,7 @@ function AppShell({
                       />
                     ) : null}
                     {brandText ? (
-                      <span className="min-w-0 truncate font-mono text-[32px] font-semibold leading-none">
+                      <span className="min-w-0 truncate text-2xl font-semibold tracking-tight">
                         {brandText}
                       </span>
                     ) : null}
