@@ -4,7 +4,7 @@
 
 Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está documentado. Procure o nome aqui e abra só o arquivo da categoria.
 
-## Componentes (65)
+## Componentes (66)
 
 - `Accordion` → [navigation.md](./navigation.md)
 - `Alert` → [overlays.md](./overlays.md)
@@ -54,6 +54,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `Sheet` → [overlays.md](./overlays.md)
 - `Skeleton` → [primitives.md](./primitives.md)
 - `SkeletonGroup` → [primitives.md](./primitives.md)
+- `SkeletonText` → [primitives.md](./primitives.md)
 - `Slider` → [primitives.md](./primitives.md)
 - `Sparkline` → [data.md](./data.md)
 - `Stepper` → [navigation.md](./navigation.md)
@@ -177,7 +178,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `toggleVariants` → [primitives.md](./primitives.md)
 - `typographyVariants` → [primitives.md](./primitives.md)
 
-## Tipos (162)
+## Tipos (163)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -295,6 +296,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `SkeletonGroupProps` → [primitives.md](./primitives.md)
 - `SkeletonLabels` → [primitives.md](./primitives.md)
 - `SkeletonProps` → [primitives.md](./primitives.md)
+- `SkeletonTextProps` → [primitives.md](./primitives.md)
 - `SliderLabels` → [primitives.md](./primitives.md)
 - `SliderMark` → [primitives.md](./primitives.md)
 - `SliderProps` → [primitives.md](./primitives.md)

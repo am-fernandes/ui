@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
-import { Skeleton, SkeletonGroup, defaultSkeletonLabels } from "./skeleton"
+import { Skeleton, SkeletonGroup, SkeletonText, defaultSkeletonLabels } from "./skeleton"
 
 describe("Skeleton", () => {
   it("renders a div with animate-pulse class", () => {
@@ -58,5 +58,50 @@ describe("SkeletonGroup", () => {
       </SkeletonGroup>,
     )
     expect(await screen.findByText("Carregando propostas…")).toBeInTheDocument()
+  })
+})
+
+describe("SkeletonText", () => {
+  it("is the text itself, hidden, on the skeleton's fill: the bar has the text's width", () => {
+    render(<SkeletonText data-testid="t">Contratos</SkeletonText>)
+    const el = screen.getByTestId("t")
+    expect(el.tagName).toBe("SPAN")
+    expect(el).toHaveTextContent("Contratos")
+    expect(el).toHaveAttribute("aria-hidden", "true")
+    expect(el).toHaveAttribute("data-slot", "skeleton-text")
+    expect(el).toHaveClass("animate-pulse", "bg-primary/10", "forced-colors:bg-[GrayText]")
+    // One rounded bar per line when the text wraps.
+    expect(el).toHaveClass("box-decoration-clone")
+    // Hidden, not transparent: no 1:1 contrast for a checker, nothing for
+    // forced colours to paint back.
+    expect(el.firstElementChild).toHaveClass("invisible")
+  })
+
+  // A <div> inside a <p> is invalid HTML: the server HTML and the hydrated
+  // page disagreed when the description of a Card was a Skeleton.
+  it("goes inside a paragraph and a heading", () => {
+    const { container } = render(
+      <>
+        <p>
+          <SkeletonText>Descrição do card</SkeletonText>
+        </p>
+        <h2>
+          <SkeletonText>Título</SkeletonText>
+        </h2>
+      </>,
+    )
+    expect(container.querySelector("p > span[data-slot='skeleton-text']")).not.toBeNull()
+    expect(container.querySelector("h2 > span[data-slot='skeleton-text']")).not.toBeNull()
+  })
+
+  it("takes a ref and extra classes", () => {
+    const ref = { current: null as HTMLSpanElement | null }
+    render(
+      <SkeletonText ref={ref} className="text-2xl">
+        Vértice
+      </SkeletonText>,
+    )
+    expect(ref.current).toBeInstanceOf(HTMLSpanElement)
+    expect(ref.current).toHaveClass("text-2xl")
   })
 })

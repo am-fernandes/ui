@@ -8,6 +8,12 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   ref?: React.Ref<HTMLDivElement>
 }
 
+const skeletonClass = cn(
+  "animate-pulse rounded-inner bg-primary/10",
+  // Forced colours drop the fill: the block keeps its shape in grey.
+  "forced-colors:bg-[GrayText]",
+)
+
 /**
  * A pulsing block in the shape of content that is still loading. It is only
  * a picture (`aria-hidden`): a table of skeletons is not sixteen things to
@@ -21,17 +27,45 @@ function Skeleton({ className, ref, ...props }: SkeletonProps) {
       aria-hidden="true"
       data-slot="skeleton"
       {...props}
-      className={cn(
-        "animate-pulse rounded-inner bg-primary/10",
-        // Forced colours drop the fill: the block keeps its shape in grey.
-        "forced-colors:bg-[GrayText]",
-        className,
-      )}
+      className={cn(skeletonClass, className)}
     />
   )
 }
 
 Skeleton.displayName = "Skeleton"
+
+export interface SkeletonTextProps extends React.HTMLAttributes<HTMLSpanElement> {
+  /** The text that will be there (a fixed label) or one of about its length. */
+  children: React.ReactNode
+  ref?: React.Ref<HTMLSpanElement>
+}
+
+/**
+ * Text still loading, in the shape of the text: the words, unseen, on the
+ * skeleton's fill, line by line. The bar has the width of the real text and
+ * breaks where it would, with no width written by hand. Unlike `Skeleton`
+ * (a `<div>`), it goes inside a `<p>`, a heading, a label or a button. Put
+ * it in the element the text will be in (the same `Typography` variant), so
+ * it has the same font and size.
+ */
+function SkeletonText({ className, children, ref, ...props }: SkeletonTextProps) {
+  return (
+    <span
+      ref={ref}
+      aria-hidden="true"
+      data-slot="skeleton-text"
+      {...props}
+      className={cn(skeletonClass, "box-decoration-clone", className)}
+    >
+      {/* Hidden, not transparent: a contrast check does not read transparent
+          text as 1:1, forced colours do not paint it back, and it cannot be
+          selected. The fill of the span around it still covers its lines. */}
+      <span className="invisible">{children}</span>
+    </span>
+  )
+}
+
+SkeletonText.displayName = "SkeletonText"
 
 export interface SkeletonLabels {
   /** Read once when the group appears. */
@@ -74,4 +108,4 @@ function SkeletonGroup({ labels, className, children, ref, ...props }: SkeletonG
 
 SkeletonGroup.displayName = "SkeletonGroup"
 
-export { Skeleton, SkeletonGroup }
+export { Skeleton, SkeletonGroup, SkeletonText }

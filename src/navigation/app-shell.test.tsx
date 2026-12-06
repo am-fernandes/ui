@@ -1280,6 +1280,92 @@ describe("AppShell", () => {
 // navigation, with the app's links) mounted there and again in the open
 // menu. A footer that fetches the account, polls or registers shortcuts ran
 // twice.
+describe("AppShell: loading", () => {
+  beforeEach(() => {
+    installMatchMedia(false)
+  })
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia
+  })
+
+  const loadingItems: AppShellItem[] = [
+    ...items,
+    {
+      id: "cad",
+      type: "section",
+      label: "Cadastros",
+      items: [{ id: "forn", label: "Fornecedores", icon: FileText, href: "#forn" }],
+    },
+  ]
+
+  it("turns the shell's own parts into skeletons, out of the tab order", () => {
+    const { aside, mobileBar } = renderShell({
+      loading: true,
+      items: loadingItems,
+      brandText: "Vértice",
+      defaultCollapsed: false,
+    })
+    // Nothing to reach yet: no links, no collapse button, no menu button.
+    expect(within(aside).queryAllByRole("link")).toHaveLength(0)
+    expect(screen.queryByRole("button", { name: "Recolher menu" })).toBeNull()
+    expect(within(mobileBar).queryByRole("button", { name: "Abrir menu" })).toBeNull()
+    // Each label is a bar the width of the words, hidden from screen readers.
+    const bars = [...aside.querySelectorAll('[data-slot="skeleton-text"]')].map(
+      (bar) => bar.textContent,
+    )
+    expect(bars).toEqual([
+      "Vértice",
+      "Dashboard",
+      "Usuários",
+      "Cadastros",
+      "Fornecedores",
+      "Recolher menu",
+    ])
+    expect(aside.querySelector('[data-slot="app-shell-loading-items"]')).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    )
+    expect(aside.querySelector('[data-slot="app-shell-collapse"]')).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    )
+    expect(mobileBar.querySelector('[data-slot="skeleton-text"]')).toHaveTextContent("Vértice")
+  })
+
+  it("on the rail, only icon blocks and the section dividers", () => {
+    const { aside } = renderShell({ loading: true, items: loadingItems, defaultCollapsed: true })
+    expect(aside.querySelectorAll('[data-slot="skeleton-text"]')).toHaveLength(0)
+    expect(aside.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThanOrEqual(4)
+  })
+
+  it("leaves a brandText that is not text as it is", () => {
+    const { aside } = renderShell({
+      loading: true,
+      brandText: <span>Marca</span>,
+      defaultCollapsed: false,
+    })
+    expect(within(aside).getByText("Marca")).toBeInTheDocument()
+  })
+
+  it("comes back whole when loading ends", () => {
+    const { rerender } = render(
+      <AppShell items={items} loading defaultCollapsed={false}>
+        <p>Página</p>
+      </AppShell>,
+    )
+    expect(screen.queryByRole("link", { name: "Dashboard" })).toBeNull()
+    rerender(
+      <AppShell items={items} defaultCollapsed={false}>
+        <p>Página</p>
+      </AppShell>,
+    )
+    expect(screen.getByRole("link", { name: "Dashboard" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Recolher menu" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Abrir menu" })).toBeInTheDocument()
+    expect(document.querySelectorAll('[data-slot="skeleton-text"]')).toHaveLength(0)
+  })
+})
+
 describe("AppShell: the footer and the navigation mount once", () => {
   let mounted = 0
   let links = 0

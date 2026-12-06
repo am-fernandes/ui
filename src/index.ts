@@ -343,10 +343,12 @@ export { Separator, type SeparatorProps } from "./primitives/separator"
 export {
   Skeleton,
   SkeletonGroup,
+  SkeletonText,
   defaultSkeletonLabels,
   type SkeletonGroupProps,
   type SkeletonLabels,
   type SkeletonProps,
+  type SkeletonTextProps,
 } from "./primitives/skeleton"
 export { Switch, type SwitchProps } from "./primitives/switch"
 export {
