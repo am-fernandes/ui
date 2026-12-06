@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
-import { Skeleton, SkeletonGroup } from "./skeleton"
+import { Skeleton, SkeletonGroup, SkeletonText } from "./skeleton"
+import { Typography } from "./typography"
 
 const meta: Meta<typeof Skeleton> = {
   title: "Primitives/Skeleton",
@@ -78,6 +79,29 @@ export const TextBlock: Story = {
       description: {
         story:
           "Bloco de texto: um título mais alto seguido de linhas de corpo, com a última encurtada para parecer natural.",
+      },
+    },
+  },
+}
+
+export const Text: Story = {
+  render: () => (
+    <SkeletonGroup className="flex w-80 flex-col gap-1">
+      <Typography variant="title" as="h2">
+        <SkeletonText>Propostas da semana</SkeletonText>
+      </Typography>
+      <Typography as="p">
+        <SkeletonText>
+          Acompanhe as propostas enviadas e o que falta para fechar cada uma.
+        </SkeletonText>
+      </Typography>
+    </SkeletonGroup>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`SkeletonText`: o próprio texto, transparente, sobre o fundo do skeleton. A barra tem a largura do texto e quebra onde ele quebraria, sem largura à mão. É um `<span>`, então cabe dentro de `<p>`, título, rótulo e botão; use dentro do mesmo elemento do texto real (a mesma variante de `Typography`).",
       },
     },
   },

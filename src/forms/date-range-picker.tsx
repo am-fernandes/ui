@@ -15,6 +15,7 @@ import {
   fieldTriggerSizeClass,
 } from "../primitives/_internal/field-shell"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { useNativeError } from "../primitives/_internal/use-native-error"
 import { Button } from "../primitives/button"
 import { assignRef } from "./_internal/assign-ref"
 import { dateToIso, isoToDate, toIsoDate } from "./_internal/date-only"
@@ -110,7 +111,7 @@ function DateRangePicker({
   id,
   label,
   description,
-  error,
+  error: errorProp,
   labelPosition,
   required,
   disabled,
@@ -133,6 +134,7 @@ function DateRangePicker({
 }: DateRangePickerProps) {
   const l: DateRangePickerLabels = { ...defaultDateRangePickerLabels, ...labels }
   const ids = useFieldIds(id)
+  const [error, nativeErrorRef] = useNativeError(errorProp, ids.controlId)
   const [open, setOpen] = React.useState(false)
   // Two months side by side do not fit a phone: one month below `md`.
   const isMobile = useIsMobile()
@@ -286,6 +288,7 @@ function DateRangePicker({
 
   return (
     <FieldShell
+      ref={nativeErrorRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}

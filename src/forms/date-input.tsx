@@ -13,6 +13,7 @@ import {
 } from "../primitives/_internal/control-size"
 import { FieldShell, type LabelPosition } from "../primitives/_internal/field-shell"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { useNativeError } from "../primitives/_internal/use-native-error"
 import { assignRef } from "./_internal/assign-ref"
 import {
   dateToIso,
@@ -168,7 +169,7 @@ function DateInput({
   placeholder = "dd/mm/aaaa",
   label,
   description,
-  error,
+  error: errorProp,
   labelPosition,
   required,
   disabledDays,
@@ -184,6 +185,7 @@ function DateInput({
 }: DateInputProps) {
   const l: DateInputLabels = { ...defaultDateInputLabels, ...labels }
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const [open, setOpen] = React.useState(false)
   const hasLabel = label != null && label !== ""
   const hasDescription = description != null && description !== ""
@@ -349,6 +351,7 @@ function DateInput({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}

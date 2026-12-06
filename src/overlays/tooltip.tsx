@@ -5,10 +5,14 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
-import { motionTooltip } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
 import { useOverlayContainer } from "./_internal/overlay-container"
+import {
+  TOOLTIP_DELAY,
+  TOOLTIP_SIDE_OFFSET,
+  tooltipContentClass,
+} from "./_internal/tooltip-content"
 import { asTooltipTarget } from "./_internal/trigger-child"
 
 export interface TooltipProps {
@@ -52,10 +56,10 @@ function Tooltip({
   open,
   defaultOpen,
   onOpenChange,
-  delayDuration = 200,
+  delayDuration = TOOLTIP_DELAY,
   side,
   align,
-  sideOffset = 4,
+  sideOffset = TOOLTIP_SIDE_OFFSET,
   className,
   ref,
   contentProps,
@@ -96,20 +100,7 @@ function Tooltip({
               side={side}
               align={align}
               sideOffset={sideOffset}
-              className={cn(
-                // At most 320px (or the screen less 16px): longer texts wrap.
-                "z-[var(--z-tooltip)] max-w-[min(20rem,calc(100vw-1rem))] overflow-hidden rounded-element bg-primary px-3 py-1.5 text-xs text-pretty break-words text-primary-foreground",
-                motionTooltip,
-                // A tooltip opens as "delayed-open" (after the hover delay) or
-                // "instant-open" (moving from one tooltip to the next), never
-                // as "open".
-                "data-[state=delayed-open]:animate-in data-[state=instant-open]:animate-in data-[state=closed]:animate-out",
-                "data-[state=closed]:fade-out-0 data-[state=delayed-open]:fade-in-0 data-[state=instant-open]:fade-in-0",
-                "data-[state=closed]:zoom-out-95 data-[state=delayed-open]:zoom-in-95 data-[state=instant-open]:zoom-in-95",
-                "origin-[var(--radix-tooltip-content-transform-origin)]",
-                theme.className,
-                className,
-              )}
+              className={cn(tooltipContentClass, theme.className, className)}
             >
               {content}
             </TooltipPrimitive.Content>

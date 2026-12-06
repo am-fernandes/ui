@@ -1060,7 +1060,7 @@ Calendar of events with month, week, day and list views. Data-driven: pass `even
 | `defaultDate` | `Date` | — | Focused date of an uncontrolled schedule. Without it (and without `date` and `today`), the server renders the frame and the period comes in the browser: the server cannot know the browser's date. Pass it to have the period in the server HTML. |
 | `onDateChange` | `(date: Date) => void` | — | — |
 | `today` | `Date` | — | What counts as "today" (highlight, "Hoje" button, current-time line). Defaults to the real clock, refreshed every minute, read once the page is in the browser: the server renders no "today" and no current-time line. Pass a fixed date for deterministic renders (tests, screenshots, a server render with "today" in it). |
-| `timeZone` | `string` | `DEFAULT_TIME_ZONE` | Time zone the days and hours are shown in, an IANA name. Events are instants (`Date`s); a meeting at 13:00 in São Paulo sits at 13:00 on any machine, server or browser, so the server HTML and the hydration agree. All-day events start at midnight of this zone. |
+| `timeZone` | `string` | `"America/Sao_Paulo"` | Time zone the days and hours are shown in, an IANA name. Events are instants (`Date`s); a meeting at 13:00 in São Paulo sits at 13:00 on any machine, server or browser, so the server HTML and the hydration agree. All-day events start at midnight of this zone. |
 | `onEventClick` | `(event: ScheduleEvent) => void` | — | Click on an event. Without it (and without `renderEventDetails`) the events are plain content, not buttons, so the keyboard does not stop on each of them. |
 | `onSlotClick` | `(date: Date) => void` | — | Click on an empty day (month) or time slot (week, day): receives the day at 00:00, or the time clicked rounded down to the half hour. From the keyboard, each day's number or header becomes a button that gives the day at `scrollToHour`. Use it to start "Agendar visita". |
 | `onRangeChange` | `(range: { start: Date; end: Date; view: ScheduleView }) => void` | — | Called with the period on screen whenever it changes, and once on mount: fetch the events of `{ start, end }` (end exclusive). Same range as `getScheduleRange`. |
@@ -1500,8 +1500,8 @@ export interface TimelineProps extends Omit<React.ComponentPropsWithoutRef<"ol">
 | `defaultSelected` | `string` | — | Selected node id at first render (uncontrolled). |
 | `onSelectedChange` | `(id: string) => void` | — | Called when a node is selected, with its id. |
 | `onLoadChildren` | `(node: TreeNodeData) => void \| PromiseLike<unknown>` | — | Called when a node with `hasChildren` and no `children` is opened. Load its children and pass them in `data`. Closing the node and opening it again calls it again, so a load that failed can be retried. Return the load's promise to tell a load in progress from one that failed: while it runs, closing and opening the node does not ask a second time (an app that appends what arrives would get every child twice). The Tree only watches it end: show a failure from your own code. |
-| `maxDepth` | `number` | `DEFAULT_MAX_DEPTH` | Maximum recursion depth. Default `64`. |
-| `indentSize` | `number` | `DEFAULT_INDENT` | Horizontal indent per nesting level in pixels. Default `16`. |
+| `maxDepth` | `number` | `64` | Maximum recursion depth. Default `64`. |
+| `indentSize` | `number` | `16` | Horizontal indent per nesting level in pixels. Default `16`. |
 | `labels` | `Partial<TreeLabels>` | — | — |
 | `ref` | `React.Ref<HTMLUListElement>` | — | — |
 

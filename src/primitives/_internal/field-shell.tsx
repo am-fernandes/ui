@@ -73,6 +73,8 @@ export interface FieldShellProps {
   size?: ControlSize
   className?: string
   children: React.ReactNode
+  /** The root, where `useNativeError` catches the native `invalid` events. */
+  ref?: React.Ref<HTMLDivElement>
 }
 
 function FieldShell({
@@ -91,6 +93,7 @@ function FieldShell({
   size = "md",
   className,
   children,
+  ref,
 }: FieldShellProps) {
   const hasLabel = label != null && label !== ""
   const hasDescription = description != null && description !== ""
@@ -98,6 +101,7 @@ function FieldShell({
 
   return (
     <div
+      ref={ref}
       data-slot="field-shell"
       data-label-position={labelPosition}
       data-disabled={disabled ? "true" : undefined}

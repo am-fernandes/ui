@@ -255,6 +255,7 @@ function LineChart<T extends Record<string, unknown>>({
       <span id={hintId} hidden>
         {labels.keyboardHint}
       </span>
+      {/* biome-ignore lint/a11y/noSvgWithoutTitle: named by aria-labelledby (the visible title); a <title> would also open the browser's tooltip over the chart's. */}
       <svg
         role="img"
         // Focusable: the arrows move through the points, showing each value.
@@ -270,8 +271,6 @@ function LineChart<T extends Record<string, unknown>>({
         onBlur={cursor.clear}
         onPointerLeave={cursor.clear}
       >
-        {/* role="img" makes everything inside presentational; the title names it. */}
-        <title>{title}</title>
         <g>
           {scale.ticks.map((tick) => {
             const at = Math.round(y(tick)) + 0.5

@@ -85,7 +85,8 @@ export type AccordionProps = AccordionSingleProps | AccordionMultipleProps
 | `collapsed` | `boolean` | — | The desktop menu is the 64px icon rail (controlled). Pair it with `onCollapsedChange`; you then own the persistence (per user, in your backend…) and `storageKey` is not used. |
 | `onCollapsedChange` | `(collapsed: boolean) => void` | — | Called when the menu is collapsed or expanded (button or `useAppShell().toggle`). |
 | `defaultCollapsed` | `boolean` | `true` | Initial collapsed state when the user never toggled the menu (the choice is persisted in localStorage, see `storageKey`). |
-| `storageKey` | `string \| false` | `STORAGE_KEY` | localStorage key for the user's choice. Give each app (or user, or screen) its own; `false` keeps the choice only while the page is open. |
+| `storageKey` | `string \| false` | `"amf-ui:sidebar:collapsed"` | localStorage key for the user's choice. Give each app (or user, or screen) its own; `false` keeps the choice only while the page is open. |
+| `loading` | `boolean` | `false` | The shell is still loading (the session being checked, the menu being fetched): its own parts turn into skeletons, in their places, out of the tab order. The collapse button and the mobile menu button become blocks and bars; each entry of `items` becomes its icon block and a bar the width of its label; a text `brandText` becomes a bar the width of the name. `brand`, `navbar`, `footer` and the page are yours: pass skeletons there too, and put the page's in a `SkeletonGroup`, which tells screen readers it is loading. |
 | `labels` | `Partial<AppShellLabels>` | — | Override any of the default pt-BR strings. |
 | `className` | `string` | — | Classes for the root element. The shell fills the viewport (`h-dvh`); pass `"h-full"` to fill the parent instead (e.g. under an Electron title bar). |
 | `children` | `React.ReactNode` | — | Page content, rendered inside `<main id="conteudo">` — the only area that scrolls. |
@@ -265,6 +266,18 @@ export interface AppShellProps {
    * @default "amf-ui:sidebar:collapsed"
    */
   storageKey?: string | false
+  /**
+   * The shell is still loading (the session being checked, the menu being
+   * fetched): its own parts turn into skeletons, in their places, out of the
+   * tab order. The collapse button and the mobile menu button become blocks
+   * and bars; each entry of `items` becomes its icon block and a bar the
+   * width of its label; a text `brandText` becomes a bar the width of the
+   * name. `brand`, `navbar`, `footer` and the page are yours: pass skeletons
+   * there too, and put the page's in a `SkeletonGroup`, which tells screen
+   * readers it is loading.
+   * @default false
+   */
+  loading?: boolean
   /** Override any of the default pt-BR strings. */
   labels?: Partial<AppShellLabels>
   /**

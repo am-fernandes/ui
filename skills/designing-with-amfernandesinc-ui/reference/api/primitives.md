@@ -659,6 +659,19 @@ The one status of a loading area (`role="status"`): its `Skeleton` blocks are hi
 
 Repassa também: atributos HTML do React (`HTMLAttributes`).
 
+### SkeletonText
+
+`import { SkeletonText } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/skeleton"`
+
+Text still loading, in the shape of the text: the words, unseen, on the skeleton's fill, line by line. The bar has the width of the real text and breaks where it would, with no width written by hand. Unlike `Skeleton` (a `<div>`), it goes inside a `<p>`, a heading, a label or a button. Put it in the element the text will be in (the same `Typography` variant), so it has the same font and size.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `children` | `React.ReactNode` | **obrigatória** | The text that will be there (a fixed label) or one of about its length. |
+| `ref` | `React.Ref<HTMLSpanElement>` | — | — |
+
+Repassa também: atributos HTML do React (`HTMLAttributes`).
+
 ### defaultSkeletonLabels
 
 `import { defaultSkeletonLabels } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/skeleton"`
@@ -699,6 +712,18 @@ export interface SkeletonLabels {
 ```ts
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   ref?: React.Ref<HTMLDivElement>
+}
+```
+
+### SkeletonTextProps
+
+`import type { SkeletonTextProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface SkeletonTextProps extends React.HTMLAttributes<HTMLSpanElement> {
+  /** The text that will be there (a fixed label) or one of about its length. */
+  children: React.ReactNode
+  ref?: React.Ref<HTMLSpanElement>
 }
 ```
 

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils"
 import { motionSheet, overlayBase } from "../overlays/_internal/animations"
 import { useLayerTheme } from "../overlays/_internal/layer-theme"
 import { Tooltip } from "../overlays/tooltip"
+import { Skeleton, SkeletonText } from "../primitives/skeleton"
 import { type AppShellItem, AppShellNavItem } from "./_internal/app-shell-item"
 import { useStoredBoolean, writeStoredBoolean } from "./_internal/stored-boolean"
 
@@ -116,6 +117,18 @@ export interface AppShellProps {
    * @default "amf-ui:sidebar:collapsed"
    */
   storageKey?: string | false
+  /**
+   * The shell is still loading (the session being checked, the menu being
+   * fetched): its own parts turn into skeletons, in their places, out of the
+   * tab order. The collapse button and the mobile menu button become blocks
+   * and bars; each entry of `items` becomes its icon block and a bar the
+   * width of its label; a text `brandText` becomes a bar the width of the
+   * name. `brand`, `navbar`, `footer` and the page are yours: pass skeletons
+   * there too, and put the page's in a `SkeletonGroup`, which tells screen
+   * readers it is loading.
+   * @default false
+   */
+  loading?: boolean
   /** Override any of the default pt-BR strings. */
   labels?: Partial<AppShellLabels>
   /**
@@ -157,6 +170,44 @@ export function useAppShell(): AppShellState {
 
 const STORAGE_KEY = "amf-ui:sidebar:collapsed"
 const MAIN_ID = "conteudo"
+
+/** The menu entries while the shell loads: icon blocks and bars the width of their labels. */
+function LoadingItems({ items, collapsed }: { items: AppShellItem[]; collapsed: boolean }) {
+  return (
+    <ul aria-hidden="true" data-slot="app-shell-loading-items" className="space-y-1">
+      {items.map((item) =>
+        item.type === "section" ? (
+          <li key={item.id} className={collapsed ? "pt-1" : "pt-3"}>
+            {collapsed ? (
+              <div className="mx-2 mb-2 border-t border-sidebar-border" />
+            ) : (
+              <span className="block px-3 pb-1 text-xs font-medium">
+                <SkeletonText>{item.label}</SkeletonText>
+              </span>
+            )}
+            <LoadingItems items={item.items ?? []} collapsed={collapsed} />
+          </li>
+        ) : (
+          <li key={item.id}>
+            <div
+              className={cn(
+                "flex w-full items-center gap-3 rounded-element px-3 py-2 text-sm font-medium",
+                collapsed && "justify-center",
+              )}
+            >
+              <Skeleton className="size-4 shrink-0" />
+              {collapsed ? null : (
+                <span className="min-w-0 truncate">
+                  <SkeletonText>{item.label}</SkeletonText>
+                </span>
+              )}
+            </div>
+          </li>
+        ),
+      )}
+    </ul>
+  )
+}
 
 const iconButtonClass = cn(
   "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-element transition-colors",
@@ -215,6 +266,7 @@ function AppShell({
   onCollapsedChange,
   defaultCollapsed = true,
   storageKey = STORAGE_KEY,
+  loading = false,
   labels,
   mainRef,
   className,
@@ -268,6 +320,9 @@ function AppShell({
   const menuShell = React.useMemo<AppShellState>(() => ({ ...shell, collapsed: false }), [shell])
 
   const hasBrand = Boolean(brand) || Boolean(brandText)
+  // While loading, a name given as text is a bar the width of the name.
+  const shownBrandText =
+    loading && typeof brandText === "string" ? <SkeletonText>{brandText}</SkeletonText> : brandText
   const brandInMenuClick = onBrandClick
     ? () => {
         onBrandClick()
@@ -275,7 +330,24 @@ function AppShell({
       }
     : undefined
 
-  const collapseButton = (
+  const collapseButton = loading ? (
+    // Not a button yet: a picture of it, out of the tab order.
+    <div
+      aria-hidden="true"
+      data-slot="app-shell-collapse"
+      className={cn(
+        "flex w-full items-center gap-3 rounded-element px-3 py-2 text-sm font-medium",
+        collapsed && "justify-center",
+      )}
+    >
+      <Skeleton className="size-4 shrink-0" />
+      {!collapsed ? (
+        <span className="flex-1 truncate">
+          <SkeletonText>{l.collapse}</SkeletonText>
+        </span>
+      ) : null}
+    </div>
+  ) : (
     <button
       type="button"
       data-slot="app-shell-collapse"
@@ -362,8 +434,8 @@ function AppShell({
                 />
               ) : null}
               {!collapsed && brandText ? (
-                <span className="truncate font-mono text-[32px] font-semibold leading-none">
-                  {brandText}
+                <span className="truncate text-2xl font-semibold tracking-tight">
+                  {shownBrandText}
                 </span>
               ) : null}
             </div>
@@ -381,19 +453,23 @@ function AppShell({
               aria-label={l.navigation}
               className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4"
             >
-              <ul className="space-y-1">
-                {items.map((item) => (
-                  <AppShellNavItem
-                    key={item.id}
-                    item={item}
-                    collapsed={collapsed}
-                    isActive={isActive}
-                    renderLink={renderLink}
-                    openGroups={openGroups}
-                    onOpenGroupChange={onOpenGroupChange}
-                  />
-                ))}
-              </ul>
+              {loading ? (
+                <LoadingItems items={items} collapsed={collapsed} />
+              ) : (
+                <ul className="space-y-1">
+                  {items.map((item) => (
+                    <AppShellNavItem
+                      key={item.id}
+                      item={item}
+                      collapsed={collapsed}
+                      isActive={isActive}
+                      renderLink={renderLink}
+                      openGroups={openGroups}
+                      onOpenGroupChange={onOpenGroupChange}
+                    />
+                  ))}
+                </ul>
+              )}
             </nav>
           )}
 
@@ -401,14 +477,18 @@ function AppShell({
             {/* The same wrapper in both states: swapping it would remount the
                 button and throw keyboard focus to the page body. The tooltip
                 only opens on the rail, where the label is hidden. */}
-            <Tooltip
-              content={l.expand}
-              side="right"
-              open={collapsed && collapseTipOpen}
-              onOpenChange={setCollapseTipOpen}
-            >
-              {collapseButton}
-            </Tooltip>
+            {loading ? (
+              collapseButton
+            ) : (
+              <Tooltip
+                content={l.expand}
+                side="right"
+                open={collapsed && collapseTipOpen}
+                onOpenChange={setCollapseTipOpen}
+              >
+                {collapseButton}
+              </Tooltip>
+            )}
           </div>
 
           {footer && !isMobile ? (
@@ -435,13 +515,23 @@ function AppShell({
                 data-slot="app-shell-mobile-bar"
                 className="flex min-w-0 items-center gap-2 md:hidden"
               >
-                <DialogPrimitive.Trigger
-                  ref={menuTheme.anchorRef}
-                  aria-label={l.openMenu}
-                  className={iconButtonClass}
-                >
-                  <Menu className="size-5" aria-hidden />
-                </DialogPrimitive.Trigger>
+                {loading ? (
+                  <span
+                    aria-hidden="true"
+                    data-slot="app-shell-menu-button"
+                    className="inline-flex size-11 shrink-0 items-center justify-center"
+                  >
+                    <Skeleton className="size-5" />
+                  </span>
+                ) : (
+                  <DialogPrimitive.Trigger
+                    ref={menuTheme.anchorRef}
+                    aria-label={l.openMenu}
+                    className={iconButtonClass}
+                  >
+                    <Menu className="size-5" aria-hidden />
+                  </DialogPrimitive.Trigger>
+                )}
                 {brand ? (
                   <BrandMark
                     brand={brand}
@@ -451,8 +541,8 @@ function AppShell({
                   />
                 ) : null}
                 {brandText ? (
-                  <span className="truncate font-mono text-xl font-semibold leading-none">
-                    {brandText}
+                  <span className="truncate text-xl font-semibold tracking-tight">
+                    {shownBrandText}
                   </span>
                 ) : null}
               </div>
@@ -485,8 +575,8 @@ function AppShell({
                       />
                     ) : null}
                     {brandText ? (
-                      <span className="min-w-0 truncate font-mono text-[32px] font-semibold leading-none">
-                        {brandText}
+                      <span className="min-w-0 truncate text-2xl font-semibold tracking-tight">
+                        {shownBrandText}
                       </span>
                     ) : null}
                     <DialogPrimitive.Close

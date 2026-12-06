@@ -110,6 +110,7 @@ export function Layout({
 - `contentPadding={false}` para telas de borda a borda (mapa, quadro, tabela cheia).
 - A página rola dentro do `<main>`, não na janela: passe `mainRef` à restauração de rolagem do roteador (ou `mainRef.current?.scrollTo(0, 0)` ao navegar).
 - `disabledReason` explica um item indisponível (tooltip + descrição, alcançável por teclado).
+- `loading`: enquanto a sessão é conferida ou o menu carrega, as peças do próprio shell viram skeletons nos mesmos lugares, fora do Tab: o botão de recolher, o botão de menu do celular, cada item de `items` (bloco do ícone e barra da largura do rótulo) e o `brandText` em texto. `brand`, `navbar`, `footer` e a página são seus: passe skeletons neles, e a página dentro de um `SkeletonGroup`.
 
 ## Breadcrumb
 

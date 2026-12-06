@@ -12,6 +12,7 @@ import { Label } from "./_internal/label"
 import { useControllableState } from "./_internal/use-controllable-state"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useFormReset } from "./_internal/use-form-reset"
+import { useNativeError } from "./_internal/use-native-error"
 
 // Horizontal padding and text of a segment. The height comes from the track
 // (the control height minus its 4px of padding on each side).
@@ -100,7 +101,7 @@ function SegmentedControl({
   label,
   labelPosition = "hidden",
   description,
-  error,
+  error: errorProp,
   fieldClassName,
   id,
   "aria-describedby": describedBy,
@@ -115,6 +116,7 @@ function SegmentedControl({
   ...props
 }: SegmentedControlProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const hasDescription = description != null && description !== ""
   const hasError = error != null && error !== ""
   const showLabel = labelPosition !== "hidden"
@@ -256,6 +258,7 @@ function SegmentedControl({
 
   return (
     <div
+      ref={fieldRef}
       data-slot="segmented-control-field"
       data-label-position={labelPosition}
       className={cn(

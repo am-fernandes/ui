@@ -424,15 +424,19 @@ export function Atividades({ atividades }: { atividades: Atividade[] }) {
 
 - Lista ou tabela: `loading` da `DataTable` (linhas esqueleto do tamanho da página).
 - Bloco que vai ganhar conteúdo: `SkeletonGroup` com `Skeleton`s no formato do conteúdo. O grupo é o único `role="status"` ("Carregando…"); os blocos ficam escondidos do leitor de tela.
+- Texto (título, rótulo, descrição): `SkeletonText` com o próprio texto, ou um de tamanho parecido, dentro do mesmo elemento de texto da tela. A barra tem a largura e as quebras do texto real, e cabe dentro de `<p>`, título e botão.
+- Moldura do app: `loading` no `AppShell` ([`navigation.md`](navigation.md)).
 - Gráficos e agenda: prop `loading`.
 
 ```tsx
-import { Skeleton, SkeletonGroup } from "@amfernandesinc/ui"
+import { Skeleton, SkeletonGroup, SkeletonText, Typography } from "@amfernandesinc/ui"
 
 export function CardCarregando() {
   return (
     <SkeletonGroup className="space-y-3 rounded-container border border-border-strong bg-card p-4">
-      <Skeleton className="h-5 w-40" />
+      <Typography variant="title" as="h2">
+        <SkeletonText>Propostas da semana</SkeletonText>
+      </Typography>
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-2/3" />
     </SkeletonGroup>
@@ -448,7 +452,7 @@ export function CardCarregando() {
 
 ```tsx
 import { Tag } from "lucide-react"
-import { Avatar, Badge, Token } from "@amfernandesinc/ui"
+import { Avatar, Badge, Token, Typography } from "@amfernandesinc/ui"
 
 export function CabecalhoDoLead({ nome, foto, tags, remover }: {
   nome: string
@@ -461,8 +465,8 @@ export function CabecalhoDoLead({ nome, foto, tags, remover }: {
     <div className="flex items-center gap-3">
       <Avatar src={foto} alt={nome} fallback={iniciais} />
       <div className="space-y-1">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          {nome}
+        <div className="flex items-center gap-2">
+          <Typography as="span">{nome}</Typography>
           <Badge variant="info" dot>
             Quente
           </Badge>
@@ -538,7 +542,7 @@ Agenda com visões mês, semana, dia e lista. Eventos `ScheduleEvent` (`id`, `ti
 
 ```tsx
 import * as React from "react"
-import { Button, Schedule, type ScheduleEvent, formatDate } from "@amfernandesinc/ui"
+import { Button, Schedule, type ScheduleEvent, Typography, formatDate } from "@amfernandesinc/ui"
 
 export function AgendaDeVisitas({
   buscar,
@@ -572,10 +576,12 @@ export function AgendaDeVisitas({
       onRangeChange={aoMudarPeriodo}
       onSlotClick={novaVisita}
       renderEventDetails={(evento) => (
-        <div className="space-y-2 text-sm">
-          <p className="font-medium">{evento.title}</p>
-          <p className="text-muted-foreground">{formatDate(evento.start, "brl-full")}</p>
-          {evento.description}
+        <div className="space-y-2">
+          <Typography>{evento.title}</Typography>
+          <Typography variant="caption" as="p">
+            {formatDate(evento.start, "brl-full")}
+          </Typography>
+          <Typography as="div">{evento.description}</Typography>
           <Button size="sm" variant="outline">
             Remarcar
           </Button>

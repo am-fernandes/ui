@@ -4,7 +4,7 @@
 
 Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está documentado. Procure o nome aqui e abra só o arquivo da categoria.
 
-## Componentes (64)
+## Componentes (66)
 
 - `Accordion` → [navigation.md](./navigation.md)
 - `Alert` → [overlays.md](./overlays.md)
@@ -54,6 +54,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `Sheet` → [overlays.md](./overlays.md)
 - `Skeleton` → [primitives.md](./primitives.md)
 - `SkeletonGroup` → [primitives.md](./primitives.md)
+- `SkeletonText` → [primitives.md](./primitives.md)
 - `Slider` → [primitives.md](./primitives.md)
 - `Sparkline` → [data.md](./data.md)
 - `Stepper` → [navigation.md](./navigation.md)
@@ -62,6 +63,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `Textarea` → [primitives.md](./primitives.md)
 - `Timeline` → [data.md](./data.md)
 - `TimePicker` → [forms.md](./forms.md)
+- `TitleTooltips` → [overlays.md](./overlays.md)
 - `Toaster` → [overlays.md](./overlays.md)
 - `Toggle` → [primitives.md](./primitives.md)
 - `Token` → [primitives.md](./primitives.md)
@@ -176,7 +178,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `toggleVariants` → [primitives.md](./primitives.md)
 - `typographyVariants` → [primitives.md](./primitives.md)
 
-## Tipos (161)
+## Tipos (163)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -294,6 +296,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `SkeletonGroupProps` → [primitives.md](./primitives.md)
 - `SkeletonLabels` → [primitives.md](./primitives.md)
 - `SkeletonProps` → [primitives.md](./primitives.md)
+- `SkeletonTextProps` → [primitives.md](./primitives.md)
 - `SliderLabels` → [primitives.md](./primitives.md)
 - `SliderMark` → [primitives.md](./primitives.md)
 - `SliderProps` → [primitives.md](./primitives.md)
@@ -318,6 +321,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `TimelineProps` → [data.md](./data.md)
 - `TimePickerLabels` → [forms.md](./forms.md)
 - `TimePickerProps` → [forms.md](./forms.md)
+- `TitleTooltipsProps` → [overlays.md](./overlays.md)
 - `ToasterLabels` → [overlays.md](./overlays.md)
 - `ToasterProps` → [overlays.md](./overlays.md)
 - `ToggleProps` → [primitives.md](./primitives.md)

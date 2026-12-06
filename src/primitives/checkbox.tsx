@@ -7,6 +7,7 @@ import type * as React from "react"
 import { cn } from "@/lib/utils"
 import { Label } from "./_internal/label"
 import { useFieldIds } from "./_internal/use-field-ids"
+import { useNativeError } from "./_internal/use-native-error"
 
 export interface CheckboxProps
   extends Omit<
@@ -33,7 +34,7 @@ function Checkbox({
   id,
   label,
   description,
-  error,
+  error: errorProp,
   required,
   disabled,
   className,
@@ -44,12 +45,14 @@ function Checkbox({
   ...props
 }: CheckboxProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const hasError = error != null && error !== ""
   const hasDescription = description != null && description !== ""
   const hasLabel = label != null && label !== ""
 
   return (
     <div
+      ref={fieldRef}
       data-slot="checkbox-field"
       data-disabled={disabled ? "" : undefined}
       // Disabled dims the whole field once, here: box, label and messages.

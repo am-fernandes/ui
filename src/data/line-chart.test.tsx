@@ -23,6 +23,8 @@ describe("LineChart", () => {
       (t) => t.textContent,
     )
     expect(xs).toEqual(["jan.", "fev.", "mar.", "abr."])
+    // Named by its visible title: no SVG <title>, which the browser shows as a tooltip.
+    expect(container.querySelector("svg > title")).toBeNull()
   })
 
   it("breaks the line at a missing point instead of drawing it as zero", () => {

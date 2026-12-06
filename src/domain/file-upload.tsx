@@ -14,9 +14,12 @@ import * as React from "react"
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import * as ProgressPrimitive from "@radix-ui/react-progress"
+import { useHoverOrKeyboardTooltip } from "../overlays/_internal/tooltip-open"
 import { Dialog } from "../overlays/dialog"
 import { Progress } from "../overlays/progress"
 import { toast } from "../overlays/sonner"
+import { Tooltip } from "../overlays/tooltip"
+import { claimSubmitFocus } from "../primitives/_internal/use-native-error"
 import { Button } from "../primitives/button"
 
 export type FileUploadRejectionReason = "type" | "size" | "max-files"
@@ -676,7 +679,8 @@ function FileUpload({
           onInvalid={(e) => {
             e.preventDefault()
             setMissing(true)
-            dropzoneRef.current?.focus()
+            // Not when another field was stopped first in the same submit.
+            if (claimSubmitFocus()) dropzoneRef.current?.focus()
           }}
           className="sr-only"
           onChange={(e) => {
@@ -798,29 +802,30 @@ function FileRow({
 
   return (
     <li className="flex items-center gap-3 rounded-element border bg-card px-2 py-1.5 text-sm">
-      <button
-        type="button"
-        onClick={action.run}
-        disabled={disabled}
-        aria-label={action.label}
-        title={action.label}
-        className={cn(
-          TILE_CLASS,
-          "cursor-pointer focus-visible:focus-outline",
-          disabled && "cursor-default opacity-50",
-        )}
-      >
-        {thumb ? (
-          <img src={thumb} alt={file.name} className="size-full object-cover" />
-        ) : isImage ? (
-          <ImageIcon className="size-4" />
-        ) : isPdf ? (
-          <FileIcon className="size-4" />
-        ) : (
-          <Download className="size-4" />
-        )}
-        {disabled ? null : <TileLayer />}
-      </button>
+      <TileTooltip label={action.label} disabled={disabled}>
+        <button
+          type="button"
+          onClick={action.run}
+          disabled={disabled}
+          aria-label={action.label}
+          className={cn(
+            TILE_CLASS,
+            "cursor-pointer focus-visible:focus-outline",
+            disabled && "cursor-default opacity-50",
+          )}
+        >
+          {thumb ? (
+            <img src={thumb} alt={file.name} className="size-full object-cover" />
+          ) : isImage ? (
+            <ImageIcon className="size-4" />
+          ) : isPdf ? (
+            <FileIcon className="size-4" />
+          ) : (
+            <Download className="size-4" />
+          )}
+          {disabled ? null : <TileLayer />}
+        </button>
+      </TileTooltip>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-medium">{file.name}</span>
         <span className="text-xs text-muted-foreground">
@@ -862,6 +867,30 @@ function TileLayer() {
   )
 }
 
+/**
+ * The tile's action ("Ampliar foto.jpg") in the lib's tooltip, on hover and on
+ * keyboard focus, never the browser's `title`. A disabled tile has none: its
+ * action is not available.
+ */
+function TileTooltip({
+  label,
+  disabled,
+  children,
+}: {
+  label: string
+  disabled: boolean
+  children: React.ReactElement<{ ref?: React.Ref<HTMLElement> }>
+}) {
+  const ref = React.useRef<HTMLElement | null>(null)
+  const [open, onOpenChange] = useHoverOrKeyboardTooltip(ref)
+  if (disabled) return children
+  return (
+    <Tooltip content={label} open={open} onOpenChange={onOpenChange}>
+      {React.cloneElement(children, { ref })}
+    </Tooltip>
+  )
+}
+
 /** A file the component did not pick: a saved attachment or an upload in progress. */
 function ItemRow({
   item,
@@ -889,21 +918,22 @@ function ItemRow({
   let tile: React.ReactNode
   if (isImage && url != null) {
     tile = (
-      <button
-        type="button"
-        onClick={() => onOpenImage(url)}
-        disabled={disabled}
-        aria-label={labels.zoomImage(item.name)}
-        title={labels.zoomImage(item.name)}
-        className={cn(
-          TILE_CLASS,
-          "cursor-pointer focus-visible:focus-outline",
-          disabled && "cursor-default opacity-50",
-        )}
-      >
-        <img src={url} alt={item.name} loading="lazy" className="size-full object-cover" />
-        {disabled ? null : <TileLayer />}
-      </button>
+      <TileTooltip label={labels.zoomImage(item.name)} disabled={disabled}>
+        <button
+          type="button"
+          onClick={() => onOpenImage(url)}
+          disabled={disabled}
+          aria-label={labels.zoomImage(item.name)}
+          className={cn(
+            TILE_CLASS,
+            "cursor-pointer focus-visible:focus-outline",
+            disabled && "cursor-default opacity-50",
+          )}
+        >
+          <img src={url} alt={item.name} loading="lazy" className="size-full object-cover" />
+          {disabled ? null : <TileLayer />}
+        </button>
+      </TileTooltip>
     )
   } else if (url != null && !disabled) {
     // Like a chosen file: a PDF opens in a new tab and anything else is
@@ -911,22 +941,23 @@ function ItemRow({
     // but never inside the application's origin.
     const linkLabel = isPdf ? labels.openFile(item.name) : labels.downloadFile(item.name)
     tile = (
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        download={isPdf ? undefined : item.name}
-        aria-label={linkLabel}
-        title={linkLabel}
-        className={cn(TILE_CLASS, "cursor-pointer focus-visible:focus-outline")}
-      >
-        {isPdf ? (
-          <FileIcon className="size-4" aria-hidden />
-        ) : (
-          <Download className="size-4" aria-hidden />
-        )}
-        <TileLayer />
-      </a>
+      <TileTooltip label={linkLabel} disabled={false}>
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          download={isPdf ? undefined : item.name}
+          aria-label={linkLabel}
+          className={cn(TILE_CLASS, "cursor-pointer focus-visible:focus-outline")}
+        >
+          {isPdf ? (
+            <FileIcon className="size-4" aria-hidden />
+          ) : (
+            <Download className="size-4" aria-hidden />
+          )}
+          <TileLayer />
+        </a>
+      </TileTooltip>
     )
   } else {
     tile = (

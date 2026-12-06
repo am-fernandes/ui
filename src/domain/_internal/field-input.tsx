@@ -10,6 +10,7 @@ import {
 } from "../../primitives/_internal/control-size"
 import { FieldShell, type LabelPosition } from "../../primitives/_internal/field-shell"
 import { useFieldIds } from "../../primitives/_internal/use-field-ids"
+import { useNativeError } from "../../primitives/_internal/use-native-error"
 
 /**
  * What every formatted text field of the domain family takes besides its own
@@ -91,7 +92,7 @@ function FieldInput({
   disabled,
   label,
   description,
-  error,
+  error: errorProp,
   labelPosition,
   required,
   readOnly,
@@ -102,11 +103,13 @@ function FieldInput({
   ...props
 }: FieldInputInternalProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const hasError = error != null && error !== ""
   const hasDescription = description != null && description !== ""
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}

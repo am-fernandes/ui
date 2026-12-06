@@ -10,6 +10,7 @@ import { Label } from "./_internal/label"
 import { useControllableState } from "./_internal/use-controllable-state"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useFormReset } from "./_internal/use-form-reset"
+import { useNativeError } from "./_internal/use-native-error"
 
 export interface RadioGroupItemData {
   value: string
@@ -36,7 +37,7 @@ function RadioGroup({
   id,
   label,
   description,
-  error,
+  error: errorProp,
   required,
   disabled,
   orientation = "vertical",
@@ -51,6 +52,7 @@ function RadioGroup({
   ...props
 }: RadioGroupProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const options = optionsProp ?? values ?? []
   // `null`: no option chosen. Radix takes `undefined` as "uncontrolled".
   // Going back to "no choice" on a reset is not reported: `onValueChange`
@@ -73,6 +75,7 @@ function RadioGroup({
 
   return (
     <div
+      ref={fieldRef}
       data-slot="radio-group-field"
       data-disabled={disabled ? "" : undefined}
       // A disabled group dims once, here: name, options and messages.

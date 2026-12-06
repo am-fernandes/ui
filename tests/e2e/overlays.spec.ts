@@ -781,6 +781,66 @@ test.describe("Tooltip", () => {
   })
 })
 
+test.describe("TitleTooltips", () => {
+  const STORY = "overlays-titletooltips--default"
+
+  // The browser's own tooltip is not in the page, so it cannot be seen here:
+  // what shows it is the `title`, which is blank while the pointer is on it.
+  test("shows a title in the lib's tooltip, never the browser's, and puts it back", async ({
+    page,
+  }) => {
+    await gotoStory(page, STORY, "Editar")
+    const edit = page.getByRole("button", { name: "Editar" })
+    await edit.hover()
+    await expect(page.getByRole("tooltip", { name: "Editar" })).toBeVisible()
+    await expect(edit).toHaveAttribute("title", "")
+    await expect(edit).toHaveAccessibleName("Editar")
+    await expectNoA11yViolations(page)
+    await page.mouse.move(0, 0, { steps: 10 })
+    await expect(page.getByRole("tooltip")).toHaveCount(0)
+    await expect(edit).toHaveAttribute("title", "Editar")
+  })
+
+  test("opens on keyboard focus and closes on Escape, without touching the title", async ({
+    page,
+  }) => {
+    await gotoStory(page, STORY, "Editar")
+    await page.mouse.move(0, 0)
+    await page.keyboard.press("Tab")
+    const edit = page.getByRole("button", { name: "Editar" })
+    await expect(edit).toBeFocused()
+    await expect(page.getByRole("tooltip", { name: "Editar" })).toBeVisible()
+    await expect(edit).toHaveAttribute("title", "Editar")
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("tooltip")).toHaveCount(0)
+  })
+
+  test("leaves a field and data-native-title with the browser's title", async ({ page }) => {
+    await gotoStory(page, STORY, "Editar")
+    const field = page.getByRole("textbox", { name: "CEP" })
+    await field.hover()
+    await page.waitForTimeout(500)
+    await expect(field).toHaveAttribute("title", "Só os 8 números")
+    const native = page.getByText("Com data-native-title")
+    await native.hover()
+    await page.waitForTimeout(500)
+    await expect(native).toHaveAttribute("title", "Este fica com o tooltip do navegador")
+    await expect(page.getByRole("tooltip")).toHaveCount(0)
+  })
+
+  test("fits a 360px screen", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 })
+    await gotoStory(page, STORY, "Editar")
+    await page.getByText("Residencial Bosque das Araucárias — Torre Norte").hover()
+    const tooltip = page.locator('[data-slot="tooltip-content"]')
+    await expect(tooltip).toBeVisible()
+    const box = await tooltip.boundingBox()
+    expect(box).not.toBeNull()
+    expect(box!.x).toBeGreaterThanOrEqual(0)
+    expect(box!.x + box!.width).toBeLessThanOrEqual(360)
+  })
+})
+
 test.describe("Popover", () => {
   // No max height: 1526px of content ran past the bottom of the screen,
   // although Radix reported 472px available.

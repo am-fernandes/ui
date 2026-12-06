@@ -7,6 +7,7 @@ import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlHeight, controlPaddingX } from "./_internal/control-size"
 import { FieldShell, type LabelPosition, fieldReadOnlyClass } from "./_internal/field-shell"
 import { useFieldIds } from "./_internal/use-field-ids"
+import { useNativeError } from "./_internal/use-native-error"
 
 // The icon slots take the horizontal padding of the size on their outer side.
 const affixPadding: Record<ControlSize, { leading: string; trailing: string }> = {
@@ -47,7 +48,7 @@ function Input({
   label,
   labelPosition,
   description,
-  error,
+  error: errorProp,
   required,
   leadingIcon,
   trailingIcon,
@@ -62,6 +63,7 @@ function Input({
   ...props
 }: InputProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const inputRef = React.useRef<HTMLInputElement | null>(null)
   const mergedRef = useComposedRefs(inputRef, ref)
   // Disabled wins: a disabled field is dimmed, not filled.
@@ -139,6 +141,7 @@ function Input({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}

@@ -14,6 +14,7 @@ Controle de abertura: sem `open`, o overlay cuida de si (abre pelo `trigger`). C
 | Conteúdo interativo pequeno ancorado (filtros rápidos, escolha de colunas) | `Popover` |
 | Lista de ações de um item | `DropdownMenu` |
 | Explicar um controle (nome do ícone, atalho) | `Tooltip` |
+| Um `title` (nome cortado num card, abreviação, atributo de outra lib) | `<TitleTooltips />` na raiz |
 | Avisar o resultado de uma ação | `toast` |
 | Mensagem que fica na página (aviso, erro de carga, informação) | `Alert` |
 | Mostrar o produto a um usuário novo | `Tour` |
@@ -253,6 +254,37 @@ export function EnviarParaAprovacao({ podeEnviar }: { podeEnviar: boolean }) {
     <Tooltip content={podeEnviar ? "Envia para o gerente aprovar." : "Preencha o valor da entrada para enviar."}>
       <Button disabled={!podeEnviar}>Enviar para aprovação</Button>
     </Tooltip>
+  )
+}
+```
+
+## TitleTooltips
+
+Montado uma vez na raiz, ao lado do `<Toaster />`, mostra o `title` de qualquer elemento no tooltip da lib, com o visual, o atraso e a posição do `Tooltip`. O app continua escrevendo só `title="…"`; vale também para o `title` que outra lib põe no HTML.
+
+- Sob o ponteiro, o `title` fica vazio, para o navegador não mostrar o dele, e o texto vai para `aria-label` (quando era o único nome, como num botão só de ícone) ou `aria-description`. Tudo volta quando o ponteiro sai.
+- Abre no foco pelo teclado, o que o do navegador nunca faz; fecha com Esc, no clique e na rolagem.
+- Ficam com o nativo: campos (`input`, `select`, `textarea`), cujo `title` entra na mensagem de validação; `iframe`, `object` e `embed`, onde ele nomeia a página embutida; e o que estiver dentro de `data-native-title`.
+- Não aparece no toque, como o do navegador. Para um controle seu, prefira o `Tooltip` (ou o `label` do `IconButton`), que diz o que o tooltip é no código.
+
+```tsx
+import { TitleTooltips, Toaster } from "@amfernandesinc/ui"
+
+export function Raiz({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      {children}
+      <Toaster />
+      <TitleTooltips />
+    </>
+  )
+}
+
+export function NomeDoCard({ nome }: { nome: string }) {
+  return (
+    <span className="block truncate" title={nome}>
+      {nome}
+    </span>
   )
 }
 ```

@@ -544,6 +544,15 @@
   * {
     border-color: var(--border);
   }
+  :root {
+    /* Native checkboxes, radios, sliders and progress bars outside the
+       components (a plain <input type="checkbox"> in a table, an app's
+       <progress>) take the primary colour, not the browser's blue. */
+    accent-color: var(--primary);
+    /* A tap on a phone flashes no grey box: controls show their own pressed
+       state (`state-layer`) and focus ring. */
+    -webkit-tap-highlight-color: transparent;
+  }
   /* The system ring is the default for anything focusable, so parts without
      their own focus style (links, calendar days, tree rows) match the rest. */
   :focus-visible {
@@ -559,6 +568,7 @@
      <body>, dark on dark. The surface stays the app's choice. */
   .dark {
     color: var(--foreground);
+    accent-color: var(--primary);
   }
   body {
     background-color: var(--background);
@@ -578,6 +588,29 @@
     -moz-appearance: textfield;
     appearance: textfield;
   }
+}
+
+/* ---- Autofill ---------------------------------------------------------------
+   A field the browser filled in (saved e-mail, address) keeps the field's own
+   surface and text, in both themes: Chrome paints it light blue with black
+   text through `!important` rules of its own, and Firefox through a filter.
+   The background waits on a transition that never ends; the text is painted
+   with `-webkit-text-fill-color`, which those rules do not set. Outside the
+   layers on purpose: a `transition-*` utility on the field would otherwise
+   win, and the blue would come back. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+input:autofill,
+textarea:autofill,
+select:autofill {
+  filter: none;
 }
 
 /* ---- Focus ------------------------------------------------------------------

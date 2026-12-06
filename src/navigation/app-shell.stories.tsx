@@ -18,6 +18,7 @@ import { Tooltip } from "../overlays/tooltip"
 import { Avatar } from "../primitives/avatar"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
+import { Skeleton, SkeletonGroup } from "../primitives/skeleton"
 import { AppShell, type AppShellItem, useAppShell } from "./app-shell"
 
 const STORAGE_KEY = "amf-ui:sidebar:collapsed"
@@ -217,6 +218,45 @@ export const Default: Story = {
     defaultCollapsed: false,
     navbar: <NavbarContent />,
     footer: <AccountFooter />,
+  },
+}
+
+function FooterSkeleton() {
+  const { collapsed } = useAppShell()
+  return (
+    <div className={collapsed ? "flex justify-center" : "flex items-center gap-2"}>
+      <Skeleton className="size-8 shrink-0 rounded-full" />
+      {collapsed ? null : <Skeleton className="h-4 w-24" />}
+    </div>
+  )
+}
+
+/**
+ * Carregando (a sessão sendo conferida): as peças do próprio shell viram
+ * blocos e barras nos mesmos lugares; marca, rodapé e página são do app.
+ */
+export const Loading: Story = {
+  args: {
+    loading: true,
+    brand: <Skeleton className="size-8 rounded-element" />,
+    brandText: "Dash",
+    defaultCollapsed: false,
+    footer: <FooterSkeleton />,
+    children: (
+      <SkeletonGroup labels={{ loading: "Carregando leads…" }} className="flex flex-col gap-3">
+        <Skeleton className="h-7 w-48" />
+        <Skeleton className="h-4 w-80" />
+        <Skeleton className="h-64 w-full rounded-container" />
+      </SkeletonGroup>
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`loading` troca as peças do shell por skeletons, fora da ordem do Tab: o botão de recolher, o botão de menu do celular, cada item (bloco do ícone e barra da largura do rótulo) e o `brandText` em texto. Marca, `footer`, `navbar` e a página são seus: passe skeletons neles também, e a página dentro de um `SkeletonGroup`.",
+      },
+    },
   },
 }
 

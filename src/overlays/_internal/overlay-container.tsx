@@ -60,11 +60,15 @@ export function useOverlayContainerState() {
       setContainer(null)
       return
     }
-    const { overflowX, overflowY } = window.getComputedStyle(node)
-    const clips = isClipping(overflowX) || isClipping(overflowY)
-    setContainer(clips ? undefined : node)
+    setContainer(clipsLayers(node) ? undefined : node)
   }, [])
   return [container, ref] as const
+}
+
+/** The content element clips: a layer rendered inside it would be cut at its edges. */
+export function clipsLayers(node: HTMLElement) {
+  const { overflowX, overflowY } = window.getComputedStyle(node)
+  return isClipping(overflowX) || isClipping(overflowY)
 }
 
 // jsdom reports "" for a property no stylesheet sets.
