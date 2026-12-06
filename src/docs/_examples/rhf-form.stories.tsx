@@ -68,8 +68,8 @@ function RhfForm() {
 
   return (
     <div className="flex w-[420px] flex-col gap-6">
-      {/* noValidate: sem ele o navegador barra o envio com o balão dele e as
-            mensagens da lib (regras do react-hook-form) nunca aparecem. */}
+      {/* noValidate: sem ele o navegador barra o envio antes do react-hook-form,
+            e as mensagens nos campos são as do navegador, não as das regras. */}
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <Input
           label="E-mail"
@@ -190,7 +190,7 @@ export const EnvioVazio: Story = {
     docs: {
       description: {
         story:
-          "Com `noValidate` no `<form>`, enviar vazio mostra as mensagens das regras do react-hook-form em cada campo e leva o foco ao primeiro inválido. Sem `noValidate`, o navegador barra o envio com o balão nativo e nenhuma mensagem da lib aparece.",
+          "Com `noValidate` no `<form>`, enviar vazio mostra as mensagens das regras do react-hook-form em cada campo e leva o foco ao primeiro inválido. Sem `noValidate`, o navegador barra o envio antes do react-hook-form: os campos mostram a mensagem do navegador (no visual da lib, sem o balão), não a das regras.",
       },
     },
   },

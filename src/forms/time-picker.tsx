@@ -9,7 +9,9 @@ import {
   controlPaddingX,
 } from "../primitives/_internal/control-size"
 import { FieldShell, type LabelPosition } from "../primitives/_internal/field-shell"
+import { RequiredProxy } from "../primitives/_internal/required-proxy"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { useNativeError } from "../primitives/_internal/use-native-error"
 import { assignRef } from "./_internal/assign-ref"
 
 const MIN_HOUR = 0
@@ -227,7 +229,7 @@ function TimePicker({
   "aria-label": ariaLabel,
   label,
   description,
-  error,
+  error: errorProp,
   labelPosition,
   required,
   size = "md",
@@ -239,6 +241,7 @@ function TimePicker({
 }: TimePickerProps) {
   const l: TimePickerLabels = { ...defaultTimePickerLabels, ...labels }
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const minuteRef = React.useRef<HTMLInputElement>(null)
   const hourRef = React.useRef<HTMLInputElement | null>(null)
   const setHourRef = React.useCallback(
@@ -419,6 +422,7 @@ function TimePicker({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
@@ -495,6 +499,9 @@ function TimePicker({
         />
         {name != null && name !== "" ? (
           <input type="hidden" name={name} value={timeOf(hour, minute)} disabled={disabled} />
+        ) : null}
+        {required && !disabled && !readOnly && timeOf(hour, minute) === "" ? (
+          <RequiredProxy />
         ) : null}
       </div>
     </FieldShell>

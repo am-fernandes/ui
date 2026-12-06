@@ -1,0 +1,228 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import type * as React from "react"
+import { beforeAll, describe, expect, it, vi } from "vitest"
+
+import { CPFInput } from "../domain/cpf-input"
+import { CurrencyInput } from "../domain/currency-input"
+import { FileUpload } from "../domain/file-upload"
+import { InputOTP } from "../domain/input-otp"
+import { MultiInput } from "../domain/multi-input"
+import { Combobox } from "../forms/combobox"
+import { DateInput } from "../forms/date-input"
+import { Select } from "../forms/select"
+import { TimePicker } from "../forms/time-picker"
+import { Checkbox } from "../primitives/checkbox"
+import { Input } from "../primitives/input"
+import { NumberInput } from "../primitives/number-input"
+import { RadioGroup } from "../primitives/radio-group"
+import { Switch } from "../primitives/switch"
+import { Textarea } from "../primitives/textarea"
+
+/**
+ * Contract of every field in a native form without `noValidate`: a submit the
+ * user starts and the browser stops on the field shows the browser's message
+ * as the field's own error, not the browser's bubble (the `invalid` event is
+ * cancelled), and the first field stopped takes the focus.
+ *
+ * jsdom has no localised messages: an unmet constraint reads "Constraints not
+ * satisfied", where a browser in Portuguese says "Preencha este campo.".
+ */
+const MESSAGE = "Constraints not satisfied"
+
+beforeAll(() => {
+  // input-otp looks for a password manager's badge with it, on a timer.
+  document.elementFromPoint ??= () => null
+})
+const options = [
+  { value: "a", label: "Alfa" },
+  { value: "b", label: "Beta" },
+]
+
+const fields: [string, React.ReactElement][] = [
+  ["Input", <Input key="f" label="Campo" name="f" required />],
+  ["Textarea", <Textarea key="f" label="Campo" name="f" required />],
+  ["NumberInput", <NumberInput key="f" label="Campo" name="f" required />],
+  ["CurrencyInput", <CurrencyInput key="f" label="Campo" name="f" required emptyValue="null" />],
+  ["CPFInput", <CPFInput key="f" label="Campo" name="f" required />],
+  ["DateInput", <DateInput key="f" label="Campo" name="f" required />],
+  ["TimePicker", <TimePicker key="f" label="Campo" name="f" required />],
+  ["InputOTP", <InputOTP key="f" label="Campo" name="f" length={6} required />],
+  ["MultiInput", <MultiInput key="f" label="Campo" name="f" required />],
+  ["Select", <Select key="f" label="Campo" name="f" required options={options} />],
+  ["Combobox", <Combobox key="f" label="Campo" name="f" required options={options} />],
+  ["Checkbox", <Checkbox key="f" label="Campo" name="f" required />],
+  ["Switch", <Switch key="f" label="Campo" name="f" required />],
+  ["RadioGroup", <RadioGroup key="f" label="Campo" name="f" required options={options} />],
+]
+
+function setup(ui: React.ReactNode) {
+  const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault())
+  const result = render(
+    <form onSubmit={onSubmit}>
+      {ui}
+      <button type="submit">Enviar</button>
+    </form>,
+  )
+  return { ...result, onSubmit, user: userEvent.setup() }
+}
+
+const errors = () => document.querySelectorAll('[role="alert"]')
+
+describe("a native submit stopped on a field", () => {
+  it.each(fields)("%s shows the browser's message as its error, with no bubble", async (_, ui) => {
+    const { onSubmit, user } = setup(ui)
+    const invalid = vi.fn((event: Event) => event.defaultPrevented)
+    const listen = (e: Event) => queueMicrotask(() => invalid(e))
+    document.addEventListener("invalid", listen, true)
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    document.removeEventListener("invalid", listen, true)
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByRole("alert")).toHaveTextContent(MESSAGE)
+    // Cancelled: the browser shows no bubble.
+    expect(invalid).toHaveBeenCalled()
+    expect(invalid.mock.results.every((r) => r.value === true)).toBe(true)
+    // The control people use takes the focus, never a hidden native input.
+    const focused = document.activeElement as HTMLElement
+    expect(focused).not.toBe(document.body)
+    expect(focused.closest('[aria-hidden="true"]')).toBeNull()
+    expect(focused).not.toHaveAttribute("type", "hidden")
+  })
+
+  it("marks the field invalid and gives the focus to the first one stopped", async () => {
+    const { user } = setup(
+      <>
+        <Input label="Nome" required />
+        <Input label="E-mail" required />
+      </>,
+    )
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    const name = screen.getByRole("textbox", { name: "Nome" })
+    const email = screen.getByRole("textbox", { name: "E-mail" })
+    expect(name).toHaveAttribute("aria-invalid", "true")
+    expect(email).toHaveAttribute("aria-invalid", "true")
+    expect(name).toHaveAccessibleDescription(MESSAGE)
+    expect(errors()).toHaveLength(2)
+    expect(name).toHaveFocus()
+  })
+
+  it("leaves the focus on a FileUpload stopped first, not on the field after it", async () => {
+    const { user } = setup(
+      <>
+        <FileUpload label="Contrato" required />
+        <Input label="Nome" required />
+      </>,
+    )
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(screen.getByRole("button", { name: /Contrato/ })).toHaveFocus()
+    expect(screen.getByRole("textbox", { name: "Nome" })).toHaveAttribute("aria-invalid", "true")
+  })
+
+  it("goes when the value becomes valid, and the form is then sent", async () => {
+    const { onSubmit, user } = setup(<Input label="Nome" required />)
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(errors()).toHaveLength(1)
+    await user.type(screen.getByRole("textbox", { name: "Nome" }), "Ana")
+    await waitFor(() => expect(errors()).toHaveLength(0))
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+  })
+
+  it("on Enter in a field too (implicit submission)", async () => {
+    const { onSubmit, user } = setup(<Input label="Nome" required pattern="[a-z]+" />)
+    const name = screen.getByRole("textbox", { name: "Nome" })
+    await user.type(name, "ABC{Enter}")
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByRole("alert")).toHaveTextContent(MESSAGE)
+  })
+
+  it("keeps the message while the value is still invalid, and brings it up to date when the field is left", async () => {
+    const { user } = setup(<Input label="Código" required />)
+    const code = screen.getByRole("textbox", { name: "Código" }) as HTMLInputElement
+    code.setCustomValidity("Use 6 dígitos.")
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("Use 6 dígitos.")
+    await user.type(code, "12")
+    code.setCustomValidity("Faltam 4 dígitos.")
+    fireEvent.input(code)
+    expect(screen.getByRole("alert")).toHaveTextContent("Use 6 dígitos.")
+    await user.tab()
+    expect(screen.getByRole("alert")).toHaveTextContent("Faltam 4 dígitos.")
+  })
+
+  it("leaves the app's own error in front", async () => {
+    const { user } = setup(<Input label="Nome" required error="Informe o nome do cliente." />)
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("Informe o nome do cliente.")
+    expect(errors()).toHaveLength(1)
+  })
+
+  it("goes on a form reset", async () => {
+    const { user, container } = setup(<Input label="Nome" required />)
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(errors()).toHaveLength(1)
+    act(() => (container.querySelector("form") as HTMLFormElement).reset())
+    expect(errors()).toHaveLength(0)
+  })
+
+  it("goes when a checkbox that keeps its own state is checked", async () => {
+    const { user } = setup(<Checkbox label="Aceito os termos" required />)
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(errors()).toHaveLength(1)
+    await user.click(screen.getByRole("checkbox", { name: /Aceito os termos/ }))
+    await waitFor(() => expect(errors()).toHaveLength(0))
+  })
+
+  it("goes when a custom control's value becomes valid with no event", async () => {
+    const { rerender } = render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Select label="UF" name="uf" required options={options} value="" />
+        <button type="submit">Enviar</button>
+      </form>,
+    )
+    await userEvent.setup().click(screen.getByRole("button", { name: "Enviar" }))
+    expect(errors()).toHaveLength(1)
+    rerender(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Select label="UF" name="uf" required options={options} value="a" />
+        <button type="submit">Enviar</button>
+      </form>,
+    )
+    expect(errors()).toHaveLength(0)
+  })
+})
+
+describe("what is not a submit the user started", () => {
+  it("checkValidity() by the app shows nothing and moves no focus", () => {
+    const { container } = setup(<Input label="Nome" required />)
+    const form = container.querySelector("form") as HTMLFormElement
+    let cancelled: boolean | undefined
+    form.addEventListener(
+      "invalid",
+      (e) =>
+        queueMicrotask(() => {
+          cancelled = e.defaultPrevented
+        }),
+      true,
+    )
+    act(() => {
+      form.checkValidity()
+    })
+    expect(errors()).toHaveLength(0)
+    expect(document.activeElement).toBe(document.body)
+    return Promise.resolve().then(() => expect(cancelled).toBe(false))
+  })
+
+  it("a form with noValidate is sent as before, with no message", async () => {
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault())
+    render(
+      <form noValidate onSubmit={onSubmit}>
+        <Input label="Nome" required />
+        <button type="submit">Enviar</button>
+      </form>,
+    )
+    await userEvent.setup().click(screen.getByRole("button", { name: "Enviar" }))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(errors()).toHaveLength(0)
+  })
+})

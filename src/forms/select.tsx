@@ -17,6 +17,7 @@ import {
   fieldTriggerSizeClass,
 } from "../primitives/_internal/field-shell"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { useNativeError } from "../primitives/_internal/use-native-error"
 
 export interface SelectOption {
   /** Sent in forms and to `onValueChange`. Not empty: "" means no choice. */
@@ -138,7 +139,7 @@ function Select({
   label,
   labelPosition,
   description,
-  error,
+  error: errorProp,
   required,
   disabled,
   readOnly = false,
@@ -159,6 +160,7 @@ function Select({
 }: SelectProps) {
   const labels = { ...defaultSelectLabels, ...labelsProp }
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const container = useOverlayContainer()
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   // Opened from a dark part of the page, the list is dark too.
@@ -225,6 +227,7 @@ function Select({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}

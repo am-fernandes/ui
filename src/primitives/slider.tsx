@@ -6,6 +6,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { useFieldIds } from "./_internal/use-field-ids"
+import { useNativeError } from "./_internal/use-native-error"
 
 export interface SliderLabels {
   /** Added to the name of the first thumb of a range ("Preço mínimo"). */
@@ -95,7 +96,7 @@ function Slider(props: SliderProps) {
     label,
     "aria-label": ariaLabel,
     description,
-    error,
+    error: errorProp,
     disabled,
     min = 0,
     max = 100,
@@ -113,6 +114,7 @@ function Slider(props: SliderProps) {
   const range = props.range === true
   const labels = { ...defaultSliderLabels, ...labelsProp }
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const rootRef = React.useRef<HTMLSpanElement>(null)
   const composedRef = useComposedRefs(rootRef, ref)
 
@@ -188,6 +190,7 @@ function Slider(props: SliderProps) {
 
   return (
     <div
+      ref={fieldRef}
       data-slot="slider-field"
       data-disabled={disabled ? "true" : undefined}
       className={cn("flex w-full flex-col gap-1.5", disabled && "opacity-50", className)}

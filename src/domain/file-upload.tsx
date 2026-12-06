@@ -19,6 +19,7 @@ import { Dialog } from "../overlays/dialog"
 import { Progress } from "../overlays/progress"
 import { toast } from "../overlays/sonner"
 import { Tooltip } from "../overlays/tooltip"
+import { claimSubmitFocus } from "../primitives/_internal/use-native-error"
 import { Button } from "../primitives/button"
 
 export type FileUploadRejectionReason = "type" | "size" | "max-files"
@@ -678,7 +679,8 @@ function FileUpload({
           onInvalid={(e) => {
             e.preventDefault()
             setMissing(true)
-            dropzoneRef.current?.focus()
+            // Not when another field was stopped first in the same submit.
+            if (claimSubmitFocus()) dropzoneRef.current?.focus()
           }}
           className="sr-only"
           onChange={(e) => {

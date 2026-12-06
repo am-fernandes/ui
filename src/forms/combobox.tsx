@@ -13,7 +13,9 @@ import {
   type LabelPosition,
   fieldTriggerSizeClass,
 } from "../primitives/_internal/field-shell"
+import { RequiredProxy } from "../primitives/_internal/required-proxy"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { useNativeError } from "../primitives/_internal/use-native-error"
 import { Badge } from "../primitives/badge"
 import { assignRef } from "./_internal/assign-ref"
 
@@ -206,7 +208,7 @@ export function Combobox(props: ComboboxProps) {
     creatable = false,
     label,
     description,
-    error,
+    error: errorProp,
     labelPosition,
     required,
     id,
@@ -227,6 +229,8 @@ export function Combobox(props: ComboboxProps) {
   const resolvedEmptyMessage = emptyMessage ?? l.empty
 
   const ids = useFieldIds(id)
+
+  const [error, nativeErrorRef] = useNativeError(errorProp, ids.controlId)
   const triggerRef = React.useRef<HTMLButtonElement | null>(null)
   const setTriggerRef = React.useCallback(
     (node: HTMLButtonElement | null) => {
@@ -522,6 +526,7 @@ export function Combobox(props: ComboboxProps) {
 
   return (
     <FieldShell
+      ref={nativeErrorRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
@@ -673,6 +678,7 @@ export function Combobox(props: ComboboxProps) {
               <input key={entry} type="hidden" name={name} value={entry} disabled={disabled} />
             ))
           : null}
+        {required && !disabled && (chosen[0] ?? "") === "" ? <RequiredProxy /> : null}
       </div>
     </FieldShell>
   )

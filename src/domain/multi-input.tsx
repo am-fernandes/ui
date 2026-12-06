@@ -26,6 +26,7 @@ import {
   fieldReadOnlyClass,
 } from "../primitives/_internal/field-shell"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { useNativeError } from "../primitives/_internal/use-native-error"
 import { Badge } from "../primitives/badge"
 
 export interface MultiInputLabels {
@@ -182,7 +183,7 @@ function MultiInput(props: MultiInputProps) {
     disabled = false,
     readOnly: readOnlyProp = false,
     placeholder = props.type === "number" ? l.numberPlaceholder : l.placeholder,
-    error,
+    error: errorProp,
     label,
     description,
     labelPosition,
@@ -199,6 +200,7 @@ function MultiInput(props: MultiInputProps) {
     ref,
   } = props
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   // Disabled wins: a disabled field is dimmed, not filled.
   const readOnly = readOnlyProp && !disabled
   const editable = !disabled && !readOnly
@@ -350,6 +352,7 @@ function MultiInput(props: MultiInputProps) {
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}

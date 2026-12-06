@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { FieldShell, type LabelPosition } from "../primitives/_internal/field-shell"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { useNativeError } from "../primitives/_internal/use-native-error"
 
 export interface InputOTPProps {
   length: number
@@ -99,7 +100,7 @@ function InputOTP({
   inputMode,
   label,
   description,
-  error,
+  error: errorProp,
   labelPosition,
   required,
   disabled,
@@ -111,6 +112,7 @@ function InputOTP({
   ref,
 }: InputOTPProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   // Disabled wins: a disabled field is dimmed, not filled.
   const readOnly = readOnlyProp && !disabled
   // The code is always handed to input-otp as controlled, so a read-only
@@ -149,6 +151,7 @@ function InputOTP({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}

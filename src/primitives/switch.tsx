@@ -9,6 +9,7 @@ import { Label } from "./_internal/label"
 import { useControllableState } from "./_internal/use-controllable-state"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useFormReset } from "./_internal/use-form-reset"
+import { useNativeError } from "./_internal/use-native-error"
 
 export interface SwitchProps extends Omit<React.ComponentProps<typeof SwitchPrimitive.Root>, "id"> {
   label?: React.ReactNode
@@ -22,7 +23,7 @@ function Switch({
   id,
   label,
   description,
-  error,
+  error: errorProp,
   required,
   disabled,
   className,
@@ -34,6 +35,7 @@ function Switch({
   ...props
 }: SwitchProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const [checked, setChecked] = useControllableState(
     checkedProp,
     defaultChecked ?? false,
@@ -102,6 +104,7 @@ function Switch({
 
   return (
     <div
+      ref={fieldRef}
       data-slot="switch-field"
       data-disabled={disabled ? "" : undefined}
       // Disabled dims the whole field once, here: track, label and messages.

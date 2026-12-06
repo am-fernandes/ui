@@ -9,6 +9,7 @@ import { type ControlSize, controlMinHeight, controlPaddingX } from "./_internal
 import { FieldShell, type LabelPosition, fieldReadOnlyClass } from "./_internal/field-shell"
 import { observeValue } from "./_internal/observe-value"
 import { useFieldIds } from "./_internal/use-field-ids"
+import { useNativeError } from "./_internal/use-native-error"
 
 // A textarea grows with its content, so the size is a minimum height. The
 // vertical padding makes one row (a 20px line) exactly the control height,
@@ -62,7 +63,7 @@ function Textarea({
   label,
   labelPosition,
   description,
-  error,
+  error: errorProp,
   required,
   autoResize,
   size = "md",
@@ -79,6 +80,7 @@ function Textarea({
   ...props
 }: TextareaProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const hasError = error != null && error !== ""
   const hasDescription = description != null && description !== ""
   const l: TextareaLabels = { ...defaultTextareaLabels, ...labels }
@@ -233,6 +235,7 @@ function Textarea({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
