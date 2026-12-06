@@ -424,15 +424,19 @@ export function Atividades({ atividades }: { atividades: Atividade[] }) {
 
 - Lista ou tabela: `loading` da `DataTable` (linhas esqueleto do tamanho da página).
 - Bloco que vai ganhar conteúdo: `SkeletonGroup` com `Skeleton`s no formato do conteúdo. O grupo é o único `role="status"` ("Carregando…"); os blocos ficam escondidos do leitor de tela.
+- Texto (título, rótulo, descrição): `SkeletonText` com o próprio texto, ou um de tamanho parecido, dentro do mesmo elemento de texto da tela. A barra tem a largura e as quebras do texto real, e cabe dentro de `<p>`, título e botão.
+- Moldura do app: `loading` no `AppShell` ([`navigation.md`](navigation.md)).
 - Gráficos e agenda: prop `loading`.
 
 ```tsx
-import { Skeleton, SkeletonGroup } from "@amfernandesinc/ui"
+import { Skeleton, SkeletonGroup, SkeletonText, Typography } from "@amfernandesinc/ui"
 
 export function CardCarregando() {
   return (
     <SkeletonGroup className="space-y-3 rounded-container border border-border-strong bg-card p-4">
-      <Skeleton className="h-5 w-40" />
+      <Typography variant="title" as="h2">
+        <SkeletonText>Propostas da semana</SkeletonText>
+      </Typography>
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-2/3" />
     </SkeletonGroup>

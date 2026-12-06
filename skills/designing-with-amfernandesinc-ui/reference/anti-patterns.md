@@ -107,7 +107,8 @@ export function JeitoCerto({ excluir }: { excluir: () => Promise<void> }) {
 | Rótulo + `<input>` + `<p>` de erro à mão | Perde a ligação de nome, descrição e erro | O campo da lib com `label`, `description`, `error` |
 | `{...register("valor")}` num `CurrencyInput` | Ele entrega número por `onValueChange`, não evento | `Controller` |
 | `useForm()` sem `defaultValues` | Campo troca de não controlado para controlado | `defaultValues` com o vazio de cada tipo |
-| `<form>` sem `noValidate` com `required` | O balão do navegador aparece antes das suas mensagens | `noValidate` |
+| `<form>` sem `noValidate` com react-hook-form | O navegador barra o envio antes das suas regras: as mensagens nos campos são as dele | `noValidate` |
+| `Skeleton` dentro de `<p>`, título ou botão, ou com largura à mão para um texto fixo | `Skeleton` é `<div>` (HTML inválido, a hidratação reclama) e a largura não bate com a do texto | `SkeletonText` com o próprio texto |
 | `<CurrencyInput value={centavos} />` | O valor é em reais | `value={reais}`; centavos só para contas |
 | `<PercentageInput value={0.3} />` | O valor é 0–100 | `value={30}` |
 | `valor * 0.07` com o float do `CurrencyInput` | Erro de arredondamento | `percentOfTotal(7, valor)` ou contas em `toCents` |

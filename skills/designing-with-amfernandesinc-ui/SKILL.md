@@ -152,7 +152,7 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Tour guiado | `Tour` (`steps` com `target`) |
 | Seção que abre/fecha | `Collapsible` (uma) / `Accordion` (lista) |
 | Progresso | `Progress` (`value` 0–100; `null` = indeterminado) |
-| Carregando | `Skeleton`, `SkeletonGroup`; `loading` em `DataTable`, gráficos, `Schedule` |
+| Carregando | `Skeleton`, `SkeletonGroup`, `SkeletonText` (texto, cabe num `<p>`); `loading` em `DataTable`, gráficos, `Schedule`, `AppShell` |
 | Bloco com título e ações | `Card` (`padding`, `headingLevel`) |
 | Nada para mostrar | `EmptyState` (`title`, `description`, `actions`) |
 | Tabela com busca, ordenação, paginação, seleção, export | `DataTable` (+ `dateColumn`, `formattedColumn`) |
@@ -183,7 +183,7 @@ Todo campo (`Input`, `Textarea`, `Select`, `Combobox`, `NumberInput`, `CurrencyI
 - `labelPosition`: `"up"` (padrão, acima do campo), `"left"`, `"hidden"` (some da tela, continua para o leitor de tela).
 - `size`: `"sm" | "md" | "lg"`. `name` (e `form`): o valor vai no `FormData`, sem máscara.
 
-A lib **não valida**: quem decide o erro é o app. Com react-hook-form, campos de `onChange(event)` (`Input`, `Textarea`, `Checkbox`, `Switch` simples) usam `register`; todos os outros entregam o valor e usam `Controller`. Use `noValidate` no `<form>` para que as mensagens sejam as suas, no visual da lib. Veja [`reference/forms.md`](reference/forms.md).
+A lib **não valida**: quem decide o erro é o app. Com react-hook-form, campos de `onChange(event)` (`Input`, `Textarea`, `Checkbox`, `Switch` simples) usam `register`; todos os outros entregam o valor e usam `Controller`. Com react-hook-form, use `noValidate` no `<form>`, para valerem as suas regras e mensagens. Num formulário nativo sem `noValidate`, um envio barrado pelo navegador mostra a mensagem dele no erro do campo, sem o balão, e leva o foco ao primeiro campo. Veja [`reference/forms.md`](reference/forms.md).
 
 ```tsx
 import { Controller, useForm } from "react-hook-form"

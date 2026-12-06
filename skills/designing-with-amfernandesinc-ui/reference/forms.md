@@ -47,7 +47,7 @@ Todos aceitam modo não controlado (`defaultValue`/`defaultChecked`) e controlad
 
 Regras:
 
-1. **`noValidate` no `<form>`.** `required` nos campos marca o campo para o navegador; sem `noValidate`, o balão do navegador aparece antes das suas regras e as suas mensagens nunca são vistas.
+1. **`noValidate` no `<form>`.** `required` nos campos marca o campo para o navegador; sem `noValidate`, o navegador barra o envio antes do react-hook-form, e os campos mostram a mensagem do navegador (no visual da lib), não as das suas regras.
 2. **`register`** para os campos de `onChange(event)`: `Input`, `Textarea`, e `Checkbox`/`Switch` simples. **`Controller`** para todos os outros (entregam o valor, não um evento).
 3. **`defaultValues` sempre**, com o vazio do tipo: `""` para texto, datas e selects; `null` para `NumberInput` (e `CurrencyInput`/`PercentageInput` com `emptyValue="null"`); `0` para `CurrencyInput` padrão; `[]` para listas; `{ from: "", to: "" }` para período.
 4. Erro: `error={errors.campo?.message}` com `register`, `error={fieldState.error?.message}` no `Controller`.
@@ -285,6 +285,14 @@ export function useProposta() {
 ## Formulário nativo (sem biblioteca)
 
 Todos os campos funcionam não controlados com `name` e `defaultValue`. O `FormData` recebe valores limpos (dígitos, números com ponto, datas ISO). `<button type="reset">` volta cada campo ao `defaultValue`.
+
+**Validação do navegador, sem o balão.** Sem `noValidate`, `required`, `pattern`, `min`/`max`, `type="email"` e `setCustomValidity` barram o envio, e a lib troca o balão do navegador pelo erro do campo:
+
+- A mensagem do navegador vira o `error` do campo: borda vermelha, `aria-invalid` e o texto lido pelo leitor de tela. O primeiro campo barrado recebe o foco.
+- Some quando o valor fica válido; se o campo é deixado ainda inválido, a mensagem é atualizada. O `error` do app tem prioridade, e `<button type="reset">` limpa.
+- O texto é o do navegador (em português num navegador em português). Para outro, use `setCustomValidity("…")`.
+- Só num envio do usuário (botão ou Enter): um `checkValidity()` do app continua sem mostrar nada.
+- Vale para todos os campos, inclusive os que não são nativos por dentro (`Select`, `Combobox`, `TimePicker`, `DateInput`, `Checkbox`, `Switch`, `RadioGroup`); o `FileUpload` mostra o próprio `labels.requiredError`.
 
 ```tsx
 import * as React from "react"

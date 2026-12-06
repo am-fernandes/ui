@@ -104,6 +104,7 @@ Os helpers de `@amfernandesinc/ui/lib/*` (datas, dinheiro, validadores) não tê
 ## Tema escuro
 
 - Ligue com a classe `dark` no `<html>` (ou num ancestral da parte que deve ficar escura). Os tokens trocam sozinhos e `color-scheme` acompanha, então barras de rolagem e campos nativos também escurecem.
+- O que o navegador desenha sozinho também segue o sistema, sem nada no app: `checkbox`, `radio`, `range` e `progress` nativos na cor primária (`accent-color`, também numa parte escura); campo preenchido pelo autofill com a superfície e o texto do campo, sem o azul do Chrome; e nenhum realce cinza ao tocar no celular.
 - Não há provider da lib. Para guardar a escolha do usuário, use `createTheme({ storageKey })` de `@amfernandesinc/ui/hooks/use-theme`: `installTheme()` no boot, `toggleTheme()` no botão e `useIsDark()` onde a tela precisa saber o tema. Também funcionam `next-themes` (`attribute="class"`) ou alternar a classe você mesmo.
 - Ajustes só do escuro: variante `dark:` do Tailwind (já configurada para a classe `dark`).
 - Os gráficos têm cores próprias validadas para cada tema; não as troque.
