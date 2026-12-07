@@ -189,23 +189,45 @@ function LoadingItems({ items, collapsed }: { items: AppShellItem[]; collapsed: 
           </li>
         ) : (
           <li key={item.id}>
-            <div
-              className={cn(
-                "flex w-full items-center gap-3 rounded-element px-3 py-2 text-sm font-medium",
-                collapsed && "justify-center",
-              )}
-            >
-              <Skeleton className="size-4 shrink-0" />
-              {collapsed ? null : (
-                <span className="min-w-0 truncate">
-                  <SkeletonText>{item.label}</SkeletonText>
-                </span>
-              )}
-            </div>
+            <LoadingRow label={item.label} collapsed={collapsed} labelClassName="min-w-0 truncate" />
           </li>
         ),
       )}
     </ul>
+  )
+}
+
+/**
+ * A menu row while the shell loads: the icon's block and a bar the width of
+ * the label, laid out like the real row so nothing moves when it arrives.
+ * `labelClassName` is the real label's, which differs between an item and
+ * the collapse button.
+ */
+function LoadingRow({
+  label,
+  collapsed,
+  labelClassName,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement> & {
+  label: React.ReactNode
+  collapsed: boolean
+  labelClassName: string
+}) {
+  return (
+    <div
+      {...props}
+      className={cn(
+        "flex w-full items-center gap-3 rounded-element px-3 py-2 text-sm font-medium",
+        collapsed && "justify-center",
+      )}
+    >
+      <Skeleton className="size-4 shrink-0" />
+      {collapsed ? null : (
+        <span className={labelClassName}>
+          <SkeletonText>{label}</SkeletonText>
+        </span>
+      )}
+    </div>
   )
 }
 
@@ -332,21 +354,13 @@ function AppShell({
 
   const collapseButton = loading ? (
     // Not a button yet: a picture of it, out of the tab order.
-    <div
+    <LoadingRow
       aria-hidden="true"
       data-slot="app-shell-collapse"
-      className={cn(
-        "flex w-full items-center gap-3 rounded-element px-3 py-2 text-sm font-medium",
-        collapsed && "justify-center",
-      )}
-    >
-      <Skeleton className="size-4 shrink-0" />
-      {!collapsed ? (
-        <span className="flex-1 truncate">
-          <SkeletonText>{l.collapse}</SkeletonText>
-        </span>
-      ) : null}
-    </div>
+      label={l.collapse}
+      collapsed={collapsed}
+      labelClassName="flex-1 truncate"
+    />
   ) : (
     <button
       type="button"
