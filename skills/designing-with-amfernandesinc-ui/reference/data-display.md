@@ -581,7 +581,7 @@ export function AgendaDeVisitas({
           <Typography variant="caption" as="p">
             {formatDate(evento.start, "brl-full")}
           </Typography>
-          <Typography as="div">{evento.description}</Typography>
+          {evento.description ? <Typography as="div">{evento.description}</Typography> : null}
           <Button size="sm" variant="outline">
             Remarcar
           </Button>
