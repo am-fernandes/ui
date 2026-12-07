@@ -4,8 +4,6 @@ import * as React from "react"
 
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
-/** Shown when the browser gives an invalid control no message (it always should). */
-const FALLBACK_MESSAGE = "Confira este campo."
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([type="hidden"]):not([aria-hidden="true"]), select:not([aria-hidden="true"]), textarea, [tabindex]:not([tabindex="-1"])'
@@ -89,8 +87,18 @@ function firstInvalid(root: HTMLElement): FormControl | null {
   return null
 }
 
-function messageOf(control: FormControl) {
-  return control.validationMessage || FALLBACK_MESSAGE
+/**
+ * The message to show. A browser always gives an invalid control one; if it
+ * did not, the browser's own words for an empty required field stand in, in
+ * the browser's language like every other message (a fixed text here would be
+ * the only one in pt-BR). With no words at all, "": the field then leaves the
+ * event to the browser rather than turn red with nothing to say.
+ */
+function messageOf(control: FormControl): string {
+  if (control.validationMessage) return control.validationMessage
+  const probe = control.ownerDocument.createElement("input")
+  probe.required = true
+  return probe.validationMessage
 }
 
 /** Hidden from people: a component's native input behind a custom control. */
@@ -146,8 +154,10 @@ export function useNativeError(
     const onInvalid = (event: Event) => {
       const control = event.target
       if (!submitting || !isControl(control)) return
+      const message = messageOf(control)
+      if (!message) return
       event.preventDefault()
-      setNativeError(messageOf(control))
+      setNativeError(message)
       if (claimSubmitFocus()) focusField(root, controlId, control)
     }
     // Checked once the edit has landed: a custom control (Radix's checkbox,
@@ -163,7 +173,7 @@ export function useNativeError(
     const onLeave = (event: FocusEvent) => {
       if (event.relatedTarget instanceof Node && root.contains(event.relatedTarget)) return
       const control = firstInvalid(root)
-      setNativeError((shown) => (shown && control ? messageOf(control) : undefined))
+      setNativeError((shown) => (shown && control ? messageOf(control) || shown : undefined))
     }
     const onReset = (event: Event) => {
       if (event.target instanceof Node && event.target.contains(root)) setNativeError(undefined)

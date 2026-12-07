@@ -257,3 +257,43 @@ describe("DateRangePicker required", () => {
     expect(errors()).toHaveLength(0)
   })
 })
+
+// The fallback was a fixed "Confira este campo.", the only text of the lib
+// with no way to change it. Now it is the browser's own, in its language.
+describe("an invalid control the browser gives no message", () => {
+  it("shows the browser's words for an empty required field", async () => {
+    const original = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "validationMessage")
+    const spy = vi
+      .spyOn(HTMLInputElement.prototype, "validationMessage", "get")
+      // The field's input says nothing; a detached one still has the browser's words.
+      .mockImplementation(function (this: HTMLInputElement) {
+        return this.isConnected ? "" : (original?.get?.call(this) as string)
+      })
+    try {
+      const { user } = setup(<Input label="Nome" required />)
+      await user.click(screen.getByRole("button", { name: "Enviar" }))
+      expect(screen.getByRole("alert")).toHaveTextContent(MESSAGE)
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it("leaves the event to the browser when it has no words at all", async () => {
+    const spy = vi.spyOn(HTMLInputElement.prototype, "validationMessage", "get").mockReturnValue("")
+    const cancelled = vi.fn()
+    const listen = (e: Event) => queueMicrotask(() => cancelled(e.defaultPrevented))
+    document.addEventListener("invalid", listen, true)
+    try {
+      const { onSubmit, user } = setup(<Input label="Nome" required />)
+      await user.click(screen.getByRole("button", { name: "Enviar" }))
+      expect(onSubmit).not.toHaveBeenCalled()
+      // Not cancelled, and no field turned red with nothing to say.
+      expect(cancelled).toHaveBeenCalledWith(false)
+      expect(errors()).toHaveLength(0)
+      expect(screen.getByRole("textbox", { name: "Nome" })).not.toHaveAttribute("aria-invalid", "true")
+    } finally {
+      document.removeEventListener("invalid", listen, true)
+      spy.mockRestore()
+    }
+  })
+})
