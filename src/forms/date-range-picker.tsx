@@ -15,6 +15,7 @@ import {
   fieldTriggerSizeClass,
 } from "../primitives/_internal/field-shell"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { RequiredProxy } from "../primitives/_internal/required-proxy"
 import { useNativeError } from "../primitives/_internal/use-native-error"
 import { Button } from "../primitives/button"
 import { assignRef } from "./_internal/assign-ref"
@@ -382,6 +383,11 @@ function DateRangePicker({
             />
           </>
         ) : null}
+        {/* Hidden inputs are out of the validation: an empty required period
+            stops the submit through this one. Empty is no start date; an open
+            end is a period (`to` "" is allowed). Read-only and disabled
+            fields are out of the validation, as native ones are. */}
+        {required && !disabled && !readOnly && !hasPeriod ? <RequiredProxy /> : null}
       </div>
     </FieldShell>
   )

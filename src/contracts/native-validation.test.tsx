@@ -10,6 +10,7 @@ import { InputOTP } from "../domain/input-otp"
 import { MultiInput } from "../domain/multi-input"
 import { Combobox } from "../forms/combobox"
 import { DateInput } from "../forms/date-input"
+import { DateRangePicker } from "../forms/date-range-picker"
 import { Select } from "../forms/select"
 import { TimePicker } from "../forms/time-picker"
 import { Checkbox } from "../primitives/checkbox"
@@ -46,6 +47,8 @@ const fields: [string, React.ReactElement][] = [
   ["CurrencyInput", <CurrencyInput key="f" label="Campo" name="f" required emptyValue="null" />],
   ["CPFInput", <CPFInput key="f" label="Campo" name="f" required />],
   ["DateInput", <DateInput key="f" label="Campo" name="f" required />],
+  // Only hidden inputs inside: an empty period stopped nothing.
+  ["DateRangePicker", <DateRangePicker key="f" label="Campo" name="f" required />],
   ["TimePicker", <TimePicker key="f" label="Campo" name="f" required />],
   ["InputOTP", <InputOTP key="f" label="Campo" name="f" length={6} required />],
   ["MultiInput", <MultiInput key="f" label="Campo" name="f" required />],
@@ -222,6 +225,34 @@ describe("what is not a submit the user started", () => {
       </form>,
     )
     await userEvent.setup().click(screen.getByRole("button", { name: "Enviar" }))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(errors()).toHaveLength(0)
+  })
+})
+
+// A native readonly control is out of the validation: the user cannot fill
+// it. A required, read-only Combobox kept its hidden required input and
+// stopped every submit on a field that would not open.
+describe("a read-only field is out of the validation, as a native readonly one", () => {
+  it.each<[string, React.ReactElement]>([
+    ["Input", <Input key="f" label="Campo" name="f" required readOnly />],
+    ["Combobox", <Combobox key="f" label="Campo" name="f" required readOnly options={options} />],
+    ["TimePicker", <TimePicker key="f" label="Campo" name="f" required readOnly />],
+    ["DateRangePicker", <DateRangePicker key="f" label="Campo" name="f" required readOnly />],
+  ])("%s required and empty does not stop the submit", async (_, ui) => {
+    const { onSubmit, user } = setup(ui)
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(errors()).toHaveLength(0)
+  })
+})
+
+describe("DateRangePicker required", () => {
+  it("takes a period with an open end (no end date) as filled", async () => {
+    const { onSubmit, user } = setup(
+      <DateRangePicker label="Período" name="p" required defaultValue={{ from: "2026-03-10", to: "" }} />,
+    )
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
     expect(onSubmit).toHaveBeenCalledTimes(1)
     expect(errors()).toHaveLength(0)
   })
