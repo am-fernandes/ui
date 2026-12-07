@@ -802,30 +802,17 @@ function FileRow({
 
   return (
     <li className="flex items-center gap-3 rounded-element border bg-card px-2 py-1.5 text-sm">
-      <TileTooltip label={action.label} disabled={disabled}>
-        <button
-          type="button"
-          onClick={action.run}
-          disabled={disabled}
-          aria-label={action.label}
-          className={cn(
-            TILE_CLASS,
-            "cursor-pointer focus-visible:focus-outline",
-            disabled && "cursor-default opacity-50",
-          )}
-        >
-          {thumb ? (
-            <img src={thumb} alt={file.name} className="size-full object-cover" />
-          ) : isImage ? (
-            <ImageIcon className="size-4" />
-          ) : isPdf ? (
-            <FileIcon className="size-4" />
-          ) : (
-            <Download className="size-4" />
-          )}
-          {disabled ? null : <TileLayer />}
-        </button>
-      </TileTooltip>
+      <TileButton label={action.label} onClick={action.run} disabled={disabled}>
+        {thumb ? (
+          <img src={thumb} alt={file.name} className="size-full object-cover" />
+        ) : isImage ? (
+          <ImageIcon className="size-4" />
+        ) : isPdf ? (
+          <FileIcon className="size-4" />
+        ) : (
+          <Download className="size-4" />
+        )}
+      </TileButton>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-medium">{file.name}</span>
         <span className="text-xs text-muted-foreground">
@@ -891,6 +878,42 @@ function TileTooltip({
   )
 }
 
+/**
+ * A preview tile that is a button: the action ("Ampliar foto.jpg") is its
+ * name and its tooltip, and a disabled tile has neither the tooltip nor the
+ * hover layer.
+ */
+function TileButton({
+  label,
+  onClick,
+  disabled,
+  children,
+}: {
+  label: string
+  onClick: () => void
+  disabled: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <TileTooltip label={label} disabled={disabled}>
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        aria-label={label}
+        className={cn(
+          TILE_CLASS,
+          "cursor-pointer focus-visible:focus-outline",
+          disabled && "cursor-default opacity-50",
+        )}
+      >
+        {children}
+        {disabled ? null : <TileLayer />}
+      </button>
+    </TileTooltip>
+  )
+}
+
 /** A file the component did not pick: a saved attachment or an upload in progress. */
 function ItemRow({
   item,
@@ -918,22 +941,13 @@ function ItemRow({
   let tile: React.ReactNode
   if (isImage && url != null) {
     tile = (
-      <TileTooltip label={labels.zoomImage(item.name)} disabled={disabled}>
-        <button
-          type="button"
-          onClick={() => onOpenImage(url)}
-          disabled={disabled}
-          aria-label={labels.zoomImage(item.name)}
-          className={cn(
-            TILE_CLASS,
-            "cursor-pointer focus-visible:focus-outline",
-            disabled && "cursor-default opacity-50",
-          )}
-        >
-          <img src={url} alt={item.name} loading="lazy" className="size-full object-cover" />
-          {disabled ? null : <TileLayer />}
-        </button>
-      </TileTooltip>
+      <TileButton
+        label={labels.zoomImage(item.name)}
+        onClick={() => onOpenImage(url)}
+        disabled={disabled}
+      >
+        <img src={url} alt={item.name} loading="lazy" className="size-full object-cover" />
+      </TileButton>
     )
   } else if (url != null && !disabled) {
     // Like a chosen file: a PDF opens in a new tab and anything else is
