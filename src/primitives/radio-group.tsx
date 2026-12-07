@@ -20,7 +20,10 @@ export interface RadioGroupItemData {
 }
 
 export interface RadioGroupProps
-  extends Omit<React.ComponentProps<typeof RadioGroupPrimitive.Root>, "id" | "orientation"> {
+  extends Omit<
+    React.ComponentProps<typeof RadioGroupPrimitive.Root>,
+    "id" | "orientation" | "className"
+  > {
   label?: React.ReactNode
   description?: React.ReactNode
   error?: string
@@ -43,7 +46,6 @@ function RadioGroup({
   orientation = "vertical",
   options: optionsProp,
   values,
-  className,
   value: valueProp,
   defaultValue,
   onValueChange,
@@ -109,13 +111,12 @@ function RadioGroup({
           describedBy,
         )}
         aria-invalid={hasError ? true : undefined}
-        className={cn(
+        {...props}
+        className={
           // 8px between rows of 20px: the same 28px from option to option as
           // when the rows were the 16px of the radio.
-          orientation === "horizontal" ? "flex flex-row flex-wrap gap-x-6 gap-y-2" : "grid gap-2",
-          className,
-        )}
-        {...props}
+          orientation === "horizontal" ? "flex flex-row flex-wrap gap-x-6 gap-y-2" : "grid gap-2"
+        }
       >
         {options.map((item) => {
           const itemId = `${ids.controlId}-${item.value}`

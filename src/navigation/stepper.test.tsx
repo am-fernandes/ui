@@ -94,11 +94,6 @@ describe("Stepper", () => {
       expect(within(items()[1]!).getByText("B").closest("div")).toHaveClass("opacity-50")
       expect(within(items()[0]!).getByText("A").closest("div")).not.toHaveClass("opacity-50")
     })
-
-    it("merges className", () => {
-      const { container } = renderStepper({ className: "mt-8" })
-      expect(container.querySelector('[data-slot="stepper"]')).toHaveClass("mt-8", "@container")
-    })
   })
 
   describe("horizontal", () => {

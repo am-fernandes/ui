@@ -96,15 +96,21 @@ describe("Typography", () => {
     expect(screen.getByText("dv").tagName).toBe("DIV")
   })
 
-  it("merges custom className with the variant class", () => {
+  it("paints tone and align without a className", () => {
     render(
-      <Typography variant="title" className="custom-tw">
-        With CN
+      <Typography variant="body" tone="muted" align="center">
+        Secundário
       </Typography>,
     )
-    const el = screen.getByText("With CN")
-    expect(el).toHaveClass("text-2xl")
-    expect(el).toHaveClass("custom-tw")
+    const el = screen.getByText("Secundário")
+    expect(el).toHaveClass("text-sm", "text-muted-foreground", "text-center")
+    expect(el).toHaveAttribute("data-tone", "muted")
+    expect(el).toHaveAttribute("data-align", "center")
+  })
+
+  it("uses the destructive tone", () => {
+    render(<Typography tone="destructive">Falhou</Typography>)
+    expect(screen.getByText("Falhou")).toHaveClass("text-destructive-text")
   })
 
   it("forwards arbitrary HTML attributes (id, data-*)", () => {

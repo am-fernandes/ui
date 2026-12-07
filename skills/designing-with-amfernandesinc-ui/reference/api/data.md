@@ -24,7 +24,6 @@
 | `emptyMessage` | `React.ReactNode` | — | Shown instead of the plot when there is no data. Defaults to `labels.empty`. |
 | `loading` | `boolean` | `false` | — |
 | `id` | `string` | — | — |
-| `className` | `string` | — | — |
 
 ### defaultChartLabels
 
@@ -74,7 +73,6 @@ export interface BarChartProps<T extends Record<string, unknown> = Record<string
   emptyMessage?: React.ReactNode
   loading?: boolean
   id?: string
-  className?: string
 }
 ```
 
@@ -141,7 +139,8 @@ Repassa também: atributos HTML do React (`HTMLAttributes`).
 `import type { CardProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface CardProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+export interface CardProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className"> {
   title?: React.ReactNode
   description?: React.ReactNode
   headerAction?: React.ReactNode
@@ -294,7 +293,6 @@ export interface TruncateOption {
 | `searchPlaceholder` | `string` | — | Placeholder for the search input. |
 | `searchClassName` | `string` | — | Extra classes for the search input's wrapper. Use to override the default `w-full max-w-sm` width when you want the search to align with an external filter grid. Tip: pass `"w-full max-w-none"` to make it span all available space, or `"max-w-[200px]"` to clamp to a specific cell width. |
 | `emptyMessage` | `React.ReactNode` | — | Render this when data + filters result in zero rows. |
-| `className` | `string` | — | Additional class on the outer wrapper. |
 | `aria-label` | `string` | — | Accessible name of the `<table>` ("Contratos"). Or use `aria-labelledby` / `caption`. |
 | `aria-labelledby` | `string` | — | Id of a visible heading that names the `<table>`. |
 | `caption` | `React.ReactNode` | — | A `<caption>` that names the table and is shown with it (below the rows). |
@@ -610,8 +608,6 @@ export interface DataTableProps<TData>
   searchClassName?: string
   /** Render this when data + filters result in zero rows. */
   emptyMessage?: React.ReactNode
-  /** Additional class on the outer wrapper. */
-  className?: string
   /** Accessible name of the `<table>` ("Contratos"). Or use `aria-labelledby` / `caption`. */
   "aria-label"?: string
   /** Id of a visible heading that names the `<table>`. */
@@ -842,7 +838,8 @@ Repassa também: atributos HTML do React (`HTMLAttributes`).
 `import type { EmptyStateProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+export interface EmptyStateProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className"> {
   /** Main message: what is empty ("Nenhum lead encontrado"). */
   title: React.ReactNode
   /** Why it is empty, or what to do next. */
@@ -930,7 +927,10 @@ export interface ImageLabels {
 
 ```ts
 export interface ImageProps
-  extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, "loading" | "decoding" | "src"> {
+  extends Omit<
+    React.ImgHTMLAttributes<HTMLImageElement>,
+    "loading" | "decoding" | "src" | "className"
+  > {
   /**
    * Address of the image. Empty, `null` or `undefined` means "no image": the
    * `fallback` shows, as a normal state and not as an error.
@@ -1005,7 +1005,6 @@ export interface ImageProps
 | `emptyMessage` | `React.ReactNode` | — | Shown instead of the plot when there is no data. Defaults to `labels.empty`. |
 | `loading` | `boolean` | `false` | — |
 | `id` | `string` | — | — |
-| `className` | `string` | — | — |
 
 ### LineChartProps
 
@@ -1037,7 +1036,6 @@ export interface LineChartProps<T extends Record<string, unknown> = Record<strin
   emptyMessage?: React.ReactNode
   loading?: boolean
   id?: string
-  className?: string
 }
 ```
 
@@ -1078,7 +1076,6 @@ Calendar of events with month, week, day and list views. Data-driven: pass `even
 | `locale` | `string` | `"pt-BR"` | Language of the day and month names and of the date formats, as a BCP 47 tag ("pt-BR", "en-US", "es"). The fixed texts come from `labels`. |
 | `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `2` | Heading tag of the period title. |
 | `labels` | `Partial<ScheduleLabels>` | — | — |
-| `className` | `string` | — | — |
 
 ### getScheduleRange
 
@@ -1283,7 +1280,6 @@ export interface ScheduleProps {
   /** Heading tag of the period title. @default 2 */
   headingLevel?: 2 | 3 | 4 | 5 | 6
   labels?: Partial<ScheduleLabels>
-  className?: string
 }
 ```
 
@@ -1304,6 +1300,7 @@ export type ScheduleView = "month" | "week" | "day" | "list"
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `orientation` | `ScrollAreaOrientation` | `"vertical"` | Which scrollbar(s) to render. Default `"vertical"`. |
+| `fill` | `boolean` | `false` | Fills the height left by a column parent (`min-h-0` and `flex-1`). The parent has to be the one that bounds that height. |
 | `aria-label` | `string` | — | Names the scrolling area. With a name it becomes a region landmark ("Histórico do lead"), announced when it gets focus. |
 | `aria-labelledby` | `string` | — | Identifies the element (or elements) that labels the current element. |
 | `ref` | `React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.Root>>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
@@ -1333,9 +1330,16 @@ export type ScrollAreaOrientation = "vertical" | "horizontal" | "both"
 `import type { ScrollAreaProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface ScrollAreaProps extends React.ComponentProps<typeof ScrollAreaPrimitive.Root> {
+export interface ScrollAreaProps
+  extends Omit<React.ComponentProps<typeof ScrollAreaPrimitive.Root>, "className"> {
   /** Which scrollbar(s) to render. Default `"vertical"`. */
   orientation?: ScrollAreaOrientation
+  /**
+   * Fills the height left by a column parent (`min-h-0` and `flex-1`). The
+   * parent has to be the one that bounds that height.
+   * @default false
+   */
+  fill?: boolean
   /**
    * Names the scrolling area. With a name it becomes a region landmark
    * ("Histórico do lead"), announced when it gets focus.
@@ -1352,7 +1356,7 @@ export interface ScrollAreaProps extends React.ComponentProps<typeof ScrollAreaP
 
 ```ts
 export interface ScrollBarProps
-  extends React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar> {
+  extends Omit<React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>, "className"> {
   ref?: React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>>
 }
 ```
@@ -1380,7 +1384,7 @@ Repassa também: atributos HTML do React (`Attributes`, `RefAttributes`, `SVGAtt
 
 ```ts
 export interface SparklineProps
-  extends Omit<React.SVGProps<SVGSVGElement>, "width" | "height" | "role"> {
+  extends Omit<React.SVGProps<SVGSVGElement>, "width" | "height" | "role" | "className"> {
   /** The values, oldest first. A non-finite value breaks the line. */
   data: number[]
   /**
@@ -1475,7 +1479,8 @@ export interface TimelineLabels {
 `import type { TimelineProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface TimelineProps extends Omit<React.ComponentPropsWithoutRef<"ol">, "children"> {
+export interface TimelineProps
+  extends Omit<React.ComponentPropsWithoutRef<"ol">, "children" | "className"> {
   items: TimelineItemData[]
   allowedProtocols?: string[]
   orientation?: "horizontal" | "vertical"
@@ -1559,7 +1564,7 @@ export interface TreeNodeData {
 
 ```ts
 export interface TreeProps
-  extends Omit<React.HTMLAttributes<HTMLUListElement>, "onSelect" | "defaultValue"> {
+  extends Omit<React.HTMLAttributes<HTMLUListElement>, "onSelect" | "defaultValue" | "className"> {
   data: TreeNodeData[]
   /** Expanded node ids (controlled): an array or a `Set`. */
   expanded?: Set<string> | string[]
@@ -1662,7 +1667,8 @@ export interface VideoLabels {
 `import type { VideoProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface VideoProps extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, "src"> {
+export interface VideoProps
+  extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, "src" | "className"> {
   src: string
   /** Accessible label (required unless aria-labelledby is set). */
   "aria-label"?: string

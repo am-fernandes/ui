@@ -4,6 +4,7 @@ import { SettingsIcon } from "lucide-react"
 import { useState } from "react"
 
 import { Button } from "../primitives/button"
+import { IconButton } from "../primitives/icon-button"
 import { Input } from "../primitives/input"
 import { Dialog } from "./dialog"
 import { Popover } from "./popover"
@@ -115,11 +116,7 @@ export const SideBottom: Story = {
 export const WithForm: Story = {
   args: {
     "aria-labelledby": "popover-form-title",
-    trigger: (
-      <Button variant="outline" className="size-9 p-0" aria-label="Configurações">
-        <SettingsIcon className="size-4" />
-      </Button>
-    ),
+    trigger: <IconButton variant="outline" icon={<SettingsIcon />} label="Configurações" />,
     children: (
       <form
         className="flex flex-col gap-3"
@@ -186,7 +183,6 @@ function CityPicker() {
         onOpenChange={setOpen}
         align="start"
         aria-label="Cidades"
-        className="w-56 p-1"
         trigger={<Button variant="outline">{city ?? "Escolher cidade"}</Button>}
       >
         <ul data-testid="city-list" className="flex max-h-48 flex-col overflow-y-auto">

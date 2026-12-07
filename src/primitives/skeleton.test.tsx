@@ -24,12 +24,12 @@ describe("Skeleton", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
   })
 
-  it("merges consumer className (override wins for conflicting tw classes)", () => {
-    render(<Skeleton className="rounded-none" data-testid="sk" />)
+  it("sizes the block from the closed scale", () => {
+    render(<Skeleton width="32" height="4" data-testid="sk" />)
     const el = screen.getByTestId("sk")
-    expect(el).toHaveClass("rounded-none")
-    expect(el).not.toHaveClass("rounded-inner")
-    expect(el).toHaveClass("animate-pulse")
+    expect(el).toHaveClass("h-4", "w-32", "animate-pulse")
+    expect(el).toHaveAttribute("data-width", "32")
+    expect(el).toHaveAttribute("data-height", "4")
   })
 })
 
@@ -39,7 +39,7 @@ describe("SkeletonGroup", () => {
       <SkeletonGroup>
         {Array.from({ length: 16 }, (_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: placeholders have no id
-          <Skeleton key={i} className="h-4" />
+          <Skeleton key={i} height="4" width="full" />
         ))}
       </SkeletonGroup>,
     )
@@ -54,7 +54,7 @@ describe("SkeletonGroup", () => {
   it("takes the words from labels", async () => {
     render(
       <SkeletonGroup labels={{ loading: "Carregando propostas…" }}>
-        <Skeleton className="h-4" />
+        <Skeleton height="4" width="full" />
       </SkeletonGroup>,
     )
     expect(await screen.findByText("Carregando propostas…")).toBeInTheDocument()
@@ -94,14 +94,9 @@ describe("SkeletonText", () => {
     expect(container.querySelector("h2 > span[data-slot='skeleton-text']")).not.toBeNull()
   })
 
-  it("takes a ref and extra classes", () => {
+  it("takes a ref", () => {
     const ref = { current: null as HTMLSpanElement | null }
-    render(
-      <SkeletonText ref={ref} className="text-2xl">
-        Vértice
-      </SkeletonText>,
-    )
+    render(<SkeletonText ref={ref}>Vértice</SkeletonText>)
     expect(ref.current).toBeInstanceOf(HTMLSpanElement)
-    expect(ref.current).toHaveClass("text-2xl")
   })
 })

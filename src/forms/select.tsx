@@ -71,8 +71,6 @@ export interface SelectProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Class of the trigger. */
-  className?: string
   /** Class of the field (label, trigger, description, error). */
   wrapperClassName?: string
   /** Class of the list. */
@@ -152,7 +150,6 @@ function Select({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  className,
   wrapperClassName,
   contentClassName,
   onBlur,
@@ -271,7 +268,6 @@ function Select({
               hasError && "border-destructive-text field-error",
               fieldReadOnlyClass,
               readOnly && "cursor-default",
-              className,
             )}
           >
             <span className="min-w-0 flex-1 truncate text-left">

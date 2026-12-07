@@ -65,7 +65,7 @@ export const OnAndOff: Story = {
         </Button>
       </div>
       <Separator data-testid="separator" />
-      <Skeleton data-testid="skeleton" className="h-4 w-48" />
+      <Skeleton data-testid="skeleton" height="4" width="48" />
     </div>
   ),
 }

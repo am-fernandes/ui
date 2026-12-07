@@ -426,7 +426,9 @@ export function ChartFrame({
       {legendBelow || loading || empty ? null : legend}
       <div ref={containerRef} data-slot="chart-plot" className="relative w-full" style={{ height }}>
         {loading ? (
-          <Skeleton aria-hidden="true" className="absolute inset-0" />
+          <div aria-hidden="true" className="absolute inset-0">
+            <Skeleton width="full" height="full" />
+          </div>
         ) : empty ? (
           <div
             data-slot="chart-empty"

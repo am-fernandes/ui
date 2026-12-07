@@ -131,7 +131,9 @@ describe("floating layers inside a modal", () => {
   describe.each(modals)("$name with a content that clips", ({ slot }) => {
     it("keeps the floating layers in <body>", async () => {
       const style = document.createElement("style")
-      style.textContent = ".scrolls-whole-modal { overflow-y: auto }"
+      // The panel no longer takes a className. The clipping is painted here,
+      // which is the situation this test is about.
+      style.textContent = `[data-slot="${slot}"] { overflow-y: auto }`
       document.head.append(style)
       const popover = (
         <Popover trigger={<button type="button">Filtros</button>} aria-label="Filtros">
@@ -141,25 +143,19 @@ describe("floating layers inside a modal", () => {
       try {
         if (slot === "dialog-content") {
           render(
-            <Dialog open title="Modal" className="scrolls-whole-modal">
+            <Dialog open title="Modal">
               {popover}
             </Dialog>,
           )
         } else if (slot === "alert-dialog-content") {
           render(
-            <AlertDialog
-              open
-              title="Modal"
-              description="Descrição"
-              onConfirm={() => {}}
-              className="scrolls-whole-modal"
-            >
+            <AlertDialog open title="Modal" description="Descrição" onConfirm={() => {}}>
               {popover}
             </AlertDialog>,
           )
         } else {
           render(
-            <Sheet open title="Modal" className="scrolls-whole-modal">
+            <Sheet open title="Modal">
               {popover}
             </Sheet>,
           )

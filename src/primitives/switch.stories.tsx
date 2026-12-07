@@ -60,7 +60,6 @@ const meta: Meta<typeof Switch> = {
     },
     id: { control: "text", description: "ID HTML (auto-gerado se omitido)." },
     name: { control: "text", description: "Atributo `name` para forms nativos." },
-    className: { control: "text", description: "Classes Tailwind extras." },
     onCheckedChange: {
       control: false,
       description: "Disparado quando o estado muda.",

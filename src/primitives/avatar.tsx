@@ -7,7 +7,7 @@ import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 
 export interface AvatarProps
-  extends Omit<React.ComponentProps<typeof AvatarPrimitive.Root>, "children"> {
+  extends Omit<React.ComponentProps<typeof AvatarPrimitive.Root>, "children" | "className"> {
   src?: string
   /**
    * Who or what the avatar is ("Ana Souza"). The accessible name of the whole
@@ -27,7 +27,7 @@ export interface AvatarProps
   ref?: React.Ref<HTMLSpanElement>
 }
 
-function Avatar({ src, alt, fallback, className, allowedProtocols, ref, ...props }: AvatarProps) {
+function Avatar({ src, alt, fallback, allowedProtocols, ref, ...props }: AvatarProps) {
   const allowed = allowedProtocols ?? DEFAULT_ALLOWED_RESOURCE_PROTOCOLS
   const srcIsValid = src != null && src !== "" && isAllowedUrl(src, allowed)
 
@@ -48,12 +48,8 @@ function Avatar({ src, alt, fallback, className, allowedProtocols, ref, ...props
       // the initials and while the photo loads.
       role="img"
       aria-label={alt}
-      className={cn(
-        // `@container`: the initials are sized from the avatar's own width.
-        "@container relative flex size-10 shrink-0 overflow-hidden rounded-full",
-        className,
-      )}
       {...props}
+      className="@container relative flex size-10 shrink-0 overflow-hidden rounded-full"
     >
       {srcIsValid ? (
         <AvatarPrimitive.Image

@@ -64,7 +64,6 @@ export interface TimePickerProps {
   onChange?: (value: string) => void
   disabled?: boolean
   id?: string
-  className?: string
   "aria-label"?: string
   label?: React.ReactNode
   description?: React.ReactNode
@@ -225,7 +224,6 @@ function TimePicker({
   onChange,
   disabled,
   id,
-  className,
   "aria-label": ariaLabel,
   label,
   description,
@@ -458,7 +456,6 @@ function TimePicker({
           // Read-only: a muted box that does not answer to hover; the focus
           // look stays, because the fields still take focus.
           readOnly && "bg-muted [--field-hover-ring:transparent]!",
-          className,
         )}
       >
         <TimeField

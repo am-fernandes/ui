@@ -221,10 +221,9 @@ describe("Button", () => {
       expect(screen.getByRole("button")).toHaveClass("border-transparent")
     })
 
-    it("lets a className height replace the control height", () => {
-      render(<Button className="h-8">x</Button>)
-      expect(screen.getByRole("button")).toHaveClass("h-8")
-      expect(screen.getByRole("button")).not.toHaveClass("h-control-md")
+    it("grows to the row when width is full", () => {
+      render(<Button width="full">x</Button>)
+      expect(screen.getByRole("button")).toHaveClass("w-full", "min-w-0", "flex-1")
     })
 
     it("buttonVariants() alone is the md button, with one border colour per variant", () => {

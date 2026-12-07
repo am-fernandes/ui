@@ -27,7 +27,7 @@ import {
 } from "../primitives/_internal/field-shell"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
 import { useNativeError } from "../primitives/_internal/use-native-error"
-import { Badge } from "../primitives/badge"
+import { badgeVariants } from "../primitives/badge"
 
 export interface MultiInputLabels {
   /** Placeholder of an empty string list (the `placeholder` prop wins). */
@@ -103,8 +103,6 @@ interface MultiInputBaseProps {
    * joined by commas (`"urgente,fiscal"`, `"10,35"`).
    */
   name?: string
-  /** Class of the box that draws the border and holds the items. */
-  className?: string
   /**
    * Called when the focus leaves the field (the text input and the items'
    * remove buttons), after any typed text became an item.
@@ -195,7 +193,6 @@ function MultiInput(props: MultiInputProps) {
     onReject,
     "aria-label": ariaLabel,
     name,
-    className,
     onBlur,
     ref,
   } = props
@@ -391,7 +388,6 @@ function MultiInput(props: MultiInputProps) {
           (disabled || readOnly) && "cursor-default",
           hasError && "border-destructive-text field-error",
           fieldReadOnlyClass,
-          className,
         )}
         // biome-ignore lint/a11y/useSemanticElements: <fieldset> conflicts with the flex chip layout.
         role="group"
@@ -405,11 +401,10 @@ function MultiInput(props: MultiInputProps) {
         }
       >
         {tokens.map((token, index) => (
-          <Badge
+          <span
             key={`${token}`}
             data-slot="multi-input-item"
-            variant="secondary"
-            className="gap-1 pr-1"
+            className={cn(badgeVariants({ variant: "secondary" }), "gap-1 pr-1")}
           >
             {renderToken(token)}
             {editable && (
@@ -446,7 +441,7 @@ function MultiInput(props: MultiInputProps) {
                 <X className="h-3 w-3" aria-hidden />
               </button>
             )}
-          </Badge>
+          </span>
         ))}
         <input
           ref={setInputRef}

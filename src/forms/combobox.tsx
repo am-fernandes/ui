@@ -6,6 +6,7 @@ import * as React from "react"
 
 import { matchesSearch, normalizeText } from "@/lib/text"
 import { cn } from "@/lib/utils"
+import { libraryClass } from "../overlays/_internal/library-class"
 import { Popover } from "../overlays/popover"
 import type { ControlSize } from "../primitives/_internal/control-size"
 import {
@@ -16,7 +17,7 @@ import {
 import { RequiredProxy } from "../primitives/_internal/required-proxy"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
 import { useNativeError } from "../primitives/_internal/use-native-error"
-import { Badge } from "../primitives/badge"
+import { badgeVariants } from "../primitives/badge"
 import { assignRef } from "./_internal/assign-ref"
 
 const CREATE_ACTION_VALUE = "__create_action__"
@@ -99,7 +100,12 @@ interface ComboboxBaseProps {
   searchPlaceholder?: string
   emptyMessage?: string
   disabled?: boolean
-  className?: string
+  /**
+   * `fit` keeps the field at the width of its container. `full` also lets it
+   * grow in a flex row (`w-full` and `flex-1`).
+   * @default "fit"
+   */
+  width?: "fit" | "full"
   popoverWidth?: string
   creatable?: boolean
   label?: React.ReactNode
@@ -203,7 +209,7 @@ export function Combobox(props: ComboboxProps) {
     searchPlaceholder,
     emptyMessage,
     disabled = false,
-    className,
+    width = "fit",
     popoverWidth,
     creatable = false,
     label,
@@ -423,11 +429,14 @@ export function Combobox(props: ComboboxProps) {
         {visibleValues.map((val) => {
           const labelText = labelOf(val) || val
           return (
-            <Badge
+            <span
               key={val}
-              variant="outline"
-              className="rounded-inner px-1.5 py-0.5 font-normal bg-muted text-foreground border-border inline-flex items-center gap-1"
+              data-slot="badge"
               aria-label={labelText}
+              className={cn(
+                badgeVariants({ variant: "outline" }),
+                "rounded-inner px-1.5 py-0.5 font-normal bg-muted text-foreground border-border inline-flex items-center gap-1",
+              )}
             >
               {labelText}
               {readOnly || disabled ? null : (
@@ -441,16 +450,19 @@ export function Combobox(props: ComboboxProps) {
                   <X className="h-3 w-3 text-muted-foreground" />
                 </button>
               )}
-            </Badge>
+            </span>
           )
         })}
         {remainingCount > 0 ? (
-          <Badge
-            variant="outline"
-            className="rounded-inner px-1.5 py-0.5 font-normal bg-muted text-foreground border-border"
+          <span
+            data-slot="badge"
+            className={cn(
+              badgeVariants({ variant: "outline" }),
+              "rounded-inner px-1.5 py-0.5 font-normal bg-muted text-foreground border-border",
+            )}
           >
             +{remainingCount}
-          </Badge>
+          </span>
         ) : null}
       </div>
     )
@@ -499,7 +511,6 @@ export function Combobox(props: ComboboxProps) {
         // Read-only: a muted box that does not answer to hover; the focus
         // look stays, because the trigger still takes focus.
         readOnly && "cursor-default bg-muted [--field-hover-ring:transparent]!",
-        className,
       )}
     >
       <div className="flex-1 text-left truncate min-w-0">{renderTriggerContent()}</div>
@@ -540,6 +551,7 @@ export function Combobox(props: ComboboxProps) {
       // "obrigatório" is not read twice.
       nativeRequired
       disabled={disabled}
+      className={width === "full" ? "w-full min-w-0 flex-1" : undefined}
     >
       <div
         ref={fieldRef}
@@ -567,7 +579,9 @@ export function Combobox(props: ComboboxProps) {
             align="start"
             trigger={trigger}
             aria-labelledby={label != null && label !== "" ? ids.labelId : undefined}
-            className={cn("p-0", popoverWidth || "w-(--radix-popover-trigger-width)")}
+            {...{
+              [libraryClass]: cn("p-0", popoverWidth || "w-(--radix-popover-trigger-width)"),
+            }}
           >
             {/* The list is filtered here, not by cmdk: it only gets what is on screen. */}
             <CommandPrimitive

@@ -36,7 +36,7 @@ export const defaultBreadcrumbLabels: BreadcrumbLabels = {
   showHidden: "Mostrar itens ocultos da trilha",
 }
 
-export interface BreadcrumbProps extends React.ComponentPropsWithoutRef<"nav"> {
+export interface BreadcrumbProps extends Omit<React.ComponentPropsWithoutRef<"nav">, "className"> {
   items: BreadcrumbItemData[]
   /**
    * Show at most this many entries: the first one, a "…" button and the last
@@ -61,7 +61,6 @@ type Entry = { kind: "item"; item: BreadcrumbItemData; index: number } | { kind:
 
 function Breadcrumb({
   items,
-  className,
   maxItems,
   labels: labelsProp,
   ariaLabel,
@@ -86,13 +85,7 @@ function Breadcrumb({
     : items.map((item, index) => ({ kind: "item" as const, item, index }))
 
   return (
-    <nav
-      ref={ref}
-      data-slot="breadcrumb"
-      aria-label={navigationLabel}
-      className={className}
-      {...props}
-    >
+    <nav ref={ref} data-slot="breadcrumb" aria-label={navigationLabel} {...props}>
       <ol
         data-slot="breadcrumb-list"
         className="flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5"

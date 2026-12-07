@@ -418,17 +418,16 @@ describe("DropdownMenu", () => {
       expect(content).toHaveAttribute("data-align", "start")
     })
 
-    it("honours side, align and className", () => {
+    it("honours side and align", () => {
       renderMenu([{ label: "Editar" }], {
         defaultOpen: true,
         side: "top",
         align: "end",
-        className: "w-64",
       })
       const content = screen.getByRole("menu")
       expect(content).toHaveAttribute("data-side", "top")
       expect(content).toHaveAttribute("data-align", "end")
-      expect(content).toHaveClass("w-64", "bg-popover", "border", "rounded-container")
+      expect(content).toHaveClass("bg-popover", "border", "rounded-container")
     })
 
     it("locks the page while open by default, but not with modal={false}", async () => {

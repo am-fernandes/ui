@@ -132,8 +132,6 @@ export interface DropdownMenuProps {
    * @default true
    */
   modal?: boolean
-  /** Classes for the menu panel (e.g. a fixed width). */
-  className?: string
   /** The menu panel (`[data-slot="dropdown-menu-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -445,7 +443,6 @@ function DropdownMenu({
   align = "start",
   sideOffset = 4,
   modal = true,
-  className,
   ref,
   contentProps,
 }: DropdownMenuProps) {
@@ -487,7 +484,7 @@ function DropdownMenu({
               side={side}
               align={align}
               sideOffset={sideOffset}
-              className={cn(theme.className, className)}
+              className={theme.className}
               items={items}
               contentRef={contentRef}
               contentProps={contentProps}
@@ -507,10 +504,8 @@ function MenuContent({
   items,
   contentRef,
   contentProps,
-}: Pick<
-  DropdownMenuProps,
-  "side" | "align" | "sideOffset" | "className" | "items" | "contentProps"
-> & {
+}: Pick<DropdownMenuProps, "side" | "align" | "sideOffset" | "items" | "contentProps"> & {
+  className?: string
   contentRef?: React.Ref<HTMLDivElement>
 }) {
   const modality = useMenuModality()

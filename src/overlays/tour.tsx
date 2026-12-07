@@ -382,14 +382,15 @@ function Tour({
                 {current.title}
               </h2>
               {hideCloseButton ? null : (
-                <IconButton
-                  icon={<X />}
-                  label={l.close}
-                  size="sm"
-                  tooltip={false}
-                  className="-mr-2 -mt-2"
-                  onClick={() => close("dismissed")}
-                />
+                <span className="-mr-2 -mt-2">
+                  <IconButton
+                    icon={<X />}
+                    label={l.close}
+                    size="sm"
+                    tooltip={false}
+                    onClick={() => close("dismissed")}
+                  />
+                </span>
               )}
             </div>
             {current.content ? (

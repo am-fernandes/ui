@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { type Point, linePath, lineRuns, linearScale } from "./_internal/chart-scale"
 
 export interface SparklineProps
-  extends Omit<React.SVGProps<SVGSVGElement>, "width" | "height" | "role"> {
+  extends Omit<React.SVGProps<SVGSVGElement>, "width" | "height" | "role" | "className"> {
   /** The values, oldest first. A non-finite value breaks the line. */
   data: number[]
   /**
@@ -28,7 +28,7 @@ const PAD = 6
  * A tiny trend line for a table cell or a metric card: no axes, no tooltip,
  * the line in the de-emphasis colour and the latest point in the accent.
  */
-function Sparkline({ data, label, width = 96, height = 28, className, ...props }: SparklineProps) {
+function Sparkline({ data, label, width = 96, height = 28, ...props }: SparklineProps) {
   const finite = data.filter((v) => Number.isFinite(v))
   const lo = finite.length ? Math.min(...finite) : 0
   const hi = finite.length ? Math.max(...finite) : 1
@@ -55,8 +55,8 @@ function Sparkline({ data, label, width = 96, height = 28, className, ...props }
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      className={cn("inline-block shrink-0 overflow-visible align-middle", className)}
       {...props}
+      className="inline-block shrink-0 overflow-visible align-middle"
     >
       {lineRuns(points).map((run) =>
         run.length > 1 ? (

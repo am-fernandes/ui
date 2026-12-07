@@ -16,7 +16,10 @@ const affixPadding: Record<ControlSize, { leading: string; trailing: string }> =
   lg: { leading: "pl-4", trailing: "pr-4" },
 }
 
-export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
+export type InputWidth = "fit" | "full"
+
+export interface InputProps
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "className"> {
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode
@@ -31,11 +34,11 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
    */
   size?: ControlSize
   /**
-   * Classes for the `<input>` itself: text alignment, `tabular-nums`, the
-   * placeholder. The bordered box is `wrapperClassName`, and the field
-   * around label and messages (width, margins) is `fieldClassName`.
+   * `fit` keeps the field at the width of its container. `full` also lets it
+   * grow in a flex row (`w-full` and `flex-1`).
+   * @default "fit"
    */
-  className?: string
+  width?: InputWidth
   /** Classes for the box that draws the border and the fill (`data-slot="input-wrapper"`). */
   wrapperClassName?: string
   /** Classes for the whole field: label, box and messages (`data-slot="field-shell"`). */
@@ -53,7 +56,7 @@ function Input({
   leadingIcon,
   trailingIcon,
   size = "md",
-  className,
+  width = "fit",
   wrapperClassName,
   fieldClassName,
   disabled,
@@ -116,14 +119,15 @@ function Input({
         disabled={disabled}
         readOnly={readOnly}
         required={required}
+        {...props}
         className={cn(
           "h-full w-full min-w-0 bg-transparent placeholder:text-placeholder outline-none disabled:cursor-default",
           controlPaddingX[size],
           leadingIcon && "pl-2",
           trailingIcon && "pr-2",
-          className,
+          // A number keeps columns, and 16px on a coarse pointer so iOS does not zoom in.
+          props.role === "spinbutton" && "tabular-nums pointer-coarse:text-base",
         )}
-        {...props}
         // Read-only, no placeholder: a hint to type in a field that takes no
         // typing, drawn on the muted fill below 4.5:1.
         placeholder={isReadOnly ? undefined : props.placeholder}
@@ -154,7 +158,7 @@ function Input({
       nativeRequired
       disabled={disabled}
       size={size}
-      className={fieldClassName}
+      className={cn(width === "full" && "w-full min-w-0 flex-1", fieldClassName)}
     >
       {inputEl}
     </FieldShell>

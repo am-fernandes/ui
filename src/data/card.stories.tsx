@@ -73,11 +73,6 @@ const meta: Meta<typeof Card> = {
       description: "Conteúdo principal do card.",
       table: { type: { summary: "ReactNode" } },
     },
-    className: {
-      control: "text",
-      description: "Classes Tailwind extras no wrapper externo.",
-      table: { type: { summary: "string" } },
-    },
   },
 }
 export default meta

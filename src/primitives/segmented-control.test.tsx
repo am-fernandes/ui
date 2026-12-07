@@ -375,11 +375,11 @@ describe("SegmentedControl", () => {
     expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-required", "true")
   })
 
-  it("forwards the ref and merges className", () => {
+  it("forwards the ref", () => {
     const ref = React.createRef<HTMLDivElement>()
-    render(<SegmentedControl ref={ref} label="P" options={options} className="mt-4" />)
+    render(<SegmentedControl ref={ref} label="P" options={options} />)
     expect(ref.current).toBe(screen.getByRole("radiogroup"))
-    expect(ref.current).toHaveClass("mt-4", "bg-muted")
+    expect(ref.current).toHaveClass("bg-muted")
   })
 
   describe("form reset", () => {

@@ -54,8 +54,6 @@ interface SliderBaseProps {
   form?: string
   labels?: Partial<SliderLabels>
   id?: string
-  /** Class of the field (label, track, marks, messages). */
-  className?: string
   ref?: React.Ref<HTMLSpanElement>
 }
 
@@ -108,7 +106,6 @@ function Slider(props: SliderProps) {
     form,
     labels: labelsProp,
     id,
-    className,
     ref,
   } = props
   const range = props.range === true
@@ -193,7 +190,7 @@ function Slider(props: SliderProps) {
       ref={fieldRef}
       data-slot="slider-field"
       data-disabled={disabled ? "true" : undefined}
-      className={cn("flex w-full flex-col gap-1.5", disabled && "opacity-50", className)}
+      className={cn("flex w-full flex-col gap-1.5", disabled && "opacity-50")}
     >
       {hasLabel || showValue ? (
         <div className="flex items-baseline justify-between gap-3">

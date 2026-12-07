@@ -96,8 +96,13 @@ export interface PaginationProps {
   disabled?: boolean
   /** `md` = 40px controls (the `Button` height), `sm` = 32px. @default "md" */
   size?: "sm" | "md"
+  /**
+   * `fit` stays in the row. `full` takes the row and shares it with siblings
+   * (`w-full` and `flex-1`).
+   * @default "fit"
+   */
+  width?: "fit" | "full"
   labels?: Partial<PaginationLabels>
-  className?: string
 }
 
 type PageItem = number | "start-ellipsis" | "end-ellipsis"
@@ -179,8 +184,8 @@ function Pagination({
   renderLink,
   disabled = false,
   size = "md",
+  width = "fit",
   labels,
-  className,
 }: PaginationProps) {
   const l: PaginationLabels = { ...defaultPaginationLabels, ...labels }
   const safePageSize = pageSize > 0 ? pageSize : 10
@@ -441,7 +446,7 @@ function Pagination({
       // A container: the page numbers show only when they fit in one row.
       className={cn(
         "@container flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2",
-        className,
+        width === "full" && "min-w-0 flex-1",
       )}
     >
       {summary !== null || sizes !== null ? (

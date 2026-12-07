@@ -168,16 +168,6 @@ describe("Tooltip", () => {
     await user.keyboard("{Escape}")
     expect(onOpenChange).toHaveBeenLastCalledWith(false)
   })
-
-  it("applies a custom className to the content", () => {
-    render(
-      <Tooltip content="tip-cls" open className="custom-tooltip">
-        <button type="button">Cls</button>
-      </Tooltip>,
-    )
-    const content = document.querySelector('[data-slot="tooltip-content"]')
-    expect(content).toHaveClass("custom-tooltip")
-  })
 })
 
 // A disabled button gets no pointer or focus events, so its tooltip never

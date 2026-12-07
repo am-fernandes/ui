@@ -137,10 +137,9 @@ describe("AppShell", () => {
       expect(aside).toHaveClass("print:hidden")
     })
 
-    it("lets className replace the viewport height (e.g. under an Electron title bar)", () => {
-      const { root } = renderShell({ className: "h-full" })
-      expect(root).toHaveClass("h-full")
-      expect(root).not.toHaveClass("h-dvh")
+    it("fills the viewport", () => {
+      const { root } = renderShell()
+      expect(root).toHaveClass("h-dvh")
     })
 
     it("renders a skip link that targets the main content", () => {
@@ -477,7 +476,7 @@ describe("AppShell", () => {
       const band = bandOf(aside)
       expect(band).toHaveAttribute("aria-hidden", "true")
       expect(within(aside).queryByRole("button", { name: "Sair" })).not.toBeInTheDocument()
-      expect(band.querySelector(".rounded-full")).not.toBeNull()
+      expect(band.querySelectorAll('[data-width="8"]')).toHaveLength(3)
       expect(band.querySelector('[data-slot="skeleton-text"]')).toHaveTextContent("Matheus Sena")
 
       const { aside: rail } = shell({
@@ -486,7 +485,7 @@ describe("AppShell", () => {
         defaultCollapsed: true,
       })
       const railBand = bandOf(rail)
-      expect(railBand.querySelector(".rounded-full")).toBeNull()
+      expect(railBand.querySelectorAll('[data-width="8"]')).toHaveLength(2)
       expect(railBand.querySelector('[data-slot="skeleton-text"]')).toBeNull()
     })
   })

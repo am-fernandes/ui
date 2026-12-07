@@ -79,11 +79,6 @@ const meta: Meta<typeof Typography> = {
       description: "Conteúdo (texto ou JSX).",
       table: { type: { summary: "ReactNode" } },
     },
-    className: {
-      control: "text",
-      description: "Classes Tailwind extras.",
-      table: { type: { summary: "string" } },
-    },
   },
 }
 export default meta
@@ -212,7 +207,7 @@ export const PolymorphicAs: Story = {
         <span className="text-xs text-muted-foreground">
           variant=&quot;body&quot; as=&quot;blockquote&quot;
         </span>
-        <Typography variant="body" as="blockquote" className="border-l-2 border-primary pl-3">
+        <Typography variant="body" as="blockquote">
           “Design is not just what it looks like and feels like. Design is how it works.”
         </Typography>
       </div>
@@ -256,24 +251,25 @@ export const OnFilledSurface: Story = {
   },
 }
 
-export const WithClassName: Story = {
+export const ToneAndAlign: Story = {
   render: () => (
     <div className="flex w-120 flex-col gap-3">
-      <Typography variant="title" className="text-primary">
-        Cor primária via className
+      <Typography variant="body" tone="muted">
+        Texto secundário
       </Typography>
-      <Typography variant="body" className="italic">
-        Itálico via className
-      </Typography>
-      <Typography variant="body" className="text-destructive-text">
+      <Typography variant="body" tone="destructive">
         Texto destrutivo
+      </Typography>
+      <Typography variant="body" align="center">
+        Centralizado
       </Typography>
     </div>
   ),
   parameters: {
     docs: {
       description: {
-        story: "`className` permite override pontual de cor, peso, decoração, etc.",
+        story:
+          "`tone` troca a cor (`muted`, `destructive`). `align` alinha (`start`, `center`, `end`). Não há `className`.",
       },
     },
   },

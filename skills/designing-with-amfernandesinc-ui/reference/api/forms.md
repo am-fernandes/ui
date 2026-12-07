@@ -10,80 +10,80 @@
 
 As props são uma união: cada forma abaixo é um jeito de usar o componente.
 
-#### `PropsBase & PropsSingle & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }`
+#### `Omit<PropsBase & PropsSingle & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 | `buttonVariant` | `React.ComponentProps<typeof Button>["variant"]` | `"ghost"` | — |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsSingle`).
 
-#### `PropsBase & PropsSingleRequired & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }`
+#### `Omit<PropsBase & PropsSingleRequired & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 | `buttonVariant` | `React.ComponentProps<typeof Button>["variant"]` | `"ghost"` | — |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsSingleRequired`).
 
-#### `PropsBase & PropsMulti & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }`
+#### `Omit<PropsBase & PropsMulti & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 | `buttonVariant` | `React.ComponentProps<typeof Button>["variant"]` | `"ghost"` | — |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsMulti`).
 
-#### `PropsBase & PropsMultiRequired & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }`
+#### `Omit<PropsBase & PropsMultiRequired & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 | `buttonVariant` | `React.ComponentProps<typeof Button>["variant"]` | `"ghost"` | — |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsMultiRequired`).
 
-#### `PropsBase & PropsRange & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }`
+#### `Omit<PropsBase & PropsRange & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 | `buttonVariant` | `React.ComponentProps<typeof Button>["variant"]` | `"ghost"` | — |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsRange`).
 
-#### `PropsBase & PropsRangeRequired & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }`
+#### `Omit<PropsBase & PropsRangeRequired & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 | `buttonVariant` | `React.ComponentProps<typeof Button>["variant"]` | `"ghost"` | — |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsRangeRequired`).
 
-#### `PropsBase & { mode?: undefined; required?: undefined; } & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }`
+#### `Omit<PropsBase & { mode?: undefined; required?: undefined; } & { buttonVariant?: React.ComponentProps<typeof Button>["variant"]; disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 | `buttonVariant` | `React.ComponentProps<typeof Button>["variant"]` | `"ghost"` | — |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`).
 
@@ -122,22 +122,24 @@ export interface CalendarLabels {
 `import type { CalendarProps } from "@amfernandesinc/ui"`
 
 ```ts
-export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
-  buttonVariant?: React.ComponentProps<typeof Button>["variant"]
-  /**
-   * Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate.
-   * Takes precedence over `disabled` if both are provided.
-   */
-  disabledDays?: DisabledDays
-  /**
-   * Texts read by screen readers: react-day-picker's (`labelNext`,
-   * `labelDayButton`…, Portuguese by default) and the quick navigation's
-   * (`chooseYear`, `chooseMonth`, `backToYears`, defaults in
-   * `defaultCalendarLabels`).
-   */
-  labels?: Partial<Labels> & Partial<CalendarLabels>
-  ref?: React.Ref<HTMLDivElement>
-}
+export type CalendarProps = WithoutClassName<
+  React.ComponentProps<typeof DayPicker> & {
+    buttonVariant?: React.ComponentProps<typeof Button>["variant"]
+    /**
+     * Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate.
+     * Takes precedence over `disabled` if both are provided.
+     */
+    disabledDays?: DisabledDays
+    /**
+     * Texts read by screen readers: react-day-picker's (`labelNext`,
+     * `labelDayButton`…, Portuguese by default) and the quick navigation's
+     * (`chooseYear`, `chooseMonth`, `backToYears`, defaults in
+     * `defaultCalendarLabels`).
+     */
+    labels?: Partial<Labels> & Partial<CalendarLabels>
+    ref?: React.Ref<HTMLDivElement>
+  }
+>
 ```
 
 ### DisabledDayPreset
@@ -184,7 +186,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `searchPlaceholder` | `string` | — | — |
 | `emptyMessage` | `string` | — | — |
 | `disabled` | `boolean` | — | — |
-| `className` | `string` | — | — |
+| `width` | `"fit" \| "full"` | `"fit"` | `fit` keeps the field at the width of its container. `full` also lets it grow in a flex row (`w-full` and `flex-1`). |
 | `popoverWidth` | `string` | — | — |
 | `creatable` | `boolean` | — | — |
 | `label` | `React.ReactNode` | — | — |
@@ -220,7 +222,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `searchPlaceholder` | `string` | — | — |
 | `emptyMessage` | `string` | — | — |
 | `disabled` | `boolean` | — | — |
-| `className` | `string` | — | — |
+| `width` | `"fit" \| "full"` | `"fit"` | `fit` keeps the field at the width of its container. `full` also lets it grow in a flex row (`w-full` and `flex-1`). |
 | `popoverWidth` | `string` | — | — |
 | `creatable` | `boolean` | — | — |
 | `label` | `React.ReactNode` | — | — |
@@ -339,7 +341,6 @@ A date field: type it (`dd/mm/aaaa`, the separators come by themselves) or pick 
 | `onValueChange` | `(value: string) => void` | — | Called with the new ISO date, or `""`. |
 | `onChange` | `(value: string) => void` | — | — |
 | `disabled` | `boolean` | — | — |
-| `className` | `string` | — | — |
 | `placeholder` | `string` | `"dd/mm/aaaa"` | — |
 | `label` | `React.ReactNode` | — | — |
 | `description` | `React.ReactNode` | — | — |
@@ -417,7 +418,6 @@ export interface DateInputProps {
   /** @deprecated Use `onValueChange`; it receives the same value. */
   onChange?: (value: string) => void
   disabled?: boolean
-  className?: string
   /** @default "dd/mm/aaaa" */
   placeholder?: string
   label?: React.ReactNode
@@ -498,7 +498,7 @@ export interface DateInputProps {
 | `defaultValue` | `DateRangeValue` | — | Initial period of an uncontrolled picker. |
 | `onValueChange` | `(value: DateRangeValue) => void` | — | Called when the period is confirmed or cleared. |
 | `placeholder` | `string` | `"Selecione um período"` | — |
-| `className` | `string` | — | — |
+| `width` | `"fit" \| "full"` | `"fit"` | `fit` keeps the field at the width of its container. `full` also lets it grow in a flex row (`w-full` and `flex-1`). |
 | `numberOfMonths` | `number` | `2` | — |
 | `disabledDays` | `DisabledDays` | — | Days that cannot be picked: a preset ("past" \| "future" \| "weekends" \| "weekdays" \| "today"), a Date / Date[], or a predicate. For example, `disabledDays="future"` for a period that already happened. |
 | `min` | `string` | — | First day that can be picked (ISO). The calendar does not go before its month. |
@@ -567,7 +567,12 @@ export interface DateRangePickerProps {
   /** Called when the period is confirmed or cleared. */
   onValueChange?: (value: DateRangeValue) => void
   placeholder?: string
-  className?: string
+  /**
+   * `fit` keeps the field at the width of its container. `full` also lets it
+   * grow in a flex row (`w-full` and `flex-1`).
+   * @default "fit"
+   */
+  width?: "fit" | "full"
   numberOfMonths?: number
   /**
    * Days that cannot be picked: a preset ("past" | "future" | "weekends" |
@@ -651,7 +656,6 @@ export interface DateRangeValue {
 | `open` | `boolean` | — | — |
 | `defaultOpen` | `boolean` | `false` | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
-| `className` | `string` | — | Class of the trigger. |
 | `wrapperClassName` | `string` | — | Class of the field (label, trigger, description, error). |
 | `contentClassName` | `string` | — | Class of the list. |
 | `onBlur` | `React.FocusEventHandler<HTMLButtonElement>` | — | — |
@@ -738,8 +742,6 @@ export interface SelectProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Class of the trigger. */
-  className?: string
   /** Class of the field (label, trigger, description, error). */
   wrapperClassName?: string
   /** Class of the list. */
@@ -764,7 +766,6 @@ export interface SelectProps {
 | `onChange` | `(value: string) => void` | — | — |
 | `disabled` | `boolean` | — | — |
 | `id` | `string` | — | — |
-| `className` | `string` | — | — |
 | `aria-label` | `string` | — | — |
 | `label` | `React.ReactNode` | — | — |
 | `description` | `React.ReactNode` | — | — |
@@ -831,7 +832,6 @@ export interface TimePickerProps {
   onChange?: (value: string) => void
   disabled?: boolean
   id?: string
-  className?: string
   "aria-label"?: string
   label?: React.ReactNode
   description?: React.ReactNode

@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from "@storybook/test"
 import { HelpCircleIcon, InfoIcon, TrashIcon } from "lucide-react"
 
 import { Button } from "../primitives/button"
+import { IconButton } from "../primitives/icon-button"
 import { Tooltip } from "./tooltip"
 
 const meta: Meta<typeof Tooltip> = {
@@ -29,12 +30,10 @@ const meta: Meta<typeof Tooltip> = {
           "**Exemplo:**",
           "",
           "```tsx",
-          'import { Tooltip, Button } from "@amfernandesinc/ui"',
+          'import { Tooltip, IconButton } from "@amfernandesinc/ui"',
           "",
           '<Tooltip content="Excluir item">',
-          '  <Button className="size-9 p-0" aria-label="Excluir">',
-          "    <TrashIcon />",
-          "  </Button>",
+          '  <IconButton icon={<TrashIcon />} label="Excluir" tooltip={false} />',
           "</Tooltip>",
           "```",
         ].join("\n"),
@@ -148,19 +147,13 @@ export const OnIconButton: Story = {
   render: () => (
     <div className="flex gap-2">
       <Tooltip content="Ajuda">
-        <Button variant="ghost" className="size-9 p-0" aria-label="Ajuda">
-          <HelpCircleIcon className="size-4" />
-        </Button>
+        <IconButton variant="ghost" tooltip={false} icon={<HelpCircleIcon />} label="Ajuda" />
       </Tooltip>
       <Tooltip content="Mais informações">
-        <Button variant="ghost" className="size-9 p-0" aria-label="Informação">
-          <InfoIcon className="size-4" />
-        </Button>
+        <IconButton variant="ghost" tooltip={false} icon={<InfoIcon />} label="Informação" />
       </Tooltip>
       <Tooltip content="Excluir item permanentemente">
-        <Button variant="ghost" className="size-9 p-0" aria-label="Excluir">
-          <TrashIcon className="size-4" />
-        </Button>
+        <IconButton variant="ghost" tooltip={false} icon={<TrashIcon />} label="Excluir" />
       </Tooltip>
     </div>
   ),

@@ -7,6 +7,7 @@ import type { DateRange } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 import { useIsMobile } from "../hooks/use-is-mobile"
+import { libraryClass } from "../overlays/_internal/library-class"
 import { Popover } from "../overlays/popover"
 import type { ControlSize } from "../primitives/_internal/control-size"
 import {
@@ -66,7 +67,12 @@ export interface DateRangePickerProps {
   /** Called when the period is confirmed or cleared. */
   onValueChange?: (value: DateRangeValue) => void
   placeholder?: string
-  className?: string
+  /**
+   * `fit` keeps the field at the width of its container. `full` also lets it
+   * grow in a flex row (`w-full` and `flex-1`).
+   * @default "fit"
+   */
+  width?: "fit" | "full"
   numberOfMonths?: number
   /**
    * Days that cannot be picked: a preset ("past" | "future" | "weekends" |
@@ -120,7 +126,7 @@ function DateRangePicker({
   defaultValue,
   onValueChange,
   placeholder = "Selecione um período",
-  className,
+  width = "fit",
   numberOfMonths = 2,
   disabledDays,
   min,
@@ -272,7 +278,6 @@ function DateRangePicker({
         // Read-only: a muted box that does not answer to hover; the focus
         // look stays, because the trigger still takes focus.
         readOnly && "cursor-default bg-muted [--field-hover-ring:transparent]!",
-        className,
       )}
     >
       <CalendarIcon className="size-4" aria-hidden="true" />
@@ -301,6 +306,7 @@ function DateRangePicker({
       required={required}
       requiredLabel={l.required}
       disabled={disabled}
+      className={width === "full" ? "w-full min-w-0 flex-1" : undefined}
     >
       <div
         ref={fieldRef}
@@ -327,7 +333,10 @@ function DateRangePicker({
             // Never taller than the room the popover has on its side of the
             // trigger: the calendar scrolls inside it, the actions stay in view.
             collisionPadding={8}
-            className="flex max-h-(--radix-popover-content-available-height) w-auto max-w-(--radix-popover-content-available-width) flex-col p-0"
+            {...{
+              [libraryClass]:
+                "flex max-h-(--radix-popover-content-available-height) w-auto max-w-(--radix-popover-content-available-width) flex-col p-0",
+            }}
             onPointerDownOutside={(event) => {
               const target = event.target as HTMLElement | null
               if (target?.closest('[role="grid"], .rdp, .rdp-root')) {

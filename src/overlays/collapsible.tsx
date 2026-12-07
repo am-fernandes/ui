@@ -25,7 +25,6 @@ interface CollapsibleBaseProps {
    * @default false
    */
   keepMounted?: boolean
-  className?: string
   children: React.ReactNode
 }
 
@@ -59,7 +58,6 @@ function Collapsible({
   onOpenChange,
   disabled,
   keepMounted = false,
-  className,
   children,
 }: CollapsibleProps) {
   // Kept here, not only in Radix: `keepMounted` hides the content by itself.
@@ -77,7 +75,7 @@ function Collapsible({
       open={isOpen}
       onOpenChange={handleOpenChange}
       disabled={disabled}
-      className={cn("w-full", className)}
+      className="w-full"
     >
       {trigger ? (
         <CollapsiblePrimitive.Trigger asChild data-slot="collapsible-trigger">

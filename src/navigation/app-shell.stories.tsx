@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 
 import { Button } from "../primitives/button"
+import { IconButton } from "../primitives/icon-button"
 import { Input } from "../primitives/input"
 import { Skeleton, SkeletonGroup } from "../primitives/skeleton"
 import { AppShell, type AppShellItem, useAppShell } from "./app-shell"
@@ -67,9 +68,14 @@ function NavbarContent() {
   return (
     <>
       {isMobile ? (
-        <Button variant="ghost" className="ml-auto size-11 p-0" aria-label="Buscar no sistema">
-          <Search className="size-5" />
-        </Button>
+        <span className="ml-auto">
+          <IconButton
+            variant="ghost"
+            size="lg"
+            icon={<Search className="size-5" />}
+            label="Buscar no sistema"
+          />
+        </span>
       ) : (
         <div className="w-80 max-w-full">
           <Input
@@ -80,13 +86,14 @@ function NavbarContent() {
           />
         </div>
       )}
-      <Button
-        variant="ghost"
-        className={isMobile ? "size-11 p-0" : "ml-auto size-9 p-0"}
-        aria-label="Notificações"
-      >
-        <Bell className="size-5" />
-      </Button>
+      <span className={isMobile ? undefined : "ml-auto"}>
+        <IconButton
+          variant="ghost"
+          size={isMobile ? "lg" : "md"}
+          icon={<Bell className="size-5" />}
+          label="Notificações"
+        />
+      </span>
     </>
   )
 }
@@ -155,7 +162,7 @@ const meta: Meta<typeof AppShell> = {
           "",
           "`useAppShell()` devolve `{ collapsed, isMobile, closeMenu, toggle }` para o footer, a navbar e a página adaptarem o próprio conteúdo (`toggle` recolhe ou expande, para um atalho de teclado).",
           "",
-          'O shell ocupa a altura da tela (`h-dvh`). Embaixo de outra barra (ex.: title bar do Electron), passe `className="h-full"`.',
+          "O shell ocupa a altura da tela (`h-dvh`).",
         ].join("\n"),
       },
     },
@@ -178,7 +185,6 @@ const meta: Meta<typeof AppShell> = {
   ],
   args: {
     items,
-    className: "h-full",
     isActive: (item) => item.id === "leads",
     children: <LeadsPage />,
   },
@@ -203,15 +209,15 @@ export const Default: Story = {
 export const Loading: Story = {
   args: {
     loading: true,
-    brand: <Skeleton className="size-8 rounded-element" />,
+    brand: <Skeleton width="8" height="8" />,
     brandText: "Dash",
     defaultCollapsed: false,
     account,
     children: (
-      <SkeletonGroup labels={{ loading: "Carregando leads…" }} className="flex flex-col gap-3">
-        <Skeleton className="h-7 w-48" />
-        <Skeleton className="h-4 w-80" />
-        <Skeleton className="h-64 w-full rounded-container" />
+      <SkeletonGroup labels={{ loading: "Carregando leads…" }}>
+        <Skeleton height="8" width="48" />
+        <Skeleton height="4" width="96" />
+        <Skeleton height="64" width="full" />
       </SkeletonGroup>
     ),
   },
@@ -384,7 +390,7 @@ export const UnderTitleBar: Story = {
         Nexus Tickets
       </div>
       <div className="min-h-0 flex-1 overflow-hidden">
-        <AppShell {...args} className="h-full" />
+        <AppShell {...args} />
       </div>
     </div>
   ),
@@ -392,7 +398,7 @@ export const UnderTitleBar: Story = {
     docs: {
       description: {
         story:
-          'Embaixo de uma barra de título própria (Electron), o shell usa `className="h-full"` para ocupar só o espaço que sobra — com `h-dvh` ele passaria 32px do pai e o fim do menu ficaria cortado.',
+          "O shell ocupa a altura da tela (`h-dvh`), também quando a página desenha uma barra acima dele.",
       },
     },
   },

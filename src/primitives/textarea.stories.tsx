@@ -92,7 +92,6 @@ const meta: Meta<typeof Textarea> = {
       description: "Apenas leitura.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
-    className: { control: "text", description: "Classes Tailwind extras no `<textarea>`." },
     onChange: {
       control: false,
       description: "Handler de mudança.",
@@ -140,7 +139,6 @@ export const LabelLeft: Story = {
     label: "Notas",
     labelPosition: "left",
     placeholder: "Layout inline",
-    className: "w-72",
   },
   parameters: {
     docs: {
@@ -160,7 +158,6 @@ export const WithCounter: Story = {
         maxLength={280}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="w-96"
       />
     )
   },
@@ -184,7 +181,6 @@ export const AutoResize: Story = {
         autoResize
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="w-96"
       />
     )
   },
@@ -276,7 +272,6 @@ export const Controlled: Story = {
         placeholder="Escreva algo..."
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="w-96"
       />
     )
   },
@@ -303,7 +298,6 @@ export const ReadOnly: Story = {
     label: "Mensagem do sistema",
     readOnly: true,
     value: "Esta mensagem foi gerada automaticamente. Você pode copiar o conteúdo, mas não editar.",
-    className: "w-96",
   },
 }
 
@@ -312,7 +306,6 @@ export const WithRows: Story = {
     label: "História completa",
     rows: 8,
     placeholder: "Escreva tudo o que quiser...",
-    className: "w-96",
   },
   parameters: {
     docs: { description: { story: "`rows` define a altura inicial em linhas de texto." } },

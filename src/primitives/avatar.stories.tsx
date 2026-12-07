@@ -42,7 +42,6 @@ const meta: Meta<typeof Avatar> = {
     src: { control: "text", description: "URL da imagem do avatar." },
     alt: { control: "text", description: "Texto alternativo (obrigatório)." },
     fallback: { control: "text", description: "Conteúdo exibido quando src ausente/erro." },
-    className: { control: "text", description: "Classes Tailwind." },
   },
 }
 export default meta
@@ -93,10 +92,10 @@ export const WithStatusDot: Story = {
 export const Sizes: Story = {
   render: () => (
     <div className="flex items-center gap-3">
-      <Avatar alt="Ana Souza" fallback="AS" className="size-6" />
-      <Avatar alt="Ana Souza" fallback="AS" className="size-8" />
       <Avatar alt="Ana Souza" fallback="AS" />
-      <Avatar alt="Ana Souza" fallback="AS" className="size-16" />
+      <Avatar alt="Ana Souza" fallback="AS" />
+      <Avatar alt="Ana Souza" fallback="AS" />
+      <Avatar alt="Ana Souza" fallback="AS" />
     </div>
   ),
   parameters: {

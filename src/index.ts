@@ -312,6 +312,7 @@ export {
   defaultButtonLabels,
   type ButtonLabels,
   type ButtonProps,
+  type ButtonWidth,
 } from "./primitives/button"
 export { Checkbox, type CheckboxProps } from "./primitives/checkbox"
 export {
@@ -320,7 +321,7 @@ export {
   type IconButtonSize,
   type IconButtonVariant,
 } from "./primitives/icon-button"
-export { Input, type InputProps } from "./primitives/input"
+export { Input, type InputProps, type InputWidth } from "./primitives/input"
 export {
   defaultNumberInputLabels,
   NumberInput,
@@ -355,6 +356,7 @@ export {
   type SkeletonGroupProps,
   type SkeletonLabels,
   type SkeletonProps,
+  type SkeletonSize,
   type SkeletonTextProps,
 } from "./primitives/skeleton"
 export { Switch, type SwitchProps } from "./primitives/switch"
@@ -375,6 +377,8 @@ export {
 export {
   Typography,
   typographyVariants,
+  type TypographyAlign,
   type TypographyAs,
   type TypographyProps,
+  type TypographyTone,
 } from "./primitives/typography"

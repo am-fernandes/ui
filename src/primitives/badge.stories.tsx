@@ -20,8 +20,7 @@ const meta: Meta<typeof Badge> = {
           "- `variant` — controla a cor: `default` (primary), `secondary`, `destructive`, `info`, `success`, `warning`, `outline`.",
           "- `dot` — ponto colorido + rótulo, sem fundo. Para tabelas densas, onde uma coluna de badges cheios pesaria mais que o conteúdo.",
           "- `children` — texto, número ou JSX (incluindo ícones).",
-          "- `className` — para ajustes pontuais (raio, padding, cores).",
-          "- Aceita todos os atributos HTML de `<div>` (`onClick`, `role`, etc.).",
+          "- A cor é a `variant`. Categoria usa `Token`. Não há `className`.",
           "",
           "**Exemplo:**",
           "",
@@ -59,11 +58,6 @@ const meta: Meta<typeof Badge> = {
       control: "text",
       description: "Conteúdo do badge (texto, número ou JSX).",
       table: { type: { summary: "ReactNode" } },
-    },
-    className: {
-      control: "text",
-      description: "Classes Tailwind extras.",
-      table: { type: { summary: "string" } },
     },
   },
 }
@@ -200,14 +194,9 @@ export const AsCounter: Story = {
       {[3, 42, 999, 9999, 12345].map((n) => (
         <div key={n} className="relative inline-flex">
           <BellIcon className="size-6 text-muted-foreground" />
-          <Badge
-            variant="destructive"
-            // 12px (`text-xs`), the smallest text the system uses: 10px was
-            // hard to read, and a count is read at a glance.
-            className="-right-2 -top-2 absolute h-5 min-w-5 justify-center rounded-full px-1 text-xs"
-          >
-            {formatCount(n)}
-          </Badge>
+          <span className="absolute -right-2 -top-2">
+            <Badge variant="destructive">{formatCount(n)}</Badge>
+          </span>
         </div>
       ))}
     </div>

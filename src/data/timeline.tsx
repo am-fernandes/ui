@@ -24,7 +24,8 @@ export const defaultTimelineLabels: TimelineLabels = {
   systemInitials: "SI",
 }
 
-export interface TimelineProps extends Omit<React.ComponentPropsWithoutRef<"ol">, "children"> {
+export interface TimelineProps
+  extends Omit<React.ComponentPropsWithoutRef<"ol">, "children" | "className"> {
   items: TimelineItemData[]
   allowedProtocols?: string[]
   orientation?: "horizontal" | "vertical"
@@ -65,13 +66,14 @@ function Marker({
   const words = item.actorName?.split(/\s+/).filter(Boolean) ?? []
   const named = words.length > 0
   return (
-    <Avatar
-      src={item.avatarUrl ?? undefined}
-      alt={named ? words.join(" ") : labels.system}
-      fallback={named ? initialsOf(words) : labels.systemInitials}
-      allowedProtocols={allowedProtocols}
-      className="size-8 border-2 border-connector font-medium"
-    />
+    <span className="inline-flex size-8 [&_[data-slot=avatar]]:size-8 [&_[data-slot=avatar]]:border-2 [&_[data-slot=avatar]]:border-connector [&_[data-slot=avatar]]:font-medium">
+      <Avatar
+        src={item.avatarUrl ?? undefined}
+        alt={named ? words.join(" ") : labels.system}
+        fallback={named ? initialsOf(words) : labels.systemInitials}
+        allowedProtocols={allowedProtocols}
+      />
+    </span>
   )
 }
 
@@ -80,7 +82,6 @@ function Timeline({
   orientation = "vertical",
   allowedProtocols,
   labels,
-  className,
   "aria-label": ariaLabel,
   ref,
   ...props
@@ -94,7 +95,7 @@ function Timeline({
       aria-label={ariaLabel ?? l.list}
       data-slot="timeline"
       data-orientation={orientation}
-      className={cn("flex", vertical ? "flex-col" : "w-full", className)}
+      className={cn("flex", vertical ? "flex-col" : "w-full")}
       {...props}
     >
       {items.map((item, index) => {

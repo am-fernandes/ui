@@ -74,13 +74,7 @@ function Row({ size }: { size: ControlSize }) {
         <div className="w-32 shrink-0">
           <Textarea size={size} rows={1} aria-label="Observação" placeholder="Uma linha" />
         </div>
-        <SegmentedControl
-          size={size}
-          label="Visualização"
-          options={VIEWS}
-          defaultValue="lista"
-          className="shrink-0"
-        />
+        <SegmentedControl size={size} label="Visualização" options={VIEWS} defaultValue="lista" />
       </div>
     </div>
   )

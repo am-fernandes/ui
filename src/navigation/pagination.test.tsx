@@ -106,9 +106,9 @@ describe("Pagination", () => {
       expect(screen.getByRole("button", { name: "Página 1.500" })).toHaveTextContent("1.500")
     })
 
-    it("merges className", () => {
-      renderPagination({ className: "mt-4" })
-      expect(screen.getByRole("navigation")).toHaveClass("mt-4", "flex")
+    it("grows in the row when width is full", () => {
+      renderPagination({ width: "full" })
+      expect(screen.getByRole("navigation")).toHaveClass("w-full", "flex-1")
     })
   })
 

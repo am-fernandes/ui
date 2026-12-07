@@ -262,7 +262,7 @@ export function Cabecalho() {
       <Typography variant="heading" as="h1">
         Propostas
       </Typography>
-      <Typography variant="body" className="text-muted-foreground">
+      <Typography variant="body" tone="muted">
         Acompanhe as propostas enviadas neste mês.
       </Typography>
     </header>

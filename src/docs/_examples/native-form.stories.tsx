@@ -59,9 +59,7 @@ function NativeForm() {
           options={[{ value: "salvador", label: "Salvador" }]}
         />
         <Checkbox label="Li e aceito os termos" name="termos" required />
-        <Button type="submit" className="self-start">
-          Enviar
-        </Button>
+        <Button type="submit">Enviar</Button>
       </form>
       {sent ? <p className="text-sm">{sent}</p> : null}
     </div>

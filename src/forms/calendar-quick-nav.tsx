@@ -6,7 +6,7 @@ import { ChevronLeftIcon } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
-import { Button } from "../primitives/button"
+import { ButtonWithClass } from "../primitives/_internal/button-with-class"
 import { CALENDAR_ROOT_CLASS } from "./_internal/calendar-root"
 
 // Same defaults as MUI's DateCalendar; consumers narrow the list via the
@@ -102,7 +102,6 @@ export interface CalendarQuickNavProps {
    */
   numberOfMonths?: number
   labels?: CalendarLabels
-  className?: string
   onSelectYear: (year: number) => void
   onSelectMonth: (monthIndex: number) => void
   onBackToYears: () => void
@@ -126,7 +125,6 @@ export function CalendarQuickNav({
   endMonth,
   numberOfMonths = 1,
   labels = defaultCalendarLabels,
-  className,
   onSelectYear,
   onSelectMonth,
   onBackToYears,
@@ -230,7 +228,6 @@ export function CalendarQuickNav({
       className={cn(
         CALENDAR_ROOT_CLASS,
         "w-fit [--quick-nav-width:calc(var(--day-size)*7)] md:[--quick-nav-width:calc(var(--day-size)*7*var(--quick-nav-months)+1rem*(var(--quick-nav-months)-1))]",
-        className,
       )}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
@@ -249,7 +246,7 @@ export function CalendarQuickNav({
           {years.map((year, index) => {
             const isSelected = year === selectedYear
             return (
-              <Button
+              <ButtonWithClass
                 key={year}
                 type="button"
                 variant="ghost"
@@ -272,7 +269,7 @@ export function CalendarQuickNav({
                 onClick={() => onSelectYear(year)}
               >
                 {year}
-              </Button>
+              </ButtonWithClass>
             )
           })}
         </div>
@@ -280,7 +277,7 @@ export function CalendarQuickNav({
         // biome-ignore lint/a11y/useSemanticElements: grid de botões; <fieldset> tem quirks históricos com display:grid.
         <div role="group" aria-label={labels.chooseMonth} className="w-(--quick-nav-width)">
           <div className="flex h-(--cell-size) items-center justify-center">
-            <Button
+            <ButtonWithClass
               type="button"
               variant="ghost"
               aria-label={labels.backToYears(pendingYear)}
@@ -289,13 +286,13 @@ export function CalendarQuickNav({
             >
               <ChevronLeftIcon aria-hidden="true" className="size-4 text-muted-foreground" />
               {pendingYear}
-            </Button>
+            </ButtonWithClass>
           </div>
           <div className="mt-2 grid grid-cols-3 gap-1">
             {MONTH_LABELS.map((label, monthIndex) => {
               const isSelected = pendingYear === selectedYear && monthIndex === selectedMonthIndex
               return (
-                <Button
+                <ButtonWithClass
                   key={label}
                   type="button"
                   variant="ghost"
@@ -324,7 +321,7 @@ export function CalendarQuickNav({
                   onClick={() => onSelectMonth(monthIndex)}
                 >
                   {label}
-                </Button>
+                </ButtonWithClass>
               )
             })}
           </div>

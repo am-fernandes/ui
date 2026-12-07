@@ -8,6 +8,7 @@ import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
+import { readLibraryClass } from "./_internal/library-class"
 import { modalBodyClass } from "./_internal/modal-body"
 import { DEFAULT_CLOSE_LABEL, ModalCloseButton, titleBesideClose } from "./_internal/modal-close"
 import {
@@ -72,8 +73,6 @@ export interface DialogProps {
   onCloseAutoFocus?: (event: Event) => void
   /** Visual size of the modal. */
   size?: "sm" | "md" | "lg" | "xl"
-  /** Extra class on the content element. */
-  className?: string
   /** The content panel (`[data-slot="dialog-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -105,9 +104,9 @@ function Dialog({
   onOpenAutoFocus,
   onCloseAutoFocus,
   size = "md",
-  className,
   ref,
   contentProps,
+  ...libraryProps
 }: DialogProps) {
   const showCloseButton = dismissible && !hideCloseButton
   const [isOpen, setOpen] = useModalOpen({ open, defaultOpen, onOpenChange })
@@ -124,6 +123,7 @@ function Dialog({
   const theme = useLayerTheme()
   const composedContentRef = useComposedRefs(contentRef, theme.contentRef, ref)
   const footerContent = renderModalFooter(footer, () => setOpen(false))
+  const painted = readLibraryClass(libraryProps)
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={setOpen}>
@@ -144,7 +144,7 @@ function Dialog({
           // Without a description Radix still points here, at an id no element
           // has: leave the attribute out.
           {...(description ? {} : { "aria-describedby": undefined })}
-          className={cn(dialogContentBase, SIZE_CLASSES[size], theme.className, className)}
+          className={cn(dialogContentBase, SIZE_CLASSES[size], theme.className, painted)}
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={returnFocus}
           onEscapeKeyDown={(e) => {
@@ -180,7 +180,7 @@ function Dialog({
               </DialogPrimitive.Description>
             ) : null}
             {children ? (
-              <div data-slot="dialog-body" className={modalBodyClass(className)}>
+              <div data-slot="dialog-body" className={modalBodyClass(painted)}>
                 {children}
               </div>
             ) : null}

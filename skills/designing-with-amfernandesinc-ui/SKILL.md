@@ -237,9 +237,11 @@ export function PropostaForm({ onSave }: { onSave: (p: Proposta) => void }) {
           />
         )}
       />
-      <Button type="submit" loading={formState.isSubmitting} className="justify-self-start">
-        Salvar proposta
-      </Button>
+      <div className="justify-self-start">
+        <Button type="submit" loading={formState.isSubmitting}>
+          Salvar proposta
+        </Button>
+      </div>
     </form>
   )
 }

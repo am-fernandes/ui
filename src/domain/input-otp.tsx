@@ -40,7 +40,6 @@ export interface InputOTPProps {
   /** Called when the focus leaves the code. */
   onBlur?: React.FocusEventHandler<HTMLInputElement>
   id?: string
-  className?: string
   ref?: React.Ref<HTMLInputElement>
 }
 
@@ -108,7 +107,6 @@ function InputOTP({
   name,
   onBlur,
   id,
-  className,
   ref,
 }: InputOTPProps) {
   const ids = useFieldIds(id)
@@ -186,7 +184,7 @@ function InputOTP({
         aria-invalid={hasError ? true : undefined}
         aria-describedby={ids.describedBy({ description: hasDescription, error: hasError })}
         // The field shell already fades the whole field when disabled.
-        containerClassName={cn("flex items-center", className)}
+        containerClassName="flex items-center"
         render={({ slots }) => (
           <div className="flex items-center">
             {slots.map((slot, i) => (

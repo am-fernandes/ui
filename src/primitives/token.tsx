@@ -88,7 +88,10 @@ export const defaultTokenLabels: TokenLabels = {
 }
 
 export interface TokenProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "onClick" | "children" | "color"> {
+  extends Omit<
+    React.HTMLAttributes<HTMLSpanElement>,
+    "onClick" | "children" | "color" | "className"
+  > {
   label: string
   /** Categorical colour. @default "gray" */
   color?: TokenColor
@@ -117,7 +120,6 @@ export interface TokenProps
   target?: React.HTMLAttributeAnchorTarget
   disabled?: boolean
   labels?: Partial<TokenLabels>
-  className?: string
   ref?: React.Ref<HTMLSpanElement>
 }
 
@@ -141,7 +143,6 @@ function Token({
   renderLink,
   disabled = false,
   labels,
-  className,
   ref,
   onPointerEnter,
   ...props
@@ -244,7 +245,6 @@ function Token({
         palette.root,
         sizing.root,
         disabled && "opacity-50",
-        className,
       )}
     >
       {Icon ? <Icon className={cn("shrink-0", sizing.icon, palette.icon)} aria-hidden /> : null}

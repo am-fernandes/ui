@@ -36,7 +36,6 @@ export interface TooltipProps {
   side?: "top" | "right" | "bottom" | "left"
   align?: "start" | "center" | "end"
   sideOffset?: number
-  className?: string
   /** The content panel (`[data-slot="tooltip-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -60,7 +59,6 @@ function Tooltip({
   side,
   align,
   sideOffset = TOOLTIP_SIDE_OFFSET,
-  className,
   ref,
   contentProps,
 }: TooltipProps) {
@@ -100,7 +98,7 @@ function Tooltip({
               side={side}
               align={align}
               sideOffset={sideOffset}
-              className={cn(tooltipContentClass, theme.className, className)}
+              className={cn(tooltipContentClass, theme.className)}
             >
               {content}
             </TooltipPrimitive.Content>

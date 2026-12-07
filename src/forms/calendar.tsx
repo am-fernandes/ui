@@ -10,7 +10,8 @@ import { type DayButton, DayPicker, type Labels, getDefaultClassNames } from "re
 import { ptBR } from "react-day-picker/locale"
 
 import { cn } from "@/lib/utils"
-import { Button, buttonVariants } from "../primitives/button"
+import { ButtonWithClass } from "../primitives/_internal/button-with-class"
+import { type Button, buttonVariants } from "../primitives/button"
 import { CALENDAR_ROOT_CLASS } from "./_internal/calendar-root"
 import { todayIn } from "./_internal/date-only"
 import { type DisabledDays, resolveDisabledDays } from "./_internal/disabled-days"
@@ -24,22 +25,26 @@ import {
 export type { DisabledDayPreset, DisabledDays } from "./_internal/disabled-days"
 export { type CalendarLabels, defaultCalendarLabels }
 
-export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
-  buttonVariant?: React.ComponentProps<typeof Button>["variant"]
-  /**
-   * Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate.
-   * Takes precedence over `disabled` if both are provided.
-   */
-  disabledDays?: DisabledDays
-  /**
-   * Texts read by screen readers: react-day-picker's (`labelNext`,
-   * `labelDayButton`…, Portuguese by default) and the quick navigation's
-   * (`chooseYear`, `chooseMonth`, `backToYears`, defaults in
-   * `defaultCalendarLabels`).
-   */
-  labels?: Partial<Labels> & Partial<CalendarLabels>
-  ref?: React.Ref<HTMLDivElement>
-}
+type WithoutClassName<T> = T extends unknown ? Omit<T, "className"> : never
+
+export type CalendarProps = WithoutClassName<
+  React.ComponentProps<typeof DayPicker> & {
+    buttonVariant?: React.ComponentProps<typeof Button>["variant"]
+    /**
+     * Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate.
+     * Takes precedence over `disabled` if both are provided.
+     */
+    disabledDays?: DisabledDays
+    /**
+     * Texts read by screen readers: react-day-picker's (`labelNext`,
+     * `labelDayButton`…, Portuguese by default) and the quick navigation's
+     * (`chooseYear`, `chooseMonth`, `backToYears`, defaults in
+     * `defaultCalendarLabels`).
+     */
+    labels?: Partial<Labels> & Partial<CalendarLabels>
+    ref?: React.Ref<HTMLDivElement>
+  }
+>
 
 // Hoisted once at module load: `getDefaultClassNames()` returns a frozen
 // object of react-day-picker's stock per-slot classes — there's no reason to
@@ -84,7 +89,6 @@ const STATIC_CLASS_NAMES = {
 }
 
 function Calendar({
-  className,
   classNames,
   showOutsideDays = true,
   captionLayout = "label",
@@ -219,7 +223,7 @@ function Calendar({
       ...(quickNavEnabled && {
         CaptionLabel: ({ className, children }: React.ComponentProps<"span">) => (
           <>
-            <Button
+            <ButtonWithClass
               ref={captionButtonRef}
               type="button"
               variant="ghost"
@@ -233,7 +237,7 @@ function Calendar({
             >
               {children}
               <ChevronDownIcon aria-hidden="true" className="size-4 text-muted-foreground" />
-            </Button>
+            </ButtonWithClass>
             {/* react-day-picker announces the month through its caption
                 (role="status"); a button cannot be a live region, so the
                 announcement gets its own hidden element. */}
@@ -264,7 +268,6 @@ function Calendar({
         numberOfMonths={props.numberOfMonths}
         currentYear={today.getFullYear()}
         labels={quickNavLabels}
-        className={className}
         onSelectYear={(year) => {
           setPendingYear(year)
           setQuickNavView("months")
@@ -284,7 +287,6 @@ function Calendar({
       data-slot="calendar"
       showOutsideDays={showOutsideDays}
       disabled={resolvedDisabled}
-      className={cn(CALENDAR_ROOT_CLASS, className)}
       captionLayout={captionLayout}
       locale={ptBR}
       labels={labels ? dayPickerLabels : undefined}
@@ -296,6 +298,7 @@ function Calendar({
         : { month, defaultMonth: defaultMonth ?? today, onMonthChange })}
       today={today}
       {...props}
+      className={CALENDAR_ROOT_CLASS}
     />
   )
 }
@@ -351,7 +354,7 @@ const CalendarDayButton = React.memo(function CalendarDayButton({
   }, [modifiers.focused])
 
   return (
-    <Button
+    <ButtonWithClass
       ref={buttonRef}
       variant="ghost"
       data-slot="calendar-day-button"

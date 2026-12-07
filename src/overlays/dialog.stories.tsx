@@ -379,7 +379,7 @@ export const LongForm: Story = {
         {proposalFields.map((label) => (
           <Input key={label} label={label} />
         ))}
-        <Button type="button" variant="outline" className="self-start">
+        <Button type="button" variant="outline">
           Adicionar comprador
         </Button>
       </form>

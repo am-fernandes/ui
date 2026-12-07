@@ -336,7 +336,7 @@ export function FiltroNativo({ onFilter }: { onFilter: (dados: Record<string, st
 
 - `type` nativo (`email`, `password`, `search`, `tel`, `url`). Use `autoComplete` e `inputMode` certos.
 - `leadingIcon`/`trailingIcon` recebem o **elemento** (`<Search />`).
-- No `Input`, `wrapperClassName` posiciona o campo inteiro (rótulo + controle + mensagens), `fieldClassName` a caixa e `className` o `<input>`. Cada componente tem o seu conjunto de classes: confira em `reference/api/`.
+- No `Input`, `width="full"` faz o campo ocupar a linha e crescer num flex. `wrapperClassName` pinta a caixa da borda; `fieldClassName` o campo com rótulo e mensagens. Não há `className`.
 - `Textarea`: `maxLength` limita e mostra contador ("27/500", anunciado sem incomodar), `autoResize` cresce com o texto.
 
 ### NumberInput, CurrencyInput, PercentageInput

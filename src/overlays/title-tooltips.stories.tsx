@@ -3,7 +3,6 @@ import { expect, userEvent, waitFor, within } from "@storybook/test"
 import { CopyIcon, PencilIcon, TrashIcon } from "lucide-react"
 import type * as React from "react"
 
-import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
 import { TitleTooltips } from "./title-tooltips"
 
@@ -54,15 +53,27 @@ function Exemplos(args: React.ComponentProps<typeof TitleTooltips>) {
     <div className="flex w-80 flex-col gap-6 text-sm">
       <TitleTooltips {...args} />
       <div className="flex gap-1">
-        <Button variant="ghost" className="size-9 p-0" title="Editar">
+        <button
+          type="button"
+          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-element"
+          title="Editar"
+        >
           <PencilIcon aria-hidden />
-        </Button>
-        <Button variant="ghost" className="size-9 p-0" title="Copiar link">
+        </button>
+        <button
+          type="button"
+          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-element"
+          title="Copiar link"
+        >
           <CopyIcon aria-hidden />
-        </Button>
-        <Button variant="ghost" className="size-9 p-0" title="Excluir">
+        </button>
+        <button
+          type="button"
+          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-element"
+          title="Excluir"
+        >
           <TrashIcon aria-hidden />
-        </Button>
+        </button>
       </div>
       <span className="block w-48 truncate" title="Residencial Bosque das Araucárias — Torre Norte">
         Residencial Bosque das Araucárias — Torre Norte

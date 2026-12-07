@@ -32,7 +32,8 @@ export const defaultTextareaLabels: TextareaLabels = {
   limitReached: (max) => `Limite de ${max} caracteres atingido`,
 }
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextareaProps
+  extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "className"> {
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode
@@ -69,7 +70,6 @@ function Textarea({
   size = "md",
   maxLength,
   labels,
-  className,
   disabled,
   readOnly,
   "aria-describedby": describedBy,
@@ -216,6 +216,7 @@ function Textarea({
         syncFromDom()
         onChange?.(e)
       }}
+      {...props}
       className={cn(
         "w-full rounded-element border border-border-strong bg-card text-sm field-states",
         fieldReadOnlyClass,
@@ -224,9 +225,7 @@ function Textarea({
         "disabled:cursor-default",
         hasError && "border-destructive-text field-error",
         autoResize && "resize-none overflow-hidden",
-        className,
       )}
-      {...props}
       // Read-only, no placeholder: a hint to type in a field that takes no
       // typing, drawn on the muted fill below 4.5:1.
       placeholder={readOnly && !disabled ? undefined : props.placeholder}

@@ -433,13 +433,15 @@ import { Skeleton, SkeletonGroup, SkeletonText, Typography } from "@amfernandesi
 
 export function CardCarregando() {
   return (
-    <SkeletonGroup className="space-y-3 rounded-container border border-border-strong bg-card p-4">
-      <Typography variant="title" as="h2">
-        <SkeletonText>Propostas da semana</SkeletonText>
-      </Typography>
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-2/3" />
-    </SkeletonGroup>
+    <div className="space-y-3 rounded-container border border-border-strong bg-card p-4">
+      <SkeletonGroup>
+        <Typography variant="title" as="h2">
+          <SkeletonText>Propostas da semana</SkeletonText>
+        </Typography>
+        <Skeleton height="4" width="full" />
+        <Skeleton height="4" width="2/3" />
+      </SkeletonGroup>
+    </div>
   )
 }
 ```
@@ -622,7 +624,8 @@ import { ScrollArea } from "@amfernandesinc/ui"
 
 export function Historico({ itens }: { itens: { id: string; texto: string }[] }) {
   return (
-    <ScrollArea aria-label="Histórico do lead" className="h-64 rounded-container border border-border-strong">
+    <div className="h-64 overflow-hidden rounded-container border border-border-strong">
+    <ScrollArea aria-label="Histórico do lead" fill>
       <ul className="divide-y divide-border">
         {itens.map((item) => (
           <li key={item.id} className="px-3 py-2 text-sm">
@@ -631,6 +634,7 @@ export function Historico({ itens }: { itens: { id: string; texto: string }[] })
         ))}
       </ul>
     </ScrollArea>
+    </div>
   )
 }
 ```

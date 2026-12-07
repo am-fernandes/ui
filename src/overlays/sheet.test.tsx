@@ -120,15 +120,6 @@ describe("Sheet", () => {
     expect(screen.getByText("Auto-aberto")).toBeInTheDocument()
   })
 
-  it("applies custom className", () => {
-    render(
-      <Sheet open title="X" className="custom-sheet">
-        body
-      </Sheet>,
-    )
-    expect(document.querySelector('[data-slot="sheet-content"]')).toHaveClass("custom-sheet")
-  })
-
   it("applies side-specific animation classes", () => {
     render(
       <Sheet open side="left" title="X">
@@ -197,17 +188,6 @@ describe("Sheet", () => {
         )
       },
     )
-
-    it("keeps the body inside a sheet with its own padding", () => {
-      render(
-        <Sheet open title="X" className="p-0">
-          body
-        </Sheet>,
-      )
-      const body = document.querySelector('[data-slot="sheet-body"]')
-      expect(body).not.toHaveClass("-mx-6")
-      expect(body).toHaveClass("-mx-1.5", "px-1.5")
-    })
   })
 })
 

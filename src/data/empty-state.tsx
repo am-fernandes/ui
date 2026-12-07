@@ -4,7 +4,8 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+export interface EmptyStateProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className"> {
   /** Main message: what is empty ("Nenhum lead encontrado"). */
   title: React.ReactNode
   /** Why it is empty, or what to do next. */
@@ -48,7 +49,6 @@ function EmptyState({
   headingLevel = 3,
   compact = false,
   announce = false,
-  className,
   ref,
   ...props
 }: EmptyStateProps) {
@@ -73,12 +73,11 @@ function EmptyState({
     <div
       ref={ref}
       data-slot="empty-state"
+      {...props}
       className={cn(
         "flex flex-col items-center justify-center text-center",
         compact ? "gap-3 px-4 py-6" : "gap-4 px-6 py-12",
-        className,
       )}
-      {...props}
     >
       {icon ? (
         <div

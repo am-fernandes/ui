@@ -34,7 +34,7 @@ export const defaultTreeLabels: TreeLabels = {
 }
 
 export interface TreeProps
-  extends Omit<React.HTMLAttributes<HTMLUListElement>, "onSelect" | "defaultValue"> {
+  extends Omit<React.HTMLAttributes<HTMLUListElement>, "onSelect" | "defaultValue" | "className"> {
   data: TreeNodeData[]
   /** Expanded node ids (controlled): an array or a `Set`. */
   expanded?: Set<string> | string[]
@@ -190,7 +190,6 @@ function Tree({
   defaultSelected,
   onSelectedChange,
   onLoadChildren,
-  className,
   maxDepth = DEFAULT_MAX_DEPTH,
   indentSize = DEFAULT_INDENT,
   labels: labelsProp,
@@ -468,10 +467,10 @@ function Tree({
       <ul
         ref={ref}
         role="tree"
-        className={cn("text-sm", className)}
         data-slot="tree"
         onKeyDown={handleKeyDown}
         {...rest}
+        className="text-sm"
       >
         {data.map((node) => (
           <TreeNode key={node.id} node={node} depth={0} path={node.id} />

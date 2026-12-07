@@ -14,7 +14,10 @@ export interface TabsItemData {
 }
 
 export interface TabsProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>, "children"> {
+  extends Omit<
+    React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>,
+    "children" | "className"
+  > {
   items: TabsItemData[]
   /**
    * Keep the panels in the DOM, hidden while inactive, so what they hold
@@ -35,11 +38,16 @@ export interface TabsProps
   "aria-label"?: string
   /** Id of a visible title that names the list of tabs. */
   "aria-labelledby"?: string
+  /**
+   * The tabs fill the height left in a column: the root grows, and the active
+   * panel grows with it.
+   * @default false
+   */
+  fill?: boolean
 }
 
 function Tabs({
   items,
-  className,
   orientation,
   keepMounted = false,
   lazy = false,
@@ -50,6 +58,7 @@ function Tabs({
   // They name the list of tabs (role="tablist"), not the wrapper around it.
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
+  fill = false,
   ...props
 }: TabsProps) {
   const isVertical = orientation === "vertical"
@@ -96,8 +105,8 @@ function Tabs({
       orientation={orientation}
       value={activeValue ?? ""}
       onValueChange={handleValueChange}
-      className={cn(isVertical ? "flex gap-2" : undefined, className)}
       {...props}
+      className={cn(isVertical ? "flex gap-2" : undefined, fill && "flex min-h-0 flex-1 flex-col")}
     >
       <TabsPrimitive.List
         ref={listRef}
@@ -133,7 +142,10 @@ function Tabs({
       </TabsPrimitive.List>
       {items.map((item) => {
         const isActive = item.value === activeValue
-        const contentClass = cn("focus-visible:focus-outline", isVertical ? "flex-1" : "mt-2")
+        const contentClass = cn(
+          "focus-visible:focus-outline",
+          isVertical || fill ? "min-h-0 flex-1" : "mt-2",
+        )
         if (keepMounted) {
           if (lazy && !visited.has(item.value)) return null
           return (

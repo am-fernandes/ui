@@ -93,11 +93,6 @@ describe("Alert", () => {
     expect(el).toHaveAttribute("aria-label", "aviso")
   })
 
-  it("forwards className", () => {
-    const { container } = render(<Alert title="X" className="custom-cls" />)
-    expect(container.querySelector('[data-slot="alert"]')).toHaveClass("custom-cls")
-  })
-
   it("forwards ref to the root div", () => {
     let captured: HTMLDivElement | null = null
     render(

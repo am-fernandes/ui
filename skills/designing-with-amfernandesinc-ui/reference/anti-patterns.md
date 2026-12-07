@@ -151,7 +151,7 @@ Mudanças que quebram:
 | Mudança | O que fazer |
 |---|---|
 | Tokens de status claros saem (`--status-*-bg`/`-text`/`-border`, classes `bg-status-*`, `text-status-*`, `border-status-*`) | Procure `status-` no app: a classe some sem erro de compilação. Troque por `bg-success text-success-foreground` (e `warning`, `info`, `destructive`) ou `<Badge variant="success" dot>`. |
-| `Sidebar` sai, entra `AppShell` (subpath `/app-shell`) | `items` iguais (`SidebarItem` virou `AppShellItem`, com alias). Usuário, perfil e sair vão no `footer`. O `<main>` com rolagem sai do app: o conteúdo vai como `children`. Sob outra barra fixa, `className="h-full"`. |
+| `Sidebar` sai, entra `AppShell` (subpath `/app-shell`) | `items` iguais (`SidebarItem` virou `AppShellItem`, com alias). Usuário, perfil e sair vão no `footer`. O `<main>` com rolagem sai do app: o conteúdo vai como `children`. O shell ocupa a altura da tela. |
 | `Button` nasce `type="button"` | Ponha `type="submit"` nos botões que enviam formulário. |
 | `Badge` é `<span>` | Só muda se você estilizava `div` dentro dele. |
 | Raio em três níveis | `rounded-md` passa de 4px a 6px e `rounded-lg`+ a 10px nas suas telas: revise cantos. |

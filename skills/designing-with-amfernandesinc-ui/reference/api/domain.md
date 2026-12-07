@@ -276,7 +276,6 @@ type CurrencyInputProps = CurrencyInputZeroProps | CurrencyInputNullProps
 | `error` | `string` | — | Validation message — when set, the dropzone border turns red and the message renders below. |
 | `label` | `React.ReactNode` | — | Main label inside the dropzone. |
 | `description` | `React.ReactNode` | — | Secondary helper text below the label. Defaults to a hint derived from `accept` / `maxSize`. |
-| `className` | `string` | — | Additional class on the outer wrapper. |
 | `dropzoneClassName` | `string` | — | Class on the dropzone clickable area. |
 | `removable` | `boolean` | `true` | Show the per-row remove button. Set `false` to hide it: files can still be opened/previewed and new ones added through the dropzone (append-only). Default `true`. |
 | `downloadable` | `boolean` | `false` | Show the download button in the image lightbox. Default `false` (view only). |
@@ -534,8 +533,6 @@ export interface FileUploadProps {
   label?: React.ReactNode
   /** Secondary helper text below the label. Defaults to a hint derived from `accept` / `maxSize`. */
   description?: React.ReactNode
-  /** Additional class on the outer wrapper. */
-  className?: string
   /** Class on the dropzone clickable area. */
   dropzoneClassName?: string
   /** Show the per-row remove button. Set `false` to hide it: files can still be opened/previewed and new ones added through the dropzone (append-only). Default `true`. */
@@ -611,7 +608,6 @@ export type FileUploadRejectionReason = "type" | "size" | "max-files"
 | `name` | `string` | — | Name of the field in a native form, which receives the code as typed. |
 | `onBlur` | `React.FocusEventHandler<HTMLInputElement>` | — | Called when the focus leaves the code. |
 | `id` | `string` | — | — |
-| `className` | `string` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | — |
 
 ### REGEXP_ONLY_DIGITS
@@ -656,7 +652,6 @@ export interface InputOTPProps {
   /** Called when the focus leaves the code. */
   onBlur?: React.FocusEventHandler<HTMLInputElement>
   id?: string
-  className?: string
   ref?: React.Ref<HTMLInputElement>
 }
 ```
@@ -694,7 +689,6 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `maxItems` | `number` | — | Maximum number of tokens. The ones already in the list always stay: new tokens enter while there is room and the rest are refused, with `onReject("max-items")`. When nothing fits, the typed text stays in the field. |
 | `onReject` | `(reason: "max-items" \| "invalid") => void` | — | Called when input is rejected (e.g. invalid numeric token, exceeds maxItems). |
 | `name` | `string` | — | Name of the field in a native form: a hidden input carries the list joined by commas (`"urgente,fiscal"`, `"10,35"`). |
-| `className` | `string` | — | Class of the box that draws the border and holds the items. |
 | `onBlur` | `(event: React.FocusEvent<HTMLElement>) => void` | — | Called when the focus leaves the field (the text input and the items' remove buttons), after any typed text became an item. |
 | `ref` | `React.Ref<HTMLInputElement>` | — | The text input: it takes the focus, as React Hook Form does on an error. |
 
@@ -723,7 +717,6 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `maxItems` | `number` | — | Maximum number of tokens. The ones already in the list always stay: new tokens enter while there is room and the rest are refused, with `onReject("max-items")`. When nothing fits, the typed text stays in the field. |
 | `onReject` | `(reason: "max-items" \| "invalid") => void` | — | Called when input is rejected (e.g. invalid numeric token, exceeds maxItems). |
 | `name` | `string` | — | Name of the field in a native form: a hidden input carries the list joined by commas (`"urgente,fiscal"`, `"10,35"`). |
-| `className` | `string` | — | Class of the box that draws the border and holds the items. |
 | `onBlur` | `(event: React.FocusEvent<HTMLElement>) => void` | — | Called when the focus leaves the field (the text input and the items' remove buttons), after any typed text became an item. |
 | `ref` | `React.Ref<HTMLInputElement>` | — | The text input: it takes the focus, as React Hook Form does on an error. |
 

@@ -338,10 +338,4 @@ describe("AlertDialog", () => {
     render(<AlertDialog open title="Só título" onConfirm={() => {}} />)
     expect(screen.getByText("Só título")).toBeInTheDocument()
   })
-
-  it("applies custom className to content", () => {
-    render(<AlertDialog open title="X" onConfirm={() => {}} className="custom-cls" />)
-    const content = document.querySelector('[data-slot="alert-dialog-content"]')
-    expect(content).toHaveClass("custom-cls")
-  })
 })

@@ -44,7 +44,7 @@ const dotColor: Record<BadgeVariant, string> = {
 }
 
 export interface BadgeProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className">,
     VariantProps<typeof badgeVariants> {
   asChild?: boolean
   /**
@@ -60,20 +60,19 @@ export interface BadgeProps
  * it can sit in a sentence or a table cell; with `asChild` it takes the
  * element of its child.
  */
-function Badge({ className, variant, dot = false, asChild = false, ref, ...props }: BadgeProps) {
+function Badge({ variant, dot = false, asChild = false, ref, ...props }: BadgeProps) {
   const Comp = asChild ? Slot : "span"
   return (
     <Comp
       ref={ref}
       data-slot="badge"
       data-dot={dot ? "true" : undefined}
+      {...props}
       className={cn(
         badgeVariants({ variant }),
         dot && dotBase,
         dot && dotColor[variant ?? "default"],
-        className,
       )}
-      {...props}
     />
   )
 }

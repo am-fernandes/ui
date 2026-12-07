@@ -192,17 +192,6 @@ describe("Popover", () => {
     )
     expect(screen.getByText("InitiallyOpen")).toBeInTheDocument()
   })
-
-  it("applies a custom className to the content", async () => {
-    render(
-      <Popover trigger={<button type="button">T</button>} className="custom-popover">
-        <p>c</p>
-      </Popover>,
-    )
-    await userEvent.click(screen.getByRole("button", { name: "T" }))
-    const content = document.querySelector('[data-slot="popover-content"]')
-    expect(content).toHaveClass("custom-popover")
-  })
 })
 
 // Complement of the Chromium test (overlays.spec.ts, "tall content stops at

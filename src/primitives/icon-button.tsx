@@ -22,7 +22,10 @@ export type IconButtonSize = ControlSize
 export type IconButtonVariant = "default" | "destructive" | "outline" | "secondary" | "ghost"
 
 export interface IconButtonProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label"> {
+  extends Omit<
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
+    "children" | "aria-label" | "className"
+  > {
   /** The icon (e.g. a lucide-react element). Sized to 16px (20px at `lg`). */
   icon: React.ReactNode
   /**
@@ -75,7 +78,6 @@ function IconButton({
   type = "button",
   labels,
   onClick,
-  className,
   ref,
   ...props
 }: IconButtonProps) {
@@ -99,15 +101,14 @@ function IconButton({
       aria-disabled={unavailable || undefined}
       data-disabled={disabled ? "" : undefined}
       data-loading={loading ? "" : undefined}
+      {...props}
       className={cn(
         buttonVariants({ variant, size }),
         // A square never gives way in a tight row: the text beside it does.
         "shrink-0 p-0",
         controlSquare[size],
         size === "lg" && "[&_svg]:size-5",
-        className,
       )}
-      {...props}
       // Unavailable, it opens nothing either: a DropdownMenu or a Select
       // around it opens on pointerdown and on keys, not on click.
       {...(unavailable ? unavailableHandlers(props.onKeyDown) : null)}

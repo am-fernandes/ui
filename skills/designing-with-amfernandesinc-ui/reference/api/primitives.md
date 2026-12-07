@@ -24,7 +24,7 @@ Repassa também: props de `@radix-ui/react-primitive`; atributos HTML do React (
 
 ```ts
 export interface AvatarProps
-  extends Omit<React.ComponentProps<typeof AvatarPrimitive.Root>, "children"> {
+  extends Omit<React.ComponentProps<typeof AvatarPrimitive.Root>, "children" | "className"> {
   src?: string
   /**
    * Who or what the avatar is ("Ana Souza"). The accessible name of the whole
@@ -78,7 +78,7 @@ Variantes:
 
 ```ts
 export interface BadgeProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className">,
     VariantProps<typeof badgeVariants> {
   asChild?: boolean
   /**
@@ -99,8 +99,9 @@ export interface BadgeProps
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as an `Input`, an `IconButton` or a `Toggle` of that size. |
-| `asChild` | `boolean` | `false` | — |
-| `loading` | `boolean` | `false` | The action is running. A spinner takes the place of the label, which keeps its space (the width does not change), and the button ignores clicks and the keyboard. It is not natively disabled: it stays focused and is announced as busy and unavailable (`aria-busy`, `aria-disabled`). |
+| `width` | `ButtonWidth` | `"fit"` | `fit` hugs the label. `full` takes the row and shares it with siblings (`w-full` and `flex-1`). |
+| `asChild` | `boolean` | — | — |
+| `loading` | `boolean` | — | The action is running. A spinner takes the place of the label, which keeps its space (the width does not change), and the button ignores clicks and the keyboard. It is not natively disabled: it stays focused and is announced as busy and unavailable (`aria-busy`, `aria-disabled`). |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | `"button"` by default, so a button inside a `<form>` (Cancelar, Voltar, Adicionar item) never submits it by accident. Pass `"submit"` on the button that sends the form. Not applied with `asChild`. |
 | `labels` | `Partial<ButtonLabels>` | — | Text for screen readers. Defaults in `defaultButtonLabels`. |
 | `ref` | `React.Ref<HTMLButtonElement>` | — | — |
@@ -146,13 +147,19 @@ export interface ButtonLabels {
 
 ```ts
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className">,
     VariantProps<typeof buttonVariants> {
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as
    * an `Input`, an `IconButton` or a `Toggle` of that size. @default "md"
    */
   size?: "sm" | "md" | "lg"
+  /**
+   * `fit` hugs the label. `full` takes the row and shares it with siblings
+   * (`w-full` and `flex-1`).
+   * @default "fit"
+   */
+  width?: ButtonWidth
   asChild?: boolean
   /**
    * The action is running. A spinner takes the place of the label, which
@@ -172,6 +179,14 @@ export interface ButtonProps
   labels?: Partial<ButtonLabels>
   ref?: React.Ref<HTMLButtonElement>
 }
+```
+
+### ButtonWidth
+
+`import type { ButtonWidth } from "@amfernandesinc/ui"`
+
+```ts
+export type ButtonWidth = "fit" | "full"
 ```
 
 ## `primitives/checkbox` — `@amfernandesinc/ui/checkbox`
@@ -201,7 +216,7 @@ Repassa também: props de `@radix-ui/react-checkbox` (`CheckboxProps`); props de
 export interface CheckboxProps
   extends Omit<
     React.ComponentProps<typeof CheckboxPrimitive.Root>,
-    "id" | "checked" | "defaultChecked" | "onCheckedChange"
+    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "className"
   > {
   label?: React.ReactNode
   description?: React.ReactNode
@@ -249,7 +264,10 @@ Repassa também: atributos HTML do React (`ButtonHTMLAttributes`, `HTMLAttribute
 
 ```ts
 export interface IconButtonProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label"> {
+  extends Omit<
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
+    "children" | "aria-label" | "className"
+  > {
   /** The icon (e.g. a lucide-react element). Sized to 16px (20px at `lg`). */
   icon: React.ReactNode
   /**
@@ -317,7 +335,7 @@ export type IconButtonVariant = "default" | "destructive" | "outline" | "seconda
 | `leadingIcon` | `React.ReactNode` | — | — |
 | `trailingIcon` | `React.ReactNode` | — | — |
 | `size` | `ControlSize` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the bordered box, the same as a `Button` of that size. (Not the native `size` attribute.) |
-| `className` | `string` | — | Classes for the `<input>` itself: text alignment, `tabular-nums`, the placeholder. The bordered box is `wrapperClassName`, and the field around label and messages (width, margins) is `fieldClassName`. |
+| `width` | `InputWidth` | `"fit"` | `fit` keeps the field at the width of its container. `full` also lets it grow in a flex row (`w-full` and `flex-1`). |
 | `wrapperClassName` | `string` | — | Classes for the box that draws the border and the fill (`data-slot="input-wrapper"`). |
 | `fieldClassName` | `string` | — | Classes for the whole field: label, box and messages (`data-slot="field-shell"`). |
 | `ref` | `React.Ref<HTMLInputElement>` | — | — |
@@ -329,7 +347,8 @@ Repassa também: atributos HTML do React (`HTMLAttributes`, `InputHTMLAttributes
 `import type { InputProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
+export interface InputProps
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "className"> {
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode
@@ -344,17 +363,25 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
    */
   size?: ControlSize
   /**
-   * Classes for the `<input>` itself: text alignment, `tabular-nums`, the
-   * placeholder. The bordered box is `wrapperClassName`, and the field
-   * around label and messages (width, margins) is `fieldClassName`.
+   * `fit` keeps the field at the width of its container. `full` also lets it
+   * grow in a flex row (`w-full` and `flex-1`).
+   * @default "fit"
    */
-  className?: string
+  width?: InputWidth
   /** Classes for the box that draws the border and the fill (`data-slot="input-wrapper"`). */
   wrapperClassName?: string
   /** Classes for the whole field: label, box and messages (`data-slot="field-shell"`). */
   fieldClassName?: string
   ref?: React.Ref<HTMLInputElement>
 }
+```
+
+### InputWidth
+
+`import type { InputWidth } from "@amfernandesinc/ui"`
+
+```ts
+export type InputWidth = "fit" | "full"
 ```
 
 ## `primitives/number-input` — `@amfernandesinc/ui/number-input`
@@ -377,10 +404,10 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
 | `steppers` | `boolean` | `false` | Shows − and + buttons in the field. They do not take focus from the input. |
 | `labels` | `Partial<NumberInputLabels>` | — | — |
 | `required` | `boolean` | — | — |
-| `className` | `string` | — | Classes for the `<input>` itself: text alignment, `tabular-nums`, the placeholder. The bordered box is `wrapperClassName`, and the field around label and messages (width, margins) is `fieldClassName`. |
 | `size` | `ControlSize` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the bordered box, the same as a `Button` of that size. (Not the native `size` attribute.) |
 | `label` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | — |
+| `width` | `InputWidth` | `"fit"` | `fit` keeps the field at the width of its container. `full` also lets it grow in a flex row (`w-full` and `flex-1`). |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
 | `error` | `string` | — | — |
@@ -504,7 +531,10 @@ export interface RadioGroupItemData {
 
 ```ts
 export interface RadioGroupProps
-  extends Omit<React.ComponentProps<typeof RadioGroupPrimitive.Root>, "id" | "orientation"> {
+  extends Omit<
+    React.ComponentProps<typeof RadioGroupPrimitive.Root>,
+    "id" | "orientation" | "className"
+  > {
   label?: React.ReactNode
   description?: React.ReactNode
   error?: string
@@ -543,7 +573,6 @@ A row of mutually exclusive options with exactly one selected — an input, not 
 | `disabled` | `boolean` | — | — |
 | `name` | `string` | — | Form field name. Renders a hidden input, so the choice is submitted with the form. |
 | `required` | `boolean` | — | — |
-| `className` | `string` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: atributos HTML do React (`HTMLAttributes`).
@@ -569,7 +598,7 @@ export interface SegmentedControlOption {
 export interface SegmentedControlProps
   extends Omit<
     React.HTMLAttributes<HTMLDivElement>,
-    "defaultValue" | "onChange" | "children" | "dir"
+    "defaultValue" | "onChange" | "children" | "dir" | "className"
   > {
   /** 2–5 mutually exclusive options, always visible. */
   options: SegmentedControlOption[]
@@ -604,7 +633,6 @@ export interface SegmentedControlProps
   /** Form field name. Renders a hidden input, so the choice is submitted with the form. */
   name?: string
   required?: boolean
-  className?: string
   ref?: React.Ref<HTMLDivElement>
 }
 ```
@@ -627,7 +655,7 @@ Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react
 
 ```ts
 export interface SeparatorProps
-  extends Omit<React.ComponentProps<typeof SeparatorPrimitive.Root>, "children"> {
+  extends Omit<React.ComponentProps<typeof SeparatorPrimitive.Root>, "children" | "className"> {
   ref?: React.Ref<HTMLDivElement>
 }
 ```
@@ -642,6 +670,8 @@ A pulsing block in the shape of content that is still loading. It is only a pict
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
+| `width` | `SkeletonSize` | — | Width on the closed scale. `full` fills the parent. |
+| `height` | `SkeletonSize` | — | Height on the closed scale. `full` fills the parent. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: atributos HTML do React (`HTMLAttributes`).
@@ -687,7 +717,8 @@ const defaultSkeletonLabels: SkeletonLabels = {
 `import type { SkeletonGroupProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface SkeletonGroupProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface SkeletonGroupProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "className"> {
   /** Text for screen readers. Defaults in `defaultSkeletonLabels`. */
   labels?: Partial<SkeletonLabels>
   ref?: React.Ref<HTMLDivElement>
@@ -710,9 +741,21 @@ export interface SkeletonLabels {
 `import type { SkeletonProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface SkeletonProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "className"> {
+  /** Width on the closed scale. `full` fills the parent. */
+  width?: SkeletonSize
+  /** Height on the closed scale. `full` fills the parent. */
+  height?: SkeletonSize
   ref?: React.Ref<HTMLDivElement>
 }
+```
+
+### SkeletonSize
+
+`import type { SkeletonSize } from "@amfernandesinc/ui"`
+
+```ts
+export type SkeletonSize = (typeof skeletonSizes)[number]
 ```
 
 ### SkeletonTextProps
@@ -720,7 +763,8 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
 `import type { SkeletonTextProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface SkeletonTextProps extends React.HTMLAttributes<HTMLSpanElement> {
+export interface SkeletonTextProps
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className"> {
   /** The text that will be there (a fixed label) or one of about its length. */
   children: React.ReactNode
   ref?: React.Ref<HTMLSpanElement>
@@ -759,7 +803,6 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `form` | `string` | — | — |
 | `labels` | `Partial<SliderLabels>` | — | — |
 | `id` | `string` | — | — |
-| `className` | `string` | — | Class of the field (label, track, marks, messages). |
 | `ref` | `React.Ref<HTMLSpanElement>` | — | — |
 
 #### `SliderRangeProps`
@@ -787,7 +830,6 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `form` | `string` | — | — |
 | `labels` | `Partial<SliderLabels>` | — | — |
 | `id` | `string` | — | — |
-| `className` | `string` | — | Class of the field (label, track, marks, messages). |
 | `ref` | `React.Ref<HTMLSpanElement>` | — | — |
 
 
@@ -888,7 +930,8 @@ Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react
 `import type { SwitchProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface SwitchProps extends Omit<React.ComponentProps<typeof SwitchPrimitive.Root>, "id"> {
+export interface SwitchProps
+  extends Omit<React.ComponentProps<typeof SwitchPrimitive.Root>, "id" | "className"> {
   label?: React.ReactNode
   description?: React.ReactNode
   error?: string
@@ -947,7 +990,8 @@ export interface TextareaLabels {
 `import type { TextareaProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextareaProps
+  extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "className"> {
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode
@@ -1007,7 +1051,10 @@ Variantes:
 
 ```ts
 export interface ToggleProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>, "asChild">,
+  extends Omit<
+      React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
+      "asChild" | "className"
+    >,
     VariantProps<typeof toggleVariants> {
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as
@@ -1041,7 +1088,6 @@ Compact tinted chip for inline metadata, filters and selections — removable, c
 | `target` | `React.HTMLAttributeAnchorTarget` | — | Link target. `"_blank"` also sets `rel="noopener noreferrer"`. |
 | `disabled` | `boolean` | `false` | — |
 | `labels` | `Partial<TokenLabels>` | — | — |
-| `className` | `string` | — | — |
 | `ref` | `React.Ref<HTMLSpanElement>` | — | — |
 
 Repassa também: atributos HTML do React (`HTMLAttributes`).
@@ -1090,7 +1136,10 @@ export interface TokenLabels {
 
 ```ts
 export interface TokenProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "onClick" | "children" | "color"> {
+  extends Omit<
+    React.HTMLAttributes<HTMLSpanElement>,
+    "onClick" | "children" | "color" | "className"
+  > {
   label: string
   /** Categorical colour. @default "gray" */
   color?: TokenColor
@@ -1119,7 +1168,6 @@ export interface TokenProps
   target?: React.HTMLAttributeAnchorTarget
   disabled?: boolean
   labels?: Partial<TokenLabels>
-  className?: string
   ref?: React.Ref<HTMLSpanElement>
 }
 ```
@@ -1133,6 +1181,8 @@ export interface TokenProps
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `as` | `TypographyAs` | — | Override the rendered element. Defaults to a semantic tag per variant. |
+| `tone` | `TypographyTone` | — | Colour of the text. `muted` is the secondary colour; `destructive` is the error colour. Omit it and the text keeps the colour around it (the caption variant is already muted). |
+| `align` | `TypographyAlign` | `the element's own` | Horizontal alignment. |
 | `ref` | `React.Ref<HTMLElement>` | — | — |
 | `variant` | `"caption" \| "heading" \| "title" \| "subtitle" \| "lead" \| "body"` | `"body"` | — |
 
@@ -1147,6 +1197,14 @@ Gera as classes do componente (class-variance-authority).
 Variantes:
 
 - `variant`: `heading`, `title`, `subtitle`, `lead`, `body`, `caption` (padrão `"body"`)
+
+### TypographyAlign
+
+`import type { TypographyAlign } from "@amfernandesinc/ui"`
+
+```ts
+export type TypographyAlign = "start" | "center" | "end"
+```
 
 ### TypographyAs
 
@@ -1174,10 +1232,26 @@ export type TypographyAs =
 
 ```ts
 export interface TypographyProps
-  extends React.HTMLAttributes<HTMLElement>,
+  extends Omit<React.HTMLAttributes<HTMLElement>, "className">,
     VariantProps<typeof typographyVariants> {
   /** Override the rendered element. Defaults to a semantic tag per variant. */
   as?: TypographyAs
+  /**
+   * Colour of the text. `muted` is the secondary colour; `destructive` is the
+   * error colour. Omit it and the text keeps the colour around it (the
+   * caption variant is already muted).
+   */
+  tone?: TypographyTone
+  /** Horizontal alignment. @default the element's own */
+  align?: TypographyAlign
   ref?: React.Ref<HTMLElement>
 }
+```
+
+### TypographyTone
+
+`import type { TypographyTone } from "@amfernandesinc/ui"`
+
+```ts
+export type TypographyTone = "default" | "muted" | "destructive"
 ```

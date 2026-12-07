@@ -128,7 +128,7 @@ export const defaultToasterLabels: ToasterLabels = {
   close: "Fechar notificação",
 }
 
-export interface ToasterProps extends SonnerToasterProps {
+export interface ToasterProps extends Omit<SonnerToasterProps, "className"> {
   /**
    * Shows an X on every toast. On by default: an error stays until it is
    * closed, and nobody should have to wait for a toast to leave.
@@ -146,13 +146,12 @@ export interface ToasterProps extends SonnerToasterProps {
  * Container of the toasts. Mount one at the root of the app and fire them with
  * `toast()` from anywhere.
  *
- * It takes every prop of Sonner's `Toaster`. `className`, `style`, `icons`
+ * It takes every prop of Sonner's `Toaster` except `className`. `style`, `icons`
  * and `toastOptions` (with its `classNames`) are merged with the library's
  * own, key by key: a prop given here adds to or replaces that one key, it
  * does not throw the rest away.
  */
 const Toaster = ({
-  className,
   style,
   icons,
   toastOptions,
@@ -170,7 +169,7 @@ const Toaster = ({
       ref={sectionRef}
       // sonner forwards className but drops unknown data-* props from the root, so we
       // tag via class instead — tests query for the toaster element below.
-      className={cn("toaster group [&_section]:data-[sonner-toaster]", className)}
+      className="toaster group [&_section]:data-[sonner-toaster]"
       icons={{ ...defaultIcons, ...icons }}
       closeButton={closeButton}
       containerAriaLabel={containerAriaLabel ?? l.region}

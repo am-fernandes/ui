@@ -61,7 +61,6 @@ const meta: Meta<typeof Checkbox> = {
       table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
     id: { control: "text", description: "ID HTML (auto-gerado se omitido)." },
-    className: { control: "text", description: "Classes Tailwind extras no controle." },
     onCheckedChange: {
       control: false,
       description: "Handler de mudança.",

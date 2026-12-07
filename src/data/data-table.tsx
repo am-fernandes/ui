@@ -25,6 +25,7 @@ import { compareText, matchesSearch } from "@/lib/text"
 import { cn } from "@/lib/utils"
 import { Pagination, type PaginationLabels } from "../navigation/pagination"
 import { DropdownMenu } from "../overlays/dropdown-menu"
+import { ButtonWithClass } from "../primitives/_internal/button-with-class"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
 import { InsideRowActionContext, columnMeta, valueToText } from "./_internal/column-meta"
@@ -273,8 +274,6 @@ export interface DataTableProps<TData>
   searchClassName?: string
   /** Render this when data + filters result in zero rows. */
   emptyMessage?: React.ReactNode
-  /** Additional class on the outer wrapper. */
-  className?: string
   /** Accessible name of the `<table>` ("Contratos"). Or use `aria-labelledby` / `caption`. */
   "aria-label"?: string
   /** Id of a visible heading that names the `<table>`. */
@@ -649,7 +648,6 @@ function DataTable<TData>({
   searchPlaceholder,
   searchClassName,
   emptyMessage,
-  className,
   "aria-label": ariaLabelProp,
   "aria-labelledby": ariaLabelledBy,
   caption,
@@ -1311,19 +1309,18 @@ function DataTable<TData>({
     return (
       <DropdownMenu
         align="end"
-        className="w-56"
         trigger={
-          <Button
+          <ButtonWithClass
             type="button"
             variant="outline"
             disabled={data.length === 0}
             loading={exportingScope !== null}
             data-slot="data-table-download-trigger"
-            className={cn("gap-2", downloadTriggerClassName)}
+            className={downloadTriggerClassName}
           >
             {exportingScope === null && <Download className="size-4" aria-hidden />}
             {mergedLabels.exportTrigger}
-          </Button>
+          </ButtonWithClass>
         }
         items={exportScopes.map((scope) => ({
           id: scope,
@@ -1340,7 +1337,7 @@ function DataTable<TData>({
     <div
       {...rootProps}
       ref={ref}
-      className={cn("flex flex-col gap-3", className)}
+      className="flex flex-col gap-3"
       data-slot="data-table"
       data-density={density}
       aria-busy={loading || rootProps["aria-busy"] || undefined}
@@ -1385,7 +1382,7 @@ function DataTable<TData>({
           <div className="flex flex-wrap items-center gap-2">
             {toolbarEnd}
             {hasClearFilters ? (
-              <Button
+              <ButtonWithClass
                 type="button"
                 // Outline when no filters are active (subtle, idle), destructive
                 // when there's actually something to clear (draws attention to
@@ -1395,11 +1392,11 @@ function DataTable<TData>({
                 disabled={loading || clearFiltersDisabled}
                 onClick={onClearFilters}
                 data-slot="data-table-clear-filters"
-                className={cn("gap-2", clearFiltersClassName)}
+                className={clearFiltersClassName}
               >
                 <FilterX className="size-4" aria-hidden />
                 {mergedLabels.clearFilters}
-              </Button>
+              </ButtonWithClass>
             ) : null}
             {hasDownload ? renderDownloadMenu() : null}
           </div>
@@ -1436,15 +1433,16 @@ function DataTable<TData>({
           {selectionActions ? (
             <div className="flex flex-wrap items-center gap-2">{selectionActions(selection)}</div>
           ) : null}
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="ml-auto"
-            onClick={() => setSelected(selection, false)}
-          >
-            {mergedLabels.clearSelection}
-          </Button>
+          <span className="ml-auto">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setSelected(selection, false)}
+            >
+              {mergedLabels.clearSelection}
+            </Button>
+          </span>
         </div>
       ) : null}
 

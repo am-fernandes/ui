@@ -194,11 +194,6 @@ export interface AppShellProps {
   loading?: boolean
   /** Override any of the default pt-BR strings. */
   labels?: Partial<AppShellLabels>
-  /**
-   * Classes for the root element. The shell fills the viewport (`h-dvh`);
-   * pass `"h-full"` to fill the parent instead (e.g. under an Electron title bar).
-   */
-  className?: string
   /** Page content, rendered inside `<main id="conteudo">` — the only area that scrolls. */
   children?: React.ReactNode
   /**
@@ -288,7 +283,7 @@ function LoadingRow({
         collapsed && "justify-center",
       )}
     >
-      <Skeleton className="size-4 shrink-0" />
+      <Skeleton width="4" height="4" />
       {collapsed ? null : (
         <span className={labelClassName}>
           <SkeletonText>{label}</SkeletonText>
@@ -388,15 +383,15 @@ function AppShellAccountBand({
   if (loading) {
     return (
       <div data-slot="app-shell-account" aria-hidden="true" className={row}>
-        {showAvatar ? <Skeleton className="size-8 shrink-0 rounded-full" /> : null}
+        {showAvatar ? <Skeleton width="8" height="8" /> : null}
         {showName && account != null ? (
           <span className="min-w-0 flex-1 truncate text-sm font-medium">
             <SkeletonText>{account.name}</SkeletonText>
           </span>
         ) : null}
         {!showName && !collapsed ? <span className="flex-1" /> : null}
-        {themeToggle ? <Skeleton className="size-8 shrink-0 rounded-element" /> : null}
-        {account != null ? <Skeleton className="size-8 shrink-0 rounded-element" /> : null}
+        {themeToggle ? <Skeleton width="8" height="8" /> : null}
+        {account != null ? <Skeleton width="8" height="8" /> : null}
       </div>
     )
   }
@@ -404,12 +399,9 @@ function AppShellAccountBand({
   return (
     <div data-slot="app-shell-account" className={row}>
       {showAvatar && account != null ? (
-        <Avatar
-          src={account.src}
-          alt={account.name}
-          fallback={accountInitials(account.name)}
-          className="size-8 text-xs"
-        />
+        <span className="inline-flex size-8 text-xs [&_[data-slot=avatar]]:size-8 [&_[data-slot=avatar]]:text-xs">
+          <Avatar src={account.src} alt={account.name} fallback={accountInitials(account.name)} />
+        </span>
       ) : null}
       {showName && account != null ? (
         <span className="min-w-0 flex-1 truncate text-sm font-medium">{account.name}</span>
@@ -457,7 +449,6 @@ function AppShell({
   loading = false,
   labels,
   mainRef,
-  className,
   children,
 }: AppShellProps) {
   const l: AppShellLabels = { ...defaultAppShellLabels, ...labels }
@@ -559,7 +550,6 @@ function AppShell({
           "flex h-dvh w-full overflow-hidden bg-background text-foreground",
           // On paper the page must flow: no viewport-tall box, no inner scroll.
           "print:block print:h-auto print:overflow-visible",
-          className,
         )}
       >
         <a
@@ -712,7 +702,7 @@ function AppShell({
                     data-slot="app-shell-menu-button"
                     className="inline-flex size-11 shrink-0 items-center justify-center"
                   >
-                    <Skeleton className="size-5" />
+                    <Skeleton width="5" height="5" />
                   </span>
                 ) : (
                   <DialogPrimitive.Trigger

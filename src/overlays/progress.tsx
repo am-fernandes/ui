@@ -6,7 +6,10 @@ import type * as React from "react"
 import { cn } from "@/lib/utils"
 
 export interface ProgressProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>, "value" | "max"> {
+  extends Omit<
+    React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
+    "value" | "max" | "className"
+  > {
   /**
    * How far it got, from 0 to `max`. `null` or `undefined`: indeterminate (it
    * is running, nobody knows how long it takes), drawn as a moving segment.
@@ -17,7 +20,7 @@ export interface ProgressProps
   ref?: React.Ref<React.ComponentRef<typeof ProgressPrimitive.Root>>
 }
 
-function Progress({ className, value, max = 100, ref, ...props }: ProgressProps) {
+function Progress({ value, max = 100, ref, ...props }: ProgressProps) {
   const safeMax = Number.isFinite(max) && max > 0 ? max : 100
   const indeterminate = value == null || Number.isNaN(value)
   const safeValue = indeterminate ? null : Math.max(0, Math.min(safeMax, value))
@@ -29,14 +32,13 @@ function Progress({ className, value, max = 100, ref, ...props }: ProgressProps)
       data-slot="progress"
       value={safeValue}
       max={safeMax}
+      {...props}
       className={cn(
         "relative h-2 w-full overflow-hidden rounded-inner bg-primary/20",
         // Forced colours flatten both backgrounds to the window colour: the
         // track gets an outline and the filled part the system highlight.
         "forced-colors:border forced-colors:border-[CanvasText]",
-        className,
       )}
-      {...props}
     >
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"

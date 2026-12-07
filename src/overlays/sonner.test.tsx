@@ -159,12 +159,6 @@ describe("Toaster", () => {
       expect(success.querySelector('[data-testid="meu-icone"]')).not.toBeNull()
       expect(error.querySelector("svg.lucide-octagon-x")).not.toBeNull()
     })
-
-    it("className adds to the library's", async () => {
-      render(<Toaster className="meu-toaster" />)
-      toast("merge-class")
-      expect(toasterOf(await toastOf("merge-class"))).toHaveClass("toaster", "group", "meu-toaster")
-    })
   })
 
   it("dismisses a toast by id via toast.dismiss(id)", async () => {

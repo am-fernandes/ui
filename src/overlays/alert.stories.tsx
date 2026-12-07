@@ -53,7 +53,6 @@ const meta: Meta<typeof Alert> = {
       control: false,
       description: "Body alternativo, renderiza abaixo de `description`.",
     },
-    className: { control: "text" },
   },
   decorators: [
     (Story) => (

@@ -91,7 +91,6 @@ export type AccordionProps = AccordionSingleProps | AccordionMultipleProps
 | `storageKey` | `string \| false` | `"amf-ui:sidebar:collapsed"` | localStorage key for the user's choice. Give each app (or user, or screen) its own; `false` keeps the choice only while the page is open. |
 | `loading` | `boolean` | `false` | The shell is still loading (the session being checked, the menu being fetched): its own parts turn into skeletons, in their places, out of the tab order. The collapse button and the mobile menu button become blocks and bars; each entry of `items` becomes its icon block and a bar the width of its label; a text `brandText` becomes a bar the width of the name. The account band does the same: a circle (when the avatar shows), a bar the width of the name, and a block for each icon. `brand`, `navbar`, `footer` and the page are yours: pass skeletons there too, and put the page's in a `SkeletonGroup`, which tells screen readers it is loading. |
 | `labels` | `Partial<AppShellLabels>` | — | Override any of the default pt-BR strings. |
-| `className` | `string` | — | Classes for the root element. The shell fills the viewport (`h-dvh`); pass `"h-full"` to fill the parent instead (e.g. under an Electron title bar). |
 | `children` | `React.ReactNode` | — | Page content, rendered inside `<main id="conteudo">` — the only area that scrolls. |
 | `mainRef` | `React.Ref<HTMLElement>` | — | Ref to the `<main>` that scrolls. The page scrolls inside it, not the window, so give it to your router's scroll restoration (or call `mainRef.current.scrollTo(0, 0)` on navigation). |
 
@@ -338,11 +337,6 @@ export interface AppShellProps {
   loading?: boolean
   /** Override any of the default pt-BR strings. */
   labels?: Partial<AppShellLabels>
-  /**
-   * Classes for the root element. The shell fills the viewport (`h-dvh`);
-   * pass `"h-full"` to fill the parent instead (e.g. under an Electron title bar).
-   */
-  className?: string
   /** Page content, rendered inside `<main id="conteudo">` — the only area that scrolls. */
   children?: React.ReactNode
   /**
@@ -449,7 +443,7 @@ export interface BreadcrumbLabels {
 `import type { BreadcrumbProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface BreadcrumbProps extends React.ComponentPropsWithoutRef<"nav"> {
+export interface BreadcrumbProps extends Omit<React.ComponentPropsWithoutRef<"nav">, "className"> {
   items: BreadcrumbItemData[]
   /**
    * Show at most this many entries: the first one, a "…" button and the last
@@ -639,8 +633,8 @@ Standalone pagination for lists, cards and server-side tables. Works with a know
 | `renderLink` | `RenderLink` | — | With `getPageHref`, renders the links with your router's `<Link>`, so a page change does not reload the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Pass every prop on: they carry the classes, `aria-current` and the click handler that reports the page. |
 | `disabled` | `boolean` | `false` | — |
 | `size` | `"sm" \| "md"` | `"md"` | `md` = 40px controls (the `Button` height), `sm` = 32px. |
+| `width` | `"fit" \| "full"` | `"fit"` | `fit` stays in the row. `full` takes the row and shares it with siblings (`w-full` and `flex-1`). |
 | `labels` | `Partial<PaginationLabels>` | — | — |
-| `className` | `string` | — | — |
 
 ### getPaginationItems
 
@@ -752,8 +746,13 @@ export interface PaginationProps {
   disabled?: boolean
   /** `md` = 40px controls (the `Button` height), `sm` = 32px. @default "md" */
   size?: "sm" | "md"
+  /**
+   * `fit` stays in the row. `full` takes the row and shares it with siblings
+   * (`w-full` and `flex-1`).
+   * @default "fit"
+   */
+  width?: "fit" | "full"
   labels?: Partial<PaginationLabels>
-  className?: string
 }
 ```
 
@@ -774,7 +773,6 @@ Numbered sequence of steps for multi-step flows (cadastro, proposta, checkout). 
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | — |
 | `keepMounted` | `boolean` | `false` | Vertical only: keep every step's `content` in the DOM, hidden while it is not the current step, so uncontrolled fields keep what was typed when the user goes back. |
 | `labels` | `Partial<StepperLabels>` | — | — |
-| `className` | `string` | — | — |
 
 ### defaultStepperLabels
 
@@ -844,7 +842,6 @@ export interface StepperProps {
    */
   keepMounted?: boolean
   labels?: Partial<StepperLabels>
-  className?: string
 }
 ```
 
@@ -886,6 +883,7 @@ export interface StepperStep {
 | `ref` | `React.Ref<React.ComponentRef<typeof TabsPrimitive.Root>>` | — | — |
 | `aria-label` | `string` | — | Accessible name of the list of tabs ("Seções do lead"). |
 | `aria-labelledby` | `string` | — | Id of a visible title that names the list of tabs. |
+| `fill` | `boolean` | `false` | The tabs fill the height left in a column: the root grows, and the active panel grows with it. |
 
 Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react-tabs` (`TabsProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
 
@@ -909,7 +907,10 @@ export interface TabsItemData {
 
 ```ts
 export interface TabsProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>, "children"> {
+  extends Omit<
+    React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>,
+    "children" | "className"
+  > {
   items: TabsItemData[]
   /**
    * Keep the panels in the DOM, hidden while inactive, so what they hold
@@ -930,5 +931,11 @@ export interface TabsProps
   "aria-label"?: string
   /** Id of a visible title that names the list of tabs. */
   "aria-labelledby"?: string
+  /**
+   * The tabs fill the height left in a column: the root grows, and the active
+   * panel grows with it.
+   * @default false
+   */
+  fill?: boolean
 }
 ```

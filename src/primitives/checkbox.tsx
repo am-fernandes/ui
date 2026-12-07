@@ -12,7 +12,7 @@ import { useNativeError } from "./_internal/use-native-error"
 export interface CheckboxProps
   extends Omit<
     React.ComponentProps<typeof CheckboxPrimitive.Root>,
-    "id" | "checked" | "defaultChecked" | "onCheckedChange"
+    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "className"
   > {
   label?: React.ReactNode
   description?: React.ReactNode
@@ -37,7 +37,6 @@ function Checkbox({
   error: errorProp,
   required,
   disabled,
-  className,
   checked,
   onCheckedChange,
   "aria-describedby": describedBy,
@@ -72,6 +71,7 @@ function Checkbox({
             { description: hasDescription, error: hasError },
             describedBy,
           )}
+          {...props}
           className={cn(
             // 2px down: centred on the first 20px line of the label, however
             // many lines the label takes.
@@ -86,10 +86,10 @@ function Checkbox({
             "forced-colors:data-[state=checked]:border-[Highlight] forced-colors:data-[state=checked]:bg-[Highlight] forced-colors:data-[state=checked]:text-[HighlightText]",
             "forced-colors:data-[state=indeterminate]:border-[Highlight] forced-colors:data-[state=indeterminate]:bg-[Highlight] forced-colors:data-[state=indeterminate]:text-[HighlightText]",
             "[print-color-adjust:exact]",
+            // The box stays 16px; the target grows to 24 × 24 (WCAG 2.5.8).
+            "relative before:absolute before:-inset-1",
             hasError && "border-destructive-text",
-            className,
           )}
-          {...props}
         >
           <CheckboxPrimitive.Indicator
             data-slot="checkbox-indicator"

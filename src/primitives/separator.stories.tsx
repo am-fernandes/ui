@@ -52,11 +52,6 @@ const meta: Meta<typeof Separator> = {
         "Se `true` (default), o separador é puramente visual. Use `false` para expor papel semântico (`role=separator`) ao leitor de tela.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "true" } },
     },
-    className: {
-      control: "text",
-      description: "Classes Tailwind extras (cor, espessura, margens).",
-      table: { type: { summary: "string" } },
-    },
   },
 }
 export default meta
@@ -67,7 +62,7 @@ export const Default: Story = {
     <div className="w-72 rounded-md border p-4">
       <p className="text-sm font-medium">Card título</p>
       <p className="text-xs text-muted-foreground">Subtítulo opcional do bloco.</p>
-      <Separator className="my-3" />
+      <Separator />
       <p className="text-sm">Conteúdo principal abaixo do separador.</p>
     </div>
   ),

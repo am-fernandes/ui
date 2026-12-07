@@ -30,13 +30,6 @@ describe("Avatar", () => {
     expect(container.querySelector('[data-slot="avatar-fallback"]')).toBeInTheDocument()
   })
 
-  it("applies className override (rounded-none wins over rounded-full base)", () => {
-    const { container } = render(<Avatar alt="X" fallback="X" className="rounded-none" />)
-    const root = container.querySelector('[data-slot="avatar"]')
-    expect(root).toHaveClass("rounded-none")
-    expect(root).not.toHaveClass("rounded-full")
-  })
-
   it("forwards ref to the root", () => {
     let captured: HTMLSpanElement | null = null
     render(

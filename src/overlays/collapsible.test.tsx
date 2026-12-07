@@ -101,15 +101,6 @@ describe("Collapsible", () => {
     await userEvent.click(screen.getByRole("button", { name: "Toggle" }))
     expect(onOpenChange).toHaveBeenCalledWith(true)
   })
-
-  it("applies className on the root", () => {
-    const { container } = render(
-      <Collapsible defaultOpen title="X" className="my-collapsible">
-        <p>body</p>
-      </Collapsible>,
-    )
-    expect(container.querySelector('[data-slot="collapsible"]')).toHaveClass("my-collapsible")
-  })
 })
 
 // Closing unmounted the content: an uncontrolled field in a collapsed section

@@ -130,7 +130,7 @@ export const Rounded: Story = {
   args: { src: AVATAR, alt: "Avatar do usuário", rounded: "full" },
   render: () => (
     <div className="flex items-center gap-4">
-      <Image src={AVATAR} alt="Avatar do usuário" rounded="full" className="size-20" />
+      <Image src={AVATAR} alt="Avatar do usuário" rounded="full" />
       <div className="w-[200px]">
         <Image src={SAMPLE} alt="Workspace" aspectRatio={1} rounded="lg" />
       </div>

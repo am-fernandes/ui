@@ -4,7 +4,92 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
+/**
+ * Closed size scale: the steps already used for these blocks, plus `full`.
+ * A value is the Tailwind spacing step (`4` is 16px, `full` fills the parent).
+ */
+export const skeletonSizes = [
+  "3",
+  "4",
+  "5",
+  "6",
+  "8",
+  "9",
+  "10",
+  "12",
+  "14",
+  "16",
+  "20",
+  "24",
+  "28",
+  "32",
+  "40",
+  "48",
+  "64",
+  "96",
+  "1/2",
+  "2/3",
+  "3/4",
+  "full",
+] as const
+
+export type SkeletonSize = (typeof skeletonSizes)[number]
+
+const skeletonHeight: Record<SkeletonSize, string> = {
+  "3": "h-3",
+  "4": "h-4",
+  "5": "h-5",
+  "6": "h-6",
+  "8": "h-8",
+  "9": "h-9",
+  "10": "h-10",
+  "12": "h-12",
+  "14": "h-14",
+  "16": "h-16",
+  "20": "h-20",
+  "24": "h-24",
+  "28": "h-28",
+  "32": "h-32",
+  "40": "h-40",
+  "48": "h-48",
+  "64": "h-64",
+  "96": "h-96",
+  "1/2": "h-1/2",
+  "2/3": "h-2/3",
+  "3/4": "h-3/4",
+  full: "h-full",
+}
+
+const skeletonWidth: Record<SkeletonSize, string> = {
+  "3": "w-3",
+  "4": "w-4",
+  "5": "w-5",
+  "6": "w-6",
+  "8": "w-8",
+  "9": "w-9",
+  "10": "w-10",
+  "12": "w-12",
+  "14": "w-14",
+  "16": "w-16",
+  "20": "w-20",
+  "24": "w-24",
+  "28": "w-28",
+  "32": "w-32",
+  "40": "w-40",
+  "48": "w-48",
+  "64": "w-64",
+  "96": "w-96",
+  "1/2": "w-1/2",
+  "2/3": "w-2/3",
+  "3/4": "w-3/4",
+  full: "w-full",
+}
+
+export interface SkeletonProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "className"> {
+  /** Width on the closed scale. `full` fills the parent. */
+  width?: SkeletonSize
+  /** Height on the closed scale. `full` fills the parent. */
+  height?: SkeletonSize
   ref?: React.Ref<HTMLDivElement>
 }
 
@@ -20,21 +105,24 @@ const skeletonClass = cn(
  * read. Put the blocks of one loading area in a `SkeletonGroup`, which tells
  * screen readers, once, that it is loading.
  */
-function Skeleton({ className, ref, ...props }: SkeletonProps) {
+function Skeleton({ width, height, ref, ...props }: SkeletonProps) {
   return (
     <div
       ref={ref}
       aria-hidden="true"
       data-slot="skeleton"
+      data-width={width}
+      data-height={height}
       {...props}
-      className={cn(skeletonClass, className)}
+      className={cn(skeletonClass, height && skeletonHeight[height], width && skeletonWidth[width])}
     />
   )
 }
 
 Skeleton.displayName = "Skeleton"
 
-export interface SkeletonTextProps extends React.HTMLAttributes<HTMLSpanElement> {
+export interface SkeletonTextProps
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className"> {
   /** The text that will be there (a fixed label) or one of about its length. */
   children: React.ReactNode
   ref?: React.Ref<HTMLSpanElement>
@@ -48,14 +136,14 @@ export interface SkeletonTextProps extends React.HTMLAttributes<HTMLSpanElement>
  * it in the element the text will be in (the same `Typography` variant), so
  * it has the same font and size.
  */
-function SkeletonText({ className, children, ref, ...props }: SkeletonTextProps) {
+function SkeletonText({ children, ref, ...props }: SkeletonTextProps) {
   return (
     <span
       ref={ref}
       aria-hidden="true"
       data-slot="skeleton-text"
       {...props}
-      className={cn(skeletonClass, "box-decoration-clone", className)}
+      className={cn(skeletonClass, "box-decoration-clone")}
     >
       {/* Hidden, not transparent: a contrast check does not read transparent
           text as 1:1, forced colours do not paint it back, and it cannot be
@@ -76,7 +164,8 @@ export const defaultSkeletonLabels: SkeletonLabels = {
   loading: "Carregando…",
 }
 
-export interface SkeletonGroupProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface SkeletonGroupProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "className"> {
   /** Text for screen readers. Defaults in `defaultSkeletonLabels`. */
   labels?: Partial<SkeletonLabels>
   ref?: React.Ref<HTMLDivElement>
@@ -87,7 +176,7 @@ export interface SkeletonGroupProps extends React.HTMLAttributes<HTMLDivElement>
  * are hidden, and it says "Carregando…" in their place. Lay the blocks out
  * inside it as the content will be.
  */
-function SkeletonGroup({ labels, className, children, ref, ...props }: SkeletonGroupProps) {
+function SkeletonGroup({ labels, children, ref, ...props }: SkeletonGroupProps) {
   const message = labels?.loading ?? defaultSkeletonLabels.loading
   // A live region reads changes, not what it had when it appeared: the words
   // go in right after the region is on the page.
@@ -99,7 +188,7 @@ function SkeletonGroup({ labels, className, children, ref, ...props }: SkeletonG
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: <output> is for the result of a calculation; this is a loading status.
-    <div ref={ref} role="status" data-slot="skeleton-group" className={className} {...props}>
+    <div ref={ref} role="status" data-slot="skeleton-group" {...props}>
       <span className="sr-only">{spoken}</span>
       {children}
     </div>

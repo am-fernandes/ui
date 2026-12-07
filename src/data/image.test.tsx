@@ -139,10 +139,9 @@ describe("Image", () => {
       expect(screen.getByText("Sin imagen")).toBeInTheDocument()
     })
 
-    it("keeps the box size given by className and width/height", () => {
-      render(<Image src="" alt="Foto" className="h-40 w-64" width={256} height={160} />)
+    it("keeps the box size given by width and height", () => {
+      render(<Image src="" alt="Foto" width={256} height={160} />)
       const box = screen.getByRole("img", { name: "Foto" })
-      expect(box).toHaveClass("h-40", "w-64")
       expect(box.style.width).toBe("256px")
       expect(box.style.height).toBe("160px")
     })

@@ -44,7 +44,7 @@ export interface SegmentedControlOption {
 export interface SegmentedControlProps
   extends Omit<
     React.HTMLAttributes<HTMLDivElement>,
-    "defaultValue" | "onChange" | "children" | "dir"
+    "defaultValue" | "onChange" | "children" | "dir" | "className"
   > {
   /** 2–5 mutually exclusive options, always visible. */
   options: SegmentedControlOption[]
@@ -79,7 +79,6 @@ export interface SegmentedControlProps
   /** Form field name. Renders a hidden input, so the choice is submitted with the form. */
   name?: string
   required?: boolean
-  className?: string
   ref?: React.Ref<HTMLDivElement>
 }
 
@@ -111,7 +110,6 @@ function SegmentedControl({
   disabled,
   name,
   required,
-  className,
   ref,
   ...props
 }: SegmentedControlProps) {
@@ -204,7 +202,6 @@ function SegmentedControl({
         // Disabled dims once: here when the control is alone, on the field
         // when it has a label or messages.
         disabled && !drawsSomething && "opacity-50",
-        className,
       )}
     >
       {options.map((option) => {

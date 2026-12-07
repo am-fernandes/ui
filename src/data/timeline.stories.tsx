@@ -30,11 +30,7 @@ function Event({
 }: { date?: string; title: string; description: string; when?: string }) {
   return (
     <>
-      {date ? (
-        <Typography variant="caption" as="p" className="font-medium">
-          {date}
-        </Typography>
-      ) : null}
+      {date ? <p className="text-xs font-medium text-muted-foreground">{date}</p> : null}
       <p className="font-medium">{title}</p>
       <p className="text-muted-foreground">{description}</p>
       {when ? (
@@ -72,12 +68,12 @@ function Stage({
   return (
     <div className="flex flex-col gap-2">
       <Heading {...heading} />
-      <Card padding="none" className="px-3">
+      <Card padding="none">
         <Collapsible
           defaultOpen
           title={
             <span className="flex items-center gap-2">
-              <Avatar aria-hidden="true" alt={author} fallback={initials} className="size-5" />
+              <Avatar aria-hidden="true" alt={author} fallback={initials} />
               {author}
             </span>
           }

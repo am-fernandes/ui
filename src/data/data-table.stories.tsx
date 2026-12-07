@@ -189,7 +189,6 @@ const meta = {
           "- `downloadable?: boolean | { filename?, sheetName?, rowToRecord? }` — botão `Exportar para Excel` (ghost) à direita; abre um menu (`DropdownMenu`, com setas e Escape) com os escopos: dados filtrados, página atual, todos. Gera `.xlsx` com `write-excel-file`, carregado só no primeiro export (ou `.csv` para o Excel brasileiro, se o nome terminar em `.csv`).",
           "- `aria-label` / `aria-labelledby` / `caption` — nome acessível da `<table>` (a `caption` também aparece, sob as linhas).",
           '- Alinhamento: `meta: { align: "right" }` numa coluna alinha cabeçalho, células e rodapé; `formattedColumn` com números (dinheiro, quantidade) já alinha à direita.',
-          "- `className?: string` — classes extras no wrapper externo.",
           "",
           "**Helpers para colunas:**",
           "- `dateColumn({ accessorKey, header, showTime? })` — column helper para campos data/datetime. Renderiza `dd/MM/yyyy` (ou `dd/MM/yyyy HH:mm` se a linha trouxer hora/minuto), e tem `sortingFn` que ordena por timestamp — funciona até quando o valor é string BR (`19/05/2026`). Aceita `Date`, ISO (`2026-05-19[T14:30]`), string BR ou epoch (number); também `id` + `accessorFn`. Data pura (`2026-05-19`) nunca muda de dia; um instante (`Date`, ISO com `Z`) aparece no fuso `timeZone` (padrão `America/Sao_Paulo`).",
@@ -306,11 +305,6 @@ const meta = {
       description:
         "Sobrescreve os textos default: `{ search?, empty?, rowCount?(filtered, total) => string }`.",
       table: { type: { summary: "DataTableLabels" } },
-    },
-    className: {
-      control: "text",
-      description: "Classes extras no wrapper externo.",
-      table: { type: { summary: "string" } },
     },
     onRowClick: {
       control: false,

@@ -5,6 +5,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { type MaskSpec, applyEdit, applyPaste } from "../domain/_internal/masked-input"
+import { libraryClass } from "../overlays/_internal/library-class"
 import { Popover } from "../overlays/popover"
 import {
   type ControlSize,
@@ -91,7 +92,6 @@ export interface DateInputProps {
   /** @deprecated Use `onValueChange`; it receives the same value. */
   onChange?: (value: string) => void
   disabled?: boolean
-  className?: string
   /** @default "dd/mm/aaaa" */
   placeholder?: string
   label?: React.ReactNode
@@ -165,7 +165,6 @@ function DateInput({
   onValueChange,
   onChange,
   disabled,
-  className,
   placeholder = "dd/mm/aaaa",
   label,
   description,
@@ -439,7 +438,6 @@ function DateInput({
             // Read-only: a muted box that does not answer to hover (important,
             // so it also wins over the hover tint of `field-error`).
             readOnly && "bg-muted [--field-hover-ring:transparent]!",
-            className,
           )}
         />
         {readOnly ? null : (
@@ -450,7 +448,7 @@ function DateInput({
             trigger={calendarButton}
             aria-labelledby={hasLabel ? ids.labelId : undefined}
             aria-label={hasLabel ? undefined : (ariaLabel ?? l.field)}
-            className="w-auto p-0"
+            {...{ [libraryClass]: "w-auto p-0" }}
           >
             <div ref={popoverBodyRef}>
               <Calendar

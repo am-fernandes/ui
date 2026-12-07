@@ -8,6 +8,7 @@ import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { motionPopover } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
+import { readLibraryClass } from "./_internal/library-class"
 import { useOverlayContainer } from "./_internal/overlay-container"
 import { asAnchorElement, asTriggerElement } from "./_internal/trigger-child"
 
@@ -33,7 +34,6 @@ export interface PopoverProps {
   /** Minimum distance in px kept between the content and the viewport edges when it flips or shifts on collision. Uses the Radix default (`0`) when omitted. */
   collisionPadding?: PopoverContentProps["collisionPadding"]
   modal?: boolean
-  className?: string
   /**
    * Name of the popover, which is a `role="dialog"`: "Filtros", "Cidades".
    * Without this or `aria-labelledby` it is named by its trigger; with
@@ -67,7 +67,6 @@ function Popover({
   sideOffset = 4,
   collisionPadding,
   modal,
-  className,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
   onInteractOutside,
@@ -76,6 +75,7 @@ function Popover({
   onEscapeKeyDown,
   ref,
   contentProps,
+  ...libraryProps
 }: PopoverProps) {
   // Inside a Dialog, AlertDialog or Sheet the content renders into the modal
   // (not into <body>), where the wheel and touch scrolling are not locked.
@@ -84,6 +84,7 @@ function Popover({
   // Opened from a dark part of the page, the popover is dark too.
   const theme = useLayerTheme()
   const contentRef = useComposedRefs(theme.contentRef, ref)
+  const painted = readLibraryClass(libraryProps)
 
   const placed = Boolean(trigger || anchor)
   React.useEffect(() => {
@@ -163,7 +164,7 @@ function Popover({
               "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
               "origin-(--radix-popover-content-transform-origin)",
               theme.className,
-              className,
+              painted,
             )}
           >
             {children}

@@ -39,7 +39,10 @@ export const defaultImageLabels: ImageLabels = {
 }
 
 export interface ImageProps
-  extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, "loading" | "decoding" | "src"> {
+  extends Omit<
+    React.ImgHTMLAttributes<HTMLImageElement>,
+    "loading" | "decoding" | "src" | "className"
+  > {
   /**
    * Address of the image. Empty, `null` or `undefined` means "no image": the
    * `fallback` shows, as a normal state and not as an error.
@@ -98,7 +101,6 @@ const BLUR_DATA = /^data:image\//i
 function Image({
   src,
   alt,
-  className,
   aspectRatio,
   placeholder = "skeleton",
   blurDataURL,
@@ -195,7 +197,6 @@ function Image({
             "@container flex h-full w-full items-center justify-center overflow-hidden",
             fallback == null && "bg-muted text-muted-foreground",
             roundedMap[rounded],
-            className,
           )}
           style={{ width, height, ...style }}
         >
@@ -223,7 +224,12 @@ function Image({
   return (
     <div className={wrapperClasses} data-slot="image" data-state={status} style={wrapperStyle}>
       {!loaded && placeholder === "skeleton" ? (
-        <Skeleton aria-hidden="true" className={cn("absolute inset-0", roundedMap[rounded])} />
+        <div
+          aria-hidden="true"
+          className={cn("absolute inset-0 overflow-hidden", roundedMap[rounded])}
+        >
+          <Skeleton width="full" height="full" />
+        </div>
       ) : null}
       {!loaded && placeholder === "blur" ? (
         <div
@@ -260,7 +266,6 @@ function Image({
           roundedMap[rounded],
           "transition-opacity duration-(--duration-medium) ease-(--ease-standard) motion-reduce:transition-none",
           loaded ? "opacity-100" : "opacity-0",
-          className,
         )}
         style={style}
         {...props}

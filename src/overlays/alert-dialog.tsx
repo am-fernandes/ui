@@ -5,8 +5,9 @@ import { Loader2 } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { ButtonWithClass } from "../primitives/_internal/button-with-class"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
-import { Button, type ButtonProps } from "../primitives/button"
+import type { ButtonProps } from "../primitives/button"
 import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
@@ -50,7 +51,6 @@ export interface AlertDialogProps {
    * Chame `event.preventDefault()` para mandar o foco para outro lugar.
    */
   onCloseAutoFocus?: (event: Event) => void
-  className?: string
   /** The content panel (`[data-slot="alert-dialog-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -85,7 +85,6 @@ function AlertDialog({
   confirmVariant = "default",
   children,
   onCloseAutoFocus,
-  className,
   ref,
   contentProps,
 }: AlertDialogProps) {
@@ -173,7 +172,7 @@ function AlertDialog({
           // Without a description Radix still points here, at an id no element
           // has: leave the attribute out.
           {...(description ? {} : { "aria-describedby": undefined })}
-          className={cn(dialogContentBase, "max-w-lg", theme.className, className)}
+          className={cn(dialogContentBase, "max-w-lg", theme.className)}
           onCloseAutoFocus={returnFocus}
           // Escape is the keyboard's "Cancelar", so it calls `onCancel` too
           // (once: not again while the dialog closes). Escape typed with
@@ -207,7 +206,7 @@ function AlertDialog({
               // makes a tall body scroll instead of squeezing its rows.
               <div
                 data-slot="alert-dialog-body"
-                className={cn(modalBodyClass(className), "flex flex-col gap-4 *:shrink-0")}
+                className={cn(modalBodyClass(), "flex flex-col gap-4 *:shrink-0")}
               >
                 {children}
               </div>
@@ -216,17 +215,17 @@ function AlertDialog({
               {/* Pending: `aria-disabled`, not `disabled`, so the focus stays
                   on the button instead of falling to <body>. */}
               <AlertDialogPrimitive.Cancel asChild>
-                <Button
+                <ButtonWithClass
                   variant="outline"
                   className={cn("min-w-24", pendingClass)}
                   aria-disabled={pending || undefined}
                   onClick={whileOpen(onCancel)}
                 >
                   {cancelLabel}
-                </Button>
+                </ButtonWithClass>
               </AlertDialogPrimitive.Cancel>
               <AlertDialogPrimitive.Action asChild>
-                <Button
+                <ButtonWithClass
                   variant={confirmVariant}
                   className={cn("min-w-24", pendingClass)}
                   aria-disabled={pending || undefined}
@@ -235,7 +234,7 @@ function AlertDialog({
                 >
                   {pending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
                   {confirmLabel}
-                </Button>
+                </ButtonWithClass>
               </AlertDialogPrimitive.Action>
             </div>
           </OverlayContainerProvider>

@@ -40,7 +40,8 @@ export const defaultVideoLabels: VideoLabels = {
   retry: "Tentar de novo",
 }
 
-export interface VideoProps extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, "src"> {
+export interface VideoProps
+  extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, "src" | "className"> {
   src: string
   /** Accessible label (required unless aria-labelledby is set). */
   "aria-label"?: string
@@ -88,7 +89,6 @@ function crossOriginTracks(captions: VideoCaptionTrack[] | undefined): boolean {
 
 function Video({
   src,
-  className,
   poster,
   captions,
   aspectRatio = 16 / 9,
@@ -195,7 +195,7 @@ function Video({
     return (
       <div
         ref={wrapperRef}
-        className={cn("relative overflow-hidden rounded-container bg-muted", className)}
+        className="relative overflow-hidden rounded-container bg-muted"
         style={{ aspectRatio: String(aspectRatio) }}
         data-slot="video"
         data-state="invalid"
@@ -223,7 +223,7 @@ function Video({
   return (
     <div
       ref={wrapperRef}
-      className={cn("relative overflow-hidden rounded-container bg-muted", className)}
+      className="relative overflow-hidden rounded-container bg-muted"
       style={{ aspectRatio: String(aspectRatio) }}
       data-slot="video"
       data-state={status}

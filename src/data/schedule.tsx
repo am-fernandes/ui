@@ -183,7 +183,6 @@ export interface ScheduleProps {
   /** Heading tag of the period title. @default 2 */
   headingLevel?: 2 | 3 | 4 | 5 | 6
   labels?: Partial<ScheduleLabels>
-  className?: string
 }
 
 function mergeLabels(labels?: Partial<ScheduleLabels>): ScheduleLabels {
@@ -230,7 +229,6 @@ function Schedule({
   locale = "pt-BR",
   headingLevel = 2,
   labels,
-  className,
 }: ScheduleProps) {
   const l = mergeLabels(labels)
   const titleId = React.useId()
@@ -350,7 +348,6 @@ function Schedule({
   if (date == null || range == null) {
     return (
       <ScheduleFrame
-        className={className}
         view={view}
         views={views}
         labels={l}
@@ -409,7 +406,6 @@ function Schedule({
   return (
     <ScheduleContext.Provider value={context}>
       <ScheduleFrame
-        className={className}
         view={view}
         views={views}
         labels={l}
@@ -435,7 +431,6 @@ function Schedule({
  * does not jump when the period comes in.
  */
 function ScheduleFrame({
-  className,
   view,
   views,
   labels: l,
@@ -449,7 +444,6 @@ function ScheduleFrame({
   onNext,
   children,
 }: {
-  className?: string
   view: ScheduleView
   views: ScheduleView[]
   labels: ScheduleLabels
@@ -470,7 +464,7 @@ function ScheduleFrame({
       data-view={view}
       data-pending={pending ? "" : undefined}
       aria-labelledby={titleId}
-      className={cn("flex min-w-0 flex-col gap-3 text-sm text-foreground", className)}
+      className="flex min-w-0 flex-col gap-3 text-sm text-foreground"
     >
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" onClick={onToday}>

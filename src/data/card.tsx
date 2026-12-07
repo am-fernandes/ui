@@ -4,7 +4,8 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-export interface CardProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+export interface CardProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className"> {
   title?: React.ReactNode
   description?: React.ReactNode
   headerAction?: React.ReactNode
@@ -34,7 +35,6 @@ function Card({
   footer,
   padding = "default",
   headingLevel = 3,
-  className,
   children,
   ref,
   ...props
@@ -46,11 +46,8 @@ function Card({
     <div
       ref={ref}
       data-slot="card"
-      className={cn(
-        "rounded-container border border-border-strong bg-card text-card-foreground",
-        className,
-      )}
       {...props}
+      className="rounded-container border border-border-strong bg-card text-card-foreground"
     >
       {hasHeader ? (
         <div

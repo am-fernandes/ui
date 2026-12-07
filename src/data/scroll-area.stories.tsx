@@ -27,7 +27,8 @@ const meta = {
           "```tsx",
           'import { ScrollArea } from "@amfernandesinc/ui"',
           "",
-          '<ScrollArea className="h-[200px] w-[260px] rounded-md border p-4">',
+          '<div className="h-[200px] w-[260px] rounded-md border">',
+          "  <ScrollArea fill>",
           '  <div className="flex flex-col gap-2">',
           "    {items.map((item) => (",
           '      <p key={item.id} className="text-sm">',
@@ -35,17 +36,18 @@ const meta = {
           "      </p>",
           "    ))}",
           "  </div>",
-          "</ScrollArea>",
+          "  </ScrollArea>",
+          "</div>",
           "```",
         ].join("\n"),
       },
     },
   },
   argTypes: {
-    className: {
-      control: "text",
-      description: "Classes do wrapper externo. Use para definir altura/largura fixas.",
-      table: { type: { summary: "string" } },
+    fill: {
+      control: "boolean",
+      description: "Ocupa a altura que sobra no pai. A altura em si fica no elemento em volta.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
     type: {
       control: "inline-radio",
@@ -76,14 +78,16 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   render: () => (
-    <ScrollArea className="h-[200px] w-[260px] rounded-md border p-4">
-      <div className="flex flex-col gap-2">
-        {Array.from({ length: 30 }, (_, i) => `item-${i + 1}`).map((id, i) => (
-          <p key={id} className="text-sm">
-            Item {i + 1} — linha de exemplo para rolagem.
-          </p>
-        ))}
-      </div>
-    </ScrollArea>
+    <div className="h-[200px] w-[260px] overflow-hidden rounded-md border">
+      <ScrollArea fill>
+        <div className="flex flex-col gap-2 p-4">
+          {Array.from({ length: 30 }, (_, i) => `item-${i + 1}`).map((id, i) => (
+            <p key={id} className="text-sm">
+              Item {i + 1} — linha de exemplo para rolagem.
+            </p>
+          ))}
+        </div>
+      </ScrollArea>
+    </div>
   ),
 }

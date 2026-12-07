@@ -37,7 +37,7 @@ interface AccordionSharedProps {
 
 type AccordionSingleProps = Omit<
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
-  "children" | "type" | "value" | "defaultValue" | "onValueChange"
+  "children" | "type" | "value" | "defaultValue" | "onValueChange" | "className"
 > &
   AccordionSharedProps & {
     type?: "single"
@@ -49,7 +49,7 @@ type AccordionSingleProps = Omit<
 
 type AccordionMultipleProps = Omit<
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
-  "children" | "type" | "value" | "defaultValue" | "onValueChange"
+  "children" | "type" | "value" | "defaultValue" | "onValueChange" | "className"
 > &
   AccordionSharedProps & {
     type: "multiple"
@@ -186,7 +186,6 @@ function useAccordionValue<T>(value: T | undefined, defaultValue: T, onChange?: 
 function MultipleAccordion(props: AccordionMultipleProps) {
   const {
     items,
-    className,
     ref,
     type: _type,
     keepMounted = false,
@@ -202,7 +201,6 @@ function MultipleAccordion(props: AccordionMultipleProps) {
       ref={ref}
       type="multiple"
       data-slot="accordion"
-      className={className}
       {...rest}
       value={open}
       onValueChange={setOpen}
@@ -215,7 +213,6 @@ function MultipleAccordion(props: AccordionMultipleProps) {
 function SingleAccordion(props: AccordionSingleProps) {
   const {
     items,
-    className,
     ref,
     type: _type,
     collapsible,
@@ -233,7 +230,6 @@ function SingleAccordion(props: AccordionSingleProps) {
       type="single"
       collapsible={collapsible}
       data-slot="accordion"
-      className={className}
       {...rest}
       value={open}
       onValueChange={setOpen}

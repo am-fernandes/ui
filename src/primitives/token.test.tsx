@@ -90,10 +90,10 @@ describe("Token", () => {
     expect(screen.getByText("X")).not.toHaveAttribute("title")
   })
 
-  it("merges className and forwards the ref", () => {
+  it("forwards the ref", () => {
     const ref = React.createRef<HTMLSpanElement>()
-    const { container } = render(<Token label="X" className="ml-2" ref={ref} />)
-    expect(root(container)).toHaveClass("ml-2", "rounded-inner")
+    const { container } = render(<Token label="X" ref={ref} />)
+    expect(root(container)).toHaveClass("rounded-inner")
     expect(ref.current).toBe(root(container))
   })
 

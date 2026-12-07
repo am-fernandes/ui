@@ -47,22 +47,51 @@ export type TypographyAs =
   | "small"
   | "blockquote"
 
+export type TypographyTone = "default" | "muted" | "destructive"
+export type TypographyAlign = "start" | "center" | "end"
+
+const toneClass: Record<TypographyTone, string> = {
+  default: "text-inherit",
+  muted: "text-muted-foreground",
+  destructive: "text-destructive-text",
+}
+
+const alignClass: Record<TypographyAlign, string> = {
+  start: "text-start",
+  center: "text-center",
+  end: "text-end",
+}
+
 export interface TypographyProps
-  extends React.HTMLAttributes<HTMLElement>,
+  extends Omit<React.HTMLAttributes<HTMLElement>, "className">,
     VariantProps<typeof typographyVariants> {
   /** Override the rendered element. Defaults to a semantic tag per variant. */
   as?: TypographyAs
+  /**
+   * Colour of the text. `muted` is the secondary colour; `destructive` is the
+   * error colour. Omit it and the text keeps the colour around it (the
+   * caption variant is already muted).
+   */
+  tone?: TypographyTone
+  /** Horizontal alignment. @default the element's own */
+  align?: TypographyAlign
   ref?: React.Ref<HTMLElement>
 }
 
-function Typography({ className, variant, as, ref, ...props }: TypographyProps) {
+function Typography({ variant, as, tone, align, ref, ...props }: TypographyProps) {
   const resolvedVariant: TypographyVariant = variant ?? "body"
   const Element = (as ?? defaultElementByVariant[resolvedVariant]) as React.ElementType
   return (
     <Element
       ref={ref}
       data-slot="typography"
-      className={cn(typographyVariants({ variant }), className)}
+      data-tone={tone}
+      data-align={align}
+      className={cn(
+        typographyVariants({ variant }),
+        tone && toneClass[tone],
+        align && alignClass[align],
+      )}
       {...props}
     />
   )

@@ -102,9 +102,9 @@ describe("EmptyState", () => {
 
   it("forwards ref, className and other attributes", () => {
     const ref = React.createRef<HTMLDivElement>()
-    render(<EmptyState ref={ref} title="Vazio" className="border" data-testid="es" />)
+    render(<EmptyState ref={ref} title="Vazio" data-testid="es" />)
     expect(ref.current).toBe(screen.getByTestId("es"))
-    expect(ref.current).toHaveClass("border", "text-center")
+    expect(ref.current).toHaveClass("text-center")
   })
 
   it("inside a DataTable, announce gives the one announcement of an empty search", async () => {

@@ -35,7 +35,7 @@ Variantes:
 
 ```ts
 export interface AlertProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title">,
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className">,
     VariantProps<typeof alertVariants> {
   title?: React.ReactNode
   description?: React.ReactNode
@@ -66,7 +66,6 @@ export interface AlertProps
 | `confirmVariant` | `ButtonProps["variant"]` | `"default"` | — |
 | `children` | `React.ReactNode` | — | — |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o diálogo abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
-| `className` | `string` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="alert-dialog-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
 
@@ -109,7 +108,6 @@ export interface AlertDialogProps {
    * Chame `event.preventDefault()` para mandar o foco para outro lugar.
    */
   onCloseAutoFocus?: (event: Event) => void
-  className?: string
   /** The content panel (`[data-slot="alert-dialog-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -139,7 +137,6 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `disabled` | `boolean` | — | The section cannot be opened or closed: the trigger is disabled (and the default one looks it). An open section stays readable. |
 | `keepMounted` | `boolean` | `false` | Keep the content in the DOM while closed (hidden, out of the tab order), so the uncontrolled fields of a collapsed section keep what was typed. Closing then happens at once, without the collapse animation. |
-| `className` | `string` | — | — |
 | `children` | `React.ReactNode` | **obrigatória** | — |
 | `title` | `React.ReactNode` | — | Text of the default trigger. |
 | `trigger` | `never` | — | — |
@@ -155,7 +152,6 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `disabled` | `boolean` | — | The section cannot be opened or closed: the trigger is disabled (and the default one looks it). An open section stays readable. |
 | `keepMounted` | `boolean` | `false` | Keep the content in the DOM while closed (hidden, out of the tab order), so the uncontrolled fields of a collapsed section keep what was typed. Closing then happens at once, without the collapse animation. |
-| `className` | `string` | — | — |
 | `children` | `React.ReactNode` | **obrigatória** | — |
 | `trigger` | `React.ReactNode` | **obrigatória** | Replaces the default chevron button: one element that takes a ref and spreads props (a `Button`). It gets `aria-expanded` and `disabled`. |
 | `title` | `never` | — | — |
@@ -192,7 +188,6 @@ export type CollapsibleProps = CollapsibleBaseProps &
 | `onOpenAutoFocus` | `(event: Event) => void` | — | Handler do auto-focus do Radix ao abrir (ex.: direcionar o foco inicial). |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o diálogo abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
 | `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Visual size of the modal. |
-| `className` | `string` | — | Extra class on the content element. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="dialog-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
 
@@ -252,8 +247,6 @@ export interface DialogProps {
   onCloseAutoFocus?: (event: Event) => void
   /** Visual size of the modal. */
   size?: "sm" | "md" | "lg" | "xl"
-  /** Extra class on the content element. */
-  className?: string
   /** The content panel (`[data-slot="dialog-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -283,7 +276,6 @@ Menu of actions anchored to a trigger. Data-driven: describe the rows in `items`
 | `align` | `"start" \| "center" \| "end"` | `"start"` | — |
 | `sideOffset` | `number` | `4` | — |
 | `modal` | `boolean` | `true` | When `true` (default) the rest of the page is inert while the menu is open: a click outside only closes it. Set `false` for the "…" menu of a table row: with one row's menu open, a click on another row's "…" closes it and opens that one at once (with `modal`, it takes two clicks). Also for a menu inside a toolbar that must keep scrolling. |
-| `className` | `string` | — | Classes for the menu panel (e.g. a fixed width). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The menu panel (`[data-slot="dropdown-menu-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the menu panel: `id`, `data-*`, `aria-*`, handlers. The menu's own props win over these (its key and pointer handlers among them). |
 
@@ -402,8 +394,6 @@ export interface DropdownMenuProps {
    * @default true
    */
   modal?: boolean
-  /** Classes for the menu panel (e.g. a fixed width). */
-  className?: string
   /** The menu panel (`[data-slot="dropdown-menu-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -493,7 +483,6 @@ export interface DropdownMenuSubmenu {
 | `sideOffset` | `number` | `4` | — |
 | `collisionPadding` | `PopoverContentProps["collisionPadding"]` | — | Minimum distance in px kept between the content and the viewport edges when it flips or shifts on collision. Uses the Radix default (`0`) when omitted. |
 | `modal` | `boolean` | — | — |
-| `className` | `string` | — | — |
 | `aria-label` | `string` | — | Name of the popover, which is a `role="dialog"`: "Filtros", "Cidades". Without this or `aria-labelledby` it is named by its trigger; with neither a name nor a trigger, a warning in development. |
 | `aria-labelledby` | `string` | — | Id of the element that names the popover (its title). |
 | `onInteractOutside` | `PopoverContentProps["onInteractOutside"]` | — | — |
@@ -528,7 +517,6 @@ export interface PopoverProps {
   /** Minimum distance in px kept between the content and the viewport edges when it flips or shifts on collision. Uses the Radix default (`0`) when omitted. */
   collisionPadding?: PopoverContentProps["collisionPadding"]
   modal?: boolean
-  className?: string
   /**
    * Name of the popover, which is a `role="dialog"`: "Filtros", "Cidades".
    * Without this or `aria-labelledby` it is named by its trigger; with
@@ -571,7 +559,10 @@ Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react
 
 ```ts
 export interface ProgressProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>, "value" | "max"> {
+  extends Omit<
+    React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
+    "value" | "max" | "className"
+  > {
   /**
    * How far it got, from 0 to `max`. `null` or `undefined`: indeterminate (it
    * is running, nobody knows how long it takes), drawn as a moving segment.
@@ -605,7 +596,6 @@ export interface ProgressProps
 | `hideCloseButton` | `boolean` | `false` | — |
 | `onOpenAutoFocus` | `(event: Event) => void` | — | Radix's auto-focus on open (e.g. to choose the first focused field). |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o painel abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
-| `className` | `string` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="sheet-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
 | `side` | `"bottom" \| "left" \| "right" \| "top"` | `"right"` | — |
@@ -668,7 +658,6 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
    * Chame `event.preventDefault()` para mandar o foco para outro lugar.
    */
   onCloseAutoFocus?: (event: Event) => void
-  className?: string
   /** The content panel (`[data-slot="sheet-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -685,7 +674,7 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
 
 `import { Toaster } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/sonner"`
 
-Container of the toasts. Mount one at the root of the app and fire them with `toast()` from anywhere. It takes every prop of Sonner's `Toaster`. `className`, `style`, `icons` and `toastOptions` (with its `classNames`) are merged with the library's own, key by key: a prop given here adds to or replaces that one key, it does not throw the rest away.
+Container of the toasts. Mount one at the root of the app and fire them with `toast()` from anywhere. It takes every prop of Sonner's `Toaster` except `className`. `style`, `icons` and `toastOptions` (with its `classNames`) are merged with the library's own, key by key: a prop given here adds to or replaces that one key, it does not throw the rest away.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
@@ -733,7 +722,7 @@ export interface ToasterLabels {
 `import type { ToasterProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface ToasterProps extends SonnerToasterProps {
+export interface ToasterProps extends Omit<SonnerToasterProps, "className"> {
   /**
    * Shows an X on every toast. On by default: an error stays until it is
    * closed, and nobody should have to wait for a toast to leave.
@@ -794,7 +783,6 @@ export interface TitleTooltipsProps {
 | `side` | `"top" \| "right" \| "bottom" \| "left"` | — | — |
 | `align` | `"start" \| "center" \| "end"` | — | — |
 | `sideOffset` | `number` | `4` | — |
-| `className` | `string` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="tooltip-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
 
@@ -824,7 +812,6 @@ export interface TooltipProps {
   side?: "top" | "right" | "bottom" | "left"
   align?: "start" | "center" | "end"
   sideOffset?: number
-  className?: string
   /** The content panel (`[data-slot="tooltip-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**

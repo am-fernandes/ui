@@ -69,17 +69,6 @@ describe("IconButton", () => {
     expect(button()).not.toHaveClass("[&_svg]:size-4")
   })
 
-  it("merges className", () => {
-    render(<IconButton icon={<Bell />} label="A" className="rounded-full" />)
-    expect(screen.getByRole("button")).toHaveClass("rounded-full", "size-control-md")
-  })
-
-  it("lets a className size replace the square", () => {
-    render(<IconButton icon={<Bell />} label="A" className="size-6" />)
-    expect(screen.getByRole("button")).toHaveClass("size-6")
-    expect(screen.getByRole("button")).not.toHaveClass("size-control-md")
-  })
-
   it("fires onClick", async () => {
     const onClick = vi.fn()
     render(<IconButton icon={<Bell />} label="A" onClick={onClick} />)

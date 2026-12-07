@@ -28,10 +28,10 @@ const meta: Meta<typeof Skeleton> = {
           'import { Skeleton, SkeletonGroup } from "@amfernandesinc/ui"',
           "",
           '<SkeletonGroup labels={{ loading: "Carregando contatos…" }} className="flex items-center gap-4">',
-          '  <Skeleton className="size-12 rounded-full" />',
+          '  <Skeleton width="12" height="12" />',
           '  <div className="space-y-2">',
-          '    <Skeleton className="h-4 w-48" />',
-          '    <Skeleton className="h-4 w-32" />',
+          '    <Skeleton height="4" width="48" />',
+          '    <Skeleton height="4" width="32" />',
           "  </div>",
           "</SkeletonGroup>",
           "```",
@@ -39,27 +39,19 @@ const meta: Meta<typeof Skeleton> = {
       },
     },
   },
-  argTypes: {
-    className: {
-      control: "text",
-      description:
-        "Classes Tailwind que definem tamanho e forma (`h-4 w-64`, `rounded-full`, etc).",
-      table: { type: { summary: "string" } },
-    },
-  },
 }
 export default meta
 type Story = StoryObj<typeof Skeleton>
 
 export const Default: Story = {
-  render: () => <Skeleton className="h-4 w-48" />,
+  render: () => <Skeleton height="4" width="48" />,
   parameters: {
     docs: { description: { story: "Skeleton retangular padrão para uma linha de texto." } },
   },
 }
 
 export const Circle: Story = {
-  render: () => <Skeleton className="size-12 rounded-full" />,
+  render: () => <Skeleton width="12" height="12" />,
   parameters: {
     docs: { description: { story: "Círculo perfeito — útil como placeholder de avatar." } },
   },
@@ -67,11 +59,11 @@ export const Circle: Story = {
 
 export const TextBlock: Story = {
   render: () => (
-    <SkeletonGroup className="flex w-80 flex-col gap-2">
-      <Skeleton className="h-5 w-32" />
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-2/3" />
+    <SkeletonGroup>
+      <Skeleton height="5" width="32" />
+      <Skeleton height="4" width="full" />
+      <Skeleton height="4" width="full" />
+      <Skeleton height="4" width="2/3" />
     </SkeletonGroup>
   ),
   parameters: {
@@ -86,7 +78,7 @@ export const TextBlock: Story = {
 
 export const Text: Story = {
   render: () => (
-    <SkeletonGroup className="flex w-80 flex-col gap-1">
+    <SkeletonGroup>
       <Typography variant="title" as="h2">
         <SkeletonText>Propostas da semana</SkeletonText>
       </Typography>
@@ -109,11 +101,11 @@ export const Text: Story = {
 
 export const AvatarRow: Story = {
   render: () => (
-    <SkeletonGroup className="flex items-center gap-4">
-      <Skeleton className="size-12 rounded-full" />
+    <SkeletonGroup>
+      <Skeleton width="12" height="12" />
       <div className="flex flex-col gap-2">
-        <Skeleton className="h-4 w-48" />
-        <Skeleton className="h-4 w-32" />
+        <Skeleton height="4" width="48" />
+        <Skeleton height="4" width="32" />
       </div>
     </SkeletonGroup>
   ),
@@ -129,15 +121,15 @@ export const AvatarRow: Story = {
 
 export const Card: Story = {
   render: () => (
-    <SkeletonGroup className="w-72 overflow-hidden rounded-container border bg-card">
-      <Skeleton className="h-32 w-full rounded-none" />
+    <SkeletonGroup>
+      <Skeleton height="32" width="full" />
       <div className="flex flex-col gap-3 p-4">
-        <Skeleton className="h-5 w-3/4" />
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-5/6" />
+        <Skeleton height="5" width="3/4" />
+        <Skeleton height="4" width="full" />
+        <Skeleton height="4" width="3/4" />
         <div className="mt-2 flex items-center gap-3">
-          <Skeleton className="size-8 rounded-full" />
-          <Skeleton className="h-3 w-24" />
+          <Skeleton width="8" height="8" />
+          <Skeleton height="3" width="24" />
         </div>
       </div>
     </SkeletonGroup>
@@ -153,10 +145,7 @@ export const Card: Story = {
 
 export const TableRows: Story = {
   render: () => (
-    <SkeletonGroup
-      labels={{ loading: "Carregando usuários…" }}
-      className="w-[480px] overflow-hidden rounded-container border"
-    >
+    <SkeletonGroup labels={{ loading: "Carregando usuários…" }}>
       <div className="grid grid-cols-[1fr_1fr_80px] gap-4 border-b bg-muted/30 px-4 py-2 text-xs font-medium text-muted-foreground">
         <span>Nome</span>
         <span>E-mail</span>
@@ -169,11 +158,11 @@ export const TableRows: Story = {
           className="grid grid-cols-[1fr_1fr_80px] items-center gap-4 border-b px-4 py-3 last:border-b-0"
         >
           <div className="flex items-center gap-2">
-            <Skeleton className="size-6 rounded-full" />
-            <Skeleton className="h-4 w-24" />
+            <Skeleton width="6" height="6" />
+            <Skeleton height="4" width="24" />
           </div>
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="h-5 w-12 rounded-full" />
+          <Skeleton height="4" width="40" />
+          <Skeleton height="5" width="12" />
         </div>
       ))}
     </SkeletonGroup>
@@ -190,19 +179,19 @@ export const TableRows: Story = {
 
 export const ListItems: Story = {
   render: () => (
-    <SkeletonGroup className="flex w-80 flex-col gap-3">
+    <SkeletonGroup>
       {Array.from({ length: 3 }).map((_, i) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: skeleton rows have no stable id
           key={i}
           className="flex items-center gap-3 rounded-md border p-3"
         >
-          <Skeleton className="size-10 rounded-md" />
+          <Skeleton width="10" height="10" />
           <div className="flex flex-1 flex-col gap-2">
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-3 w-1/2" />
+            <Skeleton height="4" width="3/4" />
+            <Skeleton height="3" width="1/2" />
           </div>
-          <Skeleton className="size-6 rounded-md" />
+          <Skeleton width="6" height="6" />
         </div>
       ))}
     </SkeletonGroup>

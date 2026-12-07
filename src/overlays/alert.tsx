@@ -50,7 +50,7 @@ const DEFAULT_ICONS: Record<
 }
 
 export interface AlertProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title">,
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className">,
     VariantProps<typeof alertVariants> {
   title?: React.ReactNode
   description?: React.ReactNode
@@ -60,7 +60,6 @@ export interface AlertProps
 }
 
 function Alert({
-  className,
   variant = "default",
   title,
   description,
@@ -82,12 +81,8 @@ function Alert({
       role={variant === "destructive" || variant === "warning" ? "alert" : "status"}
       data-slot="alert"
       data-variant={variant}
-      className={cn(
-        alertVariants({ variant }),
-        "grid grid-cols-[auto_1fr_auto] items-start gap-3",
-        className,
-      )}
       {...props}
+      className={cn(alertVariants({ variant }), "grid grid-cols-[auto_1fr_auto] items-start gap-3")}
     >
       <span className="mt-0.5 flex">{renderedIcon}</span>
       <div className="flex flex-col gap-1">

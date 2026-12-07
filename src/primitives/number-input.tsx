@@ -148,7 +148,6 @@ function NumberInput({
   onBlur,
   onKeyDown,
   onPaste,
-  className,
   id,
   ref,
   error,
@@ -334,8 +333,7 @@ function NumberInput({
           prefix != null ? <span data-slot="number-input-prefix">{prefix}</span> : undefined
         }
         trailingIcon={trailing}
-        // 16px on touch screens: iOS zooms into a focused field with smaller text.
-        className={cn("tabular-nums pointer-coarse:text-base", className)}
+        wrapperClassName={props.wrapperClassName}
         onFocus={(event) => {
           editedSinceFocus.current = false
           setEditing(plain(value))

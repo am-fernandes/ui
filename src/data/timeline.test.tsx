@@ -102,13 +102,12 @@ describe("Timeline", () => {
     expect(screen.getByRole("img", { name: "Robô" })).toHaveTextContent("RB")
   })
 
-  it("forwards ref, className and list attributes", () => {
+  it("forwards ref and list attributes", () => {
     let captured: HTMLOListElement | null = null
     render(
       <Timeline
         items={items}
         id="historico"
-        className="mt-4"
         aria-label="Atividades do chamado"
         ref={(element) => {
           captured = element
@@ -118,7 +117,7 @@ describe("Timeline", () => {
     const list = screen.getByRole("list", { name: "Atividades do chamado" })
     expect(captured).toBe(list)
     expect(list).toHaveAttribute("id", "historico")
-    expect(list).toHaveClass("mt-4", "flex")
+    expect(list).toHaveClass("flex", "flex-col")
   })
 
   it("stacks the entries by default and lays them side by side when horizontal", () => {

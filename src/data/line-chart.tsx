@@ -64,7 +64,6 @@ export interface LineChartProps<T extends Record<string, unknown> = Record<strin
   emptyMessage?: React.ReactNode
   loading?: boolean
   id?: string
-  className?: string
 }
 
 const TOP = 12
@@ -90,7 +89,6 @@ function LineChart<T extends Record<string, unknown>>({
   emptyMessage,
   loading = false,
   id,
-  className,
 }: LineChartProps<T>) {
   checkSeriesCount(series.length, "LineChart")
   const labels = { ...defaultChartLabels, ...labelsProp }
@@ -250,7 +248,6 @@ function LineChart<T extends Record<string, unknown>>({
       announcement={
         loading ? labels.loading : active != null && cursor.fromKeyboard ? describe(active) : ""
       }
-      className={className}
     >
       <span id={hintId} hidden>
         {labels.keyboardHint}

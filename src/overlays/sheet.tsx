@@ -114,7 +114,6 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
    * Chame `event.preventDefault()` para mandar o foco para outro lugar.
    */
   onCloseAutoFocus?: (event: Event) => void
-  className?: string
   /** The content panel (`[data-slot="sheet-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -140,7 +139,6 @@ function Sheet({
   hideCloseButton = false,
   onOpenAutoFocus,
   onCloseAutoFocus,
-  className,
   ref,
   contentProps,
 }: SheetProps) {
@@ -180,7 +178,7 @@ function Sheet({
           {...(description ? {} : { "aria-describedby": undefined })}
           data-side={side}
           data-size={size}
-          className={cn(sheetVariants({ side, size }), theme.className, className)}
+          className={cn(sheetVariants({ side, size }), theme.className)}
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={returnFocus}
           // A toast floats above the panel and belongs to no modal: a press on
@@ -214,7 +212,7 @@ function Sheet({
               </DialogPrimitive.Description>
             ) : null}
             {children ? (
-              <div data-slot="sheet-body" className={cn(modalBodyClass(className), "flex-1")}>
+              <div data-slot="sheet-body" className={cn(modalBodyClass(), "flex-1")}>
                 {children}
               </div>
             ) : null}

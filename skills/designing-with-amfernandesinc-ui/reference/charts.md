@@ -126,7 +126,7 @@ export function KpiVendas({ historico }: { historico: number[] }) {
   return (
     <Card title="Vendas do mês" padding="compact">
       <div className="flex items-end justify-between gap-4">
-        <Typography variant="title" as="p" className="tabular-nums">
+        <Typography variant="title" as="p">
           {formatBRL(atual)}
         </Typography>
         <Sparkline

@@ -70,7 +70,6 @@ export interface BarChartProps<T extends Record<string, unknown> = Record<string
   emptyMessage?: React.ReactNode
   loading?: boolean
   id?: string
-  className?: string
 }
 
 const MARGIN = { top: 8, right: 8, gapToLabels: 8 }
@@ -91,7 +90,6 @@ function BarChart<T extends Record<string, unknown>>({
   emptyMessage,
   loading = false,
   id,
-  className,
 }: BarChartProps<T>) {
   checkSeriesCount(series.length, "BarChart")
   const labels = { ...defaultChartLabels, ...labelsProp }
@@ -307,7 +305,6 @@ function BarChart<T extends Record<string, unknown>>({
       announcement={
         loading ? labels.loading : active != null && cursor.fromKeyboard ? describe(active) : ""
       }
-      className={className}
     >
       <span id={hintId} hidden>
         {labels.keyboardHint}

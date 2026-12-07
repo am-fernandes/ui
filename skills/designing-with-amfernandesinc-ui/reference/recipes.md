@@ -123,7 +123,7 @@ export function LeadsPage({
           <Typography variant="heading" as="h1">
             Leads
           </Typography>
-          <Typography className="text-muted-foreground">Contatos dos portais, do site e do plantão.</Typography>
+          <Typography tone="muted">Contatos dos portais, do site e do plantão.</Typography>
         </div>
         <Button onClick={novo}>
           <Plus aria-hidden="true" />
@@ -144,16 +144,17 @@ export function LeadsPage({
           options={Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }))}
           wrapperClassName="w-44"
         />
-        <Combobox
-          multiple
-          label="Empreendimentos"
-          size="sm"
-          options={empreendimentos}
-          value={filtroEmpreendimentos}
-          onValueChange={setFiltroEmpreendimentos}
-          showBadges={false}
-          className="w-56"
-        />
+        <div className="w-56">
+          <Combobox
+            multiple
+            label="Empreendimentos"
+            size="sm"
+            options={empreendimentos}
+            value={filtroEmpreendimentos}
+            onValueChange={setFiltroEmpreendimentos}
+            showBadges={false}
+          />
+        </div>
         <DateRangePicker label="Criado entre" size="sm" value={periodo} onValueChange={setPeriodo} />
       </section>
 
@@ -268,7 +269,7 @@ function KpiCard({ kpi }: { kpi: Kpi }) {
   return (
     <Card title={kpi.titulo} padding="compact" headingLevel={2}>
       <div className="flex items-end justify-between gap-4">
-        <Typography variant="title" as="p" className="tabular-nums">
+        <Typography variant="title" as="p">
           {formatar(kpi.valor)}
         </Typography>
         <Sparkline
@@ -392,10 +393,10 @@ export function ClientePage({ cliente, editar }: { cliente: Cliente; editar: () 
       <header className="flex flex-wrap items-center gap-4">
         <Avatar alt={cliente.nome} fallback={iniciais} />
         <div className="min-w-0 flex-1 space-y-1">
-          <Typography variant="heading" as="h1" className="truncate">
+          <Typography variant="heading" as="h1">
             {cliente.nome}
           </Typography>
-          <Typography variant="caption" className="text-muted-foreground">
+          <Typography variant="caption" tone="muted">
             Cliente desde {formatDate(cliente.clienteDesde)}
           </Typography>
         </div>

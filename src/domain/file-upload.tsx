@@ -14,11 +14,13 @@ import * as React from "react"
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import * as ProgressPrimitive from "@radix-ui/react-progress"
+import { libraryClass } from "../overlays/_internal/library-class"
 import { useHoverOrKeyboardTooltip } from "../overlays/_internal/tooltip-open"
 import { Dialog } from "../overlays/dialog"
 import { Progress } from "../overlays/progress"
 import { toast } from "../overlays/sonner"
 import { Tooltip } from "../overlays/tooltip"
+import { ButtonWithClass } from "../primitives/_internal/button-with-class"
 import { claimSubmitFocus } from "../primitives/_internal/use-native-error"
 import { Button } from "../primitives/button"
 
@@ -235,8 +237,6 @@ export interface FileUploadProps {
   label?: React.ReactNode
   /** Secondary helper text below the label. Defaults to a hint derived from `accept` / `maxSize`. */
   description?: React.ReactNode
-  /** Additional class on the outer wrapper. */
-  className?: string
   /** Class on the dropzone clickable area. */
   dropzoneClassName?: string
   /** Show the per-row remove button. Set `false` to hide it: files can still be opened/previewed and new ones added through the dropzone (append-only). Default `true`. */
@@ -348,7 +348,6 @@ function FileUpload({
   error,
   label,
   description,
-  className,
   dropzoneClassName,
   removable = true,
   downloadable = false,
@@ -536,7 +535,7 @@ function FileUpload({
   return (
     <div
       ref={setRoot}
-      className={cn("relative flex flex-col gap-3", className)}
+      className="relative flex flex-col gap-3"
       data-slot="file-upload"
       onBlur={(e) => {
         // The camera and image dialogs are portals: React bubbles their
@@ -620,7 +619,7 @@ function FileUpload({
             ) : null}
           </button>
           {camera ? (
-            <Button
+            <ButtonWithClass
               type="button"
               variant="outline"
               disabled={disabled}
@@ -629,7 +628,7 @@ function FileUpload({
             >
               <Camera className="size-5" aria-hidden />
               <span>{mergedLabels.cameraButton}</span>
-            </Button>
+            </ButtonWithClass>
           ) : null}
         </div>
       )}
@@ -820,7 +819,7 @@ function FileRow({
         </span>
       </span>
       {removable ? (
-        <Button
+        <ButtonWithClass
           type="button"
           variant="ghost"
           className="size-9 p-0"
@@ -829,7 +828,7 @@ function FileRow({
           aria-label={labels.removeFile(file.name)}
         >
           <X className="size-4" />
-        </Button>
+        </ButtonWithClass>
       ) : null}
     </li>
   )
@@ -998,11 +997,9 @@ function ItemRow({
           <>
             <span className="text-xs text-muted-foreground">{labels.uploading(item.progress)}</span>
             {item.progress != null ? (
-              <Progress
-                value={item.progress}
-                aria-label={labels.uploadProgress(item.name)}
-                className="h-1"
-              />
+              <div className="[&_[data-slot=progress]]:h-1">
+                <Progress value={item.progress} aria-label={labels.uploadProgress(item.name)} />
+              </div>
             ) : (
               // Progress unknown: a bar without a value, so a screen reader
               // does not announce 0%.
@@ -1027,7 +1024,7 @@ function ItemRow({
         ) : null}
       </span>
       {onRemove ? (
-        <Button
+        <ButtonWithClass
           type="button"
           variant="ghost"
           className="size-9 p-0"
@@ -1036,7 +1033,7 @@ function ItemRow({
           aria-label={labels.removeFile(item.name)}
         >
           <X className="size-4" />
-        </Button>
+        </ButtonWithClass>
       ) : null}
     </li>
   )
@@ -1172,7 +1169,7 @@ function ImageLightbox({
       onOpenChange={onOpenChange}
       title={<span className="sr-only">{image?.name || labels.imageFallbackName}</span>}
       size="xl"
-      className="border-0 bg-transparent p-0"
+      {...{ [libraryClass]: "border-0 bg-transparent p-0" }}
       hideCloseButton
       // Enter/Espaço imediato não deve disparar o download: o foco inicial vai para Fechar.
       onOpenAutoFocus={(e) => {

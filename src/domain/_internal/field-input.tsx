@@ -20,7 +20,7 @@ import { useNativeError } from "../../primitives/_internal/use-native-error"
 export interface FieldInputProps
   extends Omit<
     React.ComponentProps<"input">,
-    "value" | "defaultValue" | "onChange" | "type" | "size"
+    "value" | "defaultValue" | "onChange" | "type" | "size" | "className"
   > {
   /**
    * Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a
@@ -88,7 +88,6 @@ function FieldInput({
   leading,
   trailing,
   size = "md",
-  className,
   disabled,
   label,
   description,
@@ -156,7 +155,6 @@ function FieldInput({
             // so it also wins over the hover tint of `field-error`). The focus
             // look stays, because the field still takes focus.
             readOnly && "bg-muted [--field-hover-ring:transparent]!",
-            className,
           )}
           disabled={disabled}
           readOnly={readOnly}

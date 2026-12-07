@@ -75,7 +75,7 @@ export function Layout({
       brand={<img src="/logo.svg" alt="" className="size-full" />}
       brandText="AMF Vendas"
       storageKey="amf-vendas:menu"
-      navbar={<Button className="ml-auto" size="sm">Novo lead</Button>}
+      navbar={<div className="ml-auto"><Button size="sm">Novo lead</Button></div>}
       account={{ name: usuario, onSignOut: sair }}
     >
       {children}

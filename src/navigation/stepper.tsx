@@ -75,7 +75,6 @@ export interface StepperProps {
    */
   keepMounted?: boolean
   labels?: Partial<StepperLabels>
-  className?: string
 }
 
 type StepState = "completed" | "current" | "upcoming"
@@ -179,7 +178,6 @@ function Stepper({
   orientation = "horizontal",
   keepMounted = false,
   labels,
-  className,
 }: StepperProps) {
   const l: StepperLabels = { ...defaultStepperLabels, ...labels }
   const total = steps.length
@@ -317,7 +315,7 @@ function Stepper({
         aria-label={l.label}
         data-slot="stepper"
         data-orientation="vertical"
-        className={cn("flex flex-col", className)}
+        className="flex flex-col"
       >
         {items}
       </ol>
@@ -339,11 +337,7 @@ function Stepper({
   const next = nearestEnabled(currentIndex, 1)
 
   return (
-    <div
-      data-slot="stepper"
-      data-orientation="horizontal"
-      className={cn("@container w-full", className)}
-    >
+    <div data-slot="stepper" data-orientation="horizontal" className="@container w-full">
       <ol aria-label={l.label} className={cn("hidden w-full items-start", collapse.list)}>
         {items}
       </ol>

@@ -89,7 +89,10 @@ const toggleVariants = cva(
 )
 
 export interface ToggleProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>, "asChild">,
+  extends Omit<
+      React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
+      "asChild" | "className"
+    >,
     VariantProps<typeof toggleVariants> {
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as
@@ -101,13 +104,13 @@ export interface ToggleProps
   ref?: React.Ref<React.ElementRef<typeof TogglePrimitive.Root>>
 }
 
-function Toggle({ className, variant, size, ref, ...props }: ToggleProps) {
+function Toggle({ variant, size, ref, ...props }: ToggleProps) {
   return (
     <TogglePrimitive.Root
       ref={ref}
       data-slot="toggle"
-      className={cn(toggleVariants({ variant, size }), className)}
       {...props}
+      className={toggleVariants({ variant, size })}
     />
   )
 }

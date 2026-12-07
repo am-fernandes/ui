@@ -25,15 +25,10 @@ export const titleBesideClose = "pe-8"
  */
 export function ModalCloseButton({ label, slot }: { label: string; slot: string }) {
   return (
-    <DialogPrimitive.Close asChild>
-      <IconButton
-        data-slot={slot}
-        icon={<XIcon />}
-        label={label}
-        size="sm"
-        tooltip={false}
-        className="absolute right-4 top-5.5"
-      />
-    </DialogPrimitive.Close>
+    <span className="absolute right-4 top-5.5">
+      <DialogPrimitive.Close asChild>
+        <IconButton data-slot={slot} icon={<XIcon />} label={label} size="sm" tooltip={false} />
+      </DialogPrimitive.Close>
+    </span>
   )
 }
