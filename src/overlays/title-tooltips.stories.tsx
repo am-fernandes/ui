@@ -89,7 +89,13 @@ export const OnHover: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const edit = canvas.getByRole("button", { name: "Editar" })
-    await userEvent.hover(edit)
+    // TitleTooltips starts listening in an effect, which can run after the
+    // play has begun: hover again until it has taken the title.
+    await waitFor(async () => {
+      await userEvent.unhover(edit)
+      await userEvent.hover(edit)
+      await expect(edit).toHaveAttribute("title", "")
+    })
     await waitFor(() => {
       expect(within(document.body).getByRole("tooltip", { name: "Editar" })).toBeInTheDocument()
     })
