@@ -80,7 +80,13 @@ export {
 export { useCopyToClipboard } from "./hooks/use-copy-to-clipboard"
 export { useDebounce } from "./hooks/use-debounce"
 export { useIsMobile } from "./hooks/use-is-mobile"
-export { createTheme, type Theme, type ThemeOptions, type ThemePreference } from "./hooks/use-theme"
+export {
+  createTheme,
+  defaultTheme,
+  type Theme,
+  type ThemeOptions,
+  type ThemePreference,
+} from "./hooks/use-theme"
 export { useTablePagination } from "./hooks/use-table-pagination"
 
 // Lib
@@ -120,7 +126,7 @@ export { formatCEP, formatCNPJ, formatCPF, formatPhone } from "./lib/format"
 export type { RenderLink, RenderLinkProps } from "./lib/render-link"
 export { bytes, gb, kb, mb } from "./lib/size"
 export { compareText, matchesSearch, normalizeText } from "./lib/text"
-export { themeInitScript } from "./lib/theme-init-script"
+export { DEFAULT_THEME_STORAGE_KEY, themeInitScript } from "./lib/theme-init-script"
 export {
   DEFAULT_ALLOWED_LINK_PROTOCOLS,
   DEFAULT_ALLOWED_RESOURCE_PROTOCOLS,
@@ -134,6 +140,7 @@ export {
   AppShell,
   defaultAppShellLabels,
   useAppShell,
+  type AppShellAccount,
   type AppShellItem,
   type AppShellLabels,
   type AppShellProps,

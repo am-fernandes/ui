@@ -105,33 +105,61 @@ Os helpers de `@amfernandesinc/ui/lib/*` (datas, dinheiro, validadores) não tê
 
 - Ligue com a classe `dark` no `<html>` (ou num ancestral da parte que deve ficar escura). Os tokens trocam sozinhos e `color-scheme` acompanha, então barras de rolagem e campos nativos também escurecem.
 - O que o navegador desenha sozinho também segue o sistema, sem nada no app: `checkbox`, `radio`, `range` e `progress` nativos na cor primária (`accent-color`, também numa parte escura); campo preenchido pelo autofill com a superfície e o texto do campo, sem o azul do Chrome; e nenhum realce cinza ao tocar no celular.
-- Não há provider da lib. Para guardar a escolha do usuário, use `createTheme({ storageKey })` de `@amfernandesinc/ui/hooks/use-theme`: `installTheme()` no boot, `toggleTheme()` no botão e `useIsDark()` onde a tela precisa saber o tema. Também funcionam `next-themes` (`attribute="class"`) ou alternar a classe você mesmo.
+- Não há provider da lib. O `AppShell` desenha o seletor (sol no escuro, lua no claro) na linha do pé do menu, entre o nome e o sair. Não monte outro na navbar nem no footer. A escolha fica em `defaultTheme` (`amf-ui:theme`); um app que já usa outra chave passa `theme={theme}` com a mesma instância de `createTheme({ storageKey })`. `installTheme()` continua no boot, e `useIsDark()` onde a tela precisa saber o tema. `next-themes` (`attribute="class"`) também serve: esconda o seletor do shell com `themeToggle={false}`.
 - Ajustes só do escuro: variante `dark:` do Tailwind (já configurada para a classe `dark`).
 - Os gráficos têm cores próprias validadas para cada tema; não as troque.
 
-Para o tema não piscar ao carregar, o `<head>` precisa do script devolvido por `themeInitScript(storageKey)`, antes de qualquer conteúdo. Use a mesma `storageKey` do `createTheme`.
+Para o tema não piscar ao carregar, o `<head>` precisa do script devolvido por `themeInitScript(storageKey)`, antes de qualquer conteúdo. Sem argumento, a chave é `amf-ui:theme`, a mesma de `defaultTheme`. Se passar uma chave ao `createTheme`, use essa mesma no script.
 
 - **Next.js (App Router):** no layout raiz (Server Component), renderize `<script dangerouslySetInnerHTML={{ __html: themeInitScript("meu-app-tema") }} />` dentro de `<head>` e marque `<html suppressHydrationWarning>`, porque o script muda a classe antes da hidratação. Importe de `@amfernandesinc/ui/lib/theme-init-script`: é código sem React, então roda no servidor.
 - **SPA (Vite e similares):** o bundle carrega depois do HTML. Gere o texto uma vez com `node -e 'import("@amfernandesinc/ui/lib/theme-init-script").then(({ themeInitScript }) => console.log(themeInitScript("meu-app-tema")))'` e cole o resultado num `<script>` no `<head>` do `index.html`. Se a página tem CSP sem `'unsafe-inline'`, sirva esse texto como arquivo em `public/`.
 
 Com o script no lugar, `installTheme()` só precisa rodar no boot.
 
-Crie o tema uma vez, em um módulo próprio, e chame `theme.installTheme()` no ponto de entrada, antes de renderizar a aplicação. Os componentes usam o mesmo objeto:
+No boot, chame `defaultTheme.installTheme()` antes de renderizar. O `AppShell` usa essa instância e não chama `installTheme` de novo. Numa chave própria, crie o tema uma vez e passe o mesmo objeto ao shell:
+
+```tsx
+import { AppShell, type AppShellItem, defaultTheme } from "@amfernandesinc/ui"
+import { createTheme } from "@amfernandesinc/ui/hooks/use-theme"
+
+const items: AppShellItem[] = [{ id: "inicio", label: "Início" }]
+
+defaultTheme.installTheme()
+
+export function Layout({ nome, sair }: { nome: string; sair: () => void }) {
+  return (
+    <AppShell items={items} account={{ name: nome, onSignOut: sair }}>
+      página
+    </AppShell>
+  )
+}
+
+// Chave própria: o script do <head> usa a mesma string.
+export const theme = createTheme({ storageKey: "meu-app-tema" })
+theme.installTheme()
+
+export function LayoutComChave({ nome, sair }: { nome: string; sair: () => void }) {
+  return (
+    <AppShell theme={theme} items={items} account={{ name: nome, onSignOut: sair }}>
+      página
+    </AppShell>
+  )
+}
+```
+
+Numa tela sem `AppShell` (o login), o botão continua sendo seu:
 
 ```tsx
 import { Moon, Sun } from "lucide-react"
-import { IconButton } from "@amfernandesinc/ui"
-import { createTheme } from "@amfernandesinc/ui/hooks/use-theme"
+import { IconButton, defaultTheme } from "@amfernandesinc/ui"
 
-export const theme = createTheme({ storageKey: "meu-app-tema" })
-
-export function ThemeToggle() {
-  const isDark = theme.useIsDark()
+export function TemaNoLogin() {
+  const isDark = defaultTheme.useIsDark()
   return (
     <IconButton
       icon={isDark ? <Sun /> : <Moon />}
       label={isDark ? "Usar tema claro" : "Usar tema escuro"}
-      onClick={() => theme.toggleTheme()}
+      onClick={() => defaultTheme.toggleTheme()}
     />
   )
 }

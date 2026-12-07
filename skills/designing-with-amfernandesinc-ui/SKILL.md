@@ -42,7 +42,7 @@ No CSS de entrada do app (`src/index.css`, `app/globals.css`):
 - **Na 0.5.x, acrescente** `@source "../node_modules/@amfernandesinc/ui/dist";` (caminho relativo a esse CSS). O Tailwind v4 não lê `node_modules`; sem a linha, as classes usadas só dentro da lib não existem e Dialog, Popover, Select e DataTable aparecem sem estilo. Na 0.6 o `styles` já declara isso (a linha a mais não atrapalha).
 - **Monte `<Toaster />` uma vez**, na raiz. Sem ele, `toast(...)` não mostra nada.
 - **Monte `<TitleTooltips />` uma vez**, ao lado dele: o `title` de qualquer elemento (do app ou de outra lib) passa a abrir o tooltip da lib, não o do navegador, e abre também no foco pelo teclado.
-- **Tema escuro:** classe `dark` no `<html>` (ou num ancestral). Para guardar a escolha do usuário, use `createTheme({ storageKey })` de `@amfernandesinc/ui/hooks/use-theme`; não há provider da lib. Outro gerenciador (`next-themes` com `attribute="class"`) também serve.
+- **Tema escuro:** classe `dark` no `<html>` (ou num ancestral). O `AppShell` desenha o seletor no pé do menu; não coloque outro na navbar nem no footer. Para guardar a escolha, use `defaultTheme` (chave `amf-ui:theme`) ou `createTheme({ storageKey })` de `@amfernandesinc/ui/hooks/use-theme` e passe `theme` no shell. Não há provider da lib. Outro gerenciador (`next-themes` com `attribute="class"`) também serve: nesse caso `themeToggle={false}`.
 - **Peer deps:** `react@^19`, `react-dom@^19`, `tailwindcss@^4.1`. React 18 não funciona (`ref` como prop). `react-hook-form` e `@tanstack/react-table` (tipos de coluna) são do app.
 
 Detalhes, Next.js, Vite e verificação em [`reference/setup-and-theming.md`](reference/setup-and-theming.md).
@@ -104,7 +104,7 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | `const { toast } = useToast()` | `import { toast } from "@amfernandesinc/ui"` + `<Toaster />` montado |
 | `<ChartContainer>` / recharts | `<BarChart>`, `<LineChart>`, `<Sparkline>` da lib |
 | `<Form><FormField><FormItem>` | react-hook-form direto; o campo da lib tem `label`/`description`/`error` |
-| `<Sidebar><SidebarMenu>` | `<AppShell items={[…]} renderLink={…}>página</AppShell>` |
+| `<Sidebar><SidebarMenu>` | `<AppShell items={[…]} account={{ name, onSignOut }} renderLink={…}>página</AppShell>`. O tema e a conta ficam no pé do menu; não os posicione na navbar nem no `footer`. |
 | `<table>` montado à mão | `<DataTable columns={…} data={…} />` (ou `tableStyles()` numa tabela estática) |
 | `<label>` + `<input>` + `<p>` de erro | `<Input label="…" description="…" error={msg} required />` |
 | `forwardRef` | `ref` como prop comum (React 19) |

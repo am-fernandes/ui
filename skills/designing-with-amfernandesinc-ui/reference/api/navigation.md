@@ -80,13 +80,16 @@ export type AccordionProps = AccordionSingleProps | AccordionMultipleProps
 | `brandText` | `React.ReactNode` | — | Product name shown next to `brand` while the menu is expanded. |
 | `onBrandClick` | `() => void` | — | Turns `brand` into a button that calls this callback (e.g. "back to the list" on a detail page). Without it the brand is not interactive. |
 | `navbar` | `React.ReactNode` | — | Fixed bar above the content. It has the same 64px height as the menu header, so the bottom borders line up. Its content is laid out in a flex row — use `ml-auto` to push items to the right. Below 768px it moves into the mobile bar, to the right of the brand. |
-| `footer` | `React.ReactNode` | — | Free area at the bottom of the menu (account menu, sign-out, version…). The shell renders nothing there by itself. Read `useAppShell().collapsed` to adapt the content to the 64px icon rail. |
+| `footer` | `React.ReactNode` | — | Free area just above the account band (a version, a notice). The signed-in person is `account`, drawn by the shell, not this slot. Read `useAppShell().collapsed` to adapt the content to the 64px icon rail. |
+| `account` | `AppShellAccount` | — | Who is signed in, in a fixed row at the bottom of the menu: avatar (unless `avatar: false`), name, the theme control and sign-out. Omit it and that band keeps only the theme control. There is no prop to reorder or restyle it. |
+| `theme` | `Theme` | `defaultTheme` | Theme store the shell's control reads and writes. Defaults to `defaultTheme` (`amf-ui:theme`). Pass the instance the app created when its storage key is different — the same one `installTheme()` and `themeInitScript` use. The shell does not call `installTheme`. |
+| `themeToggle` | `boolean` | `true` | The light/dark control in the account band. There is no prop to move it. `false` hides only that control, for a shell that does not own the page theme. |
 | `contentPadding` | `boolean` | `true` | Standard content padding: 24px on desktop and 16px below 768px. Pass `false` for edge-to-edge screens (maps, boards, full-bleed tables). |
 | `collapsed` | `boolean` | — | The desktop menu is the 64px icon rail (controlled). Pair it with `onCollapsedChange`; you then own the persistence (per user, in your backend…) and `storageKey` is not used. |
 | `onCollapsedChange` | `(collapsed: boolean) => void` | — | Called when the menu is collapsed or expanded (button or `useAppShell().toggle`). |
 | `defaultCollapsed` | `boolean` | `true` | Initial collapsed state when the user never toggled the menu (the choice is persisted in localStorage, see `storageKey`). |
 | `storageKey` | `string \| false` | `"amf-ui:sidebar:collapsed"` | localStorage key for the user's choice. Give each app (or user, or screen) its own; `false` keeps the choice only while the page is open. |
-| `loading` | `boolean` | `false` | The shell is still loading (the session being checked, the menu being fetched): its own parts turn into skeletons, in their places, out of the tab order. The collapse button and the mobile menu button become blocks and bars; each entry of `items` becomes its icon block and a bar the width of its label; a text `brandText` becomes a bar the width of the name. `brand`, `navbar`, `footer` and the page are yours: pass skeletons there too, and put the page's in a `SkeletonGroup`, which tells screen readers it is loading. |
+| `loading` | `boolean` | `false` | The shell is still loading (the session being checked, the menu being fetched): its own parts turn into skeletons, in their places, out of the tab order. The collapse button and the mobile menu button become blocks and bars; each entry of `items` becomes its icon block and a bar the width of its label; a text `brandText` becomes a bar the width of the name. The account band does the same: a circle (when the avatar shows), a bar the width of the name, and a block for each icon. `brand`, `navbar`, `footer` and the page are yours: pass skeletons there too, and put the page's in a `SkeletonGroup`, which tells screen readers it is loading. |
 | `labels` | `Partial<AppShellLabels>` | — | Override any of the default pt-BR strings. |
 | `className` | `string` | — | Classes for the root element. The shell fills the viewport (`h-dvh`); pass `"h-full"` to fill the parent instead (e.g. under an Electron title bar). |
 | `children` | `React.ReactNode` | — | Page content, rendered inside `<main id="conteudo">` — the only area that scrolls. |
@@ -116,6 +119,35 @@ const defaultAppShellLabels: AppShellLabels = {
   collapse: "Recolher menu",
   expand: "Expandir menu",
   brandAction: "Voltar",
+  useDarkTheme: "Usar tema escuro",
+  useLightTheme: "Usar tema claro",
+  signOut: "Sair",
+}
+```
+
+### AppShellAccount
+
+`import type { AppShellAccount } from "@amfernandesinc/ui"`
+
+Who is signed in. The shell draws the row; this is not a slot. Order, when the menu is expanded: avatar (unless `avatar` is `false`), name, theme, sign-out.
+
+```ts
+export interface AppShellAccount {
+  /** Person's name, truncated. Also the avatar's accessible name. */
+  name: string
+  /**
+   * The 32px circle. `false` drops it: no photo and no initials, and `src`
+   * is ignored.
+   * @default true
+   */
+  avatar?: boolean
+  /**
+   * Photo URL. Without it, or when it fails, the shell shows initials: the
+   * first letter of the first name and of the last name.
+   */
+  src?: string
+  /** Signs the person out. The button is part of the row whenever `account` is set. */
+  onSignOut: () => void
 }
 ```
 
@@ -193,6 +225,12 @@ export interface AppShellLabels {
   expand: string
   /** Accessible name and tooltip of the brand when `onBrandClick` is set. */
   brandAction: string
+  /** Theme control while the page is light. */
+  useDarkTheme: string
+  /** Theme control while the page is dark. */
+  useLightTheme: string
+  /** Signs the person in `account` out. */
+  signOut: string
 }
 ```
 
@@ -235,11 +273,30 @@ export interface AppShellProps {
    */
   navbar?: React.ReactNode
   /**
-   * Free area at the bottom of the menu (account menu, sign-out, version…).
-   * The shell renders nothing there by itself. Read `useAppShell().collapsed`
-   * to adapt the content to the 64px icon rail.
+   * Free area just above the account band (a version, a notice). The signed-in
+   * person is `account`, drawn by the shell, not this slot. Read
+   * `useAppShell().collapsed` to adapt the content to the 64px icon rail.
    */
   footer?: React.ReactNode
+  /**
+   * Who is signed in, in a fixed row at the bottom of the menu: avatar (unless
+   * `avatar: false`), name, the theme control and sign-out. Omit it and that
+   * band keeps only the theme control. There is no prop to reorder or restyle it.
+   */
+  account?: AppShellAccount
+  /**
+   * Theme store the shell's control reads and writes. Defaults to `defaultTheme`
+   * (`amf-ui:theme`). Pass the instance the app created when its storage key is
+   * different — the same one `installTheme()` and `themeInitScript` use. The
+   * shell does not call `installTheme`.
+   */
+  theme?: Theme
+  /**
+   * The light/dark control in the account band. There is no prop to move it.
+   * `false` hides only that control, for a shell that does not own the page theme.
+   * @default true
+   */
+  themeToggle?: boolean
   /**
    * Standard content padding: 24px on desktop and 16px below 768px. Pass
    * `false` for edge-to-edge screens (maps, boards, full-bleed tables).
@@ -272,9 +329,10 @@ export interface AppShellProps {
    * tab order. The collapse button and the mobile menu button become blocks
    * and bars; each entry of `items` becomes its icon block and a bar the
    * width of its label; a text `brandText` becomes a bar the width of the
-   * name. `brand`, `navbar`, `footer` and the page are yours: pass skeletons
-   * there too, and put the page's in a `SkeletonGroup`, which tells screen
-   * readers it is loading.
+   * name. The account band does the same: a circle (when the avatar shows),
+   * a bar the width of the name, and a block for each icon. `brand`, `navbar`,
+   * `footer` and the page are yours: pass skeletons there too, and put the
+   * page's in a `SkeletonGroup`, which tells screen readers it is loading.
    * @default false
    */
   loading?: boolean

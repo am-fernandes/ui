@@ -3,7 +3,7 @@ import * as React from "react"
 import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { createTheme } from "./use-theme"
+import { DEFAULT_THEME_STORAGE_KEY, createTheme, defaultTheme } from "./use-theme"
 
 const STORAGE_KEY = "app:theme"
 const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)"
@@ -222,6 +222,15 @@ describe("createTheme", () => {
     window.localStorage.setItem("outro-app", "dark")
     window.dispatchEvent(new StorageEvent("storage", { key: "outro-app" }))
 
+    expect(isDarkApplied()).toBe(false)
+  })
+
+  it("defaultTheme guarda a escolha na chave padrão", () => {
+    defaultTheme.toggleTheme()
+    expect(isDarkApplied()).toBe(true)
+    expect(window.localStorage.getItem(DEFAULT_THEME_STORAGE_KEY)).toBe("dark")
+
+    defaultTheme.setPreference("system")
     expect(isDarkApplied()).toBe(false)
   })
 

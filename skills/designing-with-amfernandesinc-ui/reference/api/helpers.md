@@ -462,7 +462,17 @@ normalizeText(text: string): string
 `import { themeInitScript } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/theme-init-script"`
 
 ```ts
-themeInitScript(storageKey: string): string
+themeInitScript(storageKey: string = DEFAULT_THEME_STORAGE_KEY): string
+```
+
+### DEFAULT_THEME_STORAGE_KEY
+
+`import { DEFAULT_THEME_STORAGE_KEY } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/theme-init-script"`
+
+localStorage key of `defaultTheme`, the store `<AppShell>` toggles.
+
+```ts
+const DEFAULT_THEME_STORAGE_KEY = "amf-ui:theme"
 ```
 
 ## `lib/url` — `@amfernandesinc/ui/lib/url`

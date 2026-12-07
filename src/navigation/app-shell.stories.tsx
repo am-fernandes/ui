@@ -6,7 +6,6 @@ import {
   CalendarRange,
   ClipboardList,
   FileText,
-  LogOut,
   Monitor,
   RefreshCw,
   Search,
@@ -14,8 +13,6 @@ import {
   Users,
 } from "lucide-react"
 
-import { Tooltip } from "../overlays/tooltip"
-import { Avatar } from "../primitives/avatar"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
 import { Skeleton, SkeletonGroup } from "../primitives/skeleton"
@@ -94,30 +91,7 @@ function NavbarContent() {
   )
 }
 
-function AccountFooter() {
-  const { collapsed } = useAppShell()
-  const avatar = <Avatar alt="Usuário" fallback="U" className="size-8 text-xs" />
-  if (collapsed) {
-    return (
-      <div className="flex justify-center">
-        <Tooltip content="Usuário" side="right">
-          <button type="button" aria-label="Usuário" className="cursor-pointer rounded-full">
-            {avatar}
-          </button>
-        </Tooltip>
-      </div>
-    )
-  }
-  return (
-    <div className="flex items-center gap-2">
-      {avatar}
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">Usuário</span>
-      <Button variant="ghost" className="size-8 shrink-0 p-0" aria-label="Sair">
-        <LogOut className="h-4 w-4" />
-      </Button>
-    </div>
-  )
-}
+const account = { name: "Usuário", onSignOut: () => {} }
 
 function LeadsPage({ rows = 24 }: { rows?: number }) {
   return (
@@ -173,7 +147,8 @@ const meta: Meta<typeof AppShell> = {
         component: [
           "Moldura da aplicação: menu lateral, navbar opcional e a área de conteúdo — a única que rola.",
           "",
-          "- **Menu** — header opcional (`brand` + `brandText`), os `items` e um `footer` livre. O botão de recolher fica sempre no pé do menu; a escolha vai para o localStorage (`storageKey` troca a chave, `false` desliga) ou fica com você (`collapsed` + `onCollapsedChange`).",
+          "- **Menu** — header opcional (`brand` + `brandText`), os `items`, um `footer` livre e, colada no pé, a linha da conta. O botão de recolher fica acima dela; a escolha vai para o localStorage (`storageKey` troca a chave, `false` desliga) ou fica com você (`collapsed` + `onCollapsedChange`).",
+          "- **Conta e tema** — `account` desenha avatar, nome e sair, sempre nessa ordem, com o seletor de tema entre o nome e o sair. Sem `account`, fica só o tema. `avatar: false` tira o círculo. Não há prop para mover nada disso. `theme` aponta a instância do `createTheme` quando a chave não é a padrão.",
           "- **Navbar** — barra fixa opcional acima do conteúdo, com 64px, a mesma altura do header do menu: as duas bordas ficam na mesma linha.",
           '- **Conteúdo** — `children` dentro de `<main id="conteudo">`, com padding padrão (24px no desktop, 16px no mobile). `contentPadding={false}` desliga.',
           "- **Mobile (< 768px)** — barra de 64px com botão de menu, marca e a navbar à direita. O menu abre num painel à esquerda e fecha ao escolher um item.",
@@ -217,23 +192,13 @@ export const Default: Story = {
     brandText: "Dash",
     defaultCollapsed: false,
     navbar: <NavbarContent />,
-    footer: <AccountFooter />,
+    account,
   },
-}
-
-function FooterSkeleton() {
-  const { collapsed } = useAppShell()
-  return (
-    <div className={collapsed ? "flex justify-center" : "flex items-center gap-2"}>
-      <Skeleton className="size-8 shrink-0 rounded-full" />
-      {collapsed ? null : <Skeleton className="h-4 w-24" />}
-    </div>
-  )
 }
 
 /**
  * Carregando (a sessão sendo conferida): as peças do próprio shell viram
- * blocos e barras nos mesmos lugares; marca, rodapé e página são do app.
+ * blocos e barras nos mesmos lugares; marca, navbar e página são do app.
  */
 export const Loading: Story = {
   args: {
@@ -241,7 +206,7 @@ export const Loading: Story = {
     brand: <Skeleton className="size-8 rounded-element" />,
     brandText: "Dash",
     defaultCollapsed: false,
-    footer: <FooterSkeleton />,
+    account,
     children: (
       <SkeletonGroup labels={{ loading: "Carregando leads…" }} className="flex flex-col gap-3">
         <Skeleton className="h-7 w-48" />
@@ -254,7 +219,7 @@ export const Loading: Story = {
     docs: {
       description: {
         story:
-          "`loading` troca as peças do shell por skeletons, fora da ordem do Tab: o botão de recolher, o botão de menu do celular, cada item (bloco do ícone e barra da largura do rótulo) e o `brandText` em texto. Marca, `footer`, `navbar` e a página são seus: passe skeletons neles também, e a página dentro de um `SkeletonGroup`.",
+          "`loading` troca as peças do shell por skeletons, fora da ordem do Tab: o botão de recolher, o botão de menu do celular, cada item (bloco do ícone e barra da largura do rótulo), o `brandText` em texto e a linha da conta. Marca, `footer`, `navbar` e a página são seus: passe skeletons neles também, e a página dentro de um `SkeletonGroup`.",
       },
     },
   },
@@ -266,13 +231,13 @@ export const Collapsed: Story = {
     brandText: "Dash",
     defaultCollapsed: true,
     navbar: <NavbarContent />,
-    footer: <AccountFooter />,
+    account,
   },
   parameters: {
     docs: {
       description: {
         story:
-          "Trilho de 64px com tooltip nos itens. O footer usa `useAppShell().collapsed` para mostrar só o avatar.",
+          "Trilho de 64px com tooltip nos itens. A conta fica em coluna: avatar, tema e sair. O nome some.",
       },
     },
   },
@@ -363,7 +328,7 @@ export const OnlyItems: Story = {
     docs: {
       description: {
         story:
-          "Só `items` é obrigatório. Sem header, navbar e footer, o menu começa direto nos itens.",
+          "Só `items` é obrigatório. Sem header, navbar, footer e conta, o menu começa direto nos itens. O tema continua no pé.",
       },
     },
   },
@@ -439,7 +404,7 @@ export const CollapseInteraction: Story = {
     brandText: "Dash",
     defaultCollapsed: false,
     navbar: <NavbarContent />,
-    footer: <AccountFooter />,
+    account,
   },
   parameters: {
     docs: {

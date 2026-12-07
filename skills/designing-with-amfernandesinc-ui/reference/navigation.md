@@ -22,19 +22,13 @@ Sem roteador, não passe nada: a lib usa `<a href>`.
 
 O layout do app: menu lateral (recolhível para um trilho de ícones de 64px no desktop, gaveta no celular), barra superior (`navbar`) e a área de conteúdo (`<main id="conteudo">`, a única que rola). Escolha de recolher fica salva no `localStorage` (`storageKey`, um por app).
 
+A conta e o tema ficam numa linha fixa no pé do menu, debaixo de "Recolher menu": avatar, nome, tema, sair. `account` liga a conta (`name`, `onSignOut`, `src` opcional). `avatar: false` tira o círculo, foto e iniciais. Sem `account`, a faixa fica só com o tema. Não há prop de ordem nem de lugar. O `footer` é o que sobra (versão, aviso) e fica acima dessa linha.
+
 `items: AppShellItem[]`: `{ id, label, icon (componente), href, onClick, badge, disabled, disabledReason, items (submenu de um nível), defaultOpen }`, e `{ id, type: "section", label, items }` para títulos de seção. `isActive(item)` marca a página atual.
 
 ```tsx
-import { Building2, ChartColumn, FileText, LayoutDashboard, LogOut, Settings, Users } from "lucide-react"
-import {
-  AppShell,
-  type AppShellItem,
-  Avatar,
-  Button,
-  DropdownMenu,
-  type RenderLink,
-  useAppShell,
-} from "@amfernandesinc/ui"
+import { Building2, ChartColumn, FileText, LayoutDashboard, Settings, Users } from "lucide-react"
+import { AppShell, type AppShellItem, Button, type RenderLink } from "@amfernandesinc/ui"
 
 const items: AppShellItem[] = [
   { id: "painel", label: "Painel", icon: LayoutDashboard, href: "/" },
@@ -60,22 +54,6 @@ const items: AppShellItem[] = [
   { id: "config", label: "Configurações", icon: Settings, href: "/configuracoes" },
 ]
 
-function Conta({ nome, sair }: { nome: string; sair: () => void }) {
-  const { collapsed } = useAppShell()
-  return (
-    <DropdownMenu
-      side="top"
-      trigger={
-        <Button variant="ghost" className="w-full justify-start gap-2" aria-label={collapsed ? nome : undefined}>
-          <Avatar alt={nome} fallback={nome.slice(0, 2).toUpperCase()} />
-          {collapsed ? null : <span className="truncate">{nome}</span>}
-        </Button>
-      }
-      items={[{ label: "Sair", icon: LogOut, onSelect: sair }]}
-    />
-  )
-}
-
 export function Layout({
   pathname,
   renderLink,
@@ -98,7 +76,7 @@ export function Layout({
       brandText="AMF Vendas"
       storageKey="amf-vendas:menu"
       navbar={<Button className="ml-auto" size="sm">Novo lead</Button>}
-      footer={<Conta nome={usuario} sair={sair} />}
+      account={{ name: usuario, onSignOut: sair }}
     >
       {children}
     </AppShell>
@@ -110,7 +88,7 @@ export function Layout({
 - `contentPadding={false}` para telas de borda a borda (mapa, quadro, tabela cheia).
 - A página rola dentro do `<main>`, não na janela: passe `mainRef` à restauração de rolagem do roteador (ou `mainRef.current?.scrollTo(0, 0)` ao navegar).
 - `disabledReason` explica um item indisponível (tooltip + descrição, alcançável por teclado).
-- `loading`: enquanto a sessão é conferida ou o menu carrega, as peças do próprio shell viram skeletons nos mesmos lugares, fora do Tab: o botão de recolher, o botão de menu do celular, cada item de `items` (bloco do ícone e barra da largura do rótulo) e o `brandText` em texto. `brand`, `navbar`, `footer` e a página são seus: passe skeletons neles, e a página dentro de um `SkeletonGroup`.
+- `loading`: enquanto a sessão é conferida ou o menu carrega, as peças do próprio shell viram skeletons nos mesmos lugares, fora do Tab: o botão de recolher, o botão de menu do celular, cada item de `items` (bloco do ícone e barra da largura do rótulo), o `brandText` em texto e a linha da conta. `brand`, `navbar`, `footer` e a página são seus: passe skeletons neles, e a página dentro de um `SkeletonGroup`.
 
 ## Breadcrumb
 

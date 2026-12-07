@@ -58,6 +58,16 @@ useTablePagination(resetDeps: readonly unknown[]): { pageIndex: number; onPagina
 createTheme({ storageKey }: ThemeOptions): Theme
 ```
 
+### defaultTheme
+
+`import { defaultTheme } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/hooks/use-theme"`
+
+The theme `<AppShell>` toggles when the app does not pass its own.
+
+```ts
+const defaultTheme: Theme
+```
+
 ### Theme
 
 `import type { Theme } from "@amfernandesinc/ui"`

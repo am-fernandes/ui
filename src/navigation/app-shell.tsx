@@ -1,15 +1,18 @@
 "use client"
 
 import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { Menu, PanelLeftClose, PanelLeftOpen, XIcon } from "lucide-react"
+import { LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, XIcon } from "lucide-react"
 import * as React from "react"
 
 import { useIsMobile } from "@/hooks/use-is-mobile"
+import { type Theme, defaultTheme } from "@/hooks/use-theme"
 import type { RenderLink } from "@/lib/render-link"
 import { cn } from "@/lib/utils"
 import { motionSheet, overlayBase } from "../overlays/_internal/animations"
 import { useLayerTheme } from "../overlays/_internal/layer-theme"
 import { Tooltip } from "../overlays/tooltip"
+import { Avatar } from "../primitives/avatar"
+import { IconButton } from "../primitives/icon-button"
 import { Skeleton, SkeletonText } from "../primitives/skeleton"
 import { type AppShellItem, AppShellNavItem } from "./_internal/app-shell-item"
 import { useStoredBoolean, writeStoredBoolean } from "./_internal/stored-boolean"
@@ -39,6 +42,12 @@ export interface AppShellLabels {
   expand: string
   /** Accessible name and tooltip of the brand when `onBrandClick` is set. */
   brandAction: string
+  /** Theme control while the page is light. */
+  useDarkTheme: string
+  /** Theme control while the page is dark. */
+  useLightTheme: string
+  /** Signs the person in `account` out. */
+  signOut: string
 }
 
 export const defaultAppShellLabels: AppShellLabels = {
@@ -50,6 +59,40 @@ export const defaultAppShellLabels: AppShellLabels = {
   collapse: "Recolher menu",
   expand: "Expandir menu",
   brandAction: "Voltar",
+  useDarkTheme: "Usar tema escuro",
+  useLightTheme: "Usar tema claro",
+  signOut: "Sair",
+}
+
+/**
+ * Who is signed in. The shell draws the row; this is not a slot.
+ * Order, when the menu is expanded: avatar (unless `avatar` is `false`),
+ * name, theme, sign-out.
+ */
+export interface AppShellAccount {
+  /** Person's name, truncated. Also the avatar's accessible name. */
+  name: string
+  /**
+   * The 32px circle. `false` drops it: no photo and no initials, and `src`
+   * is ignored.
+   * @default true
+   */
+  avatar?: boolean
+  /**
+   * Photo URL. Without it, or when it fails, the shell shows initials: the
+   * first letter of the first name and of the last name.
+   */
+  src?: string
+  /** Signs the person out. The button is part of the row whenever `account` is set. */
+  onSignOut: () => void
+}
+
+/** First letter of the first name and of the last. One word keeps a single letter. */
+function accountInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  const first = parts[0]?.[0] ?? ""
+  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : ""
+  return (first + last).toLocaleUpperCase("pt-BR")
 }
 
 export interface AppShellProps {
@@ -86,11 +129,30 @@ export interface AppShellProps {
    */
   navbar?: React.ReactNode
   /**
-   * Free area at the bottom of the menu (account menu, sign-out, version…).
-   * The shell renders nothing there by itself. Read `useAppShell().collapsed`
-   * to adapt the content to the 64px icon rail.
+   * Free area just above the account band (a version, a notice). The signed-in
+   * person is `account`, drawn by the shell, not this slot. Read
+   * `useAppShell().collapsed` to adapt the content to the 64px icon rail.
    */
   footer?: React.ReactNode
+  /**
+   * Who is signed in, in a fixed row at the bottom of the menu: avatar (unless
+   * `avatar: false`), name, the theme control and sign-out. Omit it and that
+   * band keeps only the theme control. There is no prop to reorder or restyle it.
+   */
+  account?: AppShellAccount
+  /**
+   * Theme store the shell's control reads and writes. Defaults to `defaultTheme`
+   * (`amf-ui:theme`). Pass the instance the app created when its storage key is
+   * different — the same one `installTheme()` and `themeInitScript` use. The
+   * shell does not call `installTheme`.
+   */
+  theme?: Theme
+  /**
+   * The light/dark control in the account band. There is no prop to move it.
+   * `false` hides only that control, for a shell that does not own the page theme.
+   * @default true
+   */
+  themeToggle?: boolean
   /**
    * Standard content padding: 24px on desktop and 16px below 768px. Pass
    * `false` for edge-to-edge screens (maps, boards, full-bleed tables).
@@ -123,9 +185,10 @@ export interface AppShellProps {
    * tab order. The collapse button and the mobile menu button become blocks
    * and bars; each entry of `items` becomes its icon block and a bar the
    * width of its label; a text `brandText` becomes a bar the width of the
-   * name. `brand`, `navbar`, `footer` and the page are yours: pass skeletons
-   * there too, and put the page's in a `SkeletonGroup`, which tells screen
-   * readers it is loading.
+   * name. The account band does the same: a circle (when the avatar shows),
+   * a bar the width of the name, and a block for each icon. `brand`, `navbar`,
+   * `footer` and the page are yours: pass skeletons there too, and put the
+   * page's in a `SkeletonGroup`, which tells screen readers it is loading.
    * @default false
    */
   loading?: boolean
@@ -189,7 +252,11 @@ function LoadingItems({ items, collapsed }: { items: AppShellItem[]; collapsed: 
           </li>
         ) : (
           <li key={item.id}>
-            <LoadingRow label={item.label} collapsed={collapsed} labelClassName="min-w-0 truncate" />
+            <LoadingRow
+              label={item.label}
+              collapsed={collapsed}
+              labelClassName="min-w-0 truncate"
+            />
           </li>
         ),
       )}
@@ -274,6 +341,102 @@ function BrandMark({ brand, onClick, label, className, withTooltip = false }: Br
   )
 }
 
+function ThemeToggleButton({
+  theme,
+  collapsed,
+  toDark,
+  toLight,
+}: {
+  theme: Theme
+  collapsed: boolean
+  toDark: string
+  toLight: string
+}) {
+  const isDark = theme.useIsDark()
+  return (
+    <IconButton
+      size="sm"
+      variant="ghost"
+      icon={isDark ? <Sun /> : <Moon />}
+      label={isDark ? toLight : toDark}
+      tooltipSide={collapsed ? "right" : "top"}
+      onClick={() => theme.toggleTheme()}
+    />
+  )
+}
+
+function AppShellAccountBand({
+  account,
+  theme,
+  themeToggle,
+  collapsed,
+  loading,
+  labels,
+}: {
+  account?: AppShellAccount
+  theme: Theme
+  themeToggle: boolean
+  collapsed: boolean
+  loading: boolean
+  labels: AppShellLabels
+}) {
+  if (account == null && !themeToggle) return null
+  const showAvatar = account != null && account.avatar !== false
+  const showName = account != null && !collapsed
+  const row = cn("flex gap-2 border-t p-3", collapsed ? "flex-col items-center" : "items-center")
+
+  if (loading) {
+    return (
+      <div data-slot="app-shell-account" aria-hidden="true" className={row}>
+        {showAvatar ? <Skeleton className="size-8 shrink-0 rounded-full" /> : null}
+        {showName && account != null ? (
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">
+            <SkeletonText>{account.name}</SkeletonText>
+          </span>
+        ) : null}
+        {!showName && !collapsed ? <span className="flex-1" /> : null}
+        {themeToggle ? <Skeleton className="size-8 shrink-0 rounded-element" /> : null}
+        {account != null ? <Skeleton className="size-8 shrink-0 rounded-element" /> : null}
+      </div>
+    )
+  }
+
+  return (
+    <div data-slot="app-shell-account" className={row}>
+      {showAvatar && account != null ? (
+        <Avatar
+          src={account.src}
+          alt={account.name}
+          fallback={accountInitials(account.name)}
+          className="size-8 text-xs"
+        />
+      ) : null}
+      {showName && account != null ? (
+        <span className="min-w-0 flex-1 truncate text-sm font-medium">{account.name}</span>
+      ) : null}
+      {!showName && !collapsed ? <span className="flex-1" /> : null}
+      {themeToggle ? (
+        <ThemeToggleButton
+          theme={theme}
+          collapsed={collapsed}
+          toDark={labels.useDarkTheme}
+          toLight={labels.useLightTheme}
+        />
+      ) : null}
+      {account != null ? (
+        <IconButton
+          size="sm"
+          variant="ghost"
+          icon={<LogOut />}
+          label={labels.signOut}
+          tooltipSide={collapsed ? "right" : "top"}
+          onClick={account.onSignOut}
+        />
+      ) : null}
+    </div>
+  )
+}
+
 function AppShell({
   items,
   isActive,
@@ -283,6 +446,9 @@ function AppShell({
   onBrandClick,
   navbar,
   footer,
+  account,
+  theme = defaultTheme,
+  themeToggle = true,
   contentPadding = true,
   collapsed: collapsedProp,
   onCollapsedChange,
@@ -510,6 +676,17 @@ function AppShell({
               {footer}
             </div>
           ) : null}
+          {/* On a phone the band lives in the menu sheet, not in this hidden aside. */}
+          {isMobile ? null : (
+            <AppShellAccountBand
+              account={account}
+              theme={theme}
+              themeToggle={themeToggle}
+              collapsed={collapsed}
+              loading={loading}
+              labels={l}
+            />
+          )}
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col print:block">
@@ -626,6 +803,14 @@ function AppShell({
                         {footer}
                       </div>
                     ) : null}
+                    <AppShellAccountBand
+                      account={account}
+                      theme={theme}
+                      themeToggle={themeToggle}
+                      collapsed={false}
+                      loading={loading}
+                      labels={l}
+                    />
                   </AppShellContext.Provider>
                 </DialogPrimitive.Content>
               </DialogPrimitive.Portal>

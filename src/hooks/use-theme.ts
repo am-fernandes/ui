@@ -2,6 +2,10 @@
 
 import * as React from "react"
 
+import { DEFAULT_THEME_STORAGE_KEY } from "@/lib/theme-init-script"
+
+export { DEFAULT_THEME_STORAGE_KEY }
+
 const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)"
 
 export type ThemePreference = "light" | "dark" | "system"
@@ -93,3 +97,6 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
     },
   }
 }
+
+/** The theme `<AppShell>` toggles when the app does not pass its own. */
+export const defaultTheme = createTheme({ storageKey: DEFAULT_THEME_STORAGE_KEY })

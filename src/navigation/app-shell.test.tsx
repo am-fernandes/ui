@@ -1,9 +1,10 @@
-import { act, fireEvent, render, renderHook, screen, within } from "@testing-library/react"
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { FileText, LayoutDashboard, Users } from "lucide-react"
 import * as React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { createTheme } from "@/hooks/use-theme"
 import type { RenderLinkProps } from "@/lib/render-link"
 import {
   AppShell,
@@ -100,6 +101,7 @@ describe("AppShell", () => {
 
   afterEach(() => {
     window.localStorage.clear()
+    document.documentElement.classList.remove("dark")
     vi.restoreAllMocks()
     Object.defineProperty(window, "matchMedia", {
       configurable: true,
@@ -303,25 +305,189 @@ describe("AppShell", () => {
   })
 
   describe("footer", () => {
-    it("renders nothing at the bottom of the menu without footer", () => {
+    it("renders nothing in the footer slot without footer", () => {
       const { container } = renderShell({ defaultCollapsed: false })
       expect(container.querySelector('[data-slot="app-shell-footer"]')).toBeNull()
-      // The lib no longer ships an account row or a sign-out button.
-      expect(screen.queryByRole("button", { name: /sair/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: "Sair" })).not.toBeInTheDocument()
     })
 
-    it("renders the footer below the collapse control", () => {
+    it("renders the footer below the collapse control and above the account band", () => {
       const { aside } = renderShell({
         defaultCollapsed: false,
         footer: <span>Conta</span>,
       })
       const footer = aside.querySelector('[data-slot="app-shell-footer"]') as HTMLElement
+      const band = aside.querySelector('[data-slot="app-shell-account"]') as HTMLElement
       expect(within(footer).getByText("Conta")).toBeInTheDocument()
       const collapse = aside.querySelector('[data-slot="app-shell-collapse"]') as HTMLElement
-      expect(collapse.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-        Node.DOCUMENT_POSITION_FOLLOWING,
-      )
-      expect(aside.lastElementChild).toBe(footer)
+      const following = Node.DOCUMENT_POSITION_FOLLOWING
+      expect(collapse.compareDocumentPosition(footer) & following).toBe(following)
+      expect(footer.compareDocumentPosition(band) & following).toBe(following)
+      expect(aside.lastElementChild).toBe(band)
+    })
+  })
+
+  describe("account and theme", () => {
+    const onSignOut = vi.fn()
+    const account = { name: "Matheus Sena", onSignOut }
+
+    beforeEach(() => {
+      onSignOut.mockClear()
+    })
+
+    function shell(props: Partial<AppShellProps> = {}) {
+      const theme = createTheme({ storageKey: "test:app-shell-theme" })
+      return { ...renderShell({ defaultCollapsed: false, theme, ...props }), theme }
+    }
+
+    function bandOf(root: HTMLElement) {
+      return root.querySelector('[data-slot="app-shell-account"]') as HTMLElement
+    }
+
+    it("lays the row out as avatar, name, theme, then sign-out", () => {
+      const { aside } = shell({ account })
+      const band = bandOf(aside)
+      const avatar = within(band).getByRole("img", { name: "Matheus Sena" })
+      const name = within(band).getByText("Matheus Sena")
+      const themeButton = within(band).getByRole("button", { name: "Usar tema escuro" })
+      const signOut = within(band).getByRole("button", { name: "Sair" })
+      const following = Node.DOCUMENT_POSITION_FOLLOWING
+      expect(within(band).getByText("MS")).toBeInTheDocument()
+      expect(avatar.compareDocumentPosition(name) & following).toBe(following)
+      expect(name.compareDocumentPosition(themeButton) & following).toBe(following)
+      expect(themeButton.compareDocumentPosition(signOut) & following).toBe(following)
+    })
+
+    it("drops the circle when avatar is false and ignores src", () => {
+      const { aside } = shell({
+        account: { ...account, avatar: false, src: "https://example.com/a.jpg" },
+      })
+      const band = bandOf(aside)
+      expect(band.querySelector('[data-slot="avatar"]')).toBeNull()
+      expect(within(band).getByText("Matheus Sena")).toBeInTheDocument()
+      expect(within(band).getByRole("button", { name: "Sair" })).toBeInTheDocument()
+    })
+
+    it("shows the photo when avatar is on and src is set", async () => {
+      const originalImage = window.Image
+      class MockImage {
+        complete = false
+        naturalWidth = 0
+        private listeners: Record<string, Array<(event: { currentTarget: MockImage }) => void>> = {}
+        set src(_value: string) {
+          this.complete = true
+          this.naturalWidth = 1
+          queueMicrotask(() => {
+            for (const cb of this.listeners.load ?? []) cb({ currentTarget: this })
+          })
+        }
+        addEventListener(name: string, cb: (event: { currentTarget: MockImage }) => void) {
+          this.listeners[name] = [...(this.listeners[name] ?? []), cb]
+        }
+        removeEventListener(name: string, cb: (event: { currentTarget: MockImage }) => void) {
+          this.listeners[name] = (this.listeners[name] ?? []).filter((listener) => listener !== cb)
+        }
+      }
+      window.Image = MockImage as unknown as typeof Image
+      try {
+        const { aside } = shell({
+          account: { ...account, src: "https://example.com/a.jpg" },
+        })
+        await waitFor(() => {
+          expect(aside.querySelector('[data-slot="avatar-image"]')).toHaveAttribute(
+            "src",
+            "https://example.com/a.jpg",
+          )
+        })
+      } finally {
+        window.Image = originalImage
+      }
+    })
+
+    it("keeps theme and sign-out on the rail, without the name", () => {
+      const { aside } = shell({ account, defaultCollapsed: true })
+      expect(within(aside).getByRole("img", { name: "Matheus Sena" })).toBeInTheDocument()
+      expect(within(aside).queryByText("Matheus Sena")).not.toBeInTheDocument()
+      expect(within(aside).getByRole("button", { name: "Usar tema escuro" })).toBeInTheDocument()
+      expect(within(aside).getByRole("button", { name: "Sair" })).toBeInTheDocument()
+    })
+
+    it("on the rail without an avatar, does not invent a circle", () => {
+      const { aside } = shell({
+        account: { ...account, avatar: false },
+        defaultCollapsed: true,
+      })
+      expect(within(aside).queryByRole("img")).not.toBeInTheDocument()
+      expect(within(aside).queryByText("Matheus Sena")).not.toBeInTheDocument()
+      expect(within(aside).getByRole("button", { name: "Sair" })).toBeInTheDocument()
+    })
+
+    it("without account, keeps only the theme control, and not in the navbar", () => {
+      const { aside, topBar } = shell({
+        navbar: <button type="button">Avisos</button>,
+      })
+      expect(within(aside).queryByRole("button", { name: "Sair" })).not.toBeInTheDocument()
+      expect(within(aside).queryByRole("img")).not.toBeInTheDocument()
+      expect(within(aside).getByRole("button", { name: "Usar tema escuro" })).toBeInTheDocument()
+      expect(
+        within(topBar).queryByRole("button", { name: "Usar tema escuro" }),
+      ).not.toBeInTheDocument()
+    })
+
+    it("writes the passed theme's storage key and flips the dark class", async () => {
+      const theme = createTheme({ storageKey: "test:app-shell-theme" })
+      const { aside } = renderShell({ defaultCollapsed: false, theme })
+      await userEvent.click(within(aside).getByRole("button", { name: "Usar tema escuro" }))
+      expect(document.documentElement.classList.contains("dark")).toBe(true)
+      expect(window.localStorage.getItem("test:app-shell-theme")).toBe("dark")
+      expect(within(aside).getByRole("button", { name: "Usar tema claro" })).toBeInTheDocument()
+    })
+
+    it("calls onSignOut from the fixed button", async () => {
+      const { aside } = shell({ account })
+      await userEvent.click(within(aside).getByRole("button", { name: "Sair" }))
+      expect(onSignOut).toHaveBeenCalledOnce()
+    })
+
+    it("themeToggle={false} removes only the theme control", () => {
+      const { aside } = shell({ account, themeToggle: false })
+      expect(
+        within(aside).queryByRole("button", { name: "Usar tema escuro" }),
+      ).not.toBeInTheDocument()
+      expect(within(aside).getByRole("button", { name: "Sair" })).toBeInTheDocument()
+    })
+
+    it("puts the same row in the mobile menu, not in the top bar", async () => {
+      installMatchMedia(true)
+      const { topBar } = shell({ account })
+      expect(screen.queryByRole("button", { name: "Sair" })).not.toBeInTheDocument()
+      const menu = await openMobileMenu()
+      const band = bandOf(menu)
+      expect(within(band).getByRole("img", { name: "Matheus Sena" })).toBeInTheDocument()
+      expect(within(band).getByText("Matheus Sena")).toBeInTheDocument()
+      expect(within(band).getByRole("button", { name: "Usar tema escuro" })).toBeInTheDocument()
+      expect(within(band).getByRole("button", { name: "Sair" })).toBeInTheDocument()
+      expect(
+        within(topBar).queryByRole("button", { name: "Usar tema escuro" }),
+      ).not.toBeInTheDocument()
+    })
+
+    it("skeletons the band, out of the tab order, and skips the circle without an avatar", () => {
+      const { aside } = shell({ account, loading: true })
+      const band = bandOf(aside)
+      expect(band).toHaveAttribute("aria-hidden", "true")
+      expect(within(aside).queryByRole("button", { name: "Sair" })).not.toBeInTheDocument()
+      expect(band.querySelector(".rounded-full")).not.toBeNull()
+      expect(band.querySelector('[data-slot="skeleton-text"]')).toHaveTextContent("Matheus Sena")
+
+      const { aside: rail } = shell({
+        account: { ...account, avatar: false },
+        loading: true,
+        defaultCollapsed: true,
+      })
+      const railBand = bandOf(rail)
+      expect(railBand.querySelector(".rounded-full")).toBeNull()
+      expect(railBand.querySelector('[data-slot="skeleton-text"]')).toBeNull()
     })
   })
 
@@ -1231,6 +1397,9 @@ describe("AppShell", () => {
         collapse: "Recolher menu",
         expand: "Expandir menu",
         brandAction: "Voltar",
+        useDarkTheme: "Usar tema escuro",
+        useLightTheme: "Usar tema claro",
+        signOut: "Sair",
       })
     })
 

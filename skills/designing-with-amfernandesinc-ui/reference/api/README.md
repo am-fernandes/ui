@@ -134,13 +134,14 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `toBRLMoney` → [helpers.md](./helpers.md)
 - `toCents` → [helpers.md](./helpers.md)
 
-## Constantes (41)
+## Constantes (43)
 
 - `alertVariants` → [overlays.md](./overlays.md)
 - `badgeVariants` → [primitives.md](./primitives.md)
 - `buttonVariants` → [primitives.md](./primitives.md)
 - `DEFAULT_ALLOWED_LINK_PROTOCOLS` → [helpers.md](./helpers.md)
 - `DEFAULT_ALLOWED_RESOURCE_PROTOCOLS` → [helpers.md](./helpers.md)
+- `DEFAULT_THEME_STORAGE_KEY` → [helpers.md](./helpers.md)
 - `DEFAULT_TIME_ZONE` → [helpers.md](./helpers.md)
 - `defaultAppShellLabels` → [navigation.md](./navigation.md)
 - `defaultBreadcrumbLabels` → [navigation.md](./navigation.md)
@@ -166,6 +167,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `defaultSliderLabels` → [primitives.md](./primitives.md)
 - `defaultStepperLabels` → [navigation.md](./navigation.md)
 - `defaultTextareaLabels` → [primitives.md](./primitives.md)
+- `defaultTheme` → [hooks.md](./hooks.md)
 - `defaultTimelineLabels` → [data.md](./data.md)
 - `defaultTimePickerLabels` → [forms.md](./forms.md)
 - `defaultToasterLabels` → [overlays.md](./overlays.md)
@@ -178,12 +180,13 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `toggleVariants` → [primitives.md](./primitives.md)
 - `typographyVariants` → [primitives.md](./primitives.md)
 
-## Tipos (163)
+## Tipos (164)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
 - `AlertDialogProps` → [overlays.md](./overlays.md)
 - `AlertProps` → [overlays.md](./overlays.md)
+- `AppShellAccount` → [navigation.md](./navigation.md)
 - `AppShellItem` → [navigation.md](./navigation.md)
 - `AppShellLabels` → [navigation.md](./navigation.md)
 - `AppShellProps` → [navigation.md](./navigation.md)
