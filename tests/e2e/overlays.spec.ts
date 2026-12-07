@@ -1225,12 +1225,16 @@ test.describe("DropdownMenu", () => {
             background: s.backgroundColor,
           }
         })
-      const focused = await look("Duplicar")
       const resting = await look("Compartilhar")
       if (forced) {
-        // The system highlight, as native menus have it.
-        expect(focused.background).not.toBe(resting.background)
+        // The system highlight, as native menus have it. It comes in with the
+        // item's colour transition (175ms): read right after the focus it was
+        // still the resting colour, and the test failed on CI now and then.
+        await expect
+          .poll(async () => (await look("Duplicar")).background)
+          .not.toBe(resting.background)
       }
+      const focused = await look("Duplicar")
       expect(focused.outline).toBe("2px solid")
       expect(resting.outline).toBe("none")
 
