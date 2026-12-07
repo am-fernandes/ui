@@ -66,7 +66,7 @@ export function useOverlayContainerState() {
 }
 
 /** The content element clips: a layer rendered inside it would be cut at its edges. */
-export function clipsLayers(node: HTMLElement) {
+export function clipsLayers(node: HTMLElement): boolean {
   const { overflowX, overflowY } = window.getComputedStyle(node)
   return isClipping(overflowX) || isClipping(overflowY)
 }

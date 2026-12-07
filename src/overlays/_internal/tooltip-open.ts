@@ -3,7 +3,7 @@
 import * as React from "react"
 
 /** `Element.matches` that treats an unsupported selector as a match (old engines). */
-export function matchesSafely(element: Element, selector: string) {
+export function matchesSafely(element: Element, selector: string): boolean {
   try {
     return element.matches(selector)
   } catch {
@@ -23,7 +23,9 @@ export function matchesSafely(element: Element, selector: string) {
  *   const [open, onOpenChange] = useHoverOrKeyboardTooltip(ref)
  *   <Tooltip content="…" open={open} onOpenChange={onOpenChange}><button ref={ref} /></Tooltip>
  */
-export function useHoverOrKeyboardTooltip(target: React.RefObject<Element | null>) {
+export function useHoverOrKeyboardTooltip(
+  target: React.RefObject<Element | null>,
+): readonly [open: boolean, onOpenChange: (next: boolean) => void] {
   const [open, setOpen] = React.useState(false)
   const onOpenChange = (next: boolean) => {
     const node = target.current
