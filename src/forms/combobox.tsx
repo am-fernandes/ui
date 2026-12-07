@@ -678,7 +678,9 @@ export function Combobox(props: ComboboxProps) {
               <input key={entry} type="hidden" name={name} value={entry} disabled={disabled} />
             ))
           : null}
-        {required && !disabled && (chosen[0] ?? "") === "" ? <RequiredProxy /> : null}
+        {/* A read-only field is out of the validation, as a native readonly input is:
+            the user has no way to fill it. */}
+        {required && !disabled && !readOnly && (chosen[0] ?? "") === "" ? <RequiredProxy /> : null}
       </div>
     </FieldShell>
   )
