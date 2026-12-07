@@ -250,7 +250,12 @@ describe("a read-only field is out of the validation, as a native readonly one",
 describe("DateRangePicker required", () => {
   it("takes a period with an open end (no end date) as filled", async () => {
     const { onSubmit, user } = setup(
-      <DateRangePicker label="Período" name="p" required defaultValue={{ from: "2026-03-10", to: "" }} />,
+      <DateRangePicker
+        label="Período"
+        name="p"
+        required
+        defaultValue={{ from: "2026-03-10", to: "" }}
+      />,
     )
     await user.click(screen.getByRole("button", { name: "Enviar" }))
     expect(onSubmit).toHaveBeenCalledTimes(1)
@@ -262,7 +267,10 @@ describe("DateRangePicker required", () => {
 // with no way to change it. Now it is the browser's own, in its language.
 describe("an invalid control the browser gives no message", () => {
   it("shows the browser's words for an empty required field", async () => {
-    const original = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "validationMessage")
+    const original = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "validationMessage",
+    )
     const spy = vi
       .spyOn(HTMLInputElement.prototype, "validationMessage", "get")
       // The field's input says nothing; a detached one still has the browser's words.
@@ -290,7 +298,10 @@ describe("an invalid control the browser gives no message", () => {
       // Not cancelled, and no field turned red with nothing to say.
       expect(cancelled).toHaveBeenCalledWith(false)
       expect(errors()).toHaveLength(0)
-      expect(screen.getByRole("textbox", { name: "Nome" })).not.toHaveAttribute("aria-invalid", "true")
+      expect(screen.getByRole("textbox", { name: "Nome" })).not.toHaveAttribute(
+        "aria-invalid",
+        "true",
+      )
     } finally {
       document.removeEventListener("invalid", listen, true)
       spy.mockRestore()

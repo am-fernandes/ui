@@ -4,7 +4,6 @@ import * as React from "react"
 
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
-
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([type="hidden"]):not([aria-hidden="true"]), select:not([aria-hidden="true"]), textarea, [tabindex]:not([tabindex="-1"])'
 

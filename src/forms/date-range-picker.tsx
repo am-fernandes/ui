@@ -14,8 +14,8 @@ import {
   type LabelPosition,
   fieldTriggerSizeClass,
 } from "../primitives/_internal/field-shell"
-import { useFieldIds } from "../primitives/_internal/use-field-ids"
 import { RequiredProxy } from "../primitives/_internal/required-proxy"
+import { useFieldIds } from "../primitives/_internal/use-field-ids"
 import { useNativeError } from "../primitives/_internal/use-native-error"
 import { Button } from "../primitives/button"
 import { assignRef } from "./_internal/assign-ref"
