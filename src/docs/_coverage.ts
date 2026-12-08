@@ -143,7 +143,7 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     branches: 70.58,
   },
   {
-    file: "data/table-styles.ts",
+    file: "data/_internal/table-styles.ts",
     group: "Data",
     lines: 100,
     statements: 100,
@@ -560,6 +560,14 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
   },
   {
     file: "primitives/button.tsx",
+    group: "Primitives",
+    lines: 100,
+    statements: 100,
+    functions: 100,
+    branches: 100,
+  },
+  {
+    file: "primitives/button-group.tsx",
     group: "Primitives",
     lines: 100,
     statements: 100,

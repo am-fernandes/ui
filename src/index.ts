@@ -22,6 +22,7 @@ export {
   type DataTableDownloadable,
   type DataTableLabels,
   type DataTableProps,
+  type DataTableRowTone,
   type ExportScope,
   type PaginationState,
   type SortingState,
@@ -29,6 +30,7 @@ export {
 export {
   dateColumn,
   formattedColumn,
+  type ColumnTone,
   type DateColumnOptions,
   type DateColumnShowTime,
   type FormattedColumnOptions,
@@ -60,7 +62,6 @@ export {
   type ScheduleProps,
   type ScheduleView,
 } from "./data/schedule"
-export { tableStyles, type TableStyles } from "./data/table-styles"
 export {
   Tree,
   defaultTreeLabels,
@@ -121,6 +122,7 @@ export {
   subDays,
   type DateFormat,
 } from "./lib/date"
+export { reportFormValidity, submitForm } from "./lib/form"
 export { formatCount } from "./lib/format-count"
 export { formatCEP, formatCNPJ, formatCPF, formatPhone } from "./lib/format"
 export type { RenderLink, RenderLinkProps } from "./lib/render-link"
@@ -141,6 +143,7 @@ export {
   defaultAppShellLabels,
   useAppShell,
   type AppShellAccount,
+  type AppShellHeight,
   type AppShellItem,
   type AppShellLabels,
   type AppShellProps,
@@ -265,7 +268,7 @@ export {
 } from "./forms/time-picker"
 
 // Overlays
-export { Alert, alertVariants, type AlertProps } from "./overlays/alert"
+export { Alert, type AlertProps } from "./overlays/alert"
 export { AlertDialog, type AlertDialogProps } from "./overlays/alert-dialog"
 export { Collapsible, type CollapsibleProps } from "./overlays/collapsible"
 export { Dialog, type DialogProps } from "./overlays/dialog"
@@ -281,13 +284,20 @@ export {
   type DropdownMenuSeparator,
   type DropdownMenuSubmenu,
 } from "./overlays/dropdown-menu"
-export { Popover, type PopoverProps } from "./overlays/popover"
-export { Progress, type ProgressProps } from "./overlays/progress"
+export {
+  Popover,
+  type PopoverPadding,
+  type PopoverProps,
+  type PopoverWidth,
+} from "./overlays/popover"
+export { Progress, type ProgressProps, type ProgressSize } from "./overlays/progress"
 export { Sheet, type SheetProps } from "./overlays/sheet"
 export {
   Toaster,
   defaultToasterLabels,
   toast,
+  type ToastFn,
+  type ToastOptions,
   type ToasterLabels,
   type ToasterProps,
 } from "./overlays/sonner"
@@ -302,18 +312,24 @@ export {
   type TourStep,
   type TourTarget,
 } from "./overlays/tour"
+export { UIProvider, type UIProviderProps } from "./overlays/ui-provider"
 
 // Primitives
-export { Avatar, type AvatarProps } from "./primitives/avatar"
-export { Badge, badgeVariants, type BadgeProps } from "./primitives/badge"
+export { Avatar, type AvatarProps, type AvatarSize } from "./primitives/avatar"
+export { Badge, type BadgeProps, type BadgeShape } from "./primitives/badge"
 export {
   Button,
-  buttonVariants,
   defaultButtonLabels,
   type ButtonLabels,
   type ButtonProps,
   type ButtonWidth,
 } from "./primitives/button"
+export {
+  ButtonGroup,
+  type ButtonGroupAlign,
+  type ButtonGroupOrientation,
+  type ButtonGroupProps,
+} from "./primitives/button-group"
 export { Checkbox, type CheckboxProps } from "./primitives/checkbox"
 export {
   IconButton,
@@ -321,7 +337,7 @@ export {
   type IconButtonSize,
   type IconButtonVariant,
 } from "./primitives/icon-button"
-export { Input, type InputProps, type InputWidth } from "./primitives/input"
+export { Input, type InputProps } from "./primitives/input"
 export {
   defaultNumberInputLabels,
   NumberInput,
@@ -356,6 +372,7 @@ export {
   type SkeletonGroupProps,
   type SkeletonLabels,
   type SkeletonProps,
+  type SkeletonShape,
   type SkeletonSize,
   type SkeletonTextProps,
 } from "./primitives/skeleton"
@@ -366,7 +383,7 @@ export {
   type TextareaLabels,
   type TextareaProps,
 } from "./primitives/textarea"
-export { Toggle, type ToggleProps, toggleVariants } from "./primitives/toggle"
+export { Toggle, type ToggleProps } from "./primitives/toggle"
 export {
   Token,
   defaultTokenLabels,
@@ -376,9 +393,9 @@ export {
 } from "./primitives/token"
 export {
   Typography,
-  typographyVariants,
   type TypographyAlign,
   type TypographyAs,
   type TypographyProps,
   type TypographyTone,
+  type TypographyWeight,
 } from "./primitives/typography"

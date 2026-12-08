@@ -27,6 +27,10 @@
       "types": "./dist/primitives/button.d.ts",
       "import": "./dist/primitives/button.js"
     },
+    "./button-group": {
+      "types": "./dist/primitives/button-group.d.ts",
+      "import": "./dist/primitives/button-group.js"
+    },
     "./checkbox": {
       "types": "./dist/primitives/checkbox.d.ts",
       "import": "./dist/primitives/checkbox.js"
@@ -155,6 +159,10 @@
       "types": "./dist/overlays/tour.d.ts",
       "import": "./dist/overlays/tour.js"
     },
+    "./ui-provider": {
+      "types": "./dist/overlays/ui-provider.d.ts",
+      "import": "./dist/overlays/ui-provider.js"
+    },
     "./accordion": {
       "types": "./dist/navigation/accordion.d.ts",
       "import": "./dist/navigation/accordion.js"
@@ -223,10 +231,6 @@
       "types": "./dist/data/scroll-area.d.ts",
       "import": "./dist/data/scroll-area.js"
     },
-    "./table-styles": {
-      "types": "./dist/data/table-styles.d.ts",
-      "import": "./dist/data/table-styles.js"
-    },
     "./timeline": {
       "types": "./dist/data/timeline.d.ts",
       "import": "./dist/data/timeline.js"
@@ -294,6 +298,10 @@
     "./lib/date": {
       "types": "./dist/lib/date.d.ts",
       "import": "./dist/lib/date.js"
+    },
+    "./lib/form": {
+      "types": "./dist/lib/form.d.ts",
+      "import": "./dist/lib/form.js"
     },
     "./lib/format": {
       "types": "./dist/lib/format.d.ts",
