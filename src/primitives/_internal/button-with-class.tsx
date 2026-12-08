@@ -1,14 +1,19 @@
 "use client"
 
-import { Slot } from "@radix-ui/react-slot"
 import { type VariantProps, cva } from "class-variance-authority"
 import { Loader2 } from "lucide-react"
 import * as React from "react"
 
+import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
+import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
+import { useHoverOrKeyboardTooltip } from "../../overlays/_internal/tooltip-open"
+import { Tooltip } from "../../overlays/tooltip"
 import { useAnnounceWhen } from "./announce"
+import { useComposedRefs } from "./compose-refs"
 import { controlHeight, controlPaddingX } from "./control-size"
 import { ignoreActivation, unavailableHandlers } from "./soft-disabled"
+import { omitStyleProps } from "./strip-style-props"
 
 // Every variant has a 1px border (transparent unless it is `outline`), so the
 // box of a size is the same in all of them: same height, same width for the
@@ -66,7 +71,7 @@ export const defaultButtonLabels: ButtonLabels = {
 export type ButtonWidth = "fit" | "full"
 
 export interface ButtonProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className">,
+  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style" | "onClick">,
     VariantProps<typeof buttonVariants> {
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as
@@ -74,12 +79,35 @@ export interface ButtonProps
    */
   size?: "sm" | "md" | "lg"
   /**
-   * `fit` hugs the label. `full` takes the row and shares it with siblings
-   * (`w-full` and `flex-1`).
+   * `fit` hugs the label. `full` spans its container (`w-full min-w-0`),
+   * without altering flex height in a column.
    * @default "fit"
    */
   width?: ButtonWidth
-  asChild?: boolean
+  /**
+   * Truncate long text with an ellipsis on a single line instead of overflowing
+   * its container, and show the full label in the library's `Tooltip` when
+   * truncated. Buttons never wrap to multiple lines.
+   * @default false
+   */
+  truncate?: boolean
+  /**
+   * Renders the button as a link (`<a>`, or through `renderLink`). Unsafe
+   * protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the
+   * control falls back to a `<button>`.
+   */
+  href?: string
+  /** Link target (only with `href`). `"_blank"` also sets `rel="noopener noreferrer"`. */
+  target?: React.HTMLAttributeAnchorTarget
+  /** Link `rel` (only with `href`). */
+  rel?: string
+  /**
+   * With `href`, renders the link with your router's `<Link>`, so a click
+   * navigates without reloading the page:
+   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
+   */
+  renderLink?: RenderLink
+  onClick?: React.MouseEventHandler<HTMLElement>
   /**
    * The action is running. A spinner takes the place of the label, which
    * keeps its space (the width does not change), and the button ignores
@@ -90,7 +118,7 @@ export interface ButtonProps
   /**
    * `"button"` by default, so a button inside a `<form>` (Cancelar, Voltar,
    * Adicionar item) never submits it by accident. Pass `"submit"` on the
-   * button that sends the form. Not applied with `asChild`.
+   * button that sends the form. Ignored when `href` renders a link.
    * @default "button"
    */
   type?: "button" | "submit" | "reset"
@@ -99,97 +127,229 @@ export interface ButtonProps
   ref?: React.Ref<HTMLButtonElement>
 }
 
+/** Collects plain text from button children for the truncated-label tooltip. */
+function textOfChildren(children: React.ReactNode): string {
+  const parts: string[] = []
+  React.Children.forEach(children, (child) => {
+    if (typeof child === "string" || typeof child === "number") {
+      parts.push(String(child))
+    }
+  })
+  return parts.join(" ").trim()
+}
+
 /**
  * The button the library composes when a control has to carry its own classes
  * (a calendar day, a pending confirm). Not part of the public API: apps use
- * `Button`, which has no `className`.
+ * `Button`, which accepts neither `className` nor `style`.
  */
 function ButtonWithClass({
-  className,
+  internalClassName,
   variant,
   size,
   width = "fit",
-  asChild = false,
+  truncate = false,
+  href,
+  target,
+  rel,
+  renderLink,
   loading = false,
   disabled,
   type,
   labels,
   onClick,
+  onPointerEnter,
+  onFocus,
   children,
   ref,
-  ...props
-}: ButtonProps & { className?: string }) {
-  const Comp = asChild ? Slot : "button"
+  ...rawProps
+}: ButtonProps & { internalClassName?: string }) {
+  const props = omitStyleProps(rawProps)
+  const hrefIsSafe =
+    href != null && href !== "" && isAllowedUrl(href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
+
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === "production") return
+    if (href != null && href !== "" && !hrefIsSafe) {
+      console.warn(
+        `[Button] href "${href}" was blocked because its protocol is not on the allowlist. Rendering a button instead.`,
+      )
+    }
+  }, [href, hrefIsSafe])
+
+  const isLink = hrefIsSafe
   // Two ways of being unavailable:
   // - natively `disabled`, when asked to be and only on a real <button>;
   // - `aria-disabled` plus ignored activation. While loading, because a native
   //   `disabled` in the middle of a save throws the keyboard focus to the page
-  //   body. And always with `asChild`: the child may be a link, where
-  //   `disabled` means nothing and the click would still go through.
-  const nativeDisabled = !asChild && Boolean(disabled)
+  //   body. And always on links, where `disabled` means nothing.
+  const nativeDisabled = !isLink && Boolean(disabled)
   const softDisabled = Boolean(disabled || loading) && !nativeDisabled
   useAnnounceWhen(loading, labels?.loading ?? defaultButtonLabels.loading)
 
-  let content = children
-  if (asChild) {
-    // Slot requires exactly one child element, so no spinner is injected here
-    // (the child can render its own). Slot also calls the child's own click
-    // handler before ours: an unavailable child has to lose it.
-    if (softDisabled && React.isValidElement<{ onClick?: unknown }>(children)) {
-      content = React.cloneElement(children, { onClick: undefined })
+  const controlRef = React.useRef<HTMLElement | null>(null)
+  const labelRef = React.useRef<HTMLSpanElement | null>(null)
+  const composedRef = useComposedRefs(controlRef, ref as React.Ref<HTMLElement>)
+
+  const tooltipText = truncate ? textOfChildren(children) : ""
+  const [isTruncated, setIsTruncated] = React.useState(false)
+  const [tipOpen, handleTipOpenChange] = useHoverOrKeyboardTooltip(controlRef)
+
+  const measureTruncation = () => {
+    if (!truncate) return
+    const el = labelRef.current
+    if (el) setIsTruncated(el.scrollWidth > el.clientWidth)
+  }
+
+  let labelContent: React.ReactNode = children
+  if (truncate) {
+    let assignedRef = false
+    labelContent = React.Children.map(children, (child) => {
+      if (typeof child === "string" || typeof child === "number") {
+        const attachRef = !assignedRef
+        assignedRef = true
+        return (
+          <span
+            ref={attachRef ? labelRef : undefined}
+            data-slot="button-label"
+            className="min-w-0 truncate"
+          >
+            {child}
+          </span>
+        )
+      }
+      return child
+    })
+  }
+
+  const content = loading ? (
+    <>
+      {/* Still laid out, so the button keeps its width, and still its name. */}
+      <span
+        data-slot="button-content"
+        className="inline-flex min-w-0 items-center gap-[inherit] opacity-0"
+      >
+        {labelContent}
+      </span>
+      <span
+        data-slot="button-spinner"
+        aria-hidden="true"
+        className="absolute inset-0 flex items-center justify-center"
+      >
+        <Loader2 className="animate-spin" />
+      </span>
+    </>
+  ) : (
+    labelContent
+  )
+
+  const classes = cn(
+    buttonVariants({ variant, size }),
+    loading && "relative",
+    width === "full" && "w-full min-w-0",
+    truncate && "max-w-full min-w-0",
+    internalClassName,
+  )
+
+  const handlePointerEnter = (event: React.PointerEvent<HTMLElement>) => {
+    measureTruncation()
+    ;(onPointerEnter as React.PointerEventHandler<HTMLElement> | undefined)?.(event)
+  }
+
+  const handleFocus = (event: React.FocusEvent<HTMLElement>) => {
+    measureTruncation()
+    ;(onFocus as React.FocusEventHandler<HTMLElement> | undefined)?.(event)
+  }
+
+  let element: React.ReactElement
+  if (isLink && softDisabled) {
+    // Links have no native `disabled`: drop `href` so nothing navigates, keep
+    // `role="link"` and `tabIndex={0}` so focus and screen readers reach it,
+    // and never call `renderLink` without an `href`.
+    element = (
+      <a
+        {...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
+        ref={composedRef as React.Ref<HTMLAnchorElement>}
+        // biome-ignore lint/a11y/useSemanticElements: without an href an <a> has no link role of its own.
+        role="link"
+        tabIndex={props.tabIndex ?? 0}
+        data-slot="button"
+        data-loading={loading ? "" : undefined}
+        data-disabled=""
+        className={classes}
+        aria-disabled={true}
+        aria-busy={loading ? true : props["aria-busy"]}
+        onPointerEnter={handlePointerEnter}
+        onFocus={handleFocus}
+        {...unavailableHandlers(
+          props.onKeyDown as React.KeyboardEventHandler<HTMLElement> | undefined,
+        )}
+        // biome-ignore lint/a11y/useValidAnchor: disabled link intentionally has no href; click is ignored.
+        onClick={ignoreActivation}
+      >
+        {content}
+      </a>
+    )
+  } else if (isLink) {
+    const linkProps: RenderLinkProps & Record<string, unknown> = {
+      ...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>),
+      ref: composedRef as React.Ref<HTMLAnchorElement>,
+      "data-slot": "button",
+      href: href as string,
+      target,
+      rel: rel ?? (target === "_blank" ? "noopener noreferrer" : undefined),
+      className: classes,
+      onPointerEnter: handlePointerEnter,
+      onFocus: handleFocus,
+      onClick,
+      children: content,
     }
-  } else if (loading) {
-    content = (
-      <>
-        {/* Still laid out, so the button keeps its width, and still its name. */}
-        <span
-          data-slot="button-content"
-          className="inline-flex min-w-0 items-center gap-[inherit] opacity-0"
-        >
-          {children}
-        </span>
-        <span
-          data-slot="button-spinner"
-          aria-hidden="true"
-          className="absolute inset-0 flex items-center justify-center"
-        >
-          <Loader2 className="animate-spin" />
-        </span>
-      </>
+    element = renderLinkElement(renderLink, linkProps)
+  } else {
+    element = (
+      <button
+        ref={composedRef as React.Ref<HTMLButtonElement>}
+        type={type ?? "button"}
+        data-slot="button"
+        data-loading={loading ? "" : undefined}
+        data-disabled={nativeDisabled ? "" : undefined}
+        {...props}
+        className={classes}
+        disabled={nativeDisabled || undefined}
+        aria-disabled={softDisabled ? true : props["aria-disabled"]}
+        aria-busy={loading ? true : props["aria-busy"]}
+        onPointerEnter={handlePointerEnter}
+        onFocus={handleFocus}
+        // Unavailable, it opens nothing either: a DropdownMenu or a Select
+        // around it opens on pointerdown and on keys, not on click.
+        {...(softDisabled ? unavailableHandlers(props.onKeyDown) : null)}
+        onClick={softDisabled ? ignoreActivation : onClick}
+      >
+        {content}
+      </button>
     )
   }
 
-  return (
-    <Comp
-      ref={ref as React.Ref<HTMLButtonElement>}
-      // The child of `asChild` may be a link: it only gets a type if one was given.
-      type={asChild ? type : (type ?? "button")}
-      data-slot="button"
-      data-loading={loading ? "" : undefined}
-      // Dimmed: disabled, or a child that cannot show the spinner.
-      data-disabled={nativeDisabled || (asChild && softDisabled) ? "" : undefined}
-      {...props}
-      className={cn(
-        buttonVariants({ variant, size }),
-        loading && !asChild && "relative",
-        width === "full" && "w-full min-w-0 flex-1",
-        className,
-      )}
-      disabled={nativeDisabled || undefined}
-      aria-disabled={softDisabled ? true : props["aria-disabled"]}
-      aria-busy={loading ? true : props["aria-busy"]}
-      // Unavailable, it opens nothing either: a DropdownMenu or a Select
-      // around it opens on pointerdown and on keys, not on click.
-      {...(softDisabled ? unavailableHandlers(props.onKeyDown) : null)}
-      onClick={softDisabled ? ignoreActivation : onClick}
-    >
-      {content}
-    </Comp>
-  )
+  if (truncate && tooltipText !== "") {
+    return (
+      <Tooltip
+        content={tooltipText}
+        open={isTruncated && tipOpen}
+        onOpenChange={(next) => {
+          if (next) measureTruncation()
+          handleTipOpenChange(next)
+        }}
+      >
+        {element}
+      </Tooltip>
+    )
+  }
+
+  return element
 }
 
 function Button(props: ButtonProps) {
-  return <ButtonWithClass {...props} />
+  return <ButtonWithClass {...omitStyleProps(props)} />
 }
 
 Button.displayName = "Button"

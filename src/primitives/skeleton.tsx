@@ -3,10 +3,11 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { omitStyleProps } from "./_internal/strip-style-props"
 
 /**
- * Closed size scale: the steps already used for these blocks, plus `full`.
- * A value is the Tailwind spacing step (`4` is 16px, `full` fills the parent).
+ * Closed size scale: the steps used for skeleton blocks (including all three
+ * control heights: `8` = 32px, `10` = 40px, `11` = 44px), plus `full`.
  */
 export const skeletonSizes = [
   "3",
@@ -16,6 +17,7 @@ export const skeletonSizes = [
   "8",
   "9",
   "10",
+  "11",
   "12",
   "14",
   "16",
@@ -35,6 +37,8 @@ export const skeletonSizes = [
 
 export type SkeletonSize = (typeof skeletonSizes)[number]
 
+export type SkeletonShape = "rect" | "circle"
+
 const skeletonHeight: Record<SkeletonSize, string> = {
   "3": "h-3",
   "4": "h-4",
@@ -43,6 +47,7 @@ const skeletonHeight: Record<SkeletonSize, string> = {
   "8": "h-8",
   "9": "h-9",
   "10": "h-10",
+  "11": "h-11",
   "12": "h-12",
   "14": "h-14",
   "16": "h-16",
@@ -68,6 +73,7 @@ const skeletonWidth: Record<SkeletonSize, string> = {
   "8": "w-8",
   "9": "w-9",
   "10": "w-10",
+  "11": "w-11",
   "12": "w-12",
   "14": "w-14",
   "16": "w-16",
@@ -85,16 +91,23 @@ const skeletonWidth: Record<SkeletonSize, string> = {
   full: "w-full",
 }
 
-export interface SkeletonProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "className"> {
+export interface SkeletonProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "style"> {
   /** Width on the closed scale. `full` fills the parent. */
   width?: SkeletonSize
   /** Height on the closed scale. `full` fills the parent. */
   height?: SkeletonSize
+  /**
+   * Shape of the block: `"rect"` (`rounded-inner`) or `"circle"` (`rounded-full`,
+   * for avatar placeholders).
+   * @default "rect"
+   */
+  shape?: SkeletonShape
   ref?: React.Ref<HTMLDivElement>
 }
 
-const skeletonClass = cn(
-  "animate-pulse rounded-inner bg-primary/10",
+const skeletonBaseClass = cn(
+  "animate-pulse bg-primary/10",
   // Forced colours drop the fill: the block keeps its shape in grey.
   "forced-colors:bg-[GrayText]",
 )
@@ -105,7 +118,8 @@ const skeletonClass = cn(
  * read. Put the blocks of one loading area in a `SkeletonGroup`, which tells
  * screen readers, once, that it is loading.
  */
-function Skeleton({ width, height, ref, ...props }: SkeletonProps) {
+function Skeleton({ width, height, shape = "rect", ref, ...rawProps }: SkeletonProps) {
+  const props = omitStyleProps(rawProps)
   return (
     <div
       ref={ref}
@@ -113,8 +127,14 @@ function Skeleton({ width, height, ref, ...props }: SkeletonProps) {
       data-slot="skeleton"
       data-width={width}
       data-height={height}
+      data-shape={shape}
       {...props}
-      className={cn(skeletonClass, height && skeletonHeight[height], width && skeletonWidth[width])}
+      className={cn(
+        skeletonBaseClass,
+        shape === "circle" ? "shrink-0 rounded-full" : "rounded-inner",
+        height && skeletonHeight[height],
+        width && skeletonWidth[width],
+      )}
     />
   )
 }
@@ -122,7 +142,7 @@ function Skeleton({ width, height, ref, ...props }: SkeletonProps) {
 Skeleton.displayName = "Skeleton"
 
 export interface SkeletonTextProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className"> {
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className" | "style"> {
   /** The text that will be there (a fixed label) or one of about its length. */
   children: React.ReactNode
   ref?: React.Ref<HTMLSpanElement>
@@ -136,14 +156,15 @@ export interface SkeletonTextProps
  * it in the element the text will be in (the same `Typography` variant), so
  * it has the same font and size.
  */
-function SkeletonText({ children, ref, ...props }: SkeletonTextProps) {
+function SkeletonText({ children, ref, ...rawProps }: SkeletonTextProps) {
+  const props = omitStyleProps(rawProps)
   return (
     <span
       ref={ref}
       aria-hidden="true"
       data-slot="skeleton-text"
       {...props}
-      className={cn(skeletonClass, "box-decoration-clone")}
+      className={cn(skeletonBaseClass, "rounded-inner box-decoration-clone")}
     >
       {/* Hidden, not transparent: a contrast check does not read transparent
           text as 1:1, forced colours do not paint it back, and it cannot be
@@ -165,7 +186,7 @@ export const defaultSkeletonLabels: SkeletonLabels = {
 }
 
 export interface SkeletonGroupProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "className"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "style"> {
   /** Text for screen readers. Defaults in `defaultSkeletonLabels`. */
   labels?: Partial<SkeletonLabels>
   ref?: React.Ref<HTMLDivElement>
@@ -176,7 +197,8 @@ export interface SkeletonGroupProps
  * are hidden, and it says "Carregando…" in their place. Lay the blocks out
  * inside it as the content will be.
  */
-function SkeletonGroup({ labels, children, ref, ...props }: SkeletonGroupProps) {
+function SkeletonGroup({ labels, children, ref, ...rawProps }: SkeletonGroupProps) {
+  const props = omitStyleProps(rawProps)
   const message = labels?.loading ?? defaultSkeletonLabels.loading
   // A live region reads changes, not what it had when it appeared: the words
   // go in right after the region is on the page.

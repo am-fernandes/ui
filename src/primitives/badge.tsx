@@ -1,32 +1,17 @@
-import { Slot } from "@radix-ui/react-slot"
-import { type VariantProps, cva } from "class-variance-authority"
-import type * as React from "react"
+"use client"
 
+import type { VariantProps } from "class-variance-authority"
+import * as React from "react"
+
+import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
+import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
-
-const badgeVariants = cva(
-  "inline-flex items-center rounded-inner border px-2.5 py-0.5 text-xs font-semibold transition-colors [print-color-adjust:exact] focus-visible:focus-outline",
-  {
-    variants: {
-      variant: {
-        default: "border-transparent bg-primary text-primary-foreground",
-        secondary: "border-transparent bg-secondary text-secondary-foreground",
-        destructive: "border-transparent bg-destructive text-destructive-foreground",
-        // Status: one strong fill each, with the foreground the token names.
-        // There is no tinted version.
-        info: "border-transparent bg-info text-info-foreground",
-        success: "border-transparent bg-success text-success-foreground",
-        warning: "border-transparent bg-warning text-warning-foreground",
-        outline: "text-foreground",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-)
+import { badgeVariants } from "./_internal/badge-variants"
+import { omitStyleProps } from "./_internal/strip-style-props"
 
 type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>
+
+export type BadgeShape = "default" | "counter"
 
 // `dot`: the status as a coloured dot beside plain text, with no fill. The
 // label takes the surrounding text colour, so it also works in a selected row.
@@ -43,40 +28,109 @@ const dotColor: Record<BadgeVariant, string> = {
   outline: "before:bg-muted-foreground",
 }
 
+// `counter`: a compact circular/pill counter over an icon (at least 12px text,
+// 20px tall, stays on one line).
+const counterBase = "h-5 min-w-5 justify-center rounded-full px-1 py-0 text-xs tabular-nums"
+
 export interface BadgeProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className">,
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className" | "style">,
     VariantProps<typeof badgeVariants> {
-  asChild?: boolean
   /**
    * Dot + label instead of a filled chip. Use it in dense tables, where a
    * column of filled badges would outweigh the content.
    */
   dot?: boolean
+  /**
+   * Visual shape of the badge: `"default"` is the standard rounded-inner status
+   * chip; `"counter"` is a compact 20px pill for notification counts.
+   * @default "default"
+   */
+  shape?: BadgeShape
+  /**
+   * Turns the badge into a real link (`<a>`, or through `renderLink`). Unsafe
+   * protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the badge
+   * renders as a plain `<span>`.
+   */
+  href?: string
+  /** Link target (only with `href`). `"_blank"` also sets `rel="noopener noreferrer"`. */
+  target?: React.HTMLAttributeAnchorTarget
+  /** Link `rel` (only with `href`). */
+  rel?: string
+  /**
+   * With `href`, renders the link with your router's `<Link>`:
+   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
+   */
+  renderLink?: RenderLink
   ref?: React.Ref<HTMLSpanElement>
 }
 
 /**
  * A short status label ("Aprovado", "Pendente", a count). It is a `<span>`, so
- * it can sit in a sentence or a table cell; with `asChild` it takes the
- * element of its child.
+ * it can sit in a sentence or a table cell; with `href` it renders as a link.
  */
-function Badge({ variant, dot = false, asChild = false, ref, ...props }: BadgeProps) {
-  const Comp = asChild ? Slot : "span"
+function Badge({
+  variant,
+  dot = false,
+  shape = "default",
+  href,
+  target,
+  rel,
+  renderLink,
+  ref,
+  children,
+  ...rawProps
+}: BadgeProps) {
+  const props = omitStyleProps(rawProps)
+  const hrefIsSafe =
+    href != null && href !== "" && isAllowedUrl(href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
+
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === "production") return
+    if (href != null && href !== "" && !hrefIsSafe) {
+      console.warn(
+        `[Badge] href "${href}" was blocked because its protocol is not on the allowlist. Rendering as a plain span.`,
+      )
+    }
+  }, [href, hrefIsSafe])
+
+  const classes = cn(
+    badgeVariants({ variant }),
+    !dot && shape === "counter" && counterBase,
+    dot && dotBase,
+    dot && dotColor[variant ?? "default"],
+    hrefIsSafe && "cursor-pointer state-layer",
+  )
+
+  if (hrefIsSafe) {
+    const linkProps: RenderLinkProps & Record<string, unknown> = {
+      ...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>),
+      ref: ref as React.Ref<HTMLAnchorElement>,
+      "data-slot": "badge",
+      "data-dot": dot ? "true" : undefined,
+      "data-shape": !dot && shape === "counter" ? "counter" : undefined,
+      href: href as string,
+      target,
+      rel: rel ?? (target === "_blank" ? "noopener noreferrer" : undefined),
+      className: classes,
+      children,
+    }
+    return renderLinkElement(renderLink, linkProps)
+  }
+
   return (
-    <Comp
-      ref={ref}
+    <span
+      ref={ref as React.Ref<HTMLSpanElement>}
       data-slot="badge"
       data-dot={dot ? "true" : undefined}
+      data-shape={!dot && shape === "counter" ? "counter" : undefined}
       {...props}
-      className={cn(
-        badgeVariants({ variant }),
-        dot && dotBase,
-        dot && dotColor[variant ?? "default"],
-      )}
-    />
+      className={classes}
+    >
+      {children}
+    </span>
   )
 }
 
 Badge.displayName = "Badge"
 
-export { Badge, badgeVariants }
+export { Badge }

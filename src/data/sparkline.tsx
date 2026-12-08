@@ -2,11 +2,11 @@
 
 import type * as React from "react"
 
-import { cn } from "@/lib/utils"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { type Point, linePath, lineRuns, linearScale } from "./_internal/chart-scale"
 
 export interface SparklineProps
-  extends Omit<React.SVGProps<SVGSVGElement>, "width" | "height" | "role" | "className"> {
+  extends Omit<React.SVGProps<SVGSVGElement>, "width" | "height" | "role" | "className" | "style"> {
   /** The values, oldest first. A non-finite value breaks the line. */
   data: number[]
   /**
@@ -55,7 +55,7 @@ function Sparkline({ data, label, width = 96, height = 28, ...props }: Sparkline
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      {...props}
+      {...omitStyleProps(props)}
       className="inline-block shrink-0 overflow-visible align-middle"
     >
       {lineRuns(points).map((run) =>

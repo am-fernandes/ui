@@ -135,24 +135,20 @@ describe("Input", () => {
     })
   })
 
-  describe("width", () => {
-    it("lets the field grow in a row when width is full", () => {
-      render(<Input label="Busca" width="full" />)
-      const field = document.querySelector('[data-slot="field-shell"]')
-      expect(field).toHaveClass("w-full", "min-w-0", "flex-1")
-    })
-
-    it("does not grow when width is fit", () => {
+  describe("layout and style isolation", () => {
+    it("gives the field shell w-full and min-w-0 without flex-1", () => {
       render(<Input label="Busca" />)
-      expect(document.querySelector('[data-slot="field-shell"]')).not.toHaveClass("flex-1")
+      const field = document.querySelector('[data-slot="field-shell"]')
+      expect(field).toHaveClass("w-full", "min-w-0")
+      expect(field).not.toHaveClass("flex-1")
     })
 
-    it("puts wrapperClassName on the bordered box and fieldClassName on the field", () => {
-      render(<Input label="Busca" wrapperClassName="bg-muted" fieldClassName="max-w-sm" />)
-      const box = document.querySelector('[data-slot="input-wrapper"]')
-      expect(box).toHaveClass("bg-muted")
-      expect(box).not.toHaveClass("bg-card")
-      expect(document.querySelector('[data-slot="field-shell"]')).toHaveClass("max-w-sm")
+    it("ignores className and style smuggled at runtime", () => {
+      const smuggled = { className: "bg-pink-500", style: { color: "red" } }
+      render(<Input label="Busca" {...(smuggled as Record<string, unknown>)} />)
+      const input = screen.getByRole("textbox", { name: "Busca" })
+      expect(input).not.toHaveClass("bg-pink-500")
+      expect(input.getAttribute("style")).toBeNull()
     })
   })
 

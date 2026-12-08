@@ -81,7 +81,7 @@ function Tooltip({
             <span
               // biome-ignore lint/a11y/noNoninteractiveTabindex: the only way a keyboard user reaches the explanation of a disabled control
               tabIndex={0}
-              className="inline-flex cursor-default rounded-element focus-visible:focus-outline"
+              className="inline-flex max-w-full cursor-default rounded-element focus-visible:focus-outline"
             >
               {target}
             </span>

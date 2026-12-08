@@ -4,9 +4,13 @@ import * as SeparatorPrimitive from "@radix-ui/react-separator"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { omitStyleProps } from "./_internal/strip-style-props"
 
 export interface SeparatorProps
-  extends Omit<React.ComponentProps<typeof SeparatorPrimitive.Root>, "children" | "className"> {
+  extends Omit<
+    React.ComponentProps<typeof SeparatorPrimitive.Root>,
+    "children" | "className" | "style" | "asChild"
+  > {
   ref?: React.Ref<HTMLDivElement>
 }
 
@@ -14,8 +18,9 @@ function Separator({
   orientation = "horizontal",
   decorative = true,
   ref,
-  ...props
+  ...rawProps
 }: SeparatorProps) {
+  const props = omitStyleProps(rawProps)
   return (
     <SeparatorPrimitive.Root
       ref={ref}

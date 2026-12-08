@@ -30,6 +30,19 @@ describe("Avatar", () => {
     expect(container.querySelector('[data-slot="avatar-fallback"]')).toBeInTheDocument()
   })
 
+  it.each([
+    ["xs", "size-6"],
+    ["sm", "size-8"],
+    ["md", "size-10"],
+    ["lg", "size-12"],
+    ["xl", "size-16"],
+  ] as const)("sizes on the closed scale (%s → %s)", (size, expectedClass) => {
+    const { container } = render(<Avatar size={size} alt="Ana" fallback="A" />)
+    const root = container.querySelector('[data-slot="avatar"]')
+    expect(root).toHaveAttribute("data-size", size)
+    expect(root).toHaveClass(expectedClass)
+  })
+
   it("forwards ref to the root", () => {
     let captured: HTMLSpanElement | null = null
     render(

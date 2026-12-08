@@ -6,6 +6,7 @@ import * as React from "react"
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 
 const LAZY_LOAD_ROOT_MARGIN = "200px"
@@ -41,7 +42,7 @@ export const defaultVideoLabels: VideoLabels = {
 }
 
 export interface VideoProps
-  extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, "src" | "className"> {
+  extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, "src" | "className" | "style"> {
   src: string
   /** Accessible label (required unless aria-labelledby is set). */
   "aria-label"?: string
@@ -242,7 +243,6 @@ function Video({
         crossOrigin={crossOrigin}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
-        className={cn("h-full w-full", objectFitMap[objectFit], status === "error" && "invisible")}
         onLoadStart={(e) => {
           if (e.currentTarget.getAttribute("src")) setStatus("loading")
           onLoadStart?.(e)
@@ -261,7 +261,8 @@ function Video({
           setStatus("error")
           onError?.(e)
         }}
-        {...rest}
+        {...omitStyleProps(rest)}
+        className={cn("h-full w-full", objectFitMap[objectFit], status === "error" && "invisible")}
       >
         {captions?.map((track) => (
           <track

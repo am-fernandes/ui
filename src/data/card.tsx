@@ -3,9 +3,10 @@
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface CardProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className" | "style"> {
   title?: React.ReactNode
   description?: React.ReactNode
   headerAction?: React.ReactNode
@@ -46,7 +47,7 @@ function Card({
     <div
       ref={ref}
       data-slot="card"
-      {...props}
+      {...omitStyleProps(props)}
       className="rounded-container border border-border-strong bg-card text-card-foreground"
     >
       {hasHeader ? (

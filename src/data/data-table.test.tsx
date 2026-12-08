@@ -32,6 +32,14 @@ import type { ExportSheet } from "./_xlsx-export"
 import { dateColumn, formattedColumn } from "./columns"
 import { DataTable } from "./data-table"
 
+// Radix Select (page-size control) uses pointer capture, which jsdom lacks.
+beforeAll(() => {
+  const proto = Element.prototype as unknown as Record<string, unknown>
+  proto.hasPointerCapture ??= () => false
+  proto.setPointerCapture ??= () => {}
+  proto.releasePointerCapture ??= () => {}
+})
+
 /** The page the pager marks as current and the last page it offers. */
 function pager() {
   const nav = screen.getByRole("navigation", { name: "Paginação" })
@@ -735,7 +743,7 @@ describe("DataTable", () => {
 
   describe("shared table styles", () => {
     it("draws rows, headers and cells with tableStyles(), so both stay alike", async () => {
-      const { tableStyles } = await import("./table-styles")
+      const { tableStyles } = await import("./_internal/table-styles")
       const t = tableStyles()
       render(<DataTable columns={columns} data={data} />)
       const cell = screen.getByRole("cell", { name: "Bravo" })
@@ -1081,10 +1089,9 @@ describe("DataTable", () => {
         pagination: { pageSize: 5, pageSizeOptions: [5, 10] },
       }
       const { container, rerender } = render(<DataTable {...props} />)
-      await userEvent.selectOptions(
-        screen.getByRole("combobox", { name: "Linhas por página" }),
-        "10",
-      )
+      const sizeTrigger = screen.getByRole("combobox", { name: "Linhas por página" })
+      await userEvent.click(sizeTrigger)
+      await userEvent.click(await screen.findByRole("option", { name: "10" }))
       rerender(<DataTable {...props} loading />)
       expect(container.querySelectorAll('[data-slot="data-table-skeleton-row"]')).toHaveLength(10)
     })
@@ -2074,7 +2081,7 @@ describe("DataTable", () => {
       expect(screen.queryByRole("combobox", { name: /Linhas por página/i })).not.toBeInTheDocument()
     })
 
-    it("renders the select with the configured options when pageSizeOptions is set", () => {
+    it("renders the select with the configured options when pageSizeOptions is set", async () => {
       render(
         <DataTable
           columns={columns}
@@ -2083,16 +2090,15 @@ describe("DataTable", () => {
         />,
       )
       const select = screen.getByRole("combobox", { name: /Linhas por página/i })
-      expect(select).toBeInTheDocument()
-      const options = Array.from((select as HTMLSelectElement).options).map((o) => o.value)
-      expect(options).toEqual(["10", "20", "50"])
-      expect((select as HTMLSelectElement).value).toBe("10")
+      expect(select).toHaveTextContent("10")
+      await userEvent.click(select)
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["10", "20", "50"])
     })
 
     it("falls back to the first pageSizeOptions entry when pagination.pageSize is omitted", () => {
-      // Default pageSize is 10; if 10 isn't in pageSizeOptions, the <select>
-      // would otherwise have a value matching no option (React warning + no
-      // visible selection). The component should default to options[0].
+      // Default pageSize is 10; if 10 isn't in pageSizeOptions, the select
+      // would otherwise have a value matching no option. The component should
+      // default to options[0].
       render(
         <DataTable
           columns={columns}
@@ -2100,10 +2106,7 @@ describe("DataTable", () => {
           pagination={{ pageSizeOptions: [20, 50, 100] }}
         />,
       )
-      const select = screen.getByRole("combobox", {
-        name: /Linhas por página/i,
-      }) as HTMLSelectElement
-      expect(select.value).toBe("20")
+      expect(screen.getByRole("combobox", { name: /Linhas por página/i })).toHaveTextContent("20")
       // First page renders the first 20 rows.
       expect(screen.getByText("Row 1")).toBeInTheDocument()
       expect(screen.getByText("Row 20")).toBeInTheDocument()
@@ -2125,7 +2128,8 @@ describe("DataTable", () => {
       expect(pager()).toEqual({ current: "3", last: "6" })
 
       const select = screen.getByRole("combobox", { name: /Linhas por página/i })
-      await userEvent.selectOptions(select, "20")
+      await userEvent.click(select)
+      await userEvent.click(await screen.findByRole("option", { name: "20" }))
 
       // After resize, cursor MUST be back on page 1 (not preserved at row 21).
       expect(pager()).toEqual({ current: "1", last: "3" })
@@ -2168,37 +2172,26 @@ describe("DataTable", () => {
       onPaginationChange.mockClear()
 
       const select = screen.getByRole("combobox", { name: /Linhas por página/i })
-      await userEvent.selectOptions(select, "20")
+      await userEvent.click(select)
+      await userEvent.click(await screen.findByRole("option", { name: "20" }))
 
       expect(onPaginationChange).toHaveBeenCalled()
       const lastCall = onPaginationChange.mock.calls.at(-1)?.[0] as PaginationState
       expect(lastCall).toEqual({ pageIndex: 0, pageSize: 20 })
     })
 
-    it("rejects non-finite / non-positive option values without firing onPaginationChange", async () => {
-      // Guard test for the input-validation branch in the onChange handler.
-      // We force an invalid value by injecting an extra option, then changing
-      // to it via the underlying DOM (userEvent.selectOptions enforces presence).
-      const onPaginationChange = vi.fn()
+    it("only offers the configured pageSizeOptions (no free-form values)", async () => {
+      // The library Select cannot emit values outside `pageSizeOptions`, so the
+      // old native-<select> injection guard is replaced by this contract.
       render(
         <DataTable
           columns={columns}
           data={makeMany(20)}
           pagination={{ pageSize: 10, pageSizeOptions: [10, 20] }}
-          onPaginationChange={onPaginationChange}
         />,
       )
-      const select = screen.getByRole("combobox", {
-        name: /Linhas por página/i,
-      }) as HTMLSelectElement
-      // Append a malformed option and dispatch change to exercise the guard.
-      const bogus = document.createElement("option")
-      bogus.value = "not-a-number"
-      select.appendChild(bogus)
-      onPaginationChange.mockClear()
-      select.value = "not-a-number"
-      select.dispatchEvent(new Event("change", { bubbles: true }))
-      expect(onPaginationChange).not.toHaveBeenCalled()
+      await userEvent.click(screen.getByRole("combobox", { name: /Linhas por página/i }))
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["10", "20"])
     })
 
     it("keeps the select in place but unavailable while loading", () => {
@@ -2222,12 +2215,11 @@ describe("DataTable", () => {
           labels={{ pageSize: "Rows per page" }}
         />,
       )
-      // Visible text and accessible name both come from the wrapping <label>,
-      // so they match by construction — WCAG 2.5.3 (Label in Name).
+      // Visible text and Select `aria-label` share the same string — WCAG 2.5.3
+      // (Label in Name).
       expect(screen.getByText("Rows per page")).toBeInTheDocument()
       const select = screen.getByRole("combobox", { name: "Rows per page" })
-      expect(select).toBeInTheDocument()
-      expect(select.getAttribute("aria-label")).toBeNull()
+      expect(select).toHaveAttribute("aria-label", "Rows per page")
     })
   })
 })

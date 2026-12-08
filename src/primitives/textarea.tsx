@@ -8,6 +8,7 @@ import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlMinHeight, controlPaddingX } from "./_internal/control-size"
 import { FieldShell, type LabelPosition, fieldReadOnlyClass } from "./_internal/field-shell"
 import { observeValue } from "./_internal/observe-value"
+import { omitStyleProps } from "./_internal/strip-style-props"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useNativeError } from "./_internal/use-native-error"
 
@@ -33,7 +34,7 @@ export const defaultTextareaLabels: TextareaLabels = {
 }
 
 export interface TextareaProps
-  extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "className"> {
+  extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "className" | "style"> {
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode
@@ -216,7 +217,7 @@ function Textarea({
         syncFromDom()
         onChange?.(e)
       }}
-      {...props}
+      {...omitStyleProps(props)}
       className={cn(
         "w-full rounded-element border border-border-strong bg-card text-sm field-states",
         fieldReadOnlyClass,

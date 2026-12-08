@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface AccordionItemData {
   value: string
@@ -37,7 +38,14 @@ interface AccordionSharedProps {
 
 type AccordionSingleProps = Omit<
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
-  "children" | "type" | "value" | "defaultValue" | "onValueChange" | "className"
+  | "children"
+  | "type"
+  | "value"
+  | "defaultValue"
+  | "onValueChange"
+  | "className"
+  | "style"
+  | "asChild"
 > &
   AccordionSharedProps & {
     type?: "single"
@@ -49,7 +57,14 @@ type AccordionSingleProps = Omit<
 
 type AccordionMultipleProps = Omit<
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
-  "children" | "type" | "value" | "defaultValue" | "onValueChange" | "className"
+  | "children"
+  | "type"
+  | "value"
+  | "defaultValue"
+  | "onValueChange"
+  | "className"
+  | "style"
+  | "asChild"
 > &
   AccordionSharedProps & {
     type: "multiple"
@@ -201,7 +216,7 @@ function MultipleAccordion(props: AccordionMultipleProps) {
       ref={ref}
       type="multiple"
       data-slot="accordion"
-      {...rest}
+      {...omitStyleProps(rest)}
       value={open}
       onValueChange={setOpen}
     >
@@ -230,7 +245,7 @@ function SingleAccordion(props: AccordionSingleProps) {
       type="single"
       collapsible={collapsible}
       data-slot="accordion"
-      {...rest}
+      {...omitStyleProps(rest)}
       value={open}
       onValueChange={setOpen}
     >

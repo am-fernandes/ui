@@ -6,8 +6,8 @@ import * as React from "react"
 
 import { matchesSearch, normalizeText } from "@/lib/text"
 import { cn } from "@/lib/utils"
-import { libraryClass } from "../overlays/_internal/library-class"
-import { Popover } from "../overlays/popover"
+import { Popover, type PopoverWidth } from "../overlays/popover"
+import { badgeVariants } from "../primitives/_internal/badge-variants"
 import type { ControlSize } from "../primitives/_internal/control-size"
 import {
   FieldShell,
@@ -17,7 +17,6 @@ import {
 import { RequiredProxy } from "../primitives/_internal/required-proxy"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
 import { useNativeError } from "../primitives/_internal/use-native-error"
-import { badgeVariants } from "../primitives/badge"
 import { assignRef } from "./_internal/assign-ref"
 
 const CREATE_ACTION_VALUE = "__create_action__"
@@ -101,12 +100,11 @@ interface ComboboxBaseProps {
   emptyMessage?: string
   disabled?: boolean
   /**
-   * `fit` keeps the field at the width of its container. `full` also lets it
-   * grow in a flex row (`w-full` and `flex-1`).
-   * @default "fit"
+   * Width of the options popover on the closed scale: `"trigger"` matches the
+   * trigger width; `"sm"` 224px, `"md"` 288px, `"lg"` 384px, `"auto"` hugs content.
+   * @default "trigger"
    */
-  width?: "fit" | "full"
-  popoverWidth?: string
+  popoverWidth?: PopoverWidth
   creatable?: boolean
   label?: React.ReactNode
   description?: React.ReactNode
@@ -144,6 +142,8 @@ interface ComboboxBaseProps {
    * native `<select multiple>` (`getAll` gives `[]`, `get` gives `null`).
    */
   name?: string
+  /** Id of a `<form>` elsewhere in the page that the value belongs to. */
+  form?: string
   /**
    * Shows the choice without letting it change: the trigger stays readable
    * and focusable, the list does not open, there is no clear button and the
@@ -209,8 +209,7 @@ export function Combobox(props: ComboboxProps) {
     searchPlaceholder,
     emptyMessage,
     disabled = false,
-    width = "fit",
-    popoverWidth,
+    popoverWidth = "trigger",
     creatable = false,
     label,
     description,
@@ -223,6 +222,7 @@ export function Combobox(props: ComboboxProps) {
     shouldFilter = true,
     maxVisibleOptions = 100,
     name,
+    form,
     onBlur,
     readOnly = false,
     size = "md",
@@ -291,12 +291,12 @@ export function Combobox(props: ComboboxProps) {
     if (!isControlled) setInternalValue(initialValue())
   }
   React.useEffect(() => {
-    const form = triggerRef.current?.form
-    if (form == null) return
+    const owner = form ? document.getElementById(form) : triggerRef.current?.form
+    if (!(owner instanceof HTMLFormElement)) return
     const reset = () => onFormReset.current()
-    form.addEventListener("reset", reset)
-    return () => form.removeEventListener("reset", reset)
-  }, [])
+    owner.addEventListener("reset", reset)
+    return () => owner.removeEventListener("reset", reset)
+  }, [form])
 
   // Labels of the options seen so far, so a choice keeps its name in the
   // trigger and chips after a server search replaces `options`.
@@ -551,7 +551,7 @@ export function Combobox(props: ComboboxProps) {
       // "obrigatório" is not read twice.
       nativeRequired
       disabled={disabled}
-      className={width === "full" ? "w-full min-w-0 flex-1" : undefined}
+      size={size}
     >
       <div
         ref={fieldRef}
@@ -577,11 +577,10 @@ export function Combobox(props: ComboboxProps) {
               if (!isOpen && search !== "") changeSearch("")
             }}
             align="start"
+            width={popoverWidth}
+            padding="none"
             trigger={trigger}
             aria-labelledby={label != null && label !== "" ? ids.labelId : undefined}
-            {...{
-              [libraryClass]: cn("p-0", popoverWidth || "w-(--radix-popover-trigger-width)"),
-            }}
           >
             {/* The list is filtered here, not by cmdk: it only gets what is on screen. */}
             <CommandPrimitive
@@ -689,12 +688,21 @@ export function Combobox(props: ComboboxProps) {
         </div>
         {name != null && name !== ""
           ? (props.multiple ? chosen : [chosen[0] ?? ""]).map((entry) => (
-              <input key={entry} type="hidden" name={name} value={entry} disabled={disabled} />
+              <input
+                key={entry}
+                type="hidden"
+                name={name}
+                form={form}
+                value={entry}
+                disabled={disabled}
+              />
             ))
           : null}
         {/* A read-only field is out of the validation, as a native readonly input is:
             the user has no way to fill it. */}
-        {required && !disabled && !readOnly && (chosen[0] ?? "") === "" ? <RequiredProxy /> : null}
+        {required && !disabled && !readOnly && (chosen[0] ?? "") === "" ? (
+          <RequiredProxy form={form} />
+        ) : null}
       </div>
     </FieldShell>
   )

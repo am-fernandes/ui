@@ -6,13 +6,17 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { Label } from "./_internal/label"
+import { omitStyleProps } from "./_internal/strip-style-props"
 import { useControllableState } from "./_internal/use-controllable-state"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useFormReset } from "./_internal/use-form-reset"
 import { useNativeError } from "./_internal/use-native-error"
 
 export interface SwitchProps
-  extends Omit<React.ComponentProps<typeof SwitchPrimitive.Root>, "id" | "className"> {
+  extends Omit<
+    React.ComponentProps<typeof SwitchPrimitive.Root>,
+    "id" | "className" | "style" | "asChild"
+  > {
   label?: React.ReactNode
   description?: React.ReactNode
   error?: string
@@ -64,7 +68,7 @@ function Switch({
         { description: hasDescription, error: hasError },
         describedBy,
       )}
-      {...props}
+      {...omitStyleProps(props)}
       className={cn(
         "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent",
         "focus-visible:focus-outline",

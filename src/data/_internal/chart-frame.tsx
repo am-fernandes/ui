@@ -5,7 +5,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useHydrated } from "../../primitives/_internal/use-hydrated"
 import { Skeleton } from "../../primitives/skeleton"
-import { tableStyles } from "../table-styles"
+import { tableStyles } from "./table-styles"
 
 export interface ChartSeries {
   /** Key of the values in each data record. */

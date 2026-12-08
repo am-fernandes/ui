@@ -4,11 +4,15 @@ import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export type ScrollAreaOrientation = "vertical" | "horizontal" | "both"
 
 export interface ScrollAreaProps
-  extends Omit<React.ComponentProps<typeof ScrollAreaPrimitive.Root>, "className"> {
+  extends Omit<
+    React.ComponentProps<typeof ScrollAreaPrimitive.Root>,
+    "className" | "style" | "asChild"
+  > {
   /** Which scrollbar(s) to render. Default `"vertical"`. */
   orientation?: ScrollAreaOrientation
   /**
@@ -40,7 +44,7 @@ function ScrollArea({
     <ScrollAreaPrimitive.Root
       ref={ref}
       data-slot="scroll-area"
-      {...props}
+      {...omitStyleProps(props)}
       className={cn("relative", fill && "h-full min-h-0 flex-1")}
     >
       <ScrollAreaPrimitive.Viewport
@@ -67,7 +71,10 @@ function ScrollArea({
 }
 
 export interface ScrollBarProps
-  extends Omit<React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>, "className"> {
+  extends Omit<
+    React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>,
+    "className" | "style" | "asChild"
+  > {
   ref?: React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>>
 }
 
@@ -77,7 +84,7 @@ function ScrollBar({ orientation = "vertical", ref, ...props }: ScrollBarProps) 
       ref={ref}
       data-slot="scroll-area-scrollbar"
       orientation={orientation}
-      {...props}
+      {...omitStyleProps(props)}
       className={cn(
         "flex touch-none p-px transition-colors select-none",
         orientation === "vertical" && "h-full w-2.5 border-l border-l-transparent",

@@ -3,8 +3,8 @@ import type * as React from "react"
 
 import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
-import { cn } from "@/lib/utils"
 import { DropdownMenu } from "../overlays/dropdown-menu"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface BreadcrumbItemData {
   /** Display content for the breadcrumb entry. */
@@ -36,7 +36,8 @@ export const defaultBreadcrumbLabels: BreadcrumbLabels = {
   showHidden: "Mostrar itens ocultos da trilha",
 }
 
-export interface BreadcrumbProps extends Omit<React.ComponentPropsWithoutRef<"nav">, "className"> {
+export interface BreadcrumbProps
+  extends Omit<React.ComponentPropsWithoutRef<"nav">, "className" | "style"> {
   items: BreadcrumbItemData[]
   /**
    * Show at most this many entries: the first one, a "…" button and the last
@@ -85,7 +86,7 @@ function Breadcrumb({
     : items.map((item, index) => ({ kind: "item" as const, item, index }))
 
   return (
-    <nav ref={ref} data-slot="breadcrumb" aria-label={navigationLabel} {...props}>
+    <nav ref={ref} data-slot="breadcrumb" aria-label={navigationLabel} {...omitStyleProps(props)}>
       <ol
         data-slot="breadcrumb-list"
         className="flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5"

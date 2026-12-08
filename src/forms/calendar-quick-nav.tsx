@@ -261,7 +261,7 @@ export function CalendarQuickNav({
                   handleGridKeyDown(event, index, years.length, () => false, yearRefs, setYearFocus)
                 }
                 aria-current={isSelected ? "date" : undefined}
-                className={cn(
+                internalClassName={cn(
                   "h-(--cell-size) rounded-(--cell-radius) px-0 text-sm font-normal",
                   isSelected && SELECTED_CLASS,
                   !isSelected && year === currentYear && "border border-input",
@@ -281,7 +281,7 @@ export function CalendarQuickNav({
               type="button"
               variant="ghost"
               aria-label={labels.backToYears(pendingYear)}
-              className="h-(--cell-size) gap-1 px-2 text-sm font-medium"
+              internalClassName="h-(--cell-size) gap-1 px-2 text-sm font-medium"
               onClick={onBackToYears}
             >
               <ChevronLeftIcon aria-hidden="true" className="size-4 text-muted-foreground" />
@@ -314,7 +314,7 @@ export function CalendarQuickNav({
                     )
                   }
                   aria-current={isSelected ? "date" : undefined}
-                  className={cn(
+                  internalClassName={cn(
                     "h-(--cell-size) rounded-(--cell-radius) px-0 text-sm font-normal",
                     isSelected && SELECTED_CLASS,
                   )}

@@ -14,6 +14,14 @@ import {
 
 export type DateColumnShowTime = boolean | "auto"
 
+export type ColumnTone = "default" | "muted" | "destructive"
+
+const columnToneClass: Record<ColumnTone, string | undefined> = {
+  default: undefined,
+  muted: "text-muted-foreground",
+  destructive: "text-destructive-text",
+}
+
 type DateColumnAccessor<TData> =
   | {
       accessorKey: keyof TData & string
@@ -45,8 +53,10 @@ export type DateColumnOptions<TData> = DateColumnAccessor<TData> & {
    * @default "America/Sao_Paulo"
    */
   timeZone?: string
-  /** Extra class on the cell `<span>`. */
-  className?: string
+  /** Semantic text tone for the cell. @default "default" */
+  tone?: ColumnTone
+  /** Render the cell in monospace (`font-mono`). */
+  mono?: boolean
   /** Placeholder text when the value is empty or unparseable. Defaults to "". */
   emptyText?: string
 }
@@ -100,7 +110,8 @@ export function dateColumn<TData>(opts: DateColumnOptions<TData>): ColumnDef<TDa
     header,
     showTime = "auto",
     timeZone = DEFAULT_TIME_ZONE,
-    className,
+    tone = "default",
+    mono = false,
     emptyText = "",
   } = opts
   const access =
@@ -144,7 +155,8 @@ export function dateColumn<TData>(opts: DateColumnOptions<TData>): ColumnDef<TDa
     cell: ({ getValue }) => {
       const text = formatValue(getValue())
       if (text === null) return emptyText
-      return className ? <span className={className}>{text}</span> : text
+      const cellClass = cn(columnToneClass[tone], mono && "font-mono")
+      return cellClass ? <span className={cellClass}>{text}</span> : text
     },
     sortUndefined: false,
     sortingFn: (rowA, rowB, columnId) => {
@@ -257,8 +269,10 @@ export type FormattedColumnOptions<TData, TValue = unknown> = FormattedColumnAcc
    * Optional; omit to render the raw value.
    */
   format?: (value: TValue, row: TData) => React.ReactNode
-  /** Extra class on the wrapping `<span>`. Omit and we render the value bare. */
-  className?: string
+  /** Semantic text tone for the cell. @default "default" */
+  tone?: ColumnTone
+  /** Render the cell in monospace (`font-mono`). */
+  mono?: boolean
   /** Render this string when the raw value is `null`, `undefined`, or `""`. */
   emptyText?: string
   enableSorting?: boolean
@@ -295,7 +309,8 @@ export function formattedColumn<TData, TValue = unknown>(
   const {
     header,
     format: formatter,
-    className,
+    tone = "default",
+    mono = false,
     emptyText = "",
     enableSorting,
     sortingFn,
@@ -338,7 +353,7 @@ export function formattedColumn<TData, TValue = unknown>(
       // stays the same (no Geist Mono swap), only the `tnum` OpenType feature
       // is enabled.
       const baseClass = formatter ? "tabular-nums" : undefined
-      const mergedClass = cn(baseClass, className)
+      const mergedClass = cn(baseClass, columnToneClass[tone], mono && "font-mono")
 
       if (truncate && typeof node === "string") {
         // Iterate by code points (Array.from) so we don't cut a UTF-16

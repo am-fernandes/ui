@@ -6,13 +6,14 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { Label } from "./_internal/label"
+import { omitStyleProps } from "./_internal/strip-style-props"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useNativeError } from "./_internal/use-native-error"
 
 export interface CheckboxProps
   extends Omit<
     React.ComponentProps<typeof CheckboxPrimitive.Root>,
-    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "className"
+    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "className" | "style" | "asChild"
   > {
   label?: React.ReactNode
   description?: React.ReactNode
@@ -71,7 +72,7 @@ function Checkbox({
             { description: hasDescription, error: hasError },
             describedBy,
           )}
-          {...props}
+          {...omitStyleProps(props)}
           className={cn(
             // 2px down: centred on the first 20px line of the label, however
             // many lines the label takes.

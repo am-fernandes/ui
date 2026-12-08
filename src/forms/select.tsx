@@ -71,10 +71,6 @@ export interface SelectProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Class of the field (label, trigger, description, error). */
-  wrapperClassName?: string
-  /** Class of the list. */
-  contentClassName?: string
   onBlur?: React.FocusEventHandler<HTMLButtonElement>
   /** The trigger button. */
   ref?: React.Ref<HTMLButtonElement>
@@ -150,8 +146,6 @@ function Select({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  wrapperClassName,
-  contentClassName,
   onBlur,
   ref,
 }: SelectProps) {
@@ -238,7 +232,6 @@ function Select({
       nativeRequired
       disabled={disabled}
       size={size}
-      className={wrapperClassName}
     >
       <SelectPrimitive.Root
         value={value}
@@ -296,7 +289,9 @@ function Select({
               data-slot="select-native"
               name={name}
               form={form}
-              required={required}
+              // A read-only select cannot be opened or filled: out of validation,
+              // as a native readonly input is.
+              required={required && !readOnly}
               disabled={disabled}
               value={value}
               onChange={(event) => changeValue(event.target.value)}
@@ -325,7 +320,7 @@ function Select({
             position="popper"
             sideOffset={4}
             collisionPadding={8}
-            className={cn(contentClass, theme.className, contentClassName)}
+            className={cn(contentClass, theme.className)}
           >
             <SelectPrimitive.ScrollUpButton className={scrollButtonClass}>
               <ChevronUp aria-hidden="true" />

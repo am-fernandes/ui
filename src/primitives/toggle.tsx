@@ -6,6 +6,7 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { type ControlSize, controlHeight, controlPaddingX } from "./_internal/control-size"
+import { omitStyleProps } from "./_internal/strip-style-props"
 
 /**
  * Button-like control whose value is binary (on / off). Separate from
@@ -91,7 +92,7 @@ const toggleVariants = cva(
 export interface ToggleProps
   extends Omit<
       React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
-      "asChild" | "className"
+      "asChild" | "className" | "style"
     >,
     VariantProps<typeof toggleVariants> {
   /**
@@ -104,7 +105,8 @@ export interface ToggleProps
   ref?: React.Ref<React.ElementRef<typeof TogglePrimitive.Root>>
 }
 
-function Toggle({ variant, size, ref, ...props }: ToggleProps) {
+function Toggle({ variant, size, ref, ...rawProps }: ToggleProps) {
+  const props = omitStyleProps(rawProps)
   return (
     <TogglePrimitive.Root
       ref={ref}
@@ -117,4 +119,4 @@ function Toggle({ variant, size, ref, ...props }: ToggleProps) {
 
 Toggle.displayName = "Toggle"
 
-export { Toggle, toggleVariants }
+export { Toggle }

@@ -67,12 +67,6 @@ export interface DateRangePickerProps {
   /** Called when the period is confirmed or cleared. */
   onValueChange?: (value: DateRangeValue) => void
   placeholder?: string
-  /**
-   * `fit` keeps the field at the width of its container. `full` also lets it
-   * grow in a flex row (`w-full` and `flex-1`).
-   * @default "fit"
-   */
-  width?: "fit" | "full"
   numberOfMonths?: number
   /**
    * Days that cannot be picked: a preset ("past" | "future" | "weekends" |
@@ -90,6 +84,8 @@ export interface DateRangePickerProps {
    * and `<name>-to`, with the ISO dates (`""` for an open end).
    */
   name?: string
+  /** Id of a `<form>` elsewhere in the page that the value belongs to. */
+  form?: string
   /**
    * Shows the period without letting it change: the trigger stays readable
    * and focusable, the calendar does not open, and the period is submitted
@@ -126,13 +122,13 @@ function DateRangePicker({
   defaultValue,
   onValueChange,
   placeholder = "Selecione um período",
-  width = "fit",
   numberOfMonths = 2,
   disabledDays,
   min,
   max,
   labels,
   name,
+  form,
   readOnly = false,
   size = "md",
   onBlur,
@@ -190,12 +186,12 @@ function DateRangePicker({
     if (!isControlled) setInternalValue(initialValue())
   }
   React.useEffect(() => {
-    const form = triggerRef.current?.form
-    if (form == null) return
+    const owner = form ? document.getElementById(form) : triggerRef.current?.form
+    if (!(owner instanceof HTMLFormElement)) return
     const reset = () => onFormReset.current()
-    form.addEventListener("reset", reset)
-    return () => form.removeEventListener("reset", reset)
-  }, [])
+    owner.addEventListener("reset", reset)
+    return () => owner.removeEventListener("reset", reset)
+  }, [form])
 
   const fromDate = isoToDate(current.from)
   const toDate = isoToDate(current.to)
@@ -306,7 +302,7 @@ function DateRangePicker({
       required={required}
       requiredLabel={l.required}
       disabled={disabled}
-      className={width === "full" ? "w-full min-w-0 flex-1" : undefined}
+      size={size}
     >
       <div
         ref={fieldRef}
@@ -381,12 +377,14 @@ function DateRangePicker({
             <input
               type="hidden"
               name={`${name}-from`}
+              form={form}
               value={toIsoDate(current.from)}
               disabled={disabled}
             />
             <input
               type="hidden"
               name={`${name}-to`}
+              form={form}
               value={toIsoDate(current.to)}
               disabled={disabled}
             />
@@ -396,7 +394,7 @@ function DateRangePicker({
             stops the submit through this one. Empty is no start date; an open
             end is a period (`to` "" is allowed). Read-only and disabled
             fields are out of the validation, as native ones are. */}
-        {required && !disabled && !readOnly && !hasPeriod ? <RequiredProxy /> : null}
+        {required && !disabled && !readOnly && !hasPeriod ? <RequiredProxy form={form} /> : null}
       </div>
     </FieldShell>
   )

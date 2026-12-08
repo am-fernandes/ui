@@ -11,6 +11,7 @@ import {
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 const alertVariants = cva(
   // `[&_svg]:size-4` (descendant) instead of `[&>svg]:size-4` (direct
@@ -50,7 +51,7 @@ const DEFAULT_ICONS: Record<
 }
 
 export interface AlertProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className">,
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className" | "style">,
     VariantProps<typeof alertVariants> {
   title?: React.ReactNode
   description?: React.ReactNode
@@ -81,7 +82,7 @@ function Alert({
       role={variant === "destructive" || variant === "warning" ? "alert" : "status"}
       data-slot="alert"
       data-variant={variant}
-      {...props}
+      {...omitStyleProps(props)}
       className={cn(alertVariants({ variant }), "grid grid-cols-[auto_1fr_auto] items-start gap-3")}
     >
       <span className="mt-0.5 flex">{renderedIcon}</span>
@@ -101,4 +102,4 @@ function Alert({
 
 Alert.displayName = "Alert"
 
-export { Alert, alertVariants }
+export { Alert }

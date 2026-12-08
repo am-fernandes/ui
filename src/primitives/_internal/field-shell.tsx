@@ -106,7 +106,7 @@ function FieldShell({
       data-label-position={labelPosition}
       data-disabled={disabled ? "true" : undefined}
       className={cn(
-        "flex w-full",
+        "flex w-full min-w-0",
         // Left: the label lines up with the box (top-aligned, its line on the
         // box's centre), however tall the description and error below are.
         labelPosition === "left" ? "flex-row items-start gap-3" : "flex-col gap-1",

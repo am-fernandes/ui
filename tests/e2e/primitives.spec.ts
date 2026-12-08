@@ -148,27 +148,18 @@ test.describe("Button", () => {
     await expect(submits).toHaveText("Envios: 2")
   })
 
-  test("a long label stays inside a narrow container, truncated or wrapped", async ({ page }) => {
+  test("a long label stays inside a narrow container on a single line", async ({ page }) => {
     await open(page, "primitives-button--long-label")
     const container = await page.getByTestId("narrow").boundingBox()
     const limit = (container?.x ?? 0) + (container?.width ?? 0)
-    const [truncated, wrapped] = await Promise.all(
-      [0, 1].map((index) => page.getByRole("button").nth(index).boundingBox()),
-    )
-    expect((truncated?.x ?? 0) + (truncated?.width ?? 0)).toBeLessThanOrEqual(limit)
-    expect(truncated?.height).toBe(40)
-    expect((wrapped?.x ?? 0) + (wrapped?.width ?? 0)).toBeLessThanOrEqual(limit)
-    expect(wrapped?.height).toBeGreaterThan(40)
-    // The whole text is still the name of the truncated one.
-    await expect(
-      page.getByRole("button", { name: "Enviar proposta comercial para análise" }),
-    ).toHaveCount(2)
+    const button = page.getByRole("button", { name: "Enviar proposta comercial para análise" })
+    const box = await button.boundingBox()
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(limit)
+    expect(box?.height).toBe(40)
   })
 
-  test("asChild + disabled: the link is dimmed, focusable and does not navigate", async ({
-    page,
-  }) => {
-    await open(page, "primitives-button--as-child")
+  test("href + disabled: the link is dimmed, focusable and does not navigate", async ({ page }) => {
+    await open(page, "primitives-button--href")
     const link = page.getByRole("link", { name: "Relatório indisponível" })
     await expect(link).toHaveAttribute("aria-disabled", "true")
     const style = await link.evaluate((el) => {

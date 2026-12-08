@@ -8,7 +8,7 @@ let n = 0
 const key = () => `stored-boolean-test-${++n}`
 
 const full = () =>
-  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+  vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
     throw new DOMException("The quota has been exceeded.", "QuotaExceededError")
   })
 
@@ -45,7 +45,7 @@ describe("stored boolean", () => {
   it("storage blocked for reading too: the choice is kept in memory", () => {
     const k = key()
     full()
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
       throw new DOMException("denied", "SecurityError")
     })
     expect(readStoredBoolean(k)).toBeNull()

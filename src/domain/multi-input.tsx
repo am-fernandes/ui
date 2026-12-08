@@ -15,6 +15,7 @@ import {
 } from "react"
 
 import { cn } from "@/lib/utils"
+import { badgeVariants } from "../primitives/_internal/badge-variants"
 import {
   type ControlSize,
   controlMinHeight,
@@ -27,7 +28,6 @@ import {
 } from "../primitives/_internal/field-shell"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
 import { useNativeError } from "../primitives/_internal/use-native-error"
-import { badgeVariants } from "../primitives/badge"
 
 export interface MultiInputLabels {
   /** Placeholder of an empty string list (the `placeholder` prop wins). */
@@ -363,6 +363,7 @@ function MultiInput(props: MultiInputProps) {
       // "obrigatório" is not read twice.
       nativeRequired
       disabled={disabled}
+      size={size}
     >
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: keyboard focus reaches the input natively via Tab. */}
       {/* biome-ignore lint/a11y/useSemanticElements: <fieldset> would force a <legend> and conflict with the flex chip layout. */}

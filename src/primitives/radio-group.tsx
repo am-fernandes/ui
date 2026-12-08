@@ -7,6 +7,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { Label } from "./_internal/label"
+import { omitStyleProps } from "./_internal/strip-style-props"
 import { useControllableState } from "./_internal/use-controllable-state"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useFormReset } from "./_internal/use-form-reset"
@@ -22,7 +23,7 @@ export interface RadioGroupItemData {
 export interface RadioGroupProps
   extends Omit<
     React.ComponentProps<typeof RadioGroupPrimitive.Root>,
-    "id" | "orientation" | "className"
+    "id" | "orientation" | "className" | "style" | "asChild"
   > {
   label?: React.ReactNode
   description?: React.ReactNode
@@ -111,7 +112,7 @@ function RadioGroup({
           describedBy,
         )}
         aria-invalid={hasError ? true : undefined}
-        {...props}
+        {...omitStyleProps(props)}
         className={
           // 8px between rows of 20px: the same 28px from option to option as
           // when the rows were the 16px of the radio.

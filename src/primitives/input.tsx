@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlHeight, controlPaddingX } from "./_internal/control-size"
 import { FieldShell, type LabelPosition, fieldReadOnlyClass } from "./_internal/field-shell"
+import { omitStyleProps } from "./_internal/strip-style-props"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useNativeError } from "./_internal/use-native-error"
 
@@ -16,10 +17,8 @@ const affixPadding: Record<ControlSize, { leading: string; trailing: string }> =
   lg: { leading: "pl-4", trailing: "pr-4" },
 }
 
-export type InputWidth = "fit" | "full"
-
 export interface InputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "className"> {
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "className" | "style"> {
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode
@@ -33,16 +32,6 @@ export interface InputProps
    * @default "md"
    */
   size?: ControlSize
-  /**
-   * `fit` keeps the field at the width of its container. `full` also lets it
-   * grow in a flex row (`w-full` and `flex-1`).
-   * @default "fit"
-   */
-  width?: InputWidth
-  /** Classes for the box that draws the border and the fill (`data-slot="input-wrapper"`). */
-  wrapperClassName?: string
-  /** Classes for the whole field: label, box and messages (`data-slot="field-shell"`). */
-  fieldClassName?: string
   ref?: React.Ref<HTMLInputElement>
 }
 
@@ -56,15 +45,13 @@ function Input({
   leadingIcon,
   trailingIcon,
   size = "md",
-  width = "fit",
-  wrapperClassName,
-  fieldClassName,
   disabled,
   readOnly,
   "aria-describedby": describedBy,
   ref,
-  ...props
+  ...rawProps
 }: InputProps) {
+  const props = omitStyleProps(rawProps)
   const ids = useFieldIds(id)
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const inputRef = React.useRef<HTMLInputElement | null>(null)
@@ -96,7 +83,6 @@ function Input({
         controlHeight[size],
         hasError && "border-destructive-text field-error",
         disabled && "cursor-default",
-        wrapperClassName,
       )}
     >
       {leadingIcon ? (
@@ -158,7 +144,6 @@ function Input({
       nativeRequired
       disabled={disabled}
       size={size}
-      className={cn(width === "full" && "w-full min-w-0 flex-1", fieldClassName)}
     >
       {inputEl}
     </FieldShell>

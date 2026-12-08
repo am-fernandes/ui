@@ -73,6 +73,12 @@ export interface DialogProps {
   onCloseAutoFocus?: (event: Event) => void
   /** Visual size of the modal. */
   size?: "sm" | "md" | "lg" | "xl"
+  /**
+   * Inner spacing of the panel. `"none"` removes the default 24px padding and
+   * row gap for edge-to-edge content (command lists, media lightboxes).
+   * @default "default"
+   */
+  padding?: "default" | "none"
   /** The content panel (`[data-slot="dialog-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -104,6 +110,7 @@ function Dialog({
   onOpenAutoFocus,
   onCloseAutoFocus,
   size = "md",
+  padding = "default",
   ref,
   contentProps,
   ...libraryProps
@@ -144,7 +151,13 @@ function Dialog({
           // Without a description Radix still points here, at an id no element
           // has: leave the attribute out.
           {...(description ? {} : { "aria-describedby": undefined })}
-          className={cn(dialogContentBase, SIZE_CLASSES[size], theme.className, painted)}
+          className={cn(
+            dialogContentBase,
+            SIZE_CLASSES[size],
+            padding === "none" && "gap-0 p-0",
+            theme.className,
+            painted,
+          )}
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={returnFocus}
           onEscapeKeyDown={(e) => {
@@ -180,7 +193,10 @@ function Dialog({
               </DialogPrimitive.Description>
             ) : null}
             {children ? (
-              <div data-slot="dialog-body" className={modalBodyClass(painted)}>
+              <div
+                data-slot="dialog-body"
+                className={modalBodyClass(padding === "none" ? "p-0" : painted)}
+              >
                 {children}
               </div>
             ) : null}

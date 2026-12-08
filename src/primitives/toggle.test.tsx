@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
-import { Toggle, toggleVariants } from "./toggle"
+import { Toggle } from "./toggle"
 
 describe("Toggle", () => {
   it("renders children and an unpressed state by default", () => {
@@ -102,7 +102,6 @@ describe("Toggle", () => {
       const legacy = screen.getByRole("button").className
       rerender(<Toggle size="md">x</Toggle>)
       expect(screen.getByRole("button").className).toBe(legacy)
-      expect(toggleVariants({ size: "default" })).toBe(toggleVariants({ size: "md" }))
     })
   })
 })

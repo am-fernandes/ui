@@ -8,10 +8,11 @@
  * (`useNativeError`) and gives the focus to its control. Render it only while
  * the field is empty and not disabled.
  */
-export function RequiredProxy() {
+export function RequiredProxy({ form }: { form?: string }) {
   return (
     <input
       data-slot="required-proxy"
+      form={form}
       required
       value=""
       // Never typed in: it only holds the field's "empty".

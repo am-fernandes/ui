@@ -6,6 +6,7 @@ import * as React from "react"
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Skeleton } from "../primitives/skeleton"
 
 const objectFitMap = {
@@ -41,7 +42,7 @@ export const defaultImageLabels: ImageLabels = {
 export interface ImageProps
   extends Omit<
     React.ImgHTMLAttributes<HTMLImageElement>,
-    "loading" | "decoding" | "src" | "className"
+    "loading" | "decoding" | "src" | "className" | "style"
   > {
   /**
    * Address of the image. Empty, `null` or `undefined` means "no image": the
@@ -111,7 +112,6 @@ function Image({
   loading = "lazy",
   onLoad,
   onError,
-  style,
   allowedProtocols,
   srcSet,
   sizes,
@@ -119,8 +119,9 @@ function Image({
   width,
   height,
   ref,
-  ...props
+  ...rawProps
 }: ImageProps) {
+  const props = omitStyleProps(rawProps)
   const labels = { ...defaultImageLabels, ...labelsProp }
   const source = src?.trim() ? src : ""
   const allowed = allowedProtocols ?? DEFAULT_ALLOWED_RESOURCE_PROTOCOLS
@@ -198,7 +199,7 @@ function Image({
             fallback == null && "bg-muted text-muted-foreground",
             roundedMap[rounded],
           )}
-          style={{ width, height, ...style }}
+          style={{ width, height }}
         >
           {fallback ?? (
             <span className="flex flex-col items-center gap-1.5 p-2 text-center">
@@ -260,6 +261,7 @@ function Image({
         decoding="async"
         onLoad={handleLoad}
         onError={handleError}
+        {...props}
         className={cn(
           "relative h-full w-full",
           objectFitMap[objectFit],
@@ -267,8 +269,6 @@ function Image({
           "transition-opacity duration-(--duration-medium) ease-(--ease-standard) motion-reduce:transition-none",
           loaded ? "opacity-100" : "opacity-0",
         )}
-        style={style}
-        {...props}
       />
     </div>
   )

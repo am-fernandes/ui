@@ -4,7 +4,6 @@ import { addDays, isSameDay, setMinutes, startOfDay } from "date-fns"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
-import { libraryClass } from "../../overlays/_internal/library-class"
 import { Popover } from "../../overlays/popover"
 import {
   eventOverlapsDay,
@@ -307,7 +306,8 @@ function ColumnMore({
       align="start"
       collisionPadding={8}
       aria-label={dayLabel}
-      {...{ [libraryClass]: "w-64 p-1.25" }}
+      width="sm"
+      padding="compact"
     >
       <p className="px-1 pb-1.5 text-xs font-medium text-muted-foreground first-letter:uppercase">
         {dayLabel}

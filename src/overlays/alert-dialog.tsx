@@ -217,7 +217,7 @@ function AlertDialog({
               <AlertDialogPrimitive.Cancel asChild>
                 <ButtonWithClass
                   variant="outline"
-                  className={cn("min-w-24", pendingClass)}
+                  internalClassName={cn("min-w-24", pendingClass)}
                   aria-disabled={pending || undefined}
                   onClick={whileOpen(onCancel)}
                 >
@@ -227,7 +227,7 @@ function AlertDialog({
               <AlertDialogPrimitive.Action asChild>
                 <ButtonWithClass
                   variant={confirmVariant}
-                  className={cn("min-w-24", pendingClass)}
+                  internalClassName={cn("min-w-24", pendingClass)}
                   aria-disabled={pending || undefined}
                   aria-busy={pending || undefined}
                   onClick={handleConfirm}

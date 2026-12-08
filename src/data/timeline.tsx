@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Avatar } from "../primitives/avatar"
 
 export interface TimelineItemData {
@@ -25,7 +26,7 @@ export const defaultTimelineLabels: TimelineLabels = {
 }
 
 export interface TimelineProps
-  extends Omit<React.ComponentPropsWithoutRef<"ol">, "children" | "className"> {
+  extends Omit<React.ComponentPropsWithoutRef<"ol">, "children" | "className" | "style"> {
   items: TimelineItemData[]
   allowedProtocols?: string[]
   orientation?: "horizontal" | "vertical"
@@ -66,8 +67,9 @@ function Marker({
   const words = item.actorName?.split(/\s+/).filter(Boolean) ?? []
   const named = words.length > 0
   return (
-    <span className="inline-flex size-8 [&_[data-slot=avatar]]:size-8 [&_[data-slot=avatar]]:border-2 [&_[data-slot=avatar]]:border-connector [&_[data-slot=avatar]]:font-medium">
+    <span className="inline-flex shrink-0 rounded-full ring-2 ring-connector font-medium">
       <Avatar
+        size="sm"
         src={item.avatarUrl ?? undefined}
         alt={named ? words.join(" ") : labels.system}
         fallback={named ? initialsOf(words) : labels.systemInitials}
@@ -95,8 +97,8 @@ function Timeline({
       aria-label={ariaLabel ?? l.list}
       data-slot="timeline"
       data-orientation={orientation}
+      {...omitStyleProps(props)}
       className={cn("flex", vertical ? "flex-col" : "w-full")}
-      {...props}
     >
       {items.map((item, index) => {
         const hasNext = index < items.length - 1

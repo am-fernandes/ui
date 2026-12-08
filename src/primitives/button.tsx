@@ -2,7 +2,6 @@
 
 export {
   Button,
-  buttonVariants,
   defaultButtonLabels,
   type ButtonLabels,
   type ButtonProps,

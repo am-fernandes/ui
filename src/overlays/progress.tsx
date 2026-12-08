@@ -4,11 +4,19 @@ import * as ProgressPrimitive from "@radix-ui/react-progress"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
+
+export type ProgressSize = "sm" | "md"
+
+const sizeClasses: Record<ProgressSize, string> = {
+  sm: "h-1",
+  md: "h-2",
+}
 
 export interface ProgressProps
   extends Omit<
     React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
-    "value" | "max" | "className"
+    "value" | "max" | "className" | "style" | "asChild"
   > {
   /**
    * How far it got, from 0 to `max`. `null` or `undefined`: indeterminate (it
@@ -17,10 +25,13 @@ export interface ProgressProps
   value?: number | null
   /** The value of "done": 7 for step 3 of 7. @default 100 */
   max?: number
+  /** Track height: `"sm"` 4px (compact rows, uploads), `"md"` 8px (default). @default "md" */
+  size?: ProgressSize
   ref?: React.Ref<React.ComponentRef<typeof ProgressPrimitive.Root>>
 }
 
-function Progress({ value, max = 100, ref, ...props }: ProgressProps) {
+function Progress({ value, max = 100, size = "md", ref, ...rawProps }: ProgressProps) {
+  const props = omitStyleProps(rawProps)
   const safeMax = Number.isFinite(max) && max > 0 ? max : 100
   const indeterminate = value == null || Number.isNaN(value)
   const safeValue = indeterminate ? null : Math.max(0, Math.min(safeMax, value))
@@ -30,11 +41,13 @@ function Progress({ value, max = 100, ref, ...props }: ProgressProps) {
     <ProgressPrimitive.Root
       ref={ref}
       data-slot="progress"
+      data-size={size}
       value={safeValue}
       max={safeMax}
       {...props}
       className={cn(
-        "relative h-2 w-full overflow-hidden rounded-inner bg-primary/20",
+        "relative w-full overflow-hidden rounded-inner bg-primary/20",
+        sizeClasses[size],
         // Forced colours flatten both backgrounds to the window colour: the
         // track gets an outline and the filled part the system highlight.
         "forced-colors:border forced-colors:border-[CanvasText]",

@@ -237,8 +237,6 @@ export interface FileUploadProps {
   label?: React.ReactNode
   /** Secondary helper text below the label. Defaults to a hint derived from `accept` / `maxSize`. */
   description?: React.ReactNode
-  /** Class on the dropzone clickable area. */
-  dropzoneClassName?: string
   /** Show the per-row remove button. Set `false` to hide it: files can still be opened/previewed and new ones added through the dropzone (append-only). Default `true`. */
   removable?: boolean
   /** Show the download button in the image lightbox. Default `false` (view only). */
@@ -348,7 +346,6 @@ function FileUpload({
   error,
   label,
   description,
-  dropzoneClassName,
   removable = true,
   downloadable = false,
   lightboxActions,
@@ -593,7 +590,6 @@ function FileUpload({
               isDragging && "border-primary bg-accent/60",
               hasError && "border-destructive-text",
               disabled && "cursor-default opacity-50",
-              dropzoneClassName,
             )}
           >
             <UploadCloud className="size-6 text-muted-foreground" aria-hidden />
@@ -624,7 +620,7 @@ function FileUpload({
               variant="outline"
               disabled={disabled}
               onClick={() => setCameraOpen(true)}
-              className="sm:h-auto sm:min-h-26 sm:flex-col sm:gap-2 sm:px-6"
+              internalClassName="sm:h-auto sm:min-h-26 sm:flex-col sm:gap-2 sm:px-6"
             >
               <Camera className="size-5" aria-hidden />
               <span>{mergedLabels.cameraButton}</span>
@@ -679,7 +675,7 @@ function FileUpload({
             e.preventDefault()
             setMissing(true)
             // Not when another field was stopped first in the same submit.
-            if (claimSubmitFocus()) dropzoneRef.current?.focus()
+            if (claimSubmitFocus(e.currentTarget.ownerDocument)) dropzoneRef.current?.focus()
           }}
           className="sr-only"
           onChange={(e) => {
@@ -822,7 +818,7 @@ function FileRow({
         <ButtonWithClass
           type="button"
           variant="ghost"
-          className="size-9 p-0"
+          internalClassName="size-9 p-0"
           disabled={disabled}
           onClick={onRemove}
           aria-label={labels.removeFile(file.name)}
@@ -997,9 +993,11 @@ function ItemRow({
           <>
             <span className="text-xs text-muted-foreground">{labels.uploading(item.progress)}</span>
             {item.progress != null ? (
-              <div className="[&_[data-slot=progress]]:h-1">
-                <Progress value={item.progress} aria-label={labels.uploadProgress(item.name)} />
-              </div>
+              <Progress
+                size="sm"
+                value={item.progress}
+                aria-label={labels.uploadProgress(item.name)}
+              />
             ) : (
               // Progress unknown: a bar without a value, so a screen reader
               // does not announce 0%.
@@ -1027,7 +1025,7 @@ function ItemRow({
         <ButtonWithClass
           type="button"
           variant="ghost"
-          className="size-9 p-0"
+          internalClassName="size-9 p-0"
           disabled={disabled}
           onClick={onRemove}
           aria-label={labels.removeFile(item.name)}
@@ -1169,7 +1167,8 @@ function ImageLightbox({
       onOpenChange={onOpenChange}
       title={<span className="sr-only">{image?.name || labels.imageFallbackName}</span>}
       size="xl"
-      {...{ [libraryClass]: "border-0 bg-transparent p-0" }}
+      padding="none"
+      {...{ [libraryClass]: "border-0 bg-transparent" }}
       hideCloseButton
       // Enter/Espaço imediato não deve disparar o download: o foco inicial vai para Fechar.
       onOpenAutoFocus={(e) => {

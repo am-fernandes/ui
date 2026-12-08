@@ -96,21 +96,50 @@ describe("Typography", () => {
     expect(screen.getByText("dv").tagName).toBe("DIV")
   })
 
-  it("paints tone and align without a className", () => {
+  it("paints tone, align, weight, tabular and truncate without a className", () => {
     render(
-      <Typography variant="body" tone="muted" align="center">
+      <Typography variant="body" tone="muted" align="center" weight="medium" tabular truncate>
         Secundário
       </Typography>,
     )
     const el = screen.getByText("Secundário")
-    expect(el).toHaveClass("text-sm", "text-muted-foreground", "text-center")
+    expect(el).toHaveClass(
+      "text-sm",
+      "text-muted-foreground",
+      "text-center",
+      "font-medium",
+      "tabular-nums",
+      "min-w-0",
+      "truncate",
+    )
     expect(el).toHaveAttribute("data-tone", "muted")
     expect(el).toHaveAttribute("data-align", "center")
   })
 
-  it("uses the destructive tone", () => {
-    render(<Typography tone="destructive">Falhou</Typography>)
+  it("uses inherit tone to override caption muted colour and destructive for errors", () => {
+    const { rerender } = render(
+      <Typography variant="caption" tone="inherit">
+        Herdado
+      </Typography>,
+    )
+    expect(screen.getByText("Herdado")).toHaveClass("text-inherit")
+    expect(screen.getByText("Herdado")).not.toHaveClass("text-muted-foreground")
+
+    rerender(<Typography tone="destructive">Falhou</Typography>)
     expect(screen.getByText("Falhou")).toHaveClass("text-destructive-text")
+  })
+
+  it("drops className and style smuggled at runtime without wiping variant classes", () => {
+    const smuggled = { className: "bg-pink-500", style: { color: "red" } }
+    render(
+      <Typography variant="title" {...(smuggled as Record<string, unknown>)}>
+        Título
+      </Typography>,
+    )
+    const el = screen.getByText("Título")
+    expect(el).toHaveClass("text-2xl", "font-semibold")
+    expect(el).not.toHaveClass("bg-pink-500")
+    expect(el.getAttribute("style")).toBeNull()
   })
 
   it("forwards arbitrary HTML attributes (id, data-*)", () => {

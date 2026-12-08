@@ -7,10 +7,12 @@ import { cn } from "@/lib/utils"
 import { useHoverOrKeyboardTooltip } from "../overlays/_internal/tooltip-open"
 import { Tooltip, type TooltipProps } from "../overlays/tooltip"
 import { useAnnounceWhen } from "./_internal/announce"
+import { buttonVariants } from "./_internal/button-with-class"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlSquare } from "./_internal/control-size"
 import { ignoreActivation, unavailableHandlers } from "./_internal/soft-disabled"
-import { type ButtonLabels, buttonVariants, defaultButtonLabels } from "./button"
+import { omitStyleProps } from "./_internal/strip-style-props"
+import { type ButtonLabels, defaultButtonLabels } from "./button"
 
 /**
  * `sm` 32px — dense rows (table actions, menu footers); `md` 40px; `lg` 44px —
@@ -24,7 +26,7 @@ export type IconButtonVariant = "default" | "destructive" | "outline" | "seconda
 export interface IconButtonProps
   extends Omit<
     React.ButtonHTMLAttributes<HTMLButtonElement>,
-    "children" | "aria-label" | "className"
+    "children" | "aria-label" | "className" | "style"
   > {
   /** The icon (e.g. a lucide-react element). Sized to 16px (20px at `lg`). */
   icon: React.ReactNode
@@ -101,7 +103,7 @@ function IconButton({
       aria-disabled={unavailable || undefined}
       data-disabled={disabled ? "" : undefined}
       data-loading={loading ? "" : undefined}
-      {...props}
+      {...omitStyleProps(props)}
       className={cn(
         buttonVariants({ variant, size }),
         // A square never gives way in a tight row: the text beside it does.

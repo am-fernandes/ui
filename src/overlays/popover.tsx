@@ -14,6 +14,23 @@ import { asAnchorElement, asTriggerElement } from "./_internal/trigger-child"
 
 type PopoverContentProps = React.ComponentProps<typeof PopoverPrimitive.Content>
 
+export type PopoverWidth = "sm" | "md" | "lg" | "auto" | "trigger"
+export type PopoverPadding = "default" | "compact" | "none"
+
+const widthClasses: Record<PopoverWidth, string> = {
+  sm: "w-56",
+  md: "w-72",
+  lg: "w-96",
+  auto: "w-auto",
+  trigger: "w-(--radix-popover-trigger-width)",
+}
+
+const paddingClasses: Record<PopoverPadding, string> = {
+  default: "p-4",
+  compact: "p-1.25",
+  none: "p-0",
+}
+
 export interface PopoverProps {
   /** Element that opens and closes the popover, and that it points at. */
   trigger?: React.ReactNode
@@ -31,6 +48,18 @@ export interface PopoverProps {
   align?: "start" | "center" | "end"
   side?: "top" | "right" | "bottom" | "left"
   sideOffset?: number
+  /**
+   * Panel width on the closed scale: `sm` 224px, `md` 288px, `lg` 384px,
+   * `auto` hugs content, `trigger` matches the trigger width.
+   * @default "md"
+   */
+  width?: PopoverWidth
+  /**
+   * Inner spacing: `"default"` 16px, `"compact"` 5px (lists, mini calendars),
+   * `"none"` 0px (edge-to-edge panels).
+   * @default "default"
+   */
+  padding?: PopoverPadding
   /** Minimum distance in px kept between the content and the viewport edges when it flips or shifts on collision. Uses the Radix default (`0`) when omitted. */
   collisionPadding?: PopoverContentProps["collisionPadding"]
   modal?: boolean
@@ -65,6 +94,8 @@ function Popover({
   align = "center",
   side,
   sideOffset = 4,
+  width = "md",
+  padding = "default",
   collisionPadding,
   modal,
   "aria-label": ariaLabel,
@@ -153,7 +184,9 @@ function Popover({
             onFocusOutside={onFocusOutside}
             onEscapeKeyDown={onEscapeKeyDown}
             className={cn(
-              "z-(--z-popover) w-72 rounded-container border border-border-strong bg-popover p-4 text-popover-foreground outline-none",
+              "z-(--z-popover) rounded-container border border-border-strong bg-popover text-popover-foreground outline-none",
+              widthClasses[width],
+              paddingClasses[padding],
               // Never taller than the room Radix measures between the trigger
               // and the edge of the screen (less `collisionPadding`): the rest
               // scrolls.

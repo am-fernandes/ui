@@ -9,6 +9,7 @@ import {
   controlPaddingX,
 } from "../../primitives/_internal/control-size"
 import { FieldShell, type LabelPosition } from "../../primitives/_internal/field-shell"
+import { omitStyleProps } from "../../primitives/_internal/strip-style-props"
 import { useFieldIds } from "../../primitives/_internal/use-field-ids"
 import { useNativeError } from "../../primitives/_internal/use-native-error"
 
@@ -20,7 +21,7 @@ import { useNativeError } from "../../primitives/_internal/use-native-error"
 export interface FieldInputProps
   extends Omit<
     React.ComponentProps<"input">,
-    "value" | "defaultValue" | "onChange" | "type" | "size" | "className"
+    "value" | "defaultValue" | "onChange" | "type" | "size" | "className" | "style"
   > {
   /**
    * Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a
@@ -122,6 +123,7 @@ function FieldInput({
       // "obrigatório" is not read twice.
       nativeRequired
       disabled={disabled}
+      size={size}
     >
       <div className="relative" data-slot={slot}>
         {leading ? (
@@ -142,6 +144,10 @@ function FieldInput({
           aria-describedby={ids.describedBy({ description: hasDescription, error: hasError })}
           required={required}
           aria-required={required ? true : undefined}
+          disabled={disabled}
+          readOnly={readOnly}
+          form={form}
+          {...omitStyleProps(props)}
           className={cn(
             // 16px on touch screens: iOS zooms the page into a focused field
             // whose text is smaller.
@@ -156,10 +162,6 @@ function FieldInput({
             // look stays, because the field still takes focus.
             readOnly && "bg-muted [--field-hover-ring:transparent]!",
           )}
-          disabled={disabled}
-          readOnly={readOnly}
-          form={form}
-          {...props}
           // Read-only, no placeholder: a hint to type in a field that takes
           // no typing, drawn on the muted fill below 4.5:1.
           placeholder={readOnly ? undefined : props.placeholder}

@@ -333,7 +333,6 @@ function NumberInput({
           prefix != null ? <span data-slot="number-input-prefix">{prefix}</span> : undefined
         }
         trailingIcon={trailing}
-        wrapperClassName={props.wrapperClassName}
         onFocus={(event) => {
           editedSinceFocus.current = false
           setEditing(plain(value))

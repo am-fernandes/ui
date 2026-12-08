@@ -24,12 +24,17 @@ describe("Skeleton", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
   })
 
-  it("sizes the block from the closed scale", () => {
-    render(<Skeleton width="32" height="4" data-testid="sk" />)
+  it("sizes the block from the closed scale and supports circle shape", () => {
+    const { rerender } = render(<Skeleton width="32" height="11" data-testid="sk" />)
     const el = screen.getByTestId("sk")
-    expect(el).toHaveClass("h-4", "w-32", "animate-pulse")
+    expect(el).toHaveClass("h-11", "w-32", "rounded-inner", "animate-pulse")
     expect(el).toHaveAttribute("data-width", "32")
-    expect(el).toHaveAttribute("data-height", "4")
+    expect(el).toHaveAttribute("data-height", "11")
+    expect(el).toHaveAttribute("data-shape", "rect")
+
+    rerender(<Skeleton shape="circle" width="12" height="12" data-testid="sk" />)
+    expect(el).toHaveClass("rounded-full", "h-12", "w-12")
+    expect(el).toHaveAttribute("data-shape", "circle")
   })
 })
 

@@ -1,9 +1,11 @@
 "use client"
 
 import { Check, ChevronLeft, ChevronRight, CircleAlert, TriangleAlert } from "lucide-react"
-import type * as React from "react"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useHoverOrKeyboardTooltip } from "../overlays/_internal/tooltip-open"
+import { Tooltip } from "../overlays/tooltip"
 import { IconButton } from "../primitives/icon-button"
 
 export interface StepperStep {
@@ -161,6 +163,50 @@ function StatusText({
   return <span className="sr-only">{`, ${parts.join(", ")}`}</span>
 }
 
+function StepperLabel({
+  step,
+  state,
+  labels,
+}: {
+  step: StepperStep
+  state: StepState
+  labels: StepperLabels
+}) {
+  const ref = React.useRef<HTMLSpanElement | null>(null)
+  const [truncated, setTruncated] = React.useState(false)
+  const [tipOpen, handleTipOpenChange] = useHoverOrKeyboardTooltip(ref)
+  const measure = () => {
+    const el = ref.current
+    if (el) setTruncated(el.scrollWidth > el.clientWidth)
+  }
+
+  // A label cut by the ellipsis shows its full text in the library's Tooltip,
+  // never in the browser's native `title`.
+  return (
+    <Tooltip
+      content={step.label}
+      open={truncated && tipOpen}
+      onOpenChange={(next) => {
+        if (next) measure()
+        handleTipOpenChange(next)
+      }}
+    >
+      <span
+        ref={ref}
+        data-slot="stepper-label"
+        onPointerEnter={measure}
+        className={cn(
+          "max-w-full truncate text-sm font-medium",
+          state === "upcoming" && !step.status ? "text-muted-foreground" : "text-foreground",
+        )}
+      >
+        {step.label}
+        <StatusText step={step} state={state} labels={labels} />
+      </span>
+    </Tooltip>
+  )
+}
+
 /**
  * Numbered sequence of steps for multi-step flows (cadastro, proposta,
  * checkout). Shows where the user is, what is done and what is left.
@@ -198,23 +244,7 @@ function Stepper({
           vertical ? "pt-1" : "w-full px-1",
         )}
       >
-        <span
-          data-slot="stepper-label"
-          // A label cut by the ellipsis shows its whole text on hover. Only
-          // then: a title equal to the name would be read twice.
-          onPointerEnter={(event) => {
-            const label = event.currentTarget
-            if (label.scrollWidth > label.clientWidth) label.title = step.label
-            else label.removeAttribute("title")
-          }}
-          className={cn(
-            "max-w-full truncate text-sm font-medium",
-            state === "upcoming" && !step.status ? "text-muted-foreground" : "text-foreground",
-          )}
-        >
-          {step.label}
-          <StatusText step={step} state={state} labels={l} />
-        </span>
+        <StepperLabel step={step} state={state} labels={l} />
         {step.optional ? <span className="text-xs text-muted-foreground">{l.optional}</span> : null}
         {step.description ? (
           <span className="text-xs text-muted-foreground">{step.description}</span>

@@ -9,6 +9,7 @@ import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlHeight } from "./_internal/control-size"
 import type { LabelPosition } from "./_internal/field-shell"
 import { Label } from "./_internal/label"
+import { omitStyleProps } from "./_internal/strip-style-props"
 import { useControllableState } from "./_internal/use-controllable-state"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useFormReset } from "./_internal/use-form-reset"
@@ -44,7 +45,7 @@ export interface SegmentedControlOption {
 export interface SegmentedControlProps
   extends Omit<
     React.HTMLAttributes<HTMLDivElement>,
-    "defaultValue" | "onChange" | "children" | "dir" | "className"
+    "defaultValue" | "onChange" | "children" | "dir" | "className" | "style"
   > {
   /** 2–5 mutually exclusive options, always visible. */
   options: SegmentedControlOption[]
@@ -64,8 +65,6 @@ export interface SegmentedControlProps
   description?: React.ReactNode
   /** Error message under the control: marks the group invalid and is read with it. */
   error?: string
-  /** Classes for the field around the control, label and messages. */
-  fieldClassName?: string
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole track, the same
    * as a `Button` or an `Input` of that size. @default "md"
@@ -101,7 +100,6 @@ function SegmentedControl({
   labelPosition = "hidden",
   description,
   error: errorProp,
-  fieldClassName,
   id,
   "aria-describedby": describedBy,
   size = "md",
@@ -167,7 +165,7 @@ function SegmentedControl({
 
   const control = (
     <RadioGroupPrimitive.Root
-      {...props}
+      {...omitStyleProps(props)}
       id={ids.controlId}
       onKeyDownCapture={(event) => {
         if (ARROW_KEYS.has(event.key)) lastArrowAt.current = performance.now()
@@ -264,7 +262,6 @@ function SegmentedControl({
           (labelPosition === "left" ? "flex items-start gap-3" : "flex flex-col gap-1.5"),
         drawsSomething && (fill ? "w-full" : "max-w-full"),
         disabled && drawsSomething && "opacity-50",
-        fieldClassName,
       )}
     >
       {showLabel ? (

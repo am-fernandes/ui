@@ -3,9 +3,10 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface EmptyStateProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className" | "style"> {
   /** Main message: what is empty ("Nenhum lead encontrado"). */
   title: React.ReactNode
   /** Why it is empty, or what to do next. */
@@ -73,7 +74,7 @@ function EmptyState({
     <div
       ref={ref}
       data-slot="empty-state"
-      {...props}
+      {...omitStyleProps(props)}
       className={cn(
         "flex flex-col items-center justify-center text-center",
         compact ? "gap-3 px-4 py-6" : "gap-4 px-6 py-12",

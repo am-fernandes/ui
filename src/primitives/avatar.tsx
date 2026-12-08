@@ -5,9 +5,23 @@ import * as React from "react"
 
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
+import { omitStyleProps } from "./_internal/strip-style-props"
+
+export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl"
+
+const sizeClasses: Record<AvatarSize, string> = {
+  xs: "size-6",
+  sm: "size-8",
+  md: "size-10",
+  lg: "size-12",
+  xl: "size-16",
+}
 
 export interface AvatarProps
-  extends Omit<React.ComponentProps<typeof AvatarPrimitive.Root>, "children" | "className"> {
+  extends Omit<
+    React.ComponentProps<typeof AvatarPrimitive.Root>,
+    "children" | "className" | "style" | "asChild"
+  > {
   src?: string
   /**
    * Who or what the avatar is ("Ana Souza"). The accessible name of the whole
@@ -16,6 +30,12 @@ export interface AvatarProps
   alt: string
   /** Shown while the photo loads, when it fails or without `src`: initials or an icon. */
   fallback: React.ReactNode
+  /**
+   * Diameter on the closed scale: `xs` 24px, `sm` 32px, `md` 40px, `lg` 48px,
+   * `xl` 64px. Initials scale proportionally (`35cqi`).
+   * @default "md"
+   */
+  size?: AvatarSize
   /**
    * Allowed URL protocols for `src`. Defaults to `["http:", "https:"]`
    * (`DEFAULT_ALLOWED_RESOURCE_PROTOCOLS`). The list replaces the default, so
@@ -27,7 +47,16 @@ export interface AvatarProps
   ref?: React.Ref<HTMLSpanElement>
 }
 
-function Avatar({ src, alt, fallback, allowedProtocols, ref, ...props }: AvatarProps) {
+function Avatar({
+  src,
+  alt,
+  fallback,
+  size = "md",
+  allowedProtocols,
+  ref,
+  ...rawProps
+}: AvatarProps) {
+  const props = omitStyleProps(rawProps)
   const allowed = allowedProtocols ?? DEFAULT_ALLOWED_RESOURCE_PROTOCOLS
   const srcIsValid = src != null && src !== "" && isAllowedUrl(src, allowed)
 
@@ -44,12 +73,16 @@ function Avatar({ src, alt, fallback, allowedProtocols, ref, ...props }: AvatarP
     <AvatarPrimitive.Root
       ref={ref}
       data-slot="avatar"
+      data-size={size}
       // The name lives on the avatar, so it is the same with the photo, with
       // the initials and while the photo loads.
       role="img"
       aria-label={alt}
       {...props}
-      className="@container relative flex size-10 shrink-0 overflow-hidden rounded-full"
+      className={cn(
+        "@container relative flex shrink-0 overflow-hidden rounded-full",
+        sizeClasses[size],
+      )}
     >
       {srcIsValid ? (
         <AvatarPrimitive.Image
@@ -63,8 +96,7 @@ function Avatar({ src, alt, fallback, allowedProtocols, ref, ...props }: AvatarP
       <AvatarPrimitive.Fallback
         data-slot="avatar-fallback"
         aria-hidden="true"
-        // 35% of the width: 14px in the default 40px, and in step with any
-        // `size-*` given to the avatar.
+        // 35% of the width: 14px in the default 40px, scaling cleanly with `size`.
         className="flex h-full w-full items-center justify-center rounded-full bg-muted text-[length:35cqi] leading-none"
       >
         {fallback}

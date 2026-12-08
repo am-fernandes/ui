@@ -49,9 +49,9 @@ export function useOverlayContainer() {
  * The content of our modals is the containing block of the `position: fixed`
  * layers inside it (it is moved with `translate`), so a content that clips
  * would cut every layer that leaves its box: a calendar below the last field,
- * a tooltip near the edge. That happens when the consumer added `overflow-*`
- * to the modal's `className` — the usual way to make the whole modal scroll
- * before its body did. Those modals keep the old behaviour: layers in `<body>`.
+ * a tooltip near the edge. If a modal content element has `overflow-*` applied
+ * (e.g. via external CSS or internal composition), those modals keep the old
+ * behaviour: layers in `<body>`.
  */
 export function useOverlayContainerState() {
   const [container, setContainer] = React.useState<OverlayContainer>(null)

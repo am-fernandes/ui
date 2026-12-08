@@ -2,10 +2,11 @@ import { type VariantProps, cva } from "class-variance-authority"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { omitStyleProps } from "./_internal/strip-style-props"
 
 // No colour of its own: the text takes the colour around it, so it reads on a
 // filled surface (primary, status, a selected row) as on the page, where the
-// body is `foreground`. Only the caption is muted.
+// body is `foreground`. Only the caption is muted by default.
 const typographyVariants = cva("", {
   variants: {
     variant: {
@@ -47,11 +48,12 @@ export type TypographyAs =
   | "small"
   | "blockquote"
 
-export type TypographyTone = "default" | "muted" | "destructive"
+export type TypographyTone = "inherit" | "muted" | "destructive"
 export type TypographyAlign = "start" | "center" | "end"
+export type TypographyWeight = "normal" | "medium" | "semibold"
 
 const toneClass: Record<TypographyTone, string> = {
-  default: "text-inherit",
+  inherit: "text-inherit",
   muted: "text-muted-foreground",
   destructive: "text-destructive-text",
 }
@@ -62,23 +64,46 @@ const alignClass: Record<TypographyAlign, string> = {
   end: "text-end",
 }
 
+const weightClass: Record<TypographyWeight, string> = {
+  normal: "font-normal",
+  medium: "font-medium",
+  semibold: "font-semibold",
+}
+
 export interface TypographyProps
-  extends Omit<React.HTMLAttributes<HTMLElement>, "className">,
+  extends Omit<React.HTMLAttributes<HTMLElement>, "className" | "style">,
     VariantProps<typeof typographyVariants> {
   /** Override the rendered element. Defaults to a semantic tag per variant. */
   as?: TypographyAs
   /**
-   * Colour of the text. `muted` is the secondary colour; `destructive` is the
-   * error colour. Omit it and the text keeps the colour around it (the
-   * caption variant is already muted).
+   * Colour of the text. Omit to keep the variant's natural tone (every variant
+   * inherits the surrounding colour except `caption`, which is muted). Pass
+   * `"inherit"` to explicitly inherit surrounding colour even on `caption`.
    */
   tone?: TypographyTone
   /** Horizontal alignment. @default the element's own */
   align?: TypographyAlign
+  /** Override the font weight within the system scale (`400`, `500`, `600`). */
+  weight?: TypographyWeight
+  /** Align digits vertically (`tabular-nums`), for KPIs, prices and counts. */
+  tabular?: boolean
+  /** Single-line ellipsis truncation (`min-w-0 truncate`). */
+  truncate?: boolean
   ref?: React.Ref<HTMLElement>
 }
 
-function Typography({ variant, as, tone, align, ref, ...props }: TypographyProps) {
+function Typography({
+  variant,
+  as,
+  tone,
+  align,
+  weight,
+  tabular = false,
+  truncate = false,
+  ref,
+  ...rawProps
+}: TypographyProps) {
+  const props = omitStyleProps(rawProps)
   const resolvedVariant: TypographyVariant = variant ?? "body"
   const Element = (as ?? defaultElementByVariant[resolvedVariant]) as React.ElementType
   return (
@@ -87,16 +112,19 @@ function Typography({ variant, as, tone, align, ref, ...props }: TypographyProps
       data-slot="typography"
       data-tone={tone}
       data-align={align}
+      {...props}
       className={cn(
         typographyVariants({ variant }),
         tone && toneClass[tone],
         align && alignClass[align],
+        weight && weightClass[weight],
+        tabular && "tabular-nums",
+        truncate && "min-w-0 truncate",
       )}
-      {...props}
     />
   )
 }
 
 Typography.displayName = "Typography"
 
-export { Typography, typographyVariants }
+export { Typography }

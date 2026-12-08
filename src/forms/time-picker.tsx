@@ -94,6 +94,8 @@ export interface TimePickerProps {
    * `""` while the time is incomplete; the two visible fields have no name.
    */
   name?: string
+  /** Id of a `<form>` elsewhere in the page that the value belongs to. */
+  form?: string
   /** Texts of the picker. Defaults in `defaultTimePickerLabels`. */
   labels?: Partial<TimePickerLabels>
   /** Forwarded to the hour input. */
@@ -233,6 +235,7 @@ function TimePicker({
   size = "md",
   labels,
   name,
+  form,
   readOnly = false,
   onBlur,
   ref,
@@ -270,12 +273,12 @@ function TimePicker({
     emit(initial.hour, initial.minute)
   }
   React.useEffect(() => {
-    const form = hourRef.current?.form
-    if (form == null) return
+    const owner = form ? document.getElementById(form) : hourRef.current?.form
+    if (!(owner instanceof HTMLFormElement)) return
     const reset = () => onFormReset.current()
-    form.addEventListener("reset", reset)
-    return () => form.removeEventListener("reset", reset)
-  }, [])
+    owner.addEventListener("reset", reset)
+    return () => owner.removeEventListener("reset", reset)
+  }, [form])
 
   // The fields follow `value` when it changes from outside, but not when it
   // changes because this picker reported it: an invalid hour reported as ""
@@ -432,6 +435,7 @@ function TimePicker({
       required={required}
       requiredLabel={l.required}
       disabled={disabled}
+      size={size}
     >
       <div
         // biome-ignore lint/a11y/useSemanticElements: a <fieldset> would force a <legend>, breaking the inline flex layout intended.
@@ -452,6 +456,7 @@ function TimePicker({
           containerClasses,
           controlHeight[size],
           controlPaddingX[size],
+          hasError && "border-destructive-text field-error",
           disabled && "cursor-default",
           // Read-only: a muted box that does not answer to hover; the focus
           // look stays, because the fields still take focus.
@@ -495,10 +500,16 @@ function TimePicker({
           readOnly={readOnly}
         />
         {name != null && name !== "" ? (
-          <input type="hidden" name={name} value={timeOf(hour, minute)} disabled={disabled} />
+          <input
+            type="hidden"
+            name={name}
+            form={form}
+            value={timeOf(hour, minute)}
+            disabled={disabled}
+          />
         ) : null}
         {required && !disabled && !readOnly && timeOf(hour, minute) === "" ? (
-          <RequiredProxy />
+          <RequiredProxy form={form} />
         ) : null}
       </div>
     </FieldShell>

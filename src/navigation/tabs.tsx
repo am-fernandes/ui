@@ -4,6 +4,7 @@ import * as TabsPrimitive from "@radix-ui/react-tabs"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface TabsItemData {
   value: string
@@ -16,7 +17,7 @@ export interface TabsItemData {
 export interface TabsProps
   extends Omit<
     React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>,
-    "children" | "className"
+    "children" | "className" | "style" | "asChild"
   > {
   items: TabsItemData[]
   /**
@@ -105,8 +106,11 @@ function Tabs({
       orientation={orientation}
       value={activeValue ?? ""}
       onValueChange={handleValueChange}
-      {...props}
-      className={cn(isVertical ? "flex gap-2" : undefined, fill && "flex min-h-0 flex-1 flex-col")}
+      {...omitStyleProps(props)}
+      className={cn(
+        isVertical ? "flex gap-2" : fill && "flex flex-col gap-2",
+        fill && "min-h-0 flex-1",
+      )}
     >
       <TabsPrimitive.List
         ref={listRef}
@@ -119,7 +123,10 @@ function Tabs({
           // (start-aligned, or what overflows on the left would be out of reach).
           isVertical
             ? "flex-col justify-center"
-            : "max-w-full justify-start overflow-x-auto [scrollbar-width:thin]",
+            : cn(
+                "max-w-full justify-start overflow-x-auto [scrollbar-width:thin]",
+                fill && "self-start",
+              ),
         )}
       >
         {items.map((item) => (

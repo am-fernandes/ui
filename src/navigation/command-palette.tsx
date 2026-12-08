@@ -185,12 +185,13 @@ function CommandPalette({
       title={title}
       description={description || undefined}
       hideCloseButton
+      padding="none"
       // Title and description are for screen readers only. Hiding their text
       // was not enough: their empty rows and the gaps between them left a
       // strip above the field. The elements themselves go out of the flow.
       {...{
         [libraryClass]:
-          "gap-0 overflow-hidden p-0 *:data-[slot=dialog-description]:sr-only *:data-[slot=dialog-title]:sr-only",
+          "overflow-hidden *:data-[slot=dialog-description]:sr-only *:data-[slot=dialog-title]:sr-only",
       }}
     >
       <CommandPrimitive

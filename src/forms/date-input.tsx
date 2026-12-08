@@ -5,7 +5,6 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { type MaskSpec, applyEdit, applyPaste } from "../domain/_internal/masked-input"
-import { libraryClass } from "../overlays/_internal/library-class"
 import { Popover } from "../overlays/popover"
 import {
   type ControlSize,
@@ -364,6 +363,7 @@ function DateInput({
       // "obrigatório" is not read twice.
       nativeRequired
       disabled={disabled}
+      size={size}
     >
       <div
         ref={wrapperRef}
@@ -445,10 +445,11 @@ function DateInput({
             open={open}
             onOpenChange={(next) => !disabled && setOpen(next)}
             align="end"
+            width="auto"
+            padding="none"
             trigger={calendarButton}
             aria-labelledby={hasLabel ? ids.labelId : undefined}
             aria-label={hasLabel ? undefined : (ariaLabel ?? l.field)}
-            {...{ [libraryClass]: "w-auto p-0" }}
           >
             <div ref={popoverBodyRef}>
               <Calendar

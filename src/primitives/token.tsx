@@ -6,7 +6,10 @@ import * as React from "react"
 import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
+import { useHoverOrKeyboardTooltip } from "../overlays/_internal/tooltip-open"
+import { Tooltip } from "../overlays/tooltip"
 import { ignoreActivation } from "./_internal/soft-disabled"
+import { omitStyleProps } from "./_internal/strip-style-props"
 
 export type TokenColor =
   | "gray"
@@ -90,7 +93,7 @@ export const defaultTokenLabels: TokenLabels = {
 export interface TokenProps
   extends Omit<
     React.HTMLAttributes<HTMLSpanElement>,
-    "onClick" | "children" | "color" | "className"
+    "onClick" | "children" | "color" | "className" | "style"
   > {
   label: string
   /** Categorical colour. @default "gray" */
@@ -145,8 +148,9 @@ function Token({
   labels,
   ref,
   onPointerEnter,
-  ...props
+  ...rawProps
 }: TokenProps) {
+  const props = omitStyleProps(rawProps)
   const l: TokenLabels = { ...defaultTokenLabels, ...labels }
   const palette = colorClasses[color]
   const sizing = sizeClasses[size]
@@ -158,10 +162,15 @@ function Token({
     )
   }
 
-  // A label cut by the ellipsis shows the whole text on hover.
+  // A label cut by the ellipsis shows the whole text in the library's Tooltip,
+  // never the browser's native `title`.
   const [truncated, setTruncated] = React.useState(false)
   const labelRef = React.useRef<HTMLElement | null>(null)
-  const labelProps = { title: truncated ? label : undefined }
+  const [tipOpen, handleTipOpenChange] = useHoverOrKeyboardTooltip(labelRef)
+  const measureTruncation = () => {
+    const el = labelRef.current
+    if (el) setTruncated(el.scrollWidth > el.clientWidth)
+  }
 
   // Stretched hit area + focus ring drawn over the whole chip.
   const actionClass = cn(
@@ -173,13 +182,12 @@ function Token({
       : "cursor-pointer hover:after:state-hover active:after:state-pressed",
   )
 
-  let content: React.ReactNode
+  let content: React.ReactElement
   if (hrefIsSafe && disabled) {
     // Nowhere to go: a link with no href, still announced as a link,
     // unavailable. Never through `renderLink`: a router link needs an href.
     content = (
       <a
-        {...labelProps}
         ref={labelRef as React.Ref<HTMLAnchorElement>}
         data-slot="token-action"
         // biome-ignore lint/a11y/useSemanticElements: without an href an <a> has no role of its own.
@@ -194,7 +202,6 @@ function Token({
     )
   } else if (hrefIsSafe) {
     const linkProps: RenderLinkProps & { "data-slot": string } = {
-      ...labelProps,
       ref: labelRef as React.Ref<HTMLAnchorElement>,
       "data-slot": "token-action",
       href,
@@ -208,7 +215,6 @@ function Token({
   } else if (onClick) {
     content = (
       <button
-        {...labelProps}
         ref={labelRef as React.Ref<HTMLButtonElement>}
         type="button"
         data-slot="token-action"
@@ -221,7 +227,7 @@ function Token({
     )
   } else {
     content = (
-      <span {...labelProps} ref={labelRef} data-slot="token-label" className="min-w-0 truncate">
+      <span ref={labelRef} data-slot="token-label" className="min-w-0 truncate">
         {label}
       </span>
     )
@@ -236,10 +242,10 @@ function Token({
       data-size={size}
       data-disabled={disabled ? "" : undefined}
       onPointerEnter={(event) => {
-        const el = labelRef.current
-        if (el) setTruncated(el.scrollWidth > el.clientWidth)
+        measureTruncation()
         onPointerEnter?.(event)
       }}
+      onFocus={measureTruncation}
       className={cn(
         "relative inline-flex max-w-full shrink-0 items-center rounded-inner border font-medium leading-none whitespace-nowrap",
         palette.root,
@@ -248,7 +254,20 @@ function Token({
       )}
     >
       {Icon ? <Icon className={cn("shrink-0", sizing.icon, palette.icon)} aria-hidden /> : null}
-      {content}
+      {disabled ? (
+        content
+      ) : (
+        <Tooltip
+          content={label}
+          open={truncated && tipOpen}
+          onOpenChange={(next) => {
+            if (next) measureTruncation()
+            handleTipOpenChange(next)
+          }}
+        >
+          {content}
+        </Tooltip>
+      )}
       {onRemove ? (
         <button
           type="button"

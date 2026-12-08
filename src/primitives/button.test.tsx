@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event"
 import type * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { Button, buttonVariants, defaultButtonLabels } from "./button"
+import { buttonVariants } from "./_internal/button-with-class"
+import { Button, defaultButtonLabels } from "./button"
 
 describe("Button", () => {
   it("renders children as accessible name", () => {
@@ -179,12 +180,8 @@ describe("Button", () => {
       expect(screen.getByRole("button", { name: "Limpar" })).toHaveAttribute("type", "reset")
     })
 
-    it("puts no type on the child when asChild renders a link", () => {
-      renderForm(
-        <Button asChild>
-          <a href="/x">link</a>
-        </Button>,
-      )
+    it("puts no type on the link when href is provided", () => {
+      renderForm(<Button href="/x">link</Button>)
       expect(screen.getByRole("link", { name: "link" })).not.toHaveAttribute("type")
     })
   })
@@ -221,9 +218,29 @@ describe("Button", () => {
       expect(screen.getByRole("button")).toHaveClass("border-transparent")
     })
 
-    it("grows to the row when width is full", () => {
+    it("spans the container width without flex-1 (so flex-col height stays 40px)", () => {
       render(<Button width="full">x</Button>)
-      expect(screen.getByRole("button")).toHaveClass("w-full", "min-w-0", "flex-1")
+      const button = screen.getByRole("button")
+      expect(button).toHaveClass("w-full", "min-w-0")
+      expect(button).not.toHaveClass("flex-1")
+    })
+
+    it("truncates long labels on a single line without wrapping", () => {
+      render(<Button truncate>Enviar proposta comercial para análise</Button>)
+      const button = screen.getByRole("button", {
+        name: "Enviar proposta comercial para análise",
+      })
+      expect(button).toHaveClass("max-w-full", "min-w-0")
+      const label = button.querySelector('[data-slot="button-label"]')
+      expect(label).toHaveClass("min-w-0", "truncate")
+    })
+
+    it("drops className and style smuggled at runtime", () => {
+      const smuggled = { className: "bg-pink-500", style: { color: "red" } }
+      render(<Button {...(smuggled as Record<string, unknown>)}>x</Button>)
+      const button = screen.getByRole("button")
+      expect(button).not.toHaveClass("bg-pink-500")
+      expect(button.getAttribute("style")).toBeNull()
     })
 
     it("buttonVariants() alone is the md button, with one border colour per variant", () => {
@@ -237,35 +254,47 @@ describe("Button", () => {
     })
   })
 
-  it("renders as child with asChild (Slot)", () => {
+  it("renders as a link when href is provided and supports renderLink", () => {
+    const renderLink = vi.fn(
+      ({ href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+        <a data-router-link="" data-to={href} href={href} {...props} />
+      ),
+    )
     render(
-      <Button asChild>
-        <a href="/x">link</a>
+      <Button href="/x" target="_blank" renderLink={renderLink}>
+        link
       </Button>,
     )
     const link = screen.getByRole("link", { name: "link" })
     expect(link).toBeInTheDocument()
     expect(link.tagName).toBe("A")
     expect(link).toHaveAttribute("data-slot", "button")
+    expect(link).toHaveAttribute("data-router-link")
+    expect(link).toHaveAttribute("rel", "noopener noreferrer")
+  })
+
+  it("blocks unsafe href protocols and falls back to a button", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    render(<Button href="javascript:alert(1)">Evil</Button>)
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Evil" })).toBeInTheDocument()
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("[Button]"))
+    warn.mockRestore()
   })
 
   // A link cannot be `disabled`: the attribute means nothing on <a>, and the
   // link stays clickable.
-  describe("asChild, disabled or loading", () => {
-    function renderLink(props: { disabled?: boolean; loading?: boolean }) {
+  describe("href, disabled or loading", () => {
+    function renderLinkButton(props: { disabled?: boolean; loading?: boolean }) {
       const onButtonClick = vi.fn()
-      const onLinkClick = vi.fn()
       render(
-        <Button asChild onClick={onButtonClick} {...props}>
-          <a href="/propostas/1042" onClick={onLinkClick}>
-            Abrir proposta
-          </a>
+        <Button href="/propostas/1042" onClick={onButtonClick} {...props}>
+          Abrir proposta
         </Button>,
       )
       return {
         link: screen.getByRole("link", { name: "Abrir proposta" }),
         onButtonClick,
-        onLinkClick,
       }
     }
 
@@ -276,46 +305,47 @@ describe("Button", () => {
       return !event.defaultPrevented
     }
 
-    it("marks a disabled child as unavailable, with no `disabled` attribute", () => {
-      const { link } = renderLink({ disabled: true })
+    it("marks a disabled link as unavailable, with no `disabled` or `href` attribute", () => {
+      const { link } = renderLinkButton({ disabled: true })
       expect(link).not.toHaveAttribute("disabled")
+      expect(link).not.toHaveAttribute("href")
       expect(link).toHaveAttribute("aria-disabled", "true")
       expect(link).toHaveAttribute("data-disabled")
       expect(link).not.toHaveAttribute("aria-busy")
     })
 
     it("does not follow a disabled link and calls no click handler", () => {
-      const { link, onButtonClick, onLinkClick } = renderLink({ disabled: true })
+      const { link, onButtonClick } = renderLinkButton({ disabled: true })
       expect(followsLink(link)).toBe(false)
       expect(onButtonClick).not.toHaveBeenCalled()
-      expect(onLinkClick).not.toHaveBeenCalled()
     })
 
-    it("treats loading the same way, and says it is busy", () => {
-      const { link, onButtonClick, onLinkClick } = renderLink({ loading: true })
+    it("treats loading the same way, says it is busy and renders the spinner", () => {
+      const { link, onButtonClick } = renderLinkButton({ loading: true })
       expect(link).not.toHaveAttribute("disabled")
+      expect(link).not.toHaveAttribute("href")
       expect(link).toHaveAttribute("aria-disabled", "true")
       expect(link).toHaveAttribute("data-disabled")
       expect(link).toHaveAttribute("aria-busy", "true")
+      expect(link.querySelector('[data-slot="button-spinner"]')).not.toBeNull()
       expect(followsLink(link)).toBe(false)
       expect(onButtonClick).not.toHaveBeenCalled()
-      expect(onLinkClick).not.toHaveBeenCalled()
     })
 
     it("stays reachable from the keyboard, so it can be found and read", async () => {
-      const { link } = renderLink({ disabled: true })
+      const { link } = renderLinkButton({ disabled: true })
       await userEvent.tab()
       expect(link).toHaveFocus()
     })
 
     it("works as a plain link when it is neither", () => {
-      const { link, onButtonClick, onLinkClick } = renderLink({})
+      const { link, onButtonClick } = renderLinkButton({})
       expect(link).not.toHaveAttribute("aria-disabled")
       expect(link).not.toHaveAttribute("data-disabled")
+      expect(link).toHaveAttribute("href", "/propostas/1042")
       // jsdom does not navigate; the click only must not be cancelled.
       expect(followsLink(link)).toBe(true)
       expect(onButtonClick).toHaveBeenCalledOnce()
-      expect(onLinkClick).toHaveBeenCalledOnce()
     })
   })
 

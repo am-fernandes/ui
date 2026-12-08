@@ -25,7 +25,7 @@ import { compareText, matchesSearch } from "@/lib/text"
 import { cn } from "@/lib/utils"
 import { Pagination, type PaginationLabels } from "../navigation/pagination"
 import { DropdownMenu } from "../overlays/dropdown-menu"
-import { ButtonWithClass } from "../primitives/_internal/button-with-class"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
 import { InsideRowActionContext, columnMeta, valueToText } from "./_internal/column-meta"
@@ -35,6 +35,7 @@ import {
   SelectionProvider,
   selectionColumn,
 } from "./_internal/data-table-selection"
+import { tableStyles } from "./_internal/table-styles"
 import {
   type ExportSheet,
   type ExportValue,
@@ -42,7 +43,6 @@ import {
   recordsToSheet,
   toExportValue,
 } from "./_xlsx-export"
-import { tableStyles } from "./table-styles"
 
 export type { DataTableColumnMeta } from "./_internal/column-meta"
 // The TanStack types the props use, so consumers need no transitive import.
@@ -211,10 +211,18 @@ export const defaultDataTableLabels: DataTableLabels = {
  */
 export type DataTableColumnKey<TData> = (keyof TData & string) | (string & {})
 
+export type DataTableRowTone = "default" | "muted" | "accent"
+
+const rowToneClass: Record<DataTableRowTone, string | undefined> = {
+  default: undefined,
+  muted: "bg-muted",
+  accent: "bg-accent text-accent-foreground",
+}
+
 export interface DataTableProps<TData>
   extends Omit<
     React.HTMLAttributes<HTMLDivElement>,
-    "aria-label" | "aria-labelledby" | "children"
+    "aria-label" | "aria-labelledby" | "children" | "className" | "style"
   > {
   /** The root `<div>` (toolbar, table and footer). */
   ref?: React.Ref<HTMLDivElement>
@@ -263,15 +271,6 @@ export interface DataTableProps<TData>
   sortableColumns?: DataTableColumnKey<TData>[]
   /** Placeholder for the search input. */
   searchPlaceholder?: string
-  /**
-   * Extra classes for the search input's wrapper. Use to override the
-   * default `w-full max-w-sm` width when you want the search to align
-   * with an external filter grid.
-   *
-   * Tip: pass `"w-full max-w-none"` to make it span all available space,
-   * or `"max-w-[200px]"` to clamp to a specific cell width.
-   */
-  searchClassName?: string
   /** Render this when data + filters result in zero rows. */
   emptyMessage?: React.ReactNode
   /** Accessible name of the `<table>` ("Contratos"). Or use `aria-labelledby` / `caption`. */
@@ -407,8 +406,12 @@ export interface DataTableProps<TData>
    * row selection is kept by it too. Default: the row's index in `data`.
    */
   getRowId?: (row: TData, index: number) => string
-  /** Per-row className. Receives the row data and index; return undefined to skip. Useful for coloring rows by status. */
-  rowClassName?: (row: TData, index: number) => string | undefined
+  /**
+   * Semantic surface tone per row (`"muted"` for inactive/overdue rows,
+   * `"accent"` for highlighted rows). Return `undefined` or `"default"` to
+   * keep the standard surface.
+   */
+  rowTone?: (row: TData, index: number) => DataTableRowTone | undefined
   /**
    * When `true`, the body renders skeleton rows in place of data: as many as
    * the current page size (5 without pagination). The row count and the
@@ -440,10 +443,6 @@ export interface DataTableProps<TData>
   onClearFilters?: () => void
   /** Disable the clear-filters button (e.g. when no filters are active). */
   clearFiltersDisabled?: boolean
-  /** Extra classes for the clear-filters button (e.g. width override). */
-  clearFiltersClassName?: string
-  /** Extra classes for the export trigger button (e.g. width override). */
-  downloadTriggerClassName?: string
   /**
    * Content of the toolbar, on the same row, right after the search box (at the
    * start of the toolbar when there is no search box). Alone, it also shows
@@ -646,7 +645,6 @@ function DataTable<TData>({
   searchable,
   sortableColumns,
   searchPlaceholder,
-  searchClassName,
   emptyMessage,
   "aria-label": ariaLabelProp,
   "aria-labelledby": ariaLabelledBy,
@@ -673,15 +671,13 @@ function DataTable<TData>({
   labels,
   onRowClick,
   getRowId,
-  rowClassName,
+  rowTone,
   loading = false,
   error,
   onRetry,
   downloadable,
   onClearFilters,
   clearFiltersDisabled,
-  clearFiltersClassName,
-  downloadTriggerClassName,
   toolbarStart,
   toolbarEnd,
   sorting: sortingProp,
@@ -1296,10 +1292,7 @@ function DataTable<TData>({
       return (
         <div
           data-slot="data-table-download-skeleton"
-          className={cn(
-            "h-10 w-40 animate-pulse rounded-element bg-primary/10",
-            downloadTriggerClassName,
-          )}
+          className="h-10 w-40 animate-pulse rounded-element bg-primary/10"
         />
       )
     }
@@ -1310,17 +1303,16 @@ function DataTable<TData>({
       <DropdownMenu
         align="end"
         trigger={
-          <ButtonWithClass
+          <Button
             type="button"
             variant="outline"
             disabled={data.length === 0}
             loading={exportingScope !== null}
             data-slot="data-table-download-trigger"
-            className={downloadTriggerClassName}
           >
             {exportingScope === null && <Download className="size-4" aria-hidden />}
             {mergedLabels.exportTrigger}
-          </ButtonWithClass>
+          </Button>
         }
         items={exportScopes.map((scope) => ({
           id: scope,
@@ -1335,7 +1327,7 @@ function DataTable<TData>({
 
   return (
     <div
-      {...rootProps}
+      {...omitStyleProps(rootProps)}
       ref={ref}
       className="flex flex-col gap-3"
       data-slot="data-table"
@@ -1361,7 +1353,7 @@ function DataTable<TData>({
                 <div
                   data-slot="data-table-search"
                   data-loading={loading || undefined}
-                  className={cn("w-full min-w-0 flex-[1_1_12rem] sm:max-w-sm", searchClassName)}
+                  className="w-full min-w-0 flex-[1_1_12rem] sm:max-w-sm"
                 >
                   <Input
                     value={globalFilter}
@@ -1382,7 +1374,7 @@ function DataTable<TData>({
           <div className="flex flex-wrap items-center gap-2">
             {toolbarEnd}
             {hasClearFilters ? (
-              <ButtonWithClass
+              <Button
                 type="button"
                 // Outline when no filters are active (subtle, idle), destructive
                 // when there's actually something to clear (draws attention to
@@ -1392,11 +1384,10 @@ function DataTable<TData>({
                 disabled={loading || clearFiltersDisabled}
                 onClick={onClearFilters}
                 data-slot="data-table-clear-filters"
-                className={clearFiltersClassName}
               >
                 <FilterX className="size-4" aria-hidden />
                 {mergedLabels.clearFilters}
-              </ButtonWithClass>
+              </Button>
             ) : null}
             {hasDownload ? renderDownloadMenu() : null}
           </div>
@@ -1596,6 +1587,7 @@ function DataTable<TData>({
               ) : table.getRowModel().rows.length > 0 ? (
                 table.getRowModel().rows.map((row, index) => {
                   const interactive = onRowClick != null
+                  const tone = rowTone?.(row.original, index)
                   return (
                     // The row stays a row (a `role="button"` would flatten it and
                     // its cells into one button). Mouse users click anywhere on
@@ -1604,11 +1596,12 @@ function DataTable<TData>({
                     <TableRow
                       key={row.id}
                       data-state={selectable && selectedSet.has(row.id) ? "selected" : undefined}
+                      data-tone={tone && tone !== "default" ? tone : undefined}
                       className={cn(
                         pinnedLeftIds.length > 0 && "bg-card",
                         interactive &&
                           "cursor-pointer has-[[data-row-action]:focus-visible]:state-hover",
-                        rowClassName?.(row.original, index),
+                        tone && rowToneClass[tone],
                       )}
                       onClick={
                         interactive

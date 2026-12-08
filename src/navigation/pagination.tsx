@@ -6,7 +6,8 @@ import * as React from "react"
 import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
-import { buttonVariants } from "../primitives/button"
+import { Select } from "../forms/select"
+import { buttonVariants } from "../primitives/_internal/button-with-class"
 import { IconButton } from "../primitives/icon-button"
 import { isModifiedClick } from "./_internal/link-click"
 
@@ -96,12 +97,6 @@ export interface PaginationProps {
   disabled?: boolean
   /** `md` = 40px controls (the `Button` height), `sm` = 32px. @default "md" */
   size?: "sm" | "md"
-  /**
-   * `fit` stays in the row. `full` takes the row and shares it with siblings
-   * (`w-full` and `flex-1`).
-   * @default "fit"
-   */
-  width?: "fit" | "full"
   labels?: Partial<PaginationLabels>
 }
 
@@ -184,7 +179,6 @@ function Pagination({
   renderLink,
   disabled = false,
   size = "md",
-  width = "fit",
   labels,
 }: PaginationProps) {
   const l: PaginationLabels = { ...defaultPaginationLabels, ...labels }
@@ -444,10 +438,7 @@ function Pagination({
       aria-label={l.navigation}
       data-slot="pagination"
       // A container: the page numbers show only when they fit in one row.
-      className={cn(
-        "@container flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2",
-        width === "full" && "min-w-0 flex-1",
-      )}
+      className="@container flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2"
     >
       {summary !== null || sizes !== null ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -460,30 +451,26 @@ function Pagination({
             </span>
           ) : null}
           {sizes !== null ? (
-            // Same control as DataTable's "Linhas por página" select.
-            <label className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span>{l.pageSize}</span>
-              <select
-                data-slot="pagination-page-size"
-                value={safePageSize}
-                disabled={disabled}
-                onChange={(event) => {
-                  const next = Number(event.target.value)
-                  onPageSizeChange?.(next)
-                  if (current !== 1) onPageChange(1)
-                }}
-                className={cn(
-                  "rounded-element border border-border-strong bg-card px-2 text-xs text-foreground field-states disabled:cursor-default disabled:opacity-50",
-                  size === "sm" ? "h-8" : "h-9",
-                )}
-              >
-                {sizes.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div data-slot="pagination-page-size" className="flex items-center gap-2">
+              <span className="whitespace-nowrap text-xs text-muted-foreground">{l.pageSize}</span>
+              <div className="w-20">
+                <Select
+                  size={size}
+                  aria-label={l.pageSize}
+                  disabled={disabled}
+                  value={String(safePageSize)}
+                  onValueChange={(next) => {
+                    const parsed = Number(next)
+                    onPageSizeChange?.(parsed)
+                    if (current !== 1) onPageChange(1)
+                  }}
+                  options={sizes.map((option) => ({
+                    value: String(option),
+                    label: String(option),
+                  }))}
+                />
+              </div>
+            </div>
           ) : null}
         </div>
       ) : null}
