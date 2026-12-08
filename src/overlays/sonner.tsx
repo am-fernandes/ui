@@ -15,15 +15,13 @@ import {
   toast as sonnerToast,
 } from "sonner"
 
-import { cn } from "@/lib/utils"
-
 // A typed toast is neutral by default: the popover surface, with the icon in
 // the status colour. With `richColors` it takes the strong fill of the status.
 // Sonner's own tinted palette is replaced through its CSS variables: utility
 // classes would lose to its stylesheet, which is not in a cascade layer.
 const iconClass = "size-4 group-data-[rich-colors=true]/toast:text-current"
 
-const defaultIcons: NonNullable<ToasterProps["icons"]> = {
+const defaultIcons: NonNullable<SonnerToasterProps["icons"]> = {
   success: <CircleCheckIcon className={`${iconClass} text-success`} />,
   info: <InfoIcon className={`${iconClass} text-link`} />,
   warning: <TriangleAlertIcon className={`${iconClass} text-warning`} />,
@@ -31,10 +29,8 @@ const defaultIcons: NonNullable<ToasterProps["icons"]> = {
   loading: <Loader2Icon className="size-4 animate-spin" />,
 }
 
-type ToastClassNames = NonNullable<NonNullable<ToasterProps["toastOptions"]>["classNames"]>
-
 // `group/toast` is what lets the icon read the toast's `data-rich-colors`.
-const defaultClassNames: ToastClassNames = { toast: "group/toast" }
+const defaultClassNames = { toast: "group/toast" }
 
 const defaultStyle = {
   "--normal-bg": "var(--popover)",
@@ -52,22 +48,13 @@ const defaultStyle = {
   "--info-bg": "var(--info)",
   "--info-text": "var(--info-foreground)",
   "--info-border": "transparent",
-  // A floating surface, like Popover and Dialog (the old --radius was 8px).
+  // A floating surface, like Popover and Dialog.
   "--border-radius": "var(--radius-container)",
   // Override Sonner's default 999999999 to keep toasts inside the system scale.
   zIndex: "var(--z-toast)",
   // A modal turns pointer events off on <body>: the toasts stay clickable.
   pointerEvents: "auto",
 } as React.CSSProperties
-
-/** The consumer's class for a part of the toast is added to the library's. */
-function mergeClassNames(base: ToastClassNames, extra: ToastClassNames | undefined) {
-  const merged: Record<string, string | undefined> = { ...base }
-  for (const [part, value] of Object.entries(extra ?? {})) {
-    merged[part] = cn(merged[part], value)
-  }
-  return merged as ToastClassNames
-}
 
 /**
  * Keeps the toasts usable while a modal is open.
@@ -128,38 +115,45 @@ export const defaultToasterLabels: ToasterLabels = {
   close: "Fechar notificação",
 }
 
-export interface ToasterProps extends Omit<SonnerToasterProps, "className"> {
+export interface ToasterProps {
+  /**
+   * Paints typed toasts with the strong status fill (`success`, `error`,
+   * `warning`, `info`). Without it, the toast stays neutral and only the icon
+   * carries the status colour.
+   * @default false
+   */
+  richColors?: boolean
   /**
    * Shows an X on every toast. On by default: an error stays until it is
    * closed, and nobody should have to wait for a toast to leave.
    * @default true
    */
   closeButton?: boolean
-  /**
-   * Texts read by screen readers. Sonner's own `containerAriaLabel` and
-   * `toastOptions.closeButtonAriaLabel` still work, and win when given.
-   */
+  /** Default lifetime (ms) of non-error toasts. Errors stay until closed. */
+  duration?: number
+  /** Expand stacked toasts by default without hovering. */
+  expand?: boolean
+  /** Maximum number of visible toasts at once. */
+  visibleToasts?: number
+  /** Texts read by screen readers. Defaults in `defaultToasterLabels`. */
   labels?: Partial<ToasterLabels>
 }
 
 /**
- * Container of the toasts. Mount one at the root of the app and fire them with
- * `toast()` from anywhere.
+ * Container of the toasts. Mount one at the root of the app (or use
+ * `<UIProvider>`) and fire them with `toast()` from anywhere.
  *
- * It takes every prop of Sonner's `Toaster` except `className`. `style`, `icons`
- * and `toastOptions` (with its `classNames`) are merged with the library's
- * own, key by key: a prop given here adds to or replaces that one key, it
- * does not throw the rest away.
+ * Position (`bottom-right`), icons, colours, radius and z-index are owned by
+ * the design system and cannot be overridden per app.
  */
-const Toaster = ({
-  style,
-  icons,
-  toastOptions,
+function Toaster({
+  richColors = false,
   closeButton = true,
+  duration,
+  expand,
+  visibleToasts,
   labels,
-  containerAriaLabel,
-  ...props
-}: ToasterProps) => {
+}: ToasterProps) {
   const sectionRef = React.useRef<HTMLElement>(null)
   useToastsAboveModals(sectionRef)
   const l: ToasterLabels = { ...defaultToasterLabels, ...labels }
@@ -167,19 +161,22 @@ const Toaster = ({
   return (
     <Sonner
       ref={sectionRef}
+      position="bottom-right"
+      richColors={richColors}
+      duration={duration}
+      expand={expand}
+      visibleToasts={visibleToasts}
       // sonner forwards className but drops unknown data-* props from the root, so we
       // tag via class instead — tests query for the toaster element below.
       className="toaster group [&_section]:data-[sonner-toaster]"
-      icons={{ ...defaultIcons, ...icons }}
+      icons={defaultIcons}
       closeButton={closeButton}
-      containerAriaLabel={containerAriaLabel ?? l.region}
+      containerAriaLabel={l.region}
       toastOptions={{
         closeButtonAriaLabel: l.close,
-        ...toastOptions,
-        classNames: mergeClassNames(defaultClassNames, toastOptions?.classNames),
+        classNames: defaultClassNames,
       }}
-      style={{ ...defaultStyle, ...style }}
-      {...props}
+      style={defaultStyle}
     />
   )
 }
@@ -187,6 +184,25 @@ const Toaster = ({
 Toaster.displayName = "Toaster"
 
 // ---- toast() ------------------------------------------------------------------
+
+/** Options accepted by `toast()`, without custom styling escape hatches. */
+export type ToastOptions = Omit<
+  ExternalToast,
+  "className" | "classNames" | "style" | "unstyled" | "descriptionClassName"
+>
+
+function sanitizeOptions(data: ToastOptions | undefined): ExternalToast | undefined {
+  if (!data) return undefined
+  const {
+    className: _c,
+    classNames: _cn,
+    style: _s,
+    unstyled: _u,
+    descriptionClassName: _dc,
+    ...clean
+  } = data as ExternalToast
+  return clean
+}
 
 /**
  * An error has to be read, and usually acted on ("Tentar de novo"): it stays
@@ -204,7 +220,10 @@ function persistentError(error: PromiseError): PromiseError {
   // Sonner takes a node (the message) or an object with the toast's options.
   const extend = (result: unknown) =>
     typeof result === "object" && result !== null && !React.isValidElement(result)
-      ? { ...errorDefaults, ...(result as { message: React.ReactNode }) }
+      ? {
+          ...errorDefaults,
+          ...(sanitizeOptions(result as ToastOptions) as { message: React.ReactNode }),
+        }
       : { ...errorDefaults, message: result as React.ReactNode }
   if (typeof error === "function") {
     return async (reason: unknown) => extend(await (error as (reason: unknown) => unknown)(reason))
@@ -212,21 +231,46 @@ function persistentError(error: PromiseError): PromiseError {
   return extend(error)
 }
 
+type ToastMessage = Parameters<typeof sonnerToast>[0]
+
+export interface ToastFn {
+  (message: ToastMessage, data?: ToastOptions): string | number
+  success: (message: ToastMessage, data?: ToastOptions) => string | number
+  info: (message: ToastMessage, data?: ToastOptions) => string | number
+  warning: (message: ToastMessage, data?: ToastOptions) => string | number
+  error: (message: ToastMessage, data?: ToastOptions) => string | number
+  loading: (message: ToastMessage, data?: ToastOptions) => string | number
+  message: (message: ToastMessage, data?: ToastOptions) => string | number
+  promise: typeof sonnerToast.promise
+  dismiss: typeof sonnerToast.dismiss
+}
+
 /**
- * Sonner's `toast`, with one difference: errors (`toast.error` and the error
- * of `toast.promise`) stay until they are closed. Everything else is Sonner's.
+ * Sonner's `toast`, with two differences: errors (`toast.error` and the error
+ * of `toast.promise`) stay until they are closed, and custom styling options
+ * (`className`, `style`, `unstyled`) are stripped.
  */
-const toast: typeof sonnerToast = Object.assign(
-  (...args: Parameters<typeof sonnerToast>) => sonnerToast(...args),
-  sonnerToast,
+const toast: ToastFn = Object.assign(
+  (message: ToastMessage, data?: ToastOptions) => sonnerToast(message, sanitizeOptions(data)),
   {
-    error: (message: Parameters<typeof sonnerToast.error>[0], data?: ExternalToast) =>
-      sonnerToast.error(message, { ...errorDefaults, ...data }),
+    success: (message: ToastMessage, data?: ToastOptions) =>
+      sonnerToast.success(message, sanitizeOptions(data)),
+    info: (message: ToastMessage, data?: ToastOptions) =>
+      sonnerToast.info(message, sanitizeOptions(data)),
+    warning: (message: ToastMessage, data?: ToastOptions) =>
+      sonnerToast.warning(message, sanitizeOptions(data)),
+    error: (message: ToastMessage, data?: ToastOptions) =>
+      sonnerToast.error(message, { ...errorDefaults, ...sanitizeOptions(data) }),
+    loading: (message: ToastMessage, data?: ToastOptions) =>
+      sonnerToast.loading(message, sanitizeOptions(data)),
+    message: (message: ToastMessage, data?: ToastOptions) =>
+      sonnerToast.message(message, sanitizeOptions(data)),
     promise: ((promise, data) =>
       sonnerToast.promise(
         promise,
         data && { ...data, error: persistentError(data.error) },
       )) as typeof sonnerToast.promise,
+    dismiss: sonnerToast.dismiss,
   },
 )
 

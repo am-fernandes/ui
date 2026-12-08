@@ -68,10 +68,10 @@ describe("createTheme", () => {
   })
 
   it("mantém a escolha manual quando o sistema muda com o armazenamento bloqueado", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
       throw new DOMException("bloqueado", "SecurityError")
     })
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
       throw new DOMException("bloqueado", "SecurityError")
     })
     vi.spyOn(console, "warn").mockImplementation(() => {})
@@ -101,7 +101,7 @@ describe("createTheme", () => {
   })
 
   it("não quebra quando a leitura do armazenamento é bloqueada e segue o sistema", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
       throw new DOMException("bloqueado", "SecurityError")
     })
     systemPrefersDark = true
@@ -113,7 +113,7 @@ describe("createTheme", () => {
   })
 
   it("mantém a troca quando a escrita é bloqueada, avisando no console", () => {
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
       throw new DOMException("bloqueado", "SecurityError")
     })
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
@@ -176,7 +176,7 @@ describe("createTheme", () => {
   })
 
   it("setPreference aplica a escolha mesmo quando a escrita é bloqueada, avisando no console", () => {
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
       throw new DOMException("bloqueado", "SecurityError")
     })
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})

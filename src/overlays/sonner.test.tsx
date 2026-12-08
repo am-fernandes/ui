@@ -17,22 +17,10 @@ describe("Toaster", () => {
     expect(container).toBeTruthy()
   })
 
-  it("forwards props (position)", () => {
-    const { container } = render(<Toaster position="top-right" />)
-    expect(container).toBeTruthy()
-  })
-
   it("renders into the DOM after a toast is dispatched", async () => {
     render(<Toaster />)
     // Sonner lazy-mounts its container — fire a toast to force render.
     toast.success("hello")
-    expect(await screen.findByText("hello")).toBeInTheDocument()
-  })
-
-  it("renders a toast message after toast.success is called", async () => {
-    render(<Toaster />)
-    toast.success("hello")
-    // sonner mounts asynchronously; findByText polls until present.
     expect(await screen.findByText("hello")).toBeInTheDocument()
   })
 
@@ -68,10 +56,8 @@ describe("Toaster", () => {
     expect(toastEl).toHaveAttribute("data-type", "info")
   })
 
-  it("defaults the toaster position to bottom-right (sonner default)", async () => {
+  it("fixes the toaster position to bottom-right", async () => {
     render(<Toaster />)
-    // Sonner returns null from its root when there are no toasts in the queue,
-    // so dispatch one first to force the [data-sonner-toaster] element to mount.
     toast("pos-default")
     await screen.findByText("pos-default")
     const toaster = document.querySelector("[data-sonner-toaster]")
@@ -79,23 +65,13 @@ describe("Toaster", () => {
     expect(toaster).toHaveAttribute("data-x-position", "right")
   })
 
-  it("honors a custom position prop", async () => {
-    render(<Toaster position="top-left" />)
-    toast("pos-custom")
-    await screen.findByText("pos-custom")
-    const toaster = document.querySelector("[data-sonner-toaster]")
-    expect(toaster).toHaveAttribute("data-y-position", "top")
-    expect(toaster).toHaveAttribute("data-x-position", "left")
-  })
-
   it("toggles rich-colors on individual toasts when richColors is enabled", async () => {
     render(<Toaster richColors />)
     toast.success("rich-msg")
     const text = await screen.findByText("rich-msg")
     const toastEl = text.closest("[data-sonner-toast]")
-    // Sonner stamps data-rich-colors on each toast element when the Toaster
-    // has richColors enabled. The Toaster root itself doesn't carry the attr.
     expect(toastEl).toHaveAttribute("data-rich-colors", "true")
+    expect(toastEl).toHaveClass("group/toast")
   })
 
   it("maps Sonner's status colours to the strong fills of the palette", async () => {
@@ -108,57 +84,17 @@ describe("Toaster", () => {
     expect(toaster.style.getPropertyValue("--warning-text")).toBe("var(--warning-foreground)")
     expect(toaster.style.getPropertyValue("--error-bg")).toBe("var(--destructive)")
     expect(toaster.style.getPropertyValue("--info-bg")).toBe("var(--info)")
+    expect(toaster.style.zIndex).toBe("var(--z-toast)")
   })
 
-  // The consumer's props used to replace the library's: one `toastOptions`
-  // and the toast lost `group/toast`, which is what colours its icon.
-  describe("consumer props are merged with the library's", () => {
-    const toastOf = async (message: string) =>
-      (await screen.findByText(message)).closest("[data-sonner-toast]") as HTMLElement
-    const toasterOf = (toastElement: HTMLElement) =>
-      toastElement.closest("[data-sonner-toaster]") as HTMLElement
-
-    it("toastOptions without classNames keeps the library's toast class", async () => {
-      render(<Toaster richColors toastOptions={{ duration: 8000 }} />)
-      toast.success("merge-duration")
-      expect(await toastOf("merge-duration")).toHaveClass("group/toast")
-    })
-
-    it("toastOptions.classNames adds to the library's classes, part by part", async () => {
-      render(
-        <Toaster
-          toastOptions={{ classNames: { toast: "meu-toast", description: "minha-descricao" } }}
-        />,
-      )
-      toast("merge-classes", { description: "detalhe" })
-      const element = await toastOf("merge-classes")
-      expect(element).toHaveClass("group/toast", "meu-toast")
-      expect(screen.getByText("detalhe")).toHaveClass("minha-descricao")
-    })
-
-    it("style adds to the library's variables and wins where both set one", async () => {
-      render(
-        <Toaster style={{ "--width": "420px", "--normal-bg": "tomato" } as React.CSSProperties} />,
-      )
-      toast("merge-style")
-      const toaster = toasterOf(await toastOf("merge-style"))
-      expect(toaster.style.getPropertyValue("--width")).toBe("420px")
-      expect(toaster.style.getPropertyValue("--normal-bg")).toBe("tomato")
-      // Untouched ones are still the library's.
-      expect(toaster.style.getPropertyValue("--normal-text")).toBe("var(--popover-foreground)")
-      expect(toaster.style.getPropertyValue("--error-bg")).toBe("var(--destructive)")
-      expect(toaster.style.zIndex).toBe("var(--z-toast)")
-    })
-
-    it("icons replaces only the icons it names", async () => {
-      render(<Toaster icons={{ success: <span data-testid="meu-icone" /> }} />)
-      toast.success("merge-icon-success")
-      toast.error("merge-icon-error")
-      const success = await toastOf("merge-icon-success")
-      const error = await toastOf("merge-icon-error")
-      expect(success.querySelector('[data-testid="meu-icone"]')).not.toBeNull()
-      expect(error.querySelector("svg.lucide-octagon-x")).not.toBeNull()
-    })
+  it("strips style and className smuggled into imperative toast() options", async () => {
+    render(<Toaster />)
+    const smuggled = { className: "hack-toast", style: { background: "hotpink" } }
+    toast.success("sanitized-msg", smuggled as Record<string, unknown>)
+    const text = await screen.findByText("sanitized-msg")
+    const toastEl = text.closest("[data-sonner-toast]") as HTMLElement
+    expect(toastEl).not.toHaveClass("hack-toast")
+    expect(toastEl.style.background).toBe("")
   })
 
   it("dismisses a toast by id via toast.dismiss(id)", async () => {
@@ -176,15 +112,11 @@ describe("Toaster", () => {
     })
   })
 
-  // An error vanished after Sonner's 4s, before it could be read or acted on,
-  // and a toast had no close button unless the consumer asked for one; the
-  // labels were Sonner's English ones.
   describe("errors stay, every toast can be closed, labels in Portuguese", () => {
     afterEach(() => {
       vi.useRealTimers()
     })
 
-    /** Lets Sonner's timers run past its 4s lifetime and the exit animation. */
     const waitPastLifetime = () =>
       act(async () => {
         await vi.advanceTimersByTimeAsync(10_000)
@@ -268,13 +200,8 @@ describe("Toaster", () => {
       expect(region.getAttribute("aria-label")).not.toMatch(/Notifications/)
     })
 
-    it("the labels can still be changed", async () => {
-      render(
-        <Toaster
-          containerAriaLabel="Avisos"
-          toastOptions={{ closeButtonAriaLabel: "Dispensar aviso" }}
-        />,
-      )
+    it("overrides region and close labels via labels prop", async () => {
+      render(<Toaster labels={{ region: "Avisos", close: "Dispensar aviso" }} />)
       toast("rotulos")
       await screen.findByText("rotulos")
       expect(screen.getByRole("button", { name: "Dispensar aviso" })).toBeInTheDocument()
@@ -289,9 +216,6 @@ describe("Toaster", () => {
     toast("with-close")
     await screen.findByText("with-close")
     const closeBtn = await screen.findByLabelText("Fechar notificação")
-    // Use fireEvent.click here so we skip the pointerdown phase — sonner calls
-    // event.target.setPointerCapture() which is not implemented in jsdom and
-    // would otherwise raise an unhandled exception (harmless but noisy).
     fireEvent.click(closeBtn)
     await waitFor(() => {
       expect(screen.queryByText("with-close")).not.toBeInTheDocument()

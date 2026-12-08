@@ -626,7 +626,7 @@ describe("AppShell", () => {
     // choice went to memory, the shell read storage, and the button did
     // nothing. Each case uses its own key (the memory is the module's).
     it("the toggle works when the storage is full, from no saved choice", async () => {
-      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
         throw new DOMException("The quota has been exceeded.", "QuotaExceededError")
       })
       const { aside } = renderShell({ defaultCollapsed: true, storageKey: "cheio-1" })
@@ -639,7 +639,7 @@ describe("AppShell", () => {
 
     it("the toggle works when the storage is full, over an older saved choice", async () => {
       window.localStorage.setItem("cheio-2", "true")
-      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
         throw new DOMException("The quota has been exceeded.", "QuotaExceededError")
       })
       const onCollapsedChange = vi.fn()
@@ -658,10 +658,10 @@ describe("AppShell", () => {
     })
 
     it("keeps working when storage is blocked", async () => {
-      vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
         throw new Error("SecurityError")
       })
-      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
         throw new Error("SecurityError")
       })
       // Its own key: the choice it could not save stays in memory for the

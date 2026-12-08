@@ -55,7 +55,7 @@ describe("themeInitScript", () => {
   })
 
   it("segue o sistema quando o armazenamento está bloqueado", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
       throw new DOMException("bloqueado", "SecurityError")
     })
     systemPrefersDark = true

@@ -5,7 +5,7 @@ import { LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, XIcon } from "l
 import * as React from "react"
 
 import { useIsMobile } from "@/hooks/use-is-mobile"
-import { type Theme, defaultTheme } from "@/hooks/use-theme"
+import { type Theme, useProvidedTheme } from "@/hooks/use-theme"
 import type { RenderLink } from "@/lib/render-link"
 import { cn } from "@/lib/utils"
 import { motionSheet, overlayBase } from "../overlays/_internal/animations"
@@ -14,6 +14,7 @@ import { Tooltip } from "../overlays/tooltip"
 import { Avatar } from "../primitives/avatar"
 import { IconButton } from "../primitives/icon-button"
 import { Skeleton, SkeletonText } from "../primitives/skeleton"
+import { Typography } from "../primitives/typography"
 import { type AppShellItem, AppShellNavItem } from "./_internal/app-shell-item"
 import { useStoredBoolean, writeStoredBoolean } from "./_internal/stored-boolean"
 
@@ -24,6 +25,8 @@ export type { AppShellItem }
  * imports keep compiling while apps migrate from `<Sidebar>` to `<AppShell>`.
  */
 export type SidebarItem = AppShellItem
+
+export type AppShellHeight = "viewport" | "container"
 
 export interface AppShellLabels {
   /** Skip link that jumps to the page content. */
@@ -83,16 +86,29 @@ export interface AppShellAccount {
    * first letter of the first name and of the last name.
    */
   src?: string
-  /** Signs the person out. The button is part of the row whenever `account` is set. */
-  onSignOut: () => void
+  /**
+   * Signs the person out. Return a Promise and the button shows a spinner and
+   * ignores double clicks until it settles.
+   */
+  // biome-ignore lint/suspicious/noConfusingVoidType: a sync callback or a Promise to wait for
+  onSignOut: () => void | Promise<unknown>
 }
 
-/** First letter of the first name and of the last. One word keeps a single letter. */
+/** First grapheme/code-point of the first name and of the last. One word keeps a single letter. */
 function accountInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
-  const first = parts[0]?.[0] ?? ""
-  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : ""
+  const first = parts[0] ? (Array.from(parts[0])[0] ?? "") : ""
+  const lastPart = parts.length > 1 ? parts[parts.length - 1] : undefined
+  const last = lastPart ? (Array.from(lastPart)[0] ?? "") : ""
   return (first + last).toLocaleUpperCase("pt-BR")
+}
+
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as PromiseLike<unknown>).then === "function"
+  )
 }
 
 export interface AppShellProps {
@@ -141,10 +157,16 @@ export interface AppShellProps {
    */
   account?: AppShellAccount
   /**
-   * Theme store the shell's control reads and writes. Defaults to `defaultTheme`
-   * (`amf-ui:theme`). Pass the instance the app created when its storage key is
-   * different — the same one `installTheme()` and `themeInitScript` use. The
-   * shell does not call `installTheme`.
+   * The session/account is still loading (before `account` has arrived): draws
+   * the account band as skeletons (circle avatar, name bar, theme and sign-out
+   * blocks) so the footer never shifts when the user arrives.
+   * @default false
+   */
+  accountLoading?: boolean
+  /**
+   * Theme store the shell's control reads and writes. Inherits from
+   * `<UIProvider>` when mounted inside one, else defaults to `defaultTheme`
+   * (`amf-ui:theme`). Pass an explicit `createTheme` instance when overriding.
    */
   theme?: Theme
   /**
@@ -153,6 +175,12 @@ export interface AppShellProps {
    * @default true
    */
   themeToggle?: boolean
+  /**
+   * `"viewport"` (`h-dvh`, default) fills the screen. `"container"` (`h-full`)
+   * fills the parent box — use it below an Electron title bar or global banner.
+   * @default "viewport"
+   */
+  height?: AppShellHeight
   /**
    * Standard content padding: 24px on desktop and 16px below 768px. Pass
    * `false` for edge-to-edge screens (maps, boards, full-bleed tables).
@@ -182,13 +210,7 @@ export interface AppShellProps {
   /**
    * The shell is still loading (the session being checked, the menu being
    * fetched): its own parts turn into skeletons, in their places, out of the
-   * tab order. The collapse button and the mobile menu button become blocks
-   * and bars; each entry of `items` becomes its icon block and a bar the
-   * width of its label; a text `brandText` becomes a bar the width of the
-   * name. The account band does the same: a circle (when the avatar shows),
-   * a bar the width of the name, and a block for each icon. `brand`, `navbar`,
-   * `footer` and the page are yours: pass skeletons there too, and put the
-   * page's in a `SkeletonGroup`, which tells screen readers it is loading.
+   * tab order. Pair with `accountLoading` when `account` has not arrived yet.
    * @default false
    */
   loading?: boolean
@@ -228,6 +250,7 @@ export function useAppShell(): AppShellState {
 
 const STORAGE_KEY = "amf-ui:sidebar:collapsed"
 const MAIN_ID = "conteudo"
+const ACCOUNT_PLACEHOLDER_NAME = "Usuário exemplo"
 
 /** The menu entries while the shell loads: icon blocks and bars the width of their labels. */
 function LoadingItems({ items, collapsed }: { items: AppShellItem[]; collapsed: boolean }) {
@@ -362,6 +385,7 @@ function ThemeToggleButton({
 
 function AppShellAccountBand({
   account,
+  accountLoading,
   theme,
   themeToggle,
   collapsed,
@@ -369,40 +393,79 @@ function AppShellAccountBand({
   labels,
 }: {
   account?: AppShellAccount
+  accountLoading: boolean
   theme: Theme
   themeToggle: boolean
   collapsed: boolean
   loading: boolean
   labels: AppShellLabels
 }) {
-  if (account == null && !themeToggle) return null
-  const showAvatar = account != null && account.avatar !== false
-  const showName = account != null && !collapsed
+  const [signingOut, setSigningOut] = React.useState(false)
+  const signingOutRef = React.useRef(false)
+  const mountedRef = React.useRef(true)
+  React.useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
+  const hasAccountSlot = account != null || accountLoading
+  if (!hasAccountSlot && !themeToggle) return null
+
+  const bandLoading = loading || accountLoading
+  const showAvatar = hasAccountSlot && account?.avatar !== false
+  const showName = hasAccountSlot && !collapsed
   const row = cn("flex gap-2 border-t p-3", collapsed ? "flex-col items-center" : "items-center")
 
-  if (loading) {
+  if (bandLoading) {
     return (
       <div data-slot="app-shell-account" aria-hidden="true" className={row}>
-        {showAvatar ? <Skeleton width="8" height="8" /> : null}
-        {showName && account != null ? (
+        {showAvatar ? <Skeleton shape="circle" width="8" height="8" /> : null}
+        {showName ? (
           <span className="min-w-0 flex-1 truncate text-sm font-medium">
-            <SkeletonText>{account.name}</SkeletonText>
+            <SkeletonText>{account?.name ?? ACCOUNT_PLACEHOLDER_NAME}</SkeletonText>
           </span>
         ) : null}
         {!showName && !collapsed ? <span className="flex-1" /> : null}
         {themeToggle ? <Skeleton width="8" height="8" /> : null}
-        {account != null ? <Skeleton width="8" height="8" /> : null}
+        {hasAccountSlot ? <Skeleton width="8" height="8" /> : null}
       </div>
     )
   }
 
+  const handleSignOut = () => {
+    if (!account || signingOutRef.current) return
+    const result = account.onSignOut()
+    if (!isPromiseLike(result)) return
+    signingOutRef.current = true
+    setSigningOut(true)
+    const done = () => {
+      signingOutRef.current = false
+      if (mountedRef.current) setSigningOut(false)
+    }
+    Promise.resolve(result).then(done, done)
+  }
+
+  const avatarEl =
+    showAvatar && account != null ? (
+      <Avatar
+        size="sm"
+        src={account.src}
+        alt={account.name}
+        fallback={accountInitials(account.name)}
+      />
+    ) : null
+
   return (
     <div data-slot="app-shell-account" className={row}>
-      {showAvatar && account != null ? (
-        <span className="inline-flex size-8 text-xs [&_[data-slot=avatar]]:size-8 [&_[data-slot=avatar]]:text-xs">
-          <Avatar src={account.src} alt={account.name} fallback={accountInitials(account.name)} />
-        </span>
-      ) : null}
+      {avatarEl && collapsed && account != null ? (
+        <Tooltip content={account.name} side="right">
+          {avatarEl}
+        </Tooltip>
+      ) : (
+        avatarEl
+      )}
       {showName && account != null ? (
         <span className="min-w-0 flex-1 truncate text-sm font-medium">{account.name}</span>
       ) : null}
@@ -421,8 +484,9 @@ function AppShellAccountBand({
           variant="ghost"
           icon={<LogOut />}
           label={labels.signOut}
+          loading={signingOut}
           tooltipSide={collapsed ? "right" : "top"}
-          onClick={account.onSignOut}
+          onClick={handleSignOut}
         />
       ) : null}
     </div>
@@ -439,8 +503,10 @@ function AppShell({
   navbar,
   footer,
   account,
-  theme = defaultTheme,
+  accountLoading = false,
+  theme: themeProp,
   themeToggle = true,
+  height = "viewport",
   contentPadding = true,
   collapsed: collapsedProp,
   onCollapsedChange,
@@ -451,6 +517,8 @@ function AppShell({
   mainRef,
   children,
 }: AppShellProps) {
+  const providedTheme = useProvidedTheme()
+  const theme = themeProp ?? providedTheme
   const l: AppShellLabels = { ...defaultAppShellLabels, ...labels }
   const isMobile = useIsMobile()
   // The saved choice comes through an external store: the server and the
@@ -546,8 +614,10 @@ function AppShell({
       <div
         data-slot="app-shell"
         data-state={collapsed ? "collapsed" : "expanded"}
+        data-height={height}
         className={cn(
-          "flex h-dvh w-full overflow-hidden bg-background text-foreground",
+          "flex w-full overflow-hidden bg-background text-foreground",
+          height === "container" ? "h-full" : "h-dvh",
           // On paper the page must flow: no viewport-tall box, no inner scroll.
           "print:block print:h-auto print:overflow-visible",
         )}
@@ -604,9 +674,9 @@ function AppShell({
                 />
               ) : null}
               {!collapsed && brandText ? (
-                <span className="truncate text-2xl font-semibold tracking-tight">
+                <Typography variant="title" as="span" truncate>
                   {shownBrandText}
-                </span>
+                </Typography>
               ) : null}
             </div>
           ) : null}
@@ -670,6 +740,7 @@ function AppShell({
           {isMobile ? null : (
             <AppShellAccountBand
               account={account}
+              accountLoading={accountLoading}
               theme={theme}
               themeToggle={themeToggle}
               collapsed={collapsed}
@@ -722,9 +793,9 @@ function AppShell({
                   />
                 ) : null}
                 {brandText ? (
-                  <span className="truncate text-xl font-semibold tracking-tight">
+                  <Typography variant="subtitle" weight="semibold" as="span" truncate>
                     {shownBrandText}
-                  </span>
+                  </Typography>
                 ) : null}
               </div>
 
@@ -756,9 +827,9 @@ function AppShell({
                       />
                     ) : null}
                     {brandText ? (
-                      <span className="min-w-0 truncate text-2xl font-semibold tracking-tight">
+                      <Typography variant="title" as="span" truncate>
                         {shownBrandText}
-                      </span>
+                      </Typography>
                     ) : null}
                     <DialogPrimitive.Close
                       aria-label={l.closeMenu}
@@ -772,21 +843,25 @@ function AppShell({
                       aria-label={l.navigation}
                       className="min-h-0 flex-1 overflow-y-auto px-3 py-4"
                     >
-                      <ul className="space-y-1">
-                        {items.map((item) => (
-                          <AppShellNavItem
-                            key={item.id}
-                            item={item}
-                            collapsed={false}
-                            isActive={isActive}
-                            touch
-                            onNavigate={closeMenu}
-                            renderLink={renderLink}
-                            openGroups={openGroups}
-                            onOpenGroupChange={onOpenGroupChange}
-                          />
-                        ))}
-                      </ul>
+                      {loading ? (
+                        <LoadingItems items={items} collapsed={false} />
+                      ) : (
+                        <ul className="space-y-1">
+                          {items.map((item) => (
+                            <AppShellNavItem
+                              key={item.id}
+                              item={item}
+                              collapsed={false}
+                              isActive={isActive}
+                              touch
+                              onNavigate={closeMenu}
+                              renderLink={renderLink}
+                              openGroups={openGroups}
+                              onOpenGroupChange={onOpenGroupChange}
+                            />
+                          ))}
+                        </ul>
+                      )}
                     </nav>
                     {footer ? (
                       <div data-slot="app-shell-footer" className="border-t p-3">
@@ -795,6 +870,7 @@ function AppShell({
                     ) : null}
                     <AppShellAccountBand
                       account={account}
+                      accountLoading={accountLoading}
                       theme={theme}
                       themeToggle={themeToggle}
                       collapsed={false}

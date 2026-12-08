@@ -7,65 +7,96 @@ type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([type="hidden"]):not([aria-hidden="true"]), select:not([aria-hidden="true"]), textarea, [tabindex]:not([tabindex="-1"])'
 
-/**
- * A submit the user started, in this task: a click on a button, or Enter.
- * Only then does the browser show its bubble. An app's `checkValidity()`
- * fires the same `invalid` events and shows nothing, and so do the fields;
- * a `requestSubmit()` or `reportValidity()` from a button's click counts.
- */
-let submitting = false
-/** The first field stopped in this submit takes the focus, as the browser's bubble does. */
-let focusTaken = false
-let watchers = 0
-let endTimer: ReturnType<typeof setTimeout> | undefined
+interface DocSubmitState {
+  /** A submit started by the user or `submitForm()` / `reportFormValidity()` in this task. */
+  submitting: boolean
+  /** The first field stopped in this submit takes the focus, as the browser's bubble does. */
+  focusTaken: boolean
+  watchers: number
+  endTimer: ReturnType<typeof setTimeout> | undefined
+  onClick: (event: MouseEvent) => void
+  onKeyDown: (event: KeyboardEvent) => void
+}
 
-function startSubmit() {
-  submitting = true
-  focusTaken = false
-  // The invalid events come in this task, right after the click or the key.
-  clearTimeout(endTimer)
-  endTimer = setTimeout(() => {
-    submitting = false
+const docStates = new WeakMap<Document, DocSubmitState>()
+
+function isSubmitControl(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false
+  const control = target.closest("button, input")
+  if (control instanceof HTMLButtonElement) return control.type === "submit"
+  if (control instanceof HTMLInputElement) {
+    return control.type === "submit" || control.type === "image"
+  }
+  return false
+}
+
+function getDocState(doc: Document): DocSubmitState {
+  let state = docStates.get(doc)
+  if (!state) {
+    state = {
+      submitting: false,
+      focusTaken: false,
+      watchers: 0,
+      endTimer: undefined,
+      onClick(event: MouseEvent) {
+        if (isSubmitControl(event.target)) startSubmit(doc)
+      },
+      onKeyDown(event: KeyboardEvent) {
+        if (event.key !== "Enter" || event.isComposing) return
+        const target = event.target
+        if (
+          target instanceof Element &&
+          (target.closest("form") !== null || target.hasAttribute("form"))
+        ) {
+          startSubmit(doc)
+        }
+      },
+    }
+    docStates.set(doc, state)
+  }
+  return state
+}
+
+/**
+ * Marks a submit in progress on `doc` for the current task so `useNativeError`
+ * intercepts `invalid` events and renders them as library field errors instead
+ * of browser bubbles.
+ */
+export function startSubmit(doc: Document) {
+  const state = getDocState(doc)
+  state.submitting = true
+  state.focusTaken = false
+  clearTimeout(state.endTimer)
+  state.endTimer = setTimeout(() => {
+    state.submitting = false
   }, 0)
 }
 
 /**
- * Whether a field stopped by the browser takes the focus. In a submit the
- * user started, only the first one does, as with the browser's bubble.
- * Outside one (an app's `reportValidity()`), a field that shows its own
+ * Whether a field stopped by the browser takes the focus. In a submit started
+ * by the user (or via `submitForm` / `reportFormValidity`), only the first one
+ * does, as with the browser's bubble. Outside one, a field that shows its own
  * message on any `invalid`, like FileUpload, keeps taking it.
  */
-export function claimSubmitFocus(): boolean {
-  if (!submitting) return true
-  if (focusTaken) return false
-  focusTaken = true
+export function claimSubmitFocus(doc?: Document): boolean {
+  const targetDoc = doc ?? (typeof document !== "undefined" ? document : undefined)
+  const state = targetDoc ? docStates.get(targetDoc) : undefined
+  if (!state?.submitting) return true
+  if (state.focusTaken) return false
+  state.focusTaken = true
   return true
 }
 
-function onClick(event: MouseEvent) {
-  const target = event.target
-  if (
-    target instanceof Element &&
-    target.closest('button, input[type="submit"], input[type="image"]')
-  ) {
-    startSubmit()
-  }
-}
-
-function onKeyDown(event: KeyboardEvent) {
-  // Enter in a field submits its form (implicit submission).
-  if (event.key === "Enter" && !event.isComposing) startSubmit()
-}
-
 function watchSubmits(doc: Document) {
-  if (watchers++ === 0) {
-    doc.addEventListener("click", onClick, true)
-    doc.addEventListener("keydown", onKeyDown, true)
+  const state = getDocState(doc)
+  if (state.watchers++ === 0) {
+    doc.addEventListener("click", state.onClick, true)
+    doc.addEventListener("keydown", state.onKeyDown, true)
   }
   return () => {
-    if (--watchers === 0) {
-      doc.removeEventListener("click", onClick, true)
-      doc.removeEventListener("keydown", onKeyDown, true)
+    if (--state.watchers === 0) {
+      doc.removeEventListener("click", state.onClick, true)
+      doc.removeEventListener("keydown", state.onKeyDown, true)
     }
   }
 }
@@ -86,17 +117,43 @@ function firstInvalid(root: HTMLElement): FormControl | null {
   return null
 }
 
+/** Whether any native control inside `root` belongs to `form` (including via `form="id"`). */
+function belongsToForm(root: HTMLElement, form: HTMLFormElement): boolean {
+  if (form.contains(root)) return true
+  for (const control of root.querySelectorAll("input, select, textarea")) {
+    if (isControl(control) && control.form === form) return true
+  }
+  return false
+}
+
 /**
  * The message to show. A browser always gives an invalid control one; if it
- * did not, the browser's own words for an empty required field stand in, in
- * the browser's language like every other message (a fixed text here would be
- * the only one in pt-BR). With no words at all, "": the field then leaves the
- * event to the browser rather than turn red with nothing to say.
+ * did not, probe a matching native constraint so the fallback stays in the
+ * browser's language and reflects the actual failure kind when possible.
+ * With no words at all, "": the field leaves the event to the browser rather
+ * than turn red with nothing to say.
  */
 function messageOf(control: FormControl): string {
   if (control.validationMessage) return control.validationMessage
   const probe = control.ownerDocument.createElement("input")
-  probe.required = true
+  const v = control.validity
+  if (v.typeMismatch && control instanceof HTMLInputElement) {
+    probe.type = control.type
+    probe.value = "x"
+  } else if (v.rangeUnderflow) {
+    probe.type = "number"
+    probe.min = "1"
+    probe.value = "0"
+  } else if (v.rangeOverflow) {
+    probe.type = "number"
+    probe.max = "0"
+    probe.value = "1"
+  } else if (v.patternMismatch) {
+    probe.pattern = "[0-9]+"
+    probe.value = "x"
+  } else {
+    probe.required = true
+  }
   return probe.validationMessage
 }
 
@@ -152,12 +209,12 @@ export function useNativeError(
 
     const onInvalid = (event: Event) => {
       const control = event.target
-      if (!submitting || !isControl(control)) return
+      if (!docStates.get(doc)?.submitting || !isControl(control)) return
       const message = messageOf(control)
       if (!message) return
       event.preventDefault()
       setNativeError(message)
-      if (claimSubmitFocus()) focusField(root, controlId, control)
+      if (claimSubmitFocus(doc)) focusField(root, controlId, control)
     }
     // Checked once the edit has landed: a custom control (Radix's checkbox,
     // radio, select) writes its hidden input after the click, from its own
@@ -175,7 +232,9 @@ export function useNativeError(
       setNativeError((shown) => (shown && control ? messageOf(control) || shown : undefined))
     }
     const onReset = (event: Event) => {
-      if (event.target instanceof Node && event.target.contains(root)) setNativeError(undefined)
+      if (event.target instanceof HTMLFormElement && belongsToForm(root, event.target)) {
+        setNativeError(undefined)
+      }
     }
 
     root.addEventListener("invalid", onInvalid, true)

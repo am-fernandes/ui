@@ -13,6 +13,7 @@ import { DateInput } from "../forms/date-input"
 import { DateRangePicker } from "../forms/date-range-picker"
 import { Select } from "../forms/select"
 import { TimePicker } from "../forms/time-picker"
+import { reportFormValidity, submitForm } from "../lib/form"
 import { Checkbox } from "../primitives/checkbox"
 import { Input } from "../primitives/input"
 import { NumberInput } from "../primitives/number-input"
@@ -216,6 +217,66 @@ describe("what is not a submit the user started", () => {
     return Promise.resolve().then(() => expect(cancelled).toBe(false))
   })
 
+  it("checkValidity() from a type=button click shows nothing and moves no focus", async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <form onSubmit={(e) => e.preventDefault()}>
+        <Input label="Nome" required />
+        <button
+          type="button"
+          onClick={() => (container.querySelector("form") as HTMLFormElement).checkValidity()}
+        >
+          Verificar
+        </button>
+      </form>,
+    )
+    await user.click(screen.getByRole("button", { name: "Verificar" }))
+    expect(errors()).toHaveLength(0)
+    expect(screen.getByRole("textbox", { name: "Nome" })).not.toHaveFocus()
+  })
+
+  it("submitForm() and reportFormValidity() route programmatic submits into field errors", () => {
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault())
+    const { container } = render(
+      <form onSubmit={onSubmit}>
+        <Input label="Nome" required />
+      </form>,
+    )
+    const form = container.querySelector("form") as HTMLFormElement
+    act(() => {
+      submitForm(form)
+    })
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByRole("alert")).toHaveTextContent(MESSAGE)
+    expect(screen.getByRole("textbox", { name: "Nome" })).toHaveFocus()
+
+    act(() => form.reset())
+    expect(errors()).toHaveLength(0)
+
+    let valid = true
+    act(() => {
+      valid = reportFormValidity(form)
+    })
+    expect(valid).toBe(false)
+    expect(screen.getByRole("alert")).toHaveTextContent(MESSAGE)
+  })
+
+  it("clears native errors on reset for fields linked via form='id' outside the <form>", async () => {
+    const user = userEvent.setup()
+    render(
+      <div>
+        <form id="external-form" onSubmit={(e) => e.preventDefault()}>
+          <button type="submit">Enviar</button>
+        </form>
+        <Input label="Nome" form="external-form" required />
+      </div>,
+    )
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(errors()).toHaveLength(1)
+    act(() => (document.getElementById("external-form") as HTMLFormElement).reset())
+    expect(errors()).toHaveLength(0)
+  })
+
   it("a form with noValidate is sent as before, with no message", async () => {
     const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault())
     render(
@@ -236,6 +297,7 @@ describe("what is not a submit the user started", () => {
 describe("a read-only field is out of the validation, as a native readonly one", () => {
   it.each<[string, React.ReactElement]>([
     ["Input", <Input key="f" label="Campo" name="f" required readOnly />],
+    ["Select", <Select key="f" label="Campo" name="f" required readOnly options={options} />],
     ["Combobox", <Combobox key="f" label="Campo" name="f" required readOnly options={options} />],
     ["TimePicker", <TimePicker key="f" label="Campo" name="f" required readOnly />],
     ["DateRangePicker", <DateRangePicker key="f" label="Campo" name="f" required readOnly />],

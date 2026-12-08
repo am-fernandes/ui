@@ -44,6 +44,9 @@ const SKIP_DELAY = 300
 /** Time (ms) to move the pointer from the element onto its tooltip. */
 const LEAVE_GRACE = 150
 
+/** Delay (ms) before dropping closed tip state so exit animation finishes without leaking DOM refs. */
+const CLEANUP_DELAY = 250
+
 /** The element whose title the browser would show for `node`, when it is one we replace. */
 function titledElement(node: EventTarget | null, active: HTMLElement | undefined) {
   if (!(node instanceof Element)) return null
@@ -62,13 +65,13 @@ function titledElement(node: EventTarget | null, active: HTMLElement | undefined
   return element
 }
 
-/** The text assistive technology reads inside the element (none under `aria-hidden`). */
+/** The text assistive technology reads inside the element (none under `aria-hidden`, svg, style or script). */
 function readableText(element: HTMLElement) {
   let text = ""
   const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const hidden = node.parentElement?.closest('[aria-hidden="true"]')
-    if (hidden && element.contains(hidden)) continue
+    const ignored = node.parentElement?.closest('[aria-hidden="true"], svg, style, script')
+    if (ignored && element.contains(ignored)) continue
     text += node.nodeValue
   }
   return text.trim()
@@ -80,7 +83,12 @@ function hasOwnName(element: HTMLElement) {
     return true
   }
   if (element instanceof HTMLImageElement) return element.alt.trim() !== ""
-  return readableText(element) !== "" || element.querySelector('img[alt]:not([alt=""])') !== null
+  return (
+    readableText(element) !== "" ||
+    element.querySelector(
+      'img[alt]:not([alt=""]), [role="img"][aria-label]:not([aria-label=""]), svg[aria-label]:not([aria-label=""])',
+    ) !== null
+  )
 }
 
 /** Inside a modal, the tooltip is rendered in it (see `OverlayContainerProvider`). */
@@ -123,7 +131,7 @@ function watchTitles(doc: Document, view: TitleView) {
 
   function show() {
     openTimer = undefined
-    if (!active?.text.trim()) return
+    if (!active?.text.trim() || !active.element.isConnected) return
     open = true
     view.open(active.element, active.text)
   }
@@ -145,7 +153,8 @@ function watchTitles(doc: Document, view: TitleView) {
     if (!hasOwnName(element)) name = "aria-label"
     else if (
       !element.hasAttribute("aria-describedby") &&
-      !element.getAttribute("aria-description")?.trim()
+      !element.getAttribute("aria-description")?.trim() &&
+      readableText(element) !== text.trim()
     ) {
       name = "aria-description"
     }
@@ -163,9 +172,16 @@ function watchTitles(doc: Document, view: TitleView) {
     else entry.element.setAttribute(kept.name, kept.previous)
   }
 
+  function writeBlank(entry: Active) {
+    entry.element.setAttribute("title", "")
+    // Drain our own mutation record so an app explicitly writing `title=""`
+    // later is still detected and never overwritten with the stale text.
+    entry.observer.takeRecords()
+  }
+
   function blank(entry: Active) {
     entry.blanked = true
-    entry.element.setAttribute("title", "")
+    writeBlank(entry)
     stand(entry)
   }
 
@@ -189,10 +205,8 @@ function watchTitles(doc: Document, view: TitleView) {
   function onTitleChange(entry: Active) {
     if (entry !== active) return
     const value = entry.element.getAttribute("title")
-    // Our own blank.
-    if (entry.blanked && value === "") return
     if (!value?.trim()) {
-      // The app took the title away: nothing to show, nothing to put back.
+      // The app removed or emptied the title: nothing to show, nothing to put back.
       entry.blanked = false
       unstand(entry)
       entry.text = ""
@@ -201,7 +215,7 @@ function watchTitles(doc: Document, view: TitleView) {
     }
     entry.text = value
     if (entry.blanked) {
-      entry.element.setAttribute("title", "")
+      writeBlank(entry)
       unstand(entry)
       stand(entry)
     }
@@ -218,8 +232,8 @@ function watchTitles(doc: Document, view: TitleView) {
       stand: null,
       observer: new MutationObserver(() => onTitleChange(entry)),
     }
-    if (via === "pointer") blank(entry)
     entry.observer.observe(element, { attributes: true, attributeFilter: ["title"] })
+    if (via === "pointer") blank(entry)
     active = entry
     if (via === "focus" || Date.now() - closedAt < SKIP_DELAY) show()
     else openTimer = win.setTimeout(show, view.delay())
@@ -279,10 +293,19 @@ function watchTitles(doc: Document, view: TitleView) {
     if (active?.via === "focus" && event.target === active.element) deactivate()
   }
 
-  // A press hides it, as in the browser. It does not follow the page either.
-  const onPress = () => hide()
+  // A press hides it, as in the browser. If the click removes the element from
+  // the DOM (delete button, navigation), release it right away instead of
+  // retaining a detached node and its observer.
+  const onPress = () => {
+    hide()
+    queueMicrotask(() => {
+      if (active && !active.element.isConnected) deactivate()
+    })
+  }
+  // Scrolling or resizing moves the element away from the pointer: cancel any
+  // pending open timer and restore the title immediately.
   const onMove = () => {
-    if (open) hide()
+    if (active) deactivate()
   }
 
   doc.addEventListener("pointerover", onPointerOver, true)
@@ -322,7 +345,8 @@ let owner: object | null = null
 /**
  * Shows the `title` of any element in the lib's tooltip instead of the
  * browser's: the same look, wait and placement as `Tooltip`. Mount it once,
- * at the root, next to `<Toaster />`. The app keeps writing `title="…"`.
+ * at the root, next to `<Toaster />` (or use `<UIProvider>`). The app keeps
+ * writing `title="…"`.
  *
  * - Under the pointer the title is blank (`title=""`), so the browser shows
  *   nothing; its text stays on `aria-label` (when it was the element's only
@@ -341,6 +365,7 @@ function TitleTooltips({ delayDuration = TOOLTIP_DELAY }: TitleTooltipsProps) {
   const contentRef = React.useRef<HTMLDivElement | null>(null)
   const delayRef = React.useRef(delayDuration)
   const watcherRef = React.useRef<ReturnType<typeof watchTitles> | null>(null)
+  const cleanupTimerRef = React.useRef<number | undefined>(undefined)
 
   React.useEffect(() => {
     delayRef.current = delayDuration
@@ -357,6 +382,8 @@ function TitleTooltips({ delayDuration = TOOLTIP_DELAY }: TitleTooltipsProps) {
     owner = token
     const watcher = watchTitles(document, {
       open: (element, text) => {
+        window.clearTimeout(cleanupTimerRef.current)
+        cleanupTimerRef.current = undefined
         const { left, top, width, height } = element.getBoundingClientRect()
         setTip({
           text,
@@ -367,12 +394,22 @@ function TitleTooltips({ delayDuration = TOOLTIP_DELAY }: TitleTooltipsProps) {
         setOpen(true)
       },
       update: (text) => setTip((current) => (current ? { ...current, text } : current)),
-      close: () => setOpen(false),
+      close: () => {
+        setOpen(false)
+        window.clearTimeout(cleanupTimerRef.current)
+        // Drop the closed tip (and any modal container ref) after exit animation.
+        cleanupTimerRef.current = window.setTimeout(() => {
+          cleanupTimerRef.current = undefined
+          setTip(null)
+        }, CLEANUP_DELAY)
+      },
       contains: (node) => contentRef.current?.contains(node) ?? false,
       delay: () => delayRef.current,
     })
     watcherRef.current = watcher
     return () => {
+      window.clearTimeout(cleanupTimerRef.current)
+      cleanupTimerRef.current = undefined
       watcher.destroy()
       watcherRef.current = null
       if (owner === token) owner = null
@@ -380,6 +417,7 @@ function TitleTooltips({ delayDuration = TOOLTIP_DELAY }: TitleTooltipsProps) {
   }, [])
 
   if (!tip) return null
+  const container = tip.container?.isConnected ? tip.container : undefined
   return (
     <TooltipPrimitive.Provider delayDuration={0}>
       <TooltipPrimitive.Root
@@ -397,7 +435,7 @@ function TitleTooltips({ delayDuration = TOOLTIP_DELAY }: TitleTooltipsProps) {
             style={tip.rect}
           />
         </TooltipPrimitive.Trigger>
-        <TooltipPrimitive.Portal container={tip.container}>
+        <TooltipPrimitive.Portal container={container}>
           <TooltipPrimitive.Content
             ref={contentRef}
             data-slot="tooltip-content"

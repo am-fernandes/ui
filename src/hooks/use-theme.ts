@@ -98,5 +98,23 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
   }
 }
 
-/** The theme `<AppShell>` toggles when the app does not pass its own. */
+/** The theme `<AppShell>` and `<UIProvider>` use when the app does not pass its own. */
 export const defaultTheme = createTheme({ storageKey: DEFAULT_THEME_STORAGE_KEY })
+
+const ThemeContext = React.createContext<Theme | null>(null)
+
+/** Internal context provider used by `UIProvider` so `AppShell` inherits the app's theme store. */
+export function ThemeStoreProvider({
+  theme,
+  children,
+}: {
+  theme: Theme | null
+  children: React.ReactNode
+}) {
+  return React.createElement(ThemeContext.Provider, { value: theme }, children)
+}
+
+/** Returns the `Theme` from `<UIProvider>`, falling back to `defaultTheme`. */
+export function useProvidedTheme(): Theme {
+  return React.useContext(ThemeContext) ?? defaultTheme
+}
