@@ -140,7 +140,7 @@ Repassa também: atributos HTML do React (`HTMLAttributes`).
 
 ```ts
 export interface CardProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className" | "style"> {
   title?: React.ReactNode
   description?: React.ReactNode
   headerAction?: React.ReactNode
@@ -180,6 +180,14 @@ Column helper that decouples the display format from the underlying value.
 formattedColumn<TData, TValue = unknown>(opts: FormattedColumnOptions<TData, TValue>): ColumnDef<TData>
 ```
 
+### ColumnTone
+
+`import type { ColumnTone } from "@amfernandesinc/ui"`
+
+```ts
+export type ColumnTone = "default" | "muted" | "destructive"
+```
+
 ### DateColumnOptions
 
 `import type { DateColumnOptions } from "@amfernandesinc/ui"`
@@ -203,8 +211,10 @@ export type DateColumnOptions<TData> = DateColumnAccessor<TData> & {
    * @default "America/Sao_Paulo"
    */
   timeZone?: string
-  /** Extra class on the cell `<span>`. */
-  className?: string
+  /** Semantic text tone for the cell. @default "default" */
+  tone?: ColumnTone
+  /** Render the cell in monospace (`font-mono`). */
+  mono?: boolean
   /** Placeholder text when the value is empty or unparseable. Defaults to "". */
   emptyText?: string
 }
@@ -238,8 +248,10 @@ export type FormattedColumnOptions<TData, TValue = unknown> = FormattedColumnAcc
    * Optional; omit to render the raw value.
    */
   format?: (value: TValue, row: TData) => React.ReactNode
-  /** Extra class on the wrapping `<span>`. Omit and we render the value bare. */
-  className?: string
+  /** Semantic text tone for the cell. @default "default" */
+  tone?: ColumnTone
+  /** Render the cell in monospace (`font-mono`). */
+  mono?: boolean
   /** Render this string when the raw value is `null`, `undefined`, or `""`. */
   emptyText?: string
   enableSorting?: boolean
@@ -291,7 +303,6 @@ export interface TruncateOption {
 | `searchable` | `boolean` | — | Shows the search box even without `searchableColumns`, searching every visible column; with `searchableColumns`, only the listed ones. Without this prop, the box shows only when `searchableColumns` is given, also with a controlled `globalFilter`. |
 | `sortableColumns` | `DataTableColumnKey<TData>[]` | — | Whitelist of column ids (typically `accessorKey`) whose headers are sortable. When omitted, **no** header is sortable. Mirrors the `searchableColumns` opt-in pattern. Replaces the per-column `enableSorting` flag in the columnDef. Text sorts in Portuguese order (accents and case ignored, "Bloco 2" before "Bloco 10"), numbers by value and dates by time. A column's own `sortingFn` still wins. Entries are column ids, as in `searchableColumns`. |
 | `searchPlaceholder` | `string` | — | Placeholder for the search input. |
-| `searchClassName` | `string` | — | Extra classes for the search input's wrapper. Use to override the default `w-full max-w-sm` width when you want the search to align with an external filter grid. Tip: pass `"w-full max-w-none"` to make it span all available space, or `"max-w-[200px]"` to clamp to a specific cell width. |
 | `emptyMessage` | `React.ReactNode` | — | Render this when data + filters result in zero rows. |
 | `aria-label` | `string` | — | Accessible name of the `<table>` ("Contratos"). Or use `aria-labelledby` / `caption`. |
 | `aria-labelledby` | `string` | — | Id of a visible heading that names the `<table>`. |
@@ -322,15 +333,13 @@ export interface TruncateOption {
 | `labels` | `Partial<DataTableLabels>` | — | Overridable copy. All keys optional — defaults are pt-BR. |
 | `onRowClick` | `(row: TData, event: React.MouseEvent<HTMLTableRowElement>) => void` | — | Makes every body row clickable. A click anywhere on the row calls it; the keyboard and screen readers reach it through a real `<button>` that wraps the first cell's content (named by that content), so Tab, Enter and Space work and the row is still a row. A click or key press that starts in a control inside the row (button, link, field, menu) belongs to that control and never calls `onRowClick`. Keep the first cell free of controls: a button cannot hold another one. |
 | `getRowId` | `(row: TData, index: number) => string` | — | A stable id for each row (its key in the database, not its position). React keys the rows by it, so a row's state (a field typed in, an open menu) stays with that row when the page, the sort or the data changes; row selection is kept by it too. Default: the row's index in `data`. |
-| `rowClassName` | `(row: TData, index: number) => string \| undefined` | — | Per-row className. Receives the row data and index; return undefined to skip. Useful for coloring rows by status. |
+| `rowTone` | `(row: TData, index: number) => DataTableRowTone \| undefined` | — | Semantic surface tone per row (`"muted"` for inactive/overdue rows, `"accent"` for highlighted rows). Return `undefined` or `"default"` to keep the standard surface. |
 | `loading` | `boolean` | `false` | When `true`, the body renders skeleton rows in place of data: as many as the current page size (5 without pagination). The row count and the export button skeleton-ize, the pager is unavailable, and `labels.loading` is announced through the table's status region. `aria-busy` is set on the wrapper. |
 | `error` | `React.ReactNode` | — | The data failed to load. Shown in the body (as an alert) instead of the rows or the empty message, so a failed request does not read as "Nenhum resultado". `true` shows `labels.error`. Ignored while `loading`. |
 | `onRetry` | `() => void` | — | With `error`, renders a `labels.retry` ("Tentar de novo") button that calls it. |
 | `downloadable` | `boolean \| DataTableDownloadable<TData>` | — | Render an "Exportar para Excel" ghost button on the right side of the toolbar. Clicking opens a menu (`DropdownMenu`) with the scopes the table can fill (filtered, current page, all rows). Pass `true` to enable with defaults or an object to customize filename / sheet name / row mapping. |
 | `onClearFilters` | `() => void` | — | Render a "Limpar filtros" button on the toolbar (left of the export button). The lib doesn't own the filter state, so the parent decides what to reset in the callback. |
 | `clearFiltersDisabled` | `boolean` | — | Disable the clear-filters button (e.g. when no filters are active). |
-| `clearFiltersClassName` | `string` | — | Extra classes for the clear-filters button (e.g. width override). |
-| `downloadTriggerClassName` | `string` | — | Extra classes for the export trigger button (e.g. width override). |
 | `toolbarStart` | `React.ReactNode` | — | Content of the toolbar, on the same row, right after the search box (at the start of the toolbar when there is no search box). Alone, it also shows the toolbar. |
 | `toolbarEnd` | `React.ReactNode` | — | Content of the toolbar, on the same row, before the "Limpar filtros" and "Exportar" buttons. Alone, it also shows the toolbar. |
 
@@ -548,7 +557,7 @@ export interface DataTableLabels {
 export interface DataTableProps<TData>
   extends Omit<
     React.HTMLAttributes<HTMLDivElement>,
-    "aria-label" | "aria-labelledby" | "children"
+    "aria-label" | "aria-labelledby" | "children" | "className" | "style"
   > {
   /** The root `<div>` (toolbar, table and footer). */
   ref?: React.Ref<HTMLDivElement>
@@ -597,15 +606,6 @@ export interface DataTableProps<TData>
   sortableColumns?: DataTableColumnKey<TData>[]
   /** Placeholder for the search input. */
   searchPlaceholder?: string
-  /**
-   * Extra classes for the search input's wrapper. Use to override the
-   * default `w-full max-w-sm` width when you want the search to align
-   * with an external filter grid.
-   *
-   * Tip: pass `"w-full max-w-none"` to make it span all available space,
-   * or `"max-w-[200px]"` to clamp to a specific cell width.
-   */
-  searchClassName?: string
   /** Render this when data + filters result in zero rows. */
   emptyMessage?: React.ReactNode
   /** Accessible name of the `<table>` ("Contratos"). Or use `aria-labelledby` / `caption`. */
@@ -741,8 +741,12 @@ export interface DataTableProps<TData>
    * row selection is kept by it too. Default: the row's index in `data`.
    */
   getRowId?: (row: TData, index: number) => string
-  /** Per-row className. Receives the row data and index; return undefined to skip. Useful for coloring rows by status. */
-  rowClassName?: (row: TData, index: number) => string | undefined
+  /**
+   * Semantic surface tone per row (`"muted"` for inactive/overdue rows,
+   * `"accent"` for highlighted rows). Return `undefined` or `"default"` to
+   * keep the standard surface.
+   */
+  rowTone?: (row: TData, index: number) => DataTableRowTone | undefined
   /**
    * When `true`, the body renders skeleton rows in place of data: as many as
    * the current page size (5 without pagination). The row count and the
@@ -774,10 +778,6 @@ export interface DataTableProps<TData>
   onClearFilters?: () => void
   /** Disable the clear-filters button (e.g. when no filters are active). */
   clearFiltersDisabled?: boolean
-  /** Extra classes for the clear-filters button (e.g. width override). */
-  clearFiltersClassName?: string
-  /** Extra classes for the export trigger button (e.g. width override). */
-  downloadTriggerClassName?: string
   /**
    * Content of the toolbar, on the same row, right after the search box (at the
    * start of the toolbar when there is no search box). Alone, it also shows
@@ -790,6 +790,14 @@ export interface DataTableProps<TData>
    */
   toolbarEnd?: React.ReactNode
 }
+```
+
+### DataTableRowTone
+
+`import type { DataTableRowTone } from "@amfernandesinc/ui"`
+
+```ts
+export type DataTableRowTone = "default" | "muted" | "accent"
 ```
 
 ### ExportScope
@@ -839,7 +847,7 @@ Repassa também: atributos HTML do React (`HTMLAttributes`).
 
 ```ts
 export interface EmptyStateProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className" | "style"> {
   /** Main message: what is empty ("Nenhum lead encontrado"). */
   title: React.ReactNode
   /** Why it is empty, or what to do next. */
@@ -929,7 +937,7 @@ export interface ImageLabels {
 export interface ImageProps
   extends Omit<
     React.ImgHTMLAttributes<HTMLImageElement>,
-    "loading" | "decoding" | "src" | "className"
+    "loading" | "decoding" | "src" | "className" | "style"
   > {
   /**
    * Address of the image. Empty, `null` or `undefined` means "no image": the
@@ -1305,7 +1313,7 @@ export type ScheduleView = "month" | "week" | "day" | "list"
 | `aria-labelledby` | `string` | — | Identifies the element (or elements) that labels the current element. |
 | `ref` | `React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.Root>>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react-scroll-area` (`ScrollAreaProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-scroll-area` (`ScrollAreaProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
 
 ### ScrollBar
 
@@ -1315,7 +1323,7 @@ Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react
 |---|---|---|---|
 | `ref` | `React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react-scroll-area` (`ScrollAreaScrollbarProps`, `ScrollAreaScrollbarVisibleProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-scroll-area` (`ScrollAreaScrollbarProps`, `ScrollAreaScrollbarVisibleProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
 
 ### ScrollAreaOrientation
 
@@ -1331,7 +1339,10 @@ export type ScrollAreaOrientation = "vertical" | "horizontal" | "both"
 
 ```ts
 export interface ScrollAreaProps
-  extends Omit<React.ComponentProps<typeof ScrollAreaPrimitive.Root>, "className"> {
+  extends Omit<
+    React.ComponentProps<typeof ScrollAreaPrimitive.Root>,
+    "className" | "style" | "asChild"
+  > {
   /** Which scrollbar(s) to render. Default `"vertical"`. */
   orientation?: ScrollAreaOrientation
   /**
@@ -1356,7 +1367,10 @@ export interface ScrollAreaProps
 
 ```ts
 export interface ScrollBarProps
-  extends Omit<React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>, "className"> {
+  extends Omit<
+    React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>,
+    "className" | "style" | "asChild"
+  > {
   ref?: React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>>
 }
 ```
@@ -1384,7 +1398,7 @@ Repassa também: atributos HTML do React (`Attributes`, `RefAttributes`, `SVGAtt
 
 ```ts
 export interface SparklineProps
-  extends Omit<React.SVGProps<SVGSVGElement>, "width" | "height" | "role" | "className"> {
+  extends Omit<React.SVGProps<SVGSVGElement>, "width" | "height" | "role" | "className" | "style"> {
   /** The values, oldest first. A non-finite value breaks the line. */
   data: number[]
   /**
@@ -1398,26 +1412,6 @@ export interface SparklineProps
   /** @default 28 */
   height?: number
 }
-```
-
-## `data/table-styles` — `@amfernandesinc/ui/table-styles`
-
-### tableStyles
-
-`import { tableStyles } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/table-styles"`
-
-Helper for raw HTML <table> usage when DataTable would be overkill. The classes are the DataTable's own: same row density and selected colour.
-
-```ts
-tableStyles(): { readonly table: "w-full caption-bottom text-sm"; readonly header: "[&_tr]:border-b"; readonly body: "[&_tr:last-child]:border-0"; readonly footer: "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0"; readonly row: "border-b transition-colors hover:state-hover data-[state=selected]:bg-accent data-[state=selected]:text-accent-foreground forced-colors:data-[state=selected]:outline-2 forced-colors:data-[state=selected]:-outline-offset-2 forced-colors:data-[state=selected]:outline-[Highlight]"; readonly head: "px-3 py-2.5 text-left align-middle font-medium text-muted-foreground"; readonly cell: "px-3 py-2.5 align-middle"; readonly caption: "mt-4 text-sm text-muted-foreground"; }
-```
-
-### TableStyles
-
-`import type { TableStyles } from "@amfernandesinc/ui"`
-
-```ts
-export type TableStyles = ReturnType<typeof tableStyles>
 ```
 
 ## `data/timeline` — `@amfernandesinc/ui/timeline`
@@ -1480,7 +1474,7 @@ export interface TimelineLabels {
 
 ```ts
 export interface TimelineProps
-  extends Omit<React.ComponentPropsWithoutRef<"ol">, "children" | "className"> {
+  extends Omit<React.ComponentPropsWithoutRef<"ol">, "children" | "className" | "style"> {
   items: TimelineItemData[]
   allowedProtocols?: string[]
   orientation?: "horizontal" | "vertical"
@@ -1564,7 +1558,10 @@ export interface TreeNodeData {
 
 ```ts
 export interface TreeProps
-  extends Omit<React.HTMLAttributes<HTMLUListElement>, "onSelect" | "defaultValue" | "className"> {
+  extends Omit<
+    React.HTMLAttributes<HTMLUListElement>,
+    "onSelect" | "defaultValue" | "className" | "style"
+  > {
   data: TreeNodeData[]
   /** Expanded node ids (controlled): an array or a `Set`. */
   expanded?: Set<string> | string[]
@@ -1668,7 +1665,7 @@ export interface VideoLabels {
 
 ```ts
 export interface VideoProps
-  extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, "src" | "className"> {
+  extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, "src" | "className" | "style"> {
   src: string
   /** Accessible label (required unless aria-labelledby is set). */
   "aria-label"?: string

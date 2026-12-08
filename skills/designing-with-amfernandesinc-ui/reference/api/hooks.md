@@ -62,7 +62,7 @@ createTheme({ storageKey }: ThemeOptions): Theme
 
 `import { defaultTheme } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/hooks/use-theme"`
 
-The theme `<AppShell>` toggles when the app does not pass its own.
+The theme `<AppShell>` and `<UIProvider>` use when the app does not pass its own.
 
 ```ts
 const defaultTheme: Theme

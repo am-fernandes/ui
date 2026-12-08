@@ -135,15 +135,18 @@ export function LeadsPage({
         aria-label="Filtros"
         className="flex flex-wrap items-end gap-3 rounded-container border border-border-strong bg-card p-3"
       >
-        <Input label="Buscar" size="sm" value={busca} onChange={(e) => setBusca(e.target.value)} wrapperClassName="w-56" />
-        <Select
-          label="Status"
-          size="sm"
-          value={status}
-          onValueChange={setStatus}
-          options={Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }))}
-          wrapperClassName="w-44"
-        />
+        <div className="w-56">
+          <Input label="Buscar" size="sm" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        </div>
+        <div className="w-44">
+          <Select
+            label="Status"
+            size="sm"
+            value={status}
+            onValueChange={setStatus}
+            options={Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }))}
+          />
+        </div>
         <div className="w-56">
           <Combobox
             multiple
@@ -593,17 +596,18 @@ export function NovaVenda({ salvar }: { salvar: (v: Venda) => Promise<void> }) {
             name="parcelas"
             rules={{ required: "Informe as parcelas." }}
             render={({ field, fieldState }) => (
-              <NumberInput
-                label="Parcelas"
-                min={1}
-                max={240}
-                suffix="meses"
-                value={field.value}
-                onValueChange={field.onChange}
-                onBlur={field.onBlur}
-                error={fieldState.error?.message}
-                wrapperClassName="max-w-xs"
-              />
+              <div className="max-w-xs">
+                <NumberInput
+                  label="Parcelas"
+                  min={1}
+                  max={240}
+                  suffix="meses"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldState.error?.message}
+                />
+              </div>
             )}
           />
         ) : null}

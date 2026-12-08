@@ -185,10 +185,10 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `min` | `number` | — | Smallest value, in reais. A smaller value is kept as typed: the field shows `labels.belowMin` when it is left, on Enter or on submit, and is invalid for the browser, so a native submit stops on it. |
 | `max` | `number` | — | Largest value, in reais, as `min`, with `labels.aboveMax`. |
 | `required` | `boolean` | — | — |
-| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `label` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
+| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `readOnly` | `boolean` | — | Shows the value without letting it be edited: it stays readable, takes focus, can be copied and is submitted with the form. Use it for a field on a view-only screen; `disabled` is for a field that does not apply. |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
@@ -209,10 +209,10 @@ Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `Input
 | `min` | `number` | — | Smallest value, in reais. A smaller value is kept as typed: the field shows `labels.belowMin` when it is left, on Enter or on submit, and is invalid for the browser, so a native submit stops on it. |
 | `max` | `number` | — | Largest value, in reais, as `min`, with `labels.aboveMax`. |
 | `required` | `boolean` | — | — |
-| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `label` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
+| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `readOnly` | `boolean` | — | Shows the value without letting it be edited: it stays readable, takes focus, can be copied and is submitted with the form. Use it for a field on a view-only screen; `disabled` is for a field that does not apply. |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
@@ -276,7 +276,6 @@ type CurrencyInputProps = CurrencyInputZeroProps | CurrencyInputNullProps
 | `error` | `string` | — | Validation message — when set, the dropzone border turns red and the message renders below. |
 | `label` | `React.ReactNode` | — | Main label inside the dropzone. |
 | `description` | `React.ReactNode` | — | Secondary helper text below the label. Defaults to a hint derived from `accept` / `maxSize`. |
-| `dropzoneClassName` | `string` | — | Class on the dropzone clickable area. |
 | `removable` | `boolean` | `true` | Show the per-row remove button. Set `false` to hide it: files can still be opened/previewed and new ones added through the dropzone (append-only). Default `true`. |
 | `downloadable` | `boolean` | `false` | Show the download button in the image lightbox. Default `false` (view only). |
 | `lightboxActions` | `(image: FileUploadLightboxImage) => React.ReactNode` | — | Extra actions in the image lightbox, after the download button and before close. Receives the image shown: `name`, `file` or `url`. |
@@ -533,8 +532,6 @@ export interface FileUploadProps {
   label?: React.ReactNode
   /** Secondary helper text below the label. Defaults to a hint derived from `accept` / `maxSize`. */
   description?: React.ReactNode
-  /** Class on the dropzone clickable area. */
-  dropzoneClassName?: string
   /** Show the per-row remove button. Set `false` to hide it: files can still be opened/previewed and new ones added through the dropzone (append-only). Default `true`. */
   removable?: boolean
   /** Show the download button in the image lightbox. Default `false` (view only). */
@@ -783,10 +780,10 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `min` | `number` | — | Smallest percentage, as `max`, with `labels.belowMin`. A negative `min` lets the field take negative percentages, with the minus key. |
 | `decimals` | `0 \| 1 \| 2` | `2` | Decimal places shown and kept: `2` (12,50), `1` (12,5) or `0` (12). Typed digits fill the last place first, and a value with more places is rounded. |
 | `required` | `boolean` | — | — |
-| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `label` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
+| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `readOnly` | `boolean` | — | Shows the value without letting it be edited: it stays readable, takes focus, can be copied and is submitted with the form. Use it for a field on a view-only screen; `disabled` is for a field that does not apply. |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
@@ -807,10 +804,10 @@ Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `Input
 | `min` | `number` | — | Smallest percentage, as `max`, with `labels.belowMin`. A negative `min` lets the field take negative percentages, with the minus key. |
 | `decimals` | `0 \| 1 \| 2` | `2` | Decimal places shown and kept: `2` (12,50), `1` (12,5) or `0` (12). Typed digits fill the last place first, and a value with more places is rounded. |
 | `required` | `boolean` | — | — |
-| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `label` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
+| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `readOnly` | `boolean` | — | Shows the value without letting it be edited: it stays readable, takes focus, can be copied and is submitted with the form. Use it for a field on a view-only screen; `disabled` is for a field that does not apply. |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |

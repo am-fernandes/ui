@@ -13,10 +13,11 @@
 | `src` | `string` | — | — |
 | `alt` | `string` | **obrigatória** | Who or what the avatar is ("Ana Souza"). The accessible name of the whole avatar (`role="img"`), read the same with the photo or with the fallback. |
 | `fallback` | `React.ReactNode` | **obrigatória** | Shown while the photo loads, when it fails or without `src`: initials or an icon. |
+| `size` | `AvatarSize` | `"md"` | Diameter on the closed scale: `xs` 24px, `sm` 32px, `md` 40px, `lg` 48px, `xl` 64px. Initials scale proportionally (`35cqi`). |
 | `allowedProtocols` | `string[]` | — | Allowed URL protocols for `src`. Defaults to `["http:", "https:"]` (`DEFAULT_ALLOWED_RESOURCE_PROTOCOLS`). The list replaces the default, so to accept base64 thumbnails as well, add to it: `[...DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, "data:"]` (`["data:"]` alone would block https photos). `javascript:` is always blocked. |
 | `ref` | `React.Ref<HTMLSpanElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-primitive`; atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`).
 
 ### AvatarProps
 
@@ -24,7 +25,10 @@ Repassa também: props de `@radix-ui/react-primitive`; atributos HTML do React (
 
 ```ts
 export interface AvatarProps
-  extends Omit<React.ComponentProps<typeof AvatarPrimitive.Root>, "children" | "className"> {
+  extends Omit<
+    React.ComponentProps<typeof AvatarPrimitive.Root>,
+    "children" | "className" | "style" | "asChild"
+  > {
   src?: string
   /**
    * Who or what the avatar is ("Ana Souza"). The accessible name of the whole
@@ -33,6 +37,12 @@ export interface AvatarProps
   alt: string
   /** Shown while the photo loads, when it fails or without `src`: initials or an icon. */
   fallback: React.ReactNode
+  /**
+   * Diameter on the closed scale: `xs` 24px, `sm` 32px, `md` 40px, `lg` 48px,
+   * `xl` 64px. Initials scale proportionally (`35cqi`).
+   * @default "md"
+   */
+  size?: AvatarSize
   /**
    * Allowed URL protocols for `src`. Defaults to `["http:", "https:"]`
    * (`DEFAULT_ALLOWED_RESOURCE_PROTOCOLS`). The list replaces the default, so
@@ -45,32 +55,34 @@ export interface AvatarProps
 }
 ```
 
+### AvatarSize
+
+`import type { AvatarSize } from "@amfernandesinc/ui"`
+
+```ts
+export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl"
+```
+
 ## `primitives/badge` — `@amfernandesinc/ui/badge`
 
 ### Badge
 
 `import { Badge } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/badge"`
 
-A short status label ("Aprovado", "Pendente", a count). It is a `<span>`, so it can sit in a sentence or a table cell; with `asChild` it takes the element of its child.
+A short status label ("Aprovado", "Pendente", a count). It is a `<span>`, so it can sit in a sentence or a table cell; with `href` it renders as a link.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `asChild` | `boolean` | `false` | — |
 | `dot` | `boolean` | `false` | Dot + label instead of a filled chip. Use it in dense tables, where a column of filled badges would outweigh the content. |
+| `shape` | `BadgeShape` | `"default"` | Visual shape of the badge: `"default"` is the standard rounded-inner status chip; `"counter"` is a compact 20px pill for notification counts. |
+| `href` | `string` | — | Turns the badge into a real link (`<a>`, or through `renderLink`). Unsafe protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the badge renders as a plain `<span>`. |
+| `target` | `React.HTMLAttributeAnchorTarget` | — | Link target (only with `href`). `"_blank"` also sets `rel="noopener noreferrer"`. |
+| `rel` | `string` | — | Link `rel` (only with `href`). |
+| `renderLink` | `RenderLink` | — | With `href`, renders the link with your router's `<Link>`: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. |
 | `ref` | `React.Ref<HTMLSpanElement>` | — | — |
-| `variant` | `"default" \| "info" \| "success" \| "warning" \| "destructive" \| "secondary" \| "outline"` | `"default"` | — |
+| `variant` | `"default" \| "secondary" \| "destructive" \| "info" \| "success" \| "warning" \| "outline"` | — | — |
 
 Repassa também: atributos HTML do React (`HTMLAttributes`).
-
-### badgeVariants
-
-`import { badgeVariants } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/badge"`
-
-Gera as classes do componente (class-variance-authority).
-
-Variantes:
-
-- `variant`: `default`, `secondary`, `destructive`, `info`, `success`, `warning`, `outline` (padrão `"default"`)
 
 ### BadgeProps
 
@@ -78,16 +90,44 @@ Variantes:
 
 ```ts
 export interface BadgeProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className">,
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className" | "style">,
     VariantProps<typeof badgeVariants> {
-  asChild?: boolean
   /**
    * Dot + label instead of a filled chip. Use it in dense tables, where a
    * column of filled badges would outweigh the content.
    */
   dot?: boolean
+  /**
+   * Visual shape of the badge: `"default"` is the standard rounded-inner status
+   * chip; `"counter"` is a compact 20px pill for notification counts.
+   * @default "default"
+   */
+  shape?: BadgeShape
+  /**
+   * Turns the badge into a real link (`<a>`, or through `renderLink`). Unsafe
+   * protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the badge
+   * renders as a plain `<span>`.
+   */
+  href?: string
+  /** Link target (only with `href`). `"_blank"` also sets `rel="noopener noreferrer"`. */
+  target?: React.HTMLAttributeAnchorTarget
+  /** Link `rel` (only with `href`). */
+  rel?: string
+  /**
+   * With `href`, renders the link with your router's `<Link>`:
+   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
+   */
+  renderLink?: RenderLink
   ref?: React.Ref<HTMLSpanElement>
 }
+```
+
+### BadgeShape
+
+`import type { BadgeShape } from "@amfernandesinc/ui"`
+
+```ts
+export type BadgeShape = "default" | "counter"
 ```
 
 ## `primitives/button` — `@amfernandesinc/ui/button`
@@ -99,26 +139,20 @@ export interface BadgeProps
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as an `Input`, an `IconButton` or a `Toggle` of that size. |
-| `width` | `ButtonWidth` | `"fit"` | `fit` hugs the label. `full` takes the row and shares it with siblings (`w-full` and `flex-1`). |
-| `asChild` | `boolean` | — | — |
+| `width` | `ButtonWidth` | `"fit"` | `fit` hugs the label. `full` spans its container (`w-full min-w-0`), without altering flex height in a column. |
+| `truncate` | `boolean` | `false` | Truncate long text with an ellipsis on a single line instead of overflowing its container, and show the full label in the library's `Tooltip` when truncated. Buttons never wrap to multiple lines. |
+| `href` | `string` | — | Renders the button as a link (`<a>`, or through `renderLink`). Unsafe protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the control falls back to a `<button>`. |
+| `target` | `React.HTMLAttributeAnchorTarget` | — | Link target (only with `href`). `"_blank"` also sets `rel="noopener noreferrer"`. |
+| `rel` | `string` | — | Link `rel` (only with `href`). |
+| `renderLink` | `RenderLink` | — | With `href`, renders the link with your router's `<Link>`, so a click navigates without reloading the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. |
+| `onClick` | `React.MouseEventHandler<HTMLElement>` | — | — |
 | `loading` | `boolean` | — | The action is running. A spinner takes the place of the label, which keeps its space (the width does not change), and the button ignores clicks and the keyboard. It is not natively disabled: it stays focused and is announced as busy and unavailable (`aria-busy`, `aria-disabled`). |
-| `type` | `"button" \| "submit" \| "reset"` | `"button"` | `"button"` by default, so a button inside a `<form>` (Cancelar, Voltar, Adicionar item) never submits it by accident. Pass `"submit"` on the button that sends the form. Not applied with `asChild`. |
+| `type` | `"button" \| "submit" \| "reset"` | `"button"` | `"button"` by default, so a button inside a `<form>` (Cancelar, Voltar, Adicionar item) never submits it by accident. Pass `"submit"` on the button that sends the form. Ignored when `href` renders a link. |
 | `labels` | `Partial<ButtonLabels>` | — | Text for screen readers. Defaults in `defaultButtonLabels`. |
 | `ref` | `React.Ref<HTMLButtonElement>` | — | — |
-| `variant` | `"default" \| "destructive" \| "secondary" \| "outline" \| "ghost" \| "link"` | `"default"` | — |
+| `variant` | `"link" \| "default" \| "secondary" \| "destructive" \| "outline" \| "ghost"` | `"default"` | — |
 
 Repassa também: atributos HTML do React (`ButtonHTMLAttributes`, `HTMLAttributes`).
-
-### buttonVariants
-
-`import { buttonVariants } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/button"`
-
-Gera as classes do componente (class-variance-authority).
-
-Variantes:
-
-- `variant`: `default`, `destructive`, `outline`, `secondary`, `ghost`, `link` (padrão `"default"`)
-- `size`: `sm`, `md`, `lg` (padrão `"md"`)
 
 ### defaultButtonLabels
 
@@ -147,7 +181,7 @@ export interface ButtonLabels {
 
 ```ts
 export interface ButtonProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className">,
+  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style" | "onClick">,
     VariantProps<typeof buttonVariants> {
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as
@@ -155,12 +189,35 @@ export interface ButtonProps
    */
   size?: "sm" | "md" | "lg"
   /**
-   * `fit` hugs the label. `full` takes the row and shares it with siblings
-   * (`w-full` and `flex-1`).
+   * `fit` hugs the label. `full` spans its container (`w-full min-w-0`),
+   * without altering flex height in a column.
    * @default "fit"
    */
   width?: ButtonWidth
-  asChild?: boolean
+  /**
+   * Truncate long text with an ellipsis on a single line instead of overflowing
+   * its container, and show the full label in the library's `Tooltip` when
+   * truncated. Buttons never wrap to multiple lines.
+   * @default false
+   */
+  truncate?: boolean
+  /**
+   * Renders the button as a link (`<a>`, or through `renderLink`). Unsafe
+   * protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the
+   * control falls back to a `<button>`.
+   */
+  href?: string
+  /** Link target (only with `href`). `"_blank"` also sets `rel="noopener noreferrer"`. */
+  target?: React.HTMLAttributeAnchorTarget
+  /** Link `rel` (only with `href`). */
+  rel?: string
+  /**
+   * With `href`, renders the link with your router's `<Link>`, so a click
+   * navigates without reloading the page:
+   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
+   */
+  renderLink?: RenderLink
+  onClick?: React.MouseEventHandler<HTMLElement>
   /**
    * The action is running. A spinner takes the place of the label, which
    * keeps its space (the width does not change), and the button ignores
@@ -171,7 +228,7 @@ export interface ButtonProps
   /**
    * `"button"` by default, so a button inside a `<form>` (Cancelar, Voltar,
    * Adicionar item) never submits it by accident. Pass `"submit"` on the
-   * button that sends the form. Not applied with `asChild`.
+   * button that sends the form. Ignored when `href` renders a link.
    * @default "button"
    */
   type?: "button" | "submit" | "reset"
@@ -187,6 +244,67 @@ export interface ButtonProps
 
 ```ts
 export type ButtonWidth = "fit" | "full"
+```
+
+## `primitives/button-group` — `@amfernandesinc/ui/button-group`
+
+### ButtonGroup
+
+`import { ButtonGroup } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/button-group"`
+
+Lays out `Button` / `IconButton` (and similar actions) with a fixed gap and closed alignment. Spans the container so placement is decided by `align` instead of wrappers (`justify-self-start`, `ml-auto`, `flex justify-end`). Not a segmented control: for mutually exclusive options use `SegmentedControl`.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `children` | `React.ReactNode` | **obrigatória** | — |
+| `align` | `ButtonGroupAlign` | `"start"` | Where the buttons sit along the main axis. The group spans its container (`w-full` / `h-full`), so `start` replaces a `justify-self-start` wrapper, `end` replaces `ml-auto` / `justify-end`, and `between` spreads actions across the row. |
+| `orientation` | `ButtonGroupOrientation` | `"horizontal"` | Row of actions, or a column (stacked confirm/cancel on narrow panels). |
+| `aria-label` | `string` | — | Name of the group when the set of actions is meaningful ("Ações do formulário"). Omit for a purely visual cluster. |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
+
+### ButtonGroupAlign
+
+`import type { ButtonGroupAlign } from "@amfernandesinc/ui"`
+
+```ts
+export type ButtonGroupAlign = "start" | "center" | "end" | "between"
+```
+
+### ButtonGroupOrientation
+
+`import type { ButtonGroupOrientation } from "@amfernandesinc/ui"`
+
+```ts
+export type ButtonGroupOrientation = "horizontal" | "vertical"
+```
+
+### ButtonGroupProps
+
+`import type { ButtonGroupProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface ButtonGroupProps {
+  children: React.ReactNode
+  /**
+   * Where the buttons sit along the main axis. The group spans its container
+   * (`w-full` / `h-full`), so `start` replaces a `justify-self-start` wrapper,
+   * `end` replaces `ml-auto` / `justify-end`, and `between` spreads actions
+   * across the row.
+   * @default "start"
+   */
+  align?: ButtonGroupAlign
+  /**
+   * Row of actions, or a column (stacked confirm/cancel on narrow panels).
+   * @default "horizontal"
+   */
+  orientation?: ButtonGroupOrientation
+  /**
+   * Name of the group when the set of actions is meaningful
+   * ("Ações do formulário"). Omit for a purely visual cluster.
+   */
+  "aria-label"?: string
+  ref?: React.Ref<HTMLDivElement>
+}
 ```
 
 ## `primitives/checkbox` — `@amfernandesinc/ui/checkbox`
@@ -206,7 +324,7 @@ export type ButtonWidth = "fit" | "full"
 | `id` | `string` | — | — |
 | `ref` | `React.Ref<HTMLButtonElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-checkbox` (`CheckboxProps`); props de `@radix-ui/react-primitive`; atributos HTML do React (`Attributes`, `ButtonHTMLAttributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-checkbox` (`CheckboxProps`); atributos HTML do React (`Attributes`, `ButtonHTMLAttributes`, `HTMLAttributes`).
 
 ### CheckboxProps
 
@@ -216,7 +334,7 @@ Repassa também: props de `@radix-ui/react-checkbox` (`CheckboxProps`); props de
 export interface CheckboxProps
   extends Omit<
     React.ComponentProps<typeof CheckboxPrimitive.Root>,
-    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "className"
+    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "className" | "style" | "asChild"
   > {
   label?: React.ReactNode
   description?: React.ReactNode
@@ -266,7 +384,7 @@ Repassa também: atributos HTML do React (`ButtonHTMLAttributes`, `HTMLAttribute
 export interface IconButtonProps
   extends Omit<
     React.ButtonHTMLAttributes<HTMLButtonElement>,
-    "children" | "aria-label" | "className"
+    "children" | "aria-label" | "className" | "style"
   > {
   /** The icon (e.g. a lucide-react element). Sized to 16px (20px at `lg`). */
   icon: React.ReactNode
@@ -335,9 +453,6 @@ export type IconButtonVariant = "default" | "destructive" | "outline" | "seconda
 | `leadingIcon` | `React.ReactNode` | — | — |
 | `trailingIcon` | `React.ReactNode` | — | — |
 | `size` | `ControlSize` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the bordered box, the same as a `Button` of that size. (Not the native `size` attribute.) |
-| `width` | `InputWidth` | `"fit"` | `fit` keeps the field at the width of its container. `full` also lets it grow in a flex row (`w-full` and `flex-1`). |
-| `wrapperClassName` | `string` | — | Classes for the box that draws the border and the fill (`data-slot="input-wrapper"`). |
-| `fieldClassName` | `string` | — | Classes for the whole field: label, box and messages (`data-slot="field-shell"`). |
 | `ref` | `React.Ref<HTMLInputElement>` | — | — |
 
 Repassa também: atributos HTML do React (`HTMLAttributes`, `InputHTMLAttributes`).
@@ -348,7 +463,7 @@ Repassa também: atributos HTML do React (`HTMLAttributes`, `InputHTMLAttributes
 
 ```ts
 export interface InputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "className"> {
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "className" | "style"> {
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode
@@ -362,26 +477,8 @@ export interface InputProps
    * @default "md"
    */
   size?: ControlSize
-  /**
-   * `fit` keeps the field at the width of its container. `full` also lets it
-   * grow in a flex row (`w-full` and `flex-1`).
-   * @default "fit"
-   */
-  width?: InputWidth
-  /** Classes for the box that draws the border and the fill (`data-slot="input-wrapper"`). */
-  wrapperClassName?: string
-  /** Classes for the whole field: label, box and messages (`data-slot="field-shell"`). */
-  fieldClassName?: string
   ref?: React.Ref<HTMLInputElement>
 }
-```
-
-### InputWidth
-
-`import type { InputWidth } from "@amfernandesinc/ui"`
-
-```ts
-export type InputWidth = "fit" | "full"
 ```
 
 ## `primitives/number-input` — `@amfernandesinc/ui/number-input`
@@ -404,15 +501,12 @@ export type InputWidth = "fit" | "full"
 | `steppers` | `boolean` | `false` | Shows − and + buttons in the field. They do not take focus from the input. |
 | `labels` | `Partial<NumberInputLabels>` | — | — |
 | `required` | `boolean` | — | — |
-| `size` | `ControlSize` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the bordered box, the same as a `Button` of that size. (Not the native `size` attribute.) |
 | `label` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | — |
-| `width` | `InputWidth` | `"fit"` | `fit` keeps the field at the width of its container. `full` also lets it grow in a flex row (`w-full` and `flex-1`). |
+| `size` | `ControlSize` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the bordered box, the same as a `Button` of that size. (Not the native `size` attribute.) |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
 | `error` | `string` | — | — |
-| `wrapperClassName` | `string` | — | Classes for the box that draws the border and the fill (`data-slot="input-wrapper"`). |
-| `fieldClassName` | `string` | — | Classes for the whole field: label, box and messages (`data-slot="field-shell"`). |
 
 Repassa também: atributos HTML do React (`HTMLAttributes`, `InputHTMLAttributes`).
 
@@ -510,7 +604,7 @@ export interface NumberInputProps
 | `id` | `string` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react-radio-group` (`RadioGroupProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-radio-group` (`RadioGroupProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
 
 ### RadioGroupItemData
 
@@ -533,7 +627,7 @@ export interface RadioGroupItemData {
 export interface RadioGroupProps
   extends Omit<
     React.ComponentProps<typeof RadioGroupPrimitive.Root>,
-    "id" | "orientation" | "className"
+    "id" | "orientation" | "className" | "style" | "asChild"
   > {
   label?: React.ReactNode
   description?: React.ReactNode
@@ -566,7 +660,6 @@ A row of mutually exclusive options with exactly one selected — an input, not 
 | `labelPosition` | `LabelPosition` | `"hidden"` | Where the label goes. |
 | `description` | `React.ReactNode` | — | Help text under the control, read with the group. |
 | `error` | `string` | — | Error message under the control: marks the group invalid and is read with it. |
-| `fieldClassName` | `string` | — | Classes for the field around the control, label and messages. |
 | `size` | `ControlSize` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the whole track, the same as a `Button` or an `Input` of that size. |
 | `fill` | `boolean` | `false` | Stretch the segments equally to fill the container. |
 | `iconOnly` | `boolean` | `false` | Show only the icons; each label becomes the accessible name and a tooltip. |
@@ -598,7 +691,7 @@ export interface SegmentedControlOption {
 export interface SegmentedControlProps
   extends Omit<
     React.HTMLAttributes<HTMLDivElement>,
-    "defaultValue" | "onChange" | "children" | "dir" | "className"
+    "defaultValue" | "onChange" | "children" | "dir" | "className" | "style"
   > {
   /** 2–5 mutually exclusive options, always visible. */
   options: SegmentedControlOption[]
@@ -618,8 +711,6 @@ export interface SegmentedControlProps
   description?: React.ReactNode
   /** Error message under the control: marks the group invalid and is read with it. */
   error?: string
-  /** Classes for the field around the control, label and messages. */
-  fieldClassName?: string
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole track, the same
    * as a `Button` or an `Input` of that size. @default "md"
@@ -647,7 +738,7 @@ export interface SegmentedControlProps
 |---|---|---|---|
 | `ref` | `React.Ref<HTMLDivElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react-separator` (`SeparatorProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-separator` (`SeparatorProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
 
 ### SeparatorProps
 
@@ -655,7 +746,10 @@ Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react
 
 ```ts
 export interface SeparatorProps
-  extends Omit<React.ComponentProps<typeof SeparatorPrimitive.Root>, "children" | "className"> {
+  extends Omit<
+    React.ComponentProps<typeof SeparatorPrimitive.Root>,
+    "children" | "className" | "style" | "asChild"
+  > {
   ref?: React.Ref<HTMLDivElement>
 }
 ```
@@ -672,6 +766,7 @@ A pulsing block in the shape of content that is still loading. It is only a pict
 |---|---|---|---|
 | `width` | `SkeletonSize` | — | Width on the closed scale. `full` fills the parent. |
 | `height` | `SkeletonSize` | — | Height on the closed scale. `full` fills the parent. |
+| `shape` | `SkeletonShape` | `"rect"` | Shape of the block: `"rect"` (`rounded-inner`) or `"circle"` (`rounded-full`, for avatar placeholders). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: atributos HTML do React (`HTMLAttributes`).
@@ -718,7 +813,7 @@ const defaultSkeletonLabels: SkeletonLabels = {
 
 ```ts
 export interface SkeletonGroupProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "className"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "style"> {
   /** Text for screen readers. Defaults in `defaultSkeletonLabels`. */
   labels?: Partial<SkeletonLabels>
   ref?: React.Ref<HTMLDivElement>
@@ -741,13 +836,28 @@ export interface SkeletonLabels {
 `import type { SkeletonProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface SkeletonProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "className"> {
+export interface SkeletonProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "style"> {
   /** Width on the closed scale. `full` fills the parent. */
   width?: SkeletonSize
   /** Height on the closed scale. `full` fills the parent. */
   height?: SkeletonSize
+  /**
+   * Shape of the block: `"rect"` (`rounded-inner`) or `"circle"` (`rounded-full`,
+   * for avatar placeholders).
+   * @default "rect"
+   */
+  shape?: SkeletonShape
   ref?: React.Ref<HTMLDivElement>
 }
+```
+
+### SkeletonShape
+
+`import type { SkeletonShape } from "@amfernandesinc/ui"`
+
+```ts
+export type SkeletonShape = "rect" | "circle"
 ```
 
 ### SkeletonSize
@@ -764,7 +874,7 @@ export type SkeletonSize = (typeof skeletonSizes)[number]
 
 ```ts
 export interface SkeletonTextProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className"> {
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className" | "style"> {
   /** The text that will be there (a fixed label) or one of about its length. */
   children: React.ReactNode
   ref?: React.Ref<HTMLSpanElement>
@@ -923,7 +1033,7 @@ export interface SliderSingleProps extends SliderBaseProps {
 | `id` | `string` | — | — |
 | `ref` | `React.Ref<HTMLButtonElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react-switch` (`SwitchProps`); atributos HTML do React (`Attributes`, `ButtonHTMLAttributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-switch` (`SwitchProps`); atributos HTML do React (`Attributes`, `ButtonHTMLAttributes`, `HTMLAttributes`).
 
 ### SwitchProps
 
@@ -931,7 +1041,10 @@ Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react
 
 ```ts
 export interface SwitchProps
-  extends Omit<React.ComponentProps<typeof SwitchPrimitive.Root>, "id" | "className"> {
+  extends Omit<
+    React.ComponentProps<typeof SwitchPrimitive.Root>,
+    "id" | "className" | "style" | "asChild"
+  > {
   label?: React.ReactNode
   description?: React.ReactNode
   error?: string
@@ -991,7 +1104,7 @@ export interface TextareaLabels {
 
 ```ts
 export interface TextareaProps
-  extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "className"> {
+  extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "className" | "style"> {
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode
@@ -1028,22 +1141,9 @@ export interface TextareaProps
 |---|---|---|---|
 | `size` | `ControlSize \| "default"` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as a `Button` or an `Input` of that size. `"default"` is the deprecated name of `"md"` and still works. |
 | `ref` | `React.Ref<React.ElementRef<typeof TogglePrimitive.Root>>` | — | — |
-| `variant` | `"default" \| "info" \| "success" \| "warning" \| "destructive"` | `"default"` | — |
+| `variant` | `"default" \| "destructive" \| "info" \| "success" \| "warning"` | `"default"` | — |
 
 Repassa também: props de `@radix-ui/react-toggle` (`ToggleProps`); atributos HTML do React (`Attributes`, `ButtonHTMLAttributes`, `HTMLAttributes`).
-
-### toggleVariants
-
-`import { toggleVariants } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/toggle"`
-
-Button-like control whose value is binary (on / off). Separate from `Button` because the visual job is different: `Button` communicates **action hierarchy** — primary, secondary, destructive. Adding semantic colours there confuses consumers about what's the page's main action. `Toggle` communicates **state**. When pressed it picks up the variant's colour so the on/off distinction reads at a glance (the way GitHub's "Watch" button, Trello's "Watching" eye, or Gmail's star do). Off-state is always a neutral outline so multiple toggles side-by-side don't fight for attention. Backed by Radix's `Toggle` primitive, so the controlled API (`pressed` / `onPressedChange`) and `data-state` attributes are standard. Keep the label the same in both states: `aria-pressed` is what says "on". A label that flips ("Remover da lista" when pressed) is read as "Remover da lista, pressionado" — the opposite of what the screen shows.
-
-Gera as classes do componente (class-variance-authority).
-
-Variantes:
-
-- `variant`: `default`, `info`, `success`, `warning`, `destructive` (padrão `"default"`)
-- `size`: `sm`, `md`, `lg`, `default` (padrão `"md"`)
 
 ### ToggleProps
 
@@ -1053,7 +1153,7 @@ Variantes:
 export interface ToggleProps
   extends Omit<
       React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
-      "asChild" | "className"
+      "asChild" | "className" | "style"
     >,
     VariantProps<typeof toggleVariants> {
   /**
@@ -1138,7 +1238,7 @@ export interface TokenLabels {
 export interface TokenProps
   extends Omit<
     React.HTMLAttributes<HTMLSpanElement>,
-    "onClick" | "children" | "color" | "className"
+    "onClick" | "children" | "color" | "className" | "style"
   > {
   label: string
   /** Categorical colour. @default "gray" */
@@ -1181,22 +1281,15 @@ export interface TokenProps
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `as` | `TypographyAs` | — | Override the rendered element. Defaults to a semantic tag per variant. |
-| `tone` | `TypographyTone` | — | Colour of the text. `muted` is the secondary colour; `destructive` is the error colour. Omit it and the text keeps the colour around it (the caption variant is already muted). |
+| `tone` | `TypographyTone` | — | Colour of the text. Omit to keep the variant's natural tone (every variant inherits the surrounding colour except `caption`, which is muted). Pass `"inherit"` to explicitly inherit surrounding colour even on `caption`. |
 | `align` | `TypographyAlign` | `the element's own` | Horizontal alignment. |
+| `weight` | `TypographyWeight` | — | Override the font weight within the system scale (`400`, `500`, `600`). |
+| `tabular` | `boolean` | `false` | Align digits vertically (`tabular-nums`), for KPIs, prices and counts. |
+| `truncate` | `boolean` | `false` | Single-line ellipsis truncation (`min-w-0 truncate`). |
 | `ref` | `React.Ref<HTMLElement>` | — | — |
-| `variant` | `"caption" \| "heading" \| "title" \| "subtitle" \| "lead" \| "body"` | `"body"` | — |
+| `variant` | `"body" \| "caption" \| "title" \| "heading" \| "subtitle" \| "lead"` | `"body"` | — |
 
 Repassa também: atributos HTML do React (`HTMLAttributes`).
-
-### typographyVariants
-
-`import { typographyVariants } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/typography"`
-
-Gera as classes do componente (class-variance-authority).
-
-Variantes:
-
-- `variant`: `heading`, `title`, `subtitle`, `lead`, `body`, `caption` (padrão `"body"`)
 
 ### TypographyAlign
 
@@ -1232,18 +1325,24 @@ export type TypographyAs =
 
 ```ts
 export interface TypographyProps
-  extends Omit<React.HTMLAttributes<HTMLElement>, "className">,
+  extends Omit<React.HTMLAttributes<HTMLElement>, "className" | "style">,
     VariantProps<typeof typographyVariants> {
   /** Override the rendered element. Defaults to a semantic tag per variant. */
   as?: TypographyAs
   /**
-   * Colour of the text. `muted` is the secondary colour; `destructive` is the
-   * error colour. Omit it and the text keeps the colour around it (the
-   * caption variant is already muted).
+   * Colour of the text. Omit to keep the variant's natural tone (every variant
+   * inherits the surrounding colour except `caption`, which is muted). Pass
+   * `"inherit"` to explicitly inherit surrounding colour even on `caption`.
    */
   tone?: TypographyTone
   /** Horizontal alignment. @default the element's own */
   align?: TypographyAlign
+  /** Override the font weight within the system scale (`400`, `500`, `600`). */
+  weight?: TypographyWeight
+  /** Align digits vertically (`tabular-nums`), for KPIs, prices and counts. */
+  tabular?: boolean
+  /** Single-line ellipsis truncation (`min-w-0 truncate`). */
+  truncate?: boolean
   ref?: React.Ref<HTMLElement>
 }
 ```
@@ -1253,5 +1352,13 @@ export interface TypographyProps
 `import type { TypographyTone } from "@amfernandesinc/ui"`
 
 ```ts
-export type TypographyTone = "default" | "muted" | "destructive"
+export type TypographyTone = "inherit" | "muted" | "destructive"
+```
+
+### TypographyWeight
+
+`import type { TypographyWeight } from "@amfernandesinc/ui"`
+
+```ts
+export type TypographyWeight = "normal" | "medium" | "semibold"
 ```

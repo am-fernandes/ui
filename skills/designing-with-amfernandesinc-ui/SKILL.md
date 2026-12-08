@@ -26,7 +26,7 @@ Não aplique estas APIs a projetos com shadcn/ui puro, MUI, Chakra etc.: a apar�
 ## Antes de escrever código
 
 1. **Veja a versão instalada:** `node_modules/@amfernandesinc/ui/package.json`. Esta skill descreve a **0.6** (o código atual da lib). A 0.5.x não tem tema escuro, os três raios, `Select`, `NumberInput`, `Slider`, `IconButton`, `DropdownMenu`, gráficos, `AppShell` (era `Sidebar`) e outros: num app em 0.5.x, use só o que o `dist/index.d.ts` instalado exporta, e veja a migração em [`reference/anti-patterns.md`](reference/anti-patterns.md#versões-05x-e-06).
-2. **Confira o setup** (próxima seção): os dois imports de CSS (mais a linha `@source` na 0.5.x) e um `<Toaster />`. Se faltar algo, conserte primeiro: sem isso, componentes aparecem sem estilo e toasts somem em silêncio.
+2. **Confira o setup** (próxima seção): os dois imports de CSS (mais a linha `@source` na 0.5.x) e um `<UIProvider>` (ou `<Toaster />` + `<TitleTooltips />`). Se faltar algo, conserte primeiro: sem isso, componentes aparecem sem estilo e toasts somem em silêncio.
 3. **Escolha os componentes** pelo mapa abaixo e **leia as props exatas** em `reference/api/` antes de usar cada um.
 
 ## Setup (a parte que quebra em silêncio)
@@ -40,24 +40,18 @@ No CSS de entrada do app (`src/index.css`, `app/globals.css`):
 
 - **Não** escreva `@import "tailwindcss"` de novo: `./styles` já faz isso.
 - **Na 0.5.x, acrescente** `@source "../node_modules/@amfernandesinc/ui/dist";` (caminho relativo a esse CSS). O Tailwind v4 não lê `node_modules`; sem a linha, as classes usadas só dentro da lib não existem e Dialog, Popover, Select e DataTable aparecem sem estilo. Na 0.6 o `styles` já declara isso (a linha a mais não atrapalha).
-- **Monte `<Toaster />` uma vez**, na raiz. Sem ele, `toast(...)` não mostra nada.
-- **Monte `<TitleTooltips />` uma vez**, ao lado dele: o `title` de qualquer elemento (do app ou de outra lib) passa a abrir o tooltip da lib, não o do navegador, e abre também no foco pelo teclado.
-- **Tema escuro:** classe `dark` no `<html>` (ou num ancestral). O `AppShell` desenha o seletor no pé do menu; não coloque outro na navbar nem no footer. Para guardar a escolha, use `defaultTheme` (chave `amf-ui:theme`) ou `createTheme({ storageKey })` de `@amfernandesinc/ui/hooks/use-theme` e passe `theme` no shell. Não há provider da lib. Outro gerenciador (`next-themes` com `attribute="class"`) também serve: nesse caso `themeToggle={false}`.
+- **Monte `<UIProvider>` uma vez**, na raiz: instala o tema, monta `<Toaster />` e `<TitleTooltips />`, e compartilha o store de tema com o `AppShell`. Sem o toaster, `toast(...)` não mostra nada; sem `TitleTooltips`, o `title` nativo volta. Dá para desligar cada peça (`theme={false}`, `toaster={false}`, `titleTooltips={false}`) ou montá-las à mão.
+- **Tema escuro:** classe `dark` no `<html>` (ou num ancestral). O `AppShell` desenha o seletor no pé do menu; não coloque outro na navbar nem no footer. O `UIProvider` usa `defaultTheme` (chave `amf-ui:theme`); para outra chave, `createTheme({ storageKey })` em `theme`. Outro gerenciador (`next-themes` com `attribute="class"`): `theme={false}` no provider e `themeToggle={false}` no shell.
+- **Sem escape hatch nos componentes:** não passe `className`, `style` nem `asChild` para componentes da lib. Layout (`flex`, `grid`, `gap-*`, larguras) fica no wrapper do app; aparência do controle fica nas props semânticas (`tone`, `width`, `size`, `truncate`, `padding`, `fill`, `height`…).
 - **Peer deps:** `react@^19`, `react-dom@^19`, `tailwindcss@^4.1`. React 18 não funciona (`ref` como prop). `react-hook-form` e `@tanstack/react-table` (tipos de coluna) são do app.
 
 Detalhes, Next.js, Vite e verificação em [`reference/setup-and-theming.md`](reference/setup-and-theming.md).
 
 ```tsx
-import { TitleTooltips, Toaster } from "@amfernandesinc/ui"
+import { UIProvider } from "@amfernandesinc/ui"
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      {children}
-      <Toaster />
-      <TitleTooltips />
-    </>
-  )
+  return <UIProvider>{children}</UIProvider>
 }
 ```
 
@@ -101,11 +95,11 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | `<Button size="icon"><Trash/></Button>` | `<IconButton icon={<Trash2 />} label="Excluir" />` (nome acessível e tooltip inclusos) |
 | `Button size="sm"` | Existe: `size="sm" \| "md" \| "lg"`. `variant`: `default`, `destructive`, `secondary`, `outline`, `ghost`, `link`. |
 | Badge com X para remover | `<Token label="…" onRemove={…} />` |
-| `const { toast } = useToast()` | `import { toast } from "@amfernandesinc/ui"` + `<Toaster />` montado |
+| `const { toast } = useToast()` | `import { toast } from "@amfernandesinc/ui"` + `<UIProvider>` (ou `<Toaster />`) |
 | `<ChartContainer>` / recharts | `<BarChart>`, `<LineChart>`, `<Sparkline>` da lib |
 | `<Form><FormField><FormItem>` | react-hook-form direto; o campo da lib tem `label`/`description`/`error` |
 | `<Sidebar><SidebarMenu>` | `<AppShell items={[…]} account={{ name, onSignOut }} renderLink={…}>página</AppShell>`. O tema e a conta ficam no pé do menu; não os posicione na navbar nem no `footer`. |
-| `<table>` montado à mão | `<DataTable columns={…} data={…} />` (ou `tableStyles()` numa tabela estática) |
+| `<table>` montado à mão | `<DataTable columns={…} data={…} />` (tabela estática: markup do app com tokens) |
 | `<label>` + `<input>` + `<p>` de erro | `<Input label="…" description="…" error={msg} required />` |
 | `forwardRef` | `ref` como prop comum (React 19) |
 | `clsx` / `twMerge` direto | `cn` da lib |
@@ -135,12 +129,13 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Calendário inline | `Calendar` (props do react-day-picker) |
 | Código de verificação | `InputOTP` (`length`) |
 | Arquivos (com câmera, preview, anexos do servidor) | `FileUpload` (`File[]`; `maxSize={mb(10)}`) |
-| Ação | `Button` (`variant`, `size`, `loading`, `asChild`) |
+| Ação | `Button` (`variant`, `size`, `loading`, `width`, `truncate`, `href`/`renderLink`) |
+| Grupo de ações | `ButtonGroup` (`align`: `start`/`center`/`end`/`between`; `orientation`) — no lugar de `ml-auto` / `justify-self-start` / `flex gap-2` |
 | Ação só com ícone | `IconButton` (`icon`, `label` obrigatórios) |
-| Status curto | `Badge` (`variant`, `dot`) |
+| Status curto | `Badge` (`variant`, `dot`, `shape`) |
 | Etiqueta/categoria, removível ou link | `Token` (`color`, `onRemove`, `href`) |
-| Pessoa | `Avatar` |
-| Títulos e texto | `Typography` (`variant`: `heading`, `title`, `subtitle`, `lead`, `body`, `caption`; `as`) |
+| Pessoa | `Avatar` (`size`) |
+| Títulos e texto | `Typography` (`variant`: `heading`, `title`, `subtitle`, `lead`, `body`, `caption`; `tone`, `align`, `truncate`; `as`) |
 | Mensagem fixa na página | `Alert` |
 | Aviso passageiro | `toast.success/error/info/warning/promise` |
 | Confirmar algo destrutivo | `AlertDialog` |
@@ -148,22 +143,22 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Painel lateral (filtros, detalhe) | `Sheet` (`side`, `size`) |
 | Conteúdo interativo ancorado | `Popover` |
 | Menu de ações | `DropdownMenu` (itens, checkbox, radio, submenu, links) |
-| Dica curta ao passar o mouse | `Tooltip` (nunca informação essencial); num `title` solto, `<TitleTooltips />` na raiz |
+| Dica curta ao passar o mouse | `Tooltip` (nunca informação essencial); `title` nativo vira tooltip da lib via `UIProvider`/`TitleTooltips` |
 | Tour guiado | `Tour` (`steps` com `target`) |
 | Seção que abre/fecha | `Collapsible` (uma) / `Accordion` (lista) |
-| Progresso | `Progress` (`value` 0–100; `null` = indeterminado) |
-| Carregando | `Skeleton`, `SkeletonGroup`, `SkeletonText` (texto, cabe num `<p>`); `loading` em `DataTable`, gráficos, `Schedule`, `AppShell` |
+| Progresso | `Progress` (`value` 0–100; `null` = indeterminado; `size`) |
+| Carregando | `Skeleton` (`shape`, escala de `width`/`height`), `SkeletonGroup`, `SkeletonText`; `loading` em `DataTable`, gráficos, `Schedule`, `AppShell`; conta: `accountLoading` |
 | Bloco com título e ações | `Card` (`padding`, `headingLevel`) |
 | Nada para mostrar | `EmptyState` (`title`, `description`, `actions`) |
 | Tabela com busca, ordenação, paginação, seleção, export | `DataTable` (+ `dateColumn`, `formattedColumn`) |
-| Tabela estática simples | `tableStyles()` |
 | Árvore (pastas, estrutura) | `Tree` (`onLoadChildren` para carregar sob demanda) |
 | Agenda/calendário de eventos | `Schedule` (mês, semana, dia, lista) |
 | Gráfico de barras / linhas / tendência | `BarChart` / `LineChart` / `Sparkline` |
 | Imagem, vídeo | `Image` (`alt` obrigatório, `fallback`), `Video` |
-| Área com rolagem | `ScrollArea` (dê `aria-label` se o conteúdo for importante) |
+| Área com rolagem | `ScrollArea` (`fill`; dê `aria-label` se o conteúdo for importante) |
 | Separador | `Separator` |
-| Layout do app (menu lateral, topo) | `AppShell` (+ `useAppShell`) |
+| Layout do app (menu lateral, topo) | `AppShell` (`height`, `account`, `accountLoading`; + `useAppShell`) |
+| Setup raiz | `UIProvider` (tema + Toaster + TitleTooltips) |
 | Trilha | `Breadcrumb` |
 | Abas | `Tabs` |
 | Paginação fora da DataTable | `Pagination` |
@@ -308,7 +303,7 @@ Catálogo com correções em [`reference/anti-patterns.md`](reference/anti-patte
 
 ## Fluxo para construir uma tela
 
-1. Setup conferido (CSS, `@source` na 0.5.x, `<Toaster />`, `<TitleTooltips />`).
+1. Setup conferido (CSS, `@source` na 0.5.x, `<UIProvider>`).
 2. Escolha os componentes pelo mapa; leia as props em `reference/api/`.
 3. Monte o layout com Tailwind; componha com os componentes da lib, sem reestilizar.
 4. Campos pelo contrato de campo; dinheiro e datas pelos helpers.

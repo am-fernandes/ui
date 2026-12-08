@@ -336,7 +336,7 @@ export function FiltroNativo({ onFilter }: { onFilter: (dados: Record<string, st
 
 - `type` nativo (`email`, `password`, `search`, `tel`, `url`). Use `autoComplete` e `inputMode` certos.
 - `leadingIcon`/`trailingIcon` recebem o **elemento** (`<Search />`).
-- No `Input`, `width="full"` faz o campo ocupar a linha e crescer num flex. `wrapperClassName` pinta a caixa da borda; `fieldClassName` o campo com rótulo e mensagens. Não há `className`.
+- No `Input`, `width="full"` faz o campo ocupar a largura do container (`w-full min-w-0`, sem `flex-1`). Não há `className`, `wrapperClassName` nem `fieldClassName`: largura no grid fica num `<div>` em volta.
 - `Textarea`: `maxLength` limita e mostra contador ("27/500", anunciado sem incomodar), `autoResize` cresce com o texto.
 
 ### NumberInput, CurrencyInput, PercentageInput
@@ -393,7 +393,9 @@ export function EnderecoFields({ buscarCep }: { buscarCep: (cep: string) => Prom
         loading={buscando}
         error={erro}
       />
-      <Input label="Logradouro" wrapperClassName="sm:col-span-2" defaultValue={endereco?.logradouro} key={endereco?.logradouro} />
+      <div className="sm:col-span-2">
+        <Input label="Logradouro" defaultValue={endereco?.logradouro} key={endereco?.logradouro} />
+      </div>
       <Input label="Bairro" defaultValue={endereco?.bairro} key={endereco?.bairro} />
       <Input label="Cidade" defaultValue={endereco?.cidade} key={endereco?.cidade} />
       <Input label="UF" maxLength={2} defaultValue={endereco?.uf} key={endereco?.uf} />
@@ -552,7 +554,7 @@ export function DocumentosDoContrato({
 
 ## Layout de formulário
 
-- Grade responsiva: `grid gap-4 sm:grid-cols-2`. Campo largo: `wrapperClassName="sm:col-span-2"` onde a prop existe (`Input`, `NumberInput`, `Select`), ou um `<div className="sm:col-span-2">` em volta dos outros.
+- Grade responsiva: `grid gap-4 sm:grid-cols-2`. Campo largo: `<div className="sm:col-span-2">` em volta do campo.
 - Seções: um `Card` por grupo (`title`, `description`), ou `Separator` + `Typography variant="subtitle"`.
 - Ações no fim, à direita: secundária (`variant="outline"` ou `ghost`) antes da principal. Num `Dialog`/`Sheet`, as ações vão no `footer` (`form="id-do-form"` no botão de envio).
 - Linha de filtros: todos com o mesmo `size` (`sm` em barras densas) e `items-end` no container.

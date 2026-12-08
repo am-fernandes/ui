@@ -308,6 +308,28 @@ Datas para exibir e comparar, num modelo só: - **Data pura** (`"2024-01-15"`): 
 export type DateFormat = "brl" | "brl-full" | "us" | "time" | "iso"
 ```
 
+## `lib/form` — `@amfernandesinc/ui/lib/form`
+
+### reportFormValidity
+
+`import { reportFormValidity } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/form"`
+
+Validates a native `<form>` programmatically and surfaces any invalid constraint as the library's own field error instead of the browser bubble.
+
+```ts
+reportFormValidity(form: HTMLFormElement | null | undefined): boolean
+```
+
+### submitForm
+
+`import { submitForm } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/form"`
+
+Submits a native `<form>` programmatically (e.g. from a `⌘S` shortcut or a `DropdownMenu` item) while routing browser validation messages into the library's field errors instead of showing the native browser bubble.
+
+```ts
+submitForm(form: HTMLFormElement | null | undefined, submitter?: HTMLElement | null): void
+```
+
 ## `lib/format` — `@amfernandesinc/ui/lib/format`
 
 ### formatCEP

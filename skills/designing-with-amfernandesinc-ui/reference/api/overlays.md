@@ -15,19 +15,9 @@
 | `icon` | `React.ReactNode` | — | — |
 | `action` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
-| `variant` | `"default" \| "info" \| "success" \| "warning" \| "destructive"` | `"default"` | — |
+| `variant` | `"default" \| "destructive" \| "info" \| "success" \| "warning"` | `"default"` | — |
 
 Repassa também: atributos HTML do React (`HTMLAttributes`).
-
-### alertVariants
-
-`import { alertVariants } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/alert"`
-
-Gera as classes do componente (class-variance-authority).
-
-Variantes:
-
-- `variant`: `default`, `info`, `success`, `warning`, `destructive` (padrão `"default"`)
 
 ### AlertProps
 
@@ -35,7 +25,7 @@ Variantes:
 
 ```ts
 export interface AlertProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className">,
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className" | "style">,
     VariantProps<typeof alertVariants> {
   title?: React.ReactNode
   description?: React.ReactNode
@@ -188,6 +178,7 @@ export type CollapsibleProps = CollapsibleBaseProps &
 | `onOpenAutoFocus` | `(event: Event) => void` | — | Handler do auto-focus do Radix ao abrir (ex.: direcionar o foco inicial). |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o diálogo abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
 | `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Visual size of the modal. |
+| `padding` | `"default" \| "none"` | `"default"` | Inner spacing of the panel. `"none"` removes the default 24px padding and row gap for edge-to-edge content (command lists, media lightboxes). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="dialog-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
 
@@ -247,6 +238,12 @@ export interface DialogProps {
   onCloseAutoFocus?: (event: Event) => void
   /** Visual size of the modal. */
   size?: "sm" | "md" | "lg" | "xl"
+  /**
+   * Inner spacing of the panel. `"none"` removes the default 24px padding and
+   * row gap for edge-to-edge content (command lists, media lightboxes).
+   * @default "default"
+   */
+  padding?: "default" | "none"
   /** The content panel (`[data-slot="dialog-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -481,6 +478,8 @@ export interface DropdownMenuSubmenu {
 | `align` | `"start" \| "center" \| "end"` | `"center"` | — |
 | `side` | `"top" \| "right" \| "bottom" \| "left"` | — | — |
 | `sideOffset` | `number` | `4` | — |
+| `width` | `PopoverWidth` | `"md"` | Panel width on the closed scale: `sm` 224px, `md` 288px, `lg` 384px, `auto` hugs content, `trigger` matches the trigger width. |
+| `padding` | `PopoverPadding` | `"default"` | Inner spacing: `"default"` 16px, `"compact"` 5px (lists, mini calendars), `"none"` 0px (edge-to-edge panels). |
 | `collisionPadding` | `PopoverContentProps["collisionPadding"]` | — | Minimum distance in px kept between the content and the viewport edges when it flips or shifts on collision. Uses the Radix default (`0`) when omitted. |
 | `modal` | `boolean` | — | — |
 | `aria-label` | `string` | — | Name of the popover, which is a `role="dialog"`: "Filtros", "Cidades". Without this or `aria-labelledby` it is named by its trigger; with neither a name nor a trigger, a warning in development. |
@@ -491,6 +490,14 @@ export interface DropdownMenuSubmenu {
 | `onEscapeKeyDown` | `PopoverContentProps["onEscapeKeyDown"]` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="popover-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
+
+### PopoverPadding
+
+`import type { PopoverPadding } from "@amfernandesinc/ui"`
+
+```ts
+export type PopoverPadding = "default" | "compact" | "none"
+```
 
 ### PopoverProps
 
@@ -514,6 +521,18 @@ export interface PopoverProps {
   align?: "start" | "center" | "end"
   side?: "top" | "right" | "bottom" | "left"
   sideOffset?: number
+  /**
+   * Panel width on the closed scale: `sm` 224px, `md` 288px, `lg` 384px,
+   * `auto` hugs content, `trigger` matches the trigger width.
+   * @default "md"
+   */
+  width?: PopoverWidth
+  /**
+   * Inner spacing: `"default"` 16px, `"compact"` 5px (lists, mini calendars),
+   * `"none"` 0px (edge-to-edge panels).
+   * @default "default"
+   */
+  padding?: PopoverPadding
   /** Minimum distance in px kept between the content and the viewport edges when it flips or shifts on collision. Uses the Radix default (`0`) when omitted. */
   collisionPadding?: PopoverContentProps["collisionPadding"]
   modal?: boolean
@@ -539,6 +558,14 @@ export interface PopoverProps {
 }
 ```
 
+### PopoverWidth
+
+`import type { PopoverWidth } from "@amfernandesinc/ui"`
+
+```ts
+export type PopoverWidth = "sm" | "md" | "lg" | "auto" | "trigger"
+```
+
 ## `overlays/progress` — `@amfernandesinc/ui/progress`
 
 ### Progress
@@ -549,9 +576,10 @@ export interface PopoverProps {
 |---|---|---|---|
 | `value` | `number \| null` | — | How far it got, from 0 to `max`. `null` or `undefined`: indeterminate (it is running, nobody knows how long it takes), drawn as a moving segment. |
 | `max` | `number` | `100` | The value of "done": 7 for step 3 of 7. |
+| `size` | `ProgressSize` | `"md"` | Track height: `"sm"` 4px (compact rows, uploads), `"md"` 8px (default). |
 | `ref` | `React.Ref<React.ComponentRef<typeof ProgressPrimitive.Root>>` | — | — |
 
-Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react-progress` (`ProgressProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-progress` (`ProgressProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
 
 ### ProgressProps
 
@@ -561,7 +589,7 @@ Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react
 export interface ProgressProps
   extends Omit<
     React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
-    "value" | "max" | "className"
+    "value" | "max" | "className" | "style" | "asChild"
   > {
   /**
    * How far it got, from 0 to `max`. `null` or `undefined`: indeterminate (it
@@ -570,8 +598,18 @@ export interface ProgressProps
   value?: number | null
   /** The value of "done": 7 for step 3 of 7. @default 100 */
   max?: number
+  /** Track height: `"sm"` 4px (compact rows, uploads), `"md"` 8px (default). @default "md" */
+  size?: ProgressSize
   ref?: React.Ref<React.ComponentRef<typeof ProgressPrimitive.Root>>
 }
+```
+
+### ProgressSize
+
+`import type { ProgressSize } from "@amfernandesinc/ui"`
+
+```ts
+export type ProgressSize = "sm" | "md"
 ```
 
 ## `overlays/sheet` — `@amfernandesinc/ui/sheet`
@@ -674,14 +712,16 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
 
 `import { Toaster } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/sonner"`
 
-Container of the toasts. Mount one at the root of the app and fire them with `toast()` from anywhere. It takes every prop of Sonner's `Toaster` except `className`. `style`, `icons` and `toastOptions` (with its `classNames`) are merged with the library's own, key by key: a prop given here adds to or replaces that one key, it does not throw the rest away.
+Container of the toasts. Mount one at the root of the app (or use `<UIProvider>`) and fire them with `toast()` from anywhere. Position (`bottom-right`), icons, colours, radius and z-index are owned by the design system and cannot be overridden per app.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
+| `richColors` | `boolean` | `false` | Paints typed toasts with the strong status fill (`success`, `error`, `warning`, `info`). Without it, the toast stays neutral and only the icon carries the status colour. |
 | `closeButton` | `boolean` | `true` | Shows an X on every toast. On by default: an error stays until it is closed, and nobody should have to wait for a toast to leave. |
-| `labels` | `Partial<ToasterLabels>` | — | Texts read by screen readers. Sonner's own `containerAriaLabel` and `toastOptions.closeButtonAriaLabel` still work, and win when given. |
-
-Repassa também: props de `sonner` (`ToasterProps`).
+| `duration` | `number` | — | Default lifetime (ms) of non-error toasts. Errors stay until closed. |
+| `expand` | `boolean` | — | Expand stacked toasts by default without hovering. |
+| `visibleToasts` | `number` | — | Maximum number of visible toasts at once. |
+| `labels` | `Partial<ToasterLabels>` | — | Texts read by screen readers. Defaults in `defaultToasterLabels`. |
 
 ### defaultToasterLabels
 
@@ -698,10 +738,10 @@ const defaultToasterLabels: ToasterLabels = {
 
 `import { toast } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/sonner"`
 
-Sonner's `toast`, with one difference: errors (`toast.error` and the error of `toast.promise`) stay until they are closed. Everything else is Sonner's.
+Sonner's `toast`, with two differences: errors (`toast.error` and the error of `toast.promise`) stay until they are closed, and custom styling options (`className`, `style`, `unstyled`) are stripped.
 
 ```ts
-const toast: typeof sonnerToast
+const toast: ToastFn
 ```
 
 ### ToasterLabels
@@ -722,19 +762,60 @@ export interface ToasterLabels {
 `import type { ToasterProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface ToasterProps extends Omit<SonnerToasterProps, "className"> {
+export interface ToasterProps {
+  /**
+   * Paints typed toasts with the strong status fill (`success`, `error`,
+   * `warning`, `info`). Without it, the toast stays neutral and only the icon
+   * carries the status colour.
+   * @default false
+   */
+  richColors?: boolean
   /**
    * Shows an X on every toast. On by default: an error stays until it is
    * closed, and nobody should have to wait for a toast to leave.
    * @default true
    */
   closeButton?: boolean
-  /**
-   * Texts read by screen readers. Sonner's own `containerAriaLabel` and
-   * `toastOptions.closeButtonAriaLabel` still work, and win when given.
-   */
+  /** Default lifetime (ms) of non-error toasts. Errors stay until closed. */
+  duration?: number
+  /** Expand stacked toasts by default without hovering. */
+  expand?: boolean
+  /** Maximum number of visible toasts at once. */
+  visibleToasts?: number
+  /** Texts read by screen readers. Defaults in `defaultToasterLabels`. */
   labels?: Partial<ToasterLabels>
 }
+```
+
+### ToastFn
+
+`import type { ToastFn } from "@amfernandesinc/ui"`
+
+```ts
+export interface ToastFn {
+  (message: ToastMessage, data?: ToastOptions): string | number
+  success: (message: ToastMessage, data?: ToastOptions) => string | number
+  info: (message: ToastMessage, data?: ToastOptions) => string | number
+  warning: (message: ToastMessage, data?: ToastOptions) => string | number
+  error: (message: ToastMessage, data?: ToastOptions) => string | number
+  loading: (message: ToastMessage, data?: ToastOptions) => string | number
+  message: (message: ToastMessage, data?: ToastOptions) => string | number
+  promise: typeof sonnerToast.promise
+  dismiss: typeof sonnerToast.dismiss
+}
+```
+
+### ToastOptions
+
+`import type { ToastOptions } from "@amfernandesinc/ui"`
+
+Options accepted by `toast()`, without custom styling escape hatches.
+
+```ts
+export type ToastOptions = Omit<
+  ExternalToast,
+  "className" | "classNames" | "style" | "unstyled" | "descriptionClassName"
+>
 ```
 
 ## `overlays/title-tooltips` — `@amfernandesinc/ui/title-tooltips`
@@ -743,7 +824,7 @@ export interface ToasterProps extends Omit<SonnerToasterProps, "className"> {
 
 `import { TitleTooltips } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/title-tooltips"`
 
-Shows the `title` of any element in the lib's tooltip instead of the browser's: the same look, wait and placement as `Tooltip`. Mount it once, at the root, next to `<Toaster />`. The app keeps writing `title="…"`. - Under the pointer the title is blank (`title=""`), so the browser shows nothing; its text stays on `aria-label` (when it was the element's only name, as on an icon button) or `aria-description`, and the title comes back when the pointer leaves. - On keyboard focus the tooltip opens too, which the browser's never does. - Fields (`input`, `select`, `textarea`), `iframe`, `object`, `embed` and `option` keep the native title: the browser uses it for something else. `data-native-title` on an element or an ancestor keeps it too. - Touch shows nothing, as in the browser: what matters cannot live only in a tooltip.
+Shows the `title` of any element in the lib's tooltip instead of the browser's: the same look, wait and placement as `Tooltip`. Mount it once, at the root, next to `<Toaster />` (or use `<UIProvider>`). The app keeps writing `title="…"`. - Under the pointer the title is blank (`title=""`), so the browser shows nothing; its text stays on `aria-label` (when it was the element's only name, as on an icon button) or `aria-description`, and the title comes back when the pointer leaves. - On keyboard focus the tooltip opens too, which the browser's never does. - Fields (`input`, `select`, `textarea`), `iframe`, `object`, `embed` and `option` keep the native title: the browser uses it for something else. `data-native-title` on an element or an ancestor keeps it too. - Touch shows nothing, as in the browser: what matters cannot live only in a tooltip.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
@@ -945,4 +1026,50 @@ export interface TourStep {
 
 ```ts
 export type TourTarget = React.RefObject<HTMLElement | null> | string | (() => HTMLElement | null)
+```
+
+## `overlays/ui-provider` — `@amfernandesinc/ui/ui-provider`
+
+### UIProvider
+
+`import { UIProvider } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/ui-provider"`
+
+Single root setup for `@amfernandesinc/ui`. Mount once at the root of the app to install the theme store, mount `<Toaster />` and `<TitleTooltips />`, and provide the theme store to `<AppShell>` automatically.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `children` | `React.ReactNode` | **obrigatória** | — |
+| `theme` | `Theme \| false` | `defaultTheme` | Theme store installed on mount (`installTheme()`) and shared with `<AppShell>` so the shell uses the same key automatically. Defaults to `defaultTheme` (`amf-ui:theme`). Pass `false` when another manager (`next-themes`) owns the `dark` class on `<html>`. |
+| `toaster` | `boolean \| ToasterProps` | `true` | Mount `<Toaster />` at the root. Pass an object to configure it (`richColors`, `closeButton`, `labels`), or `false` to disable. |
+| `titleTooltips` | `boolean \| TitleTooltipsProps` | `true` | Mount `<TitleTooltips />` at the root so every native `title="…"` renders in the library's `Tooltip`. Pass an object to configure `delayDuration`, or `false` to disable. |
+
+### UIProviderProps
+
+`import type { UIProviderProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface UIProviderProps {
+  children: React.ReactNode
+  /**
+   * Theme store installed on mount (`installTheme()`) and shared with
+   * `<AppShell>` so the shell uses the same key automatically. Defaults to
+   * `defaultTheme` (`amf-ui:theme`). Pass `false` when another manager
+   * (`next-themes`) owns the `dark` class on `<html>`.
+   * @default defaultTheme
+   */
+  theme?: Theme | false
+  /**
+   * Mount `<Toaster />` at the root. Pass an object to configure it
+   * (`richColors`, `closeButton`, `labels`), or `false` to disable.
+   * @default true
+   */
+  toaster?: boolean | ToasterProps
+  /**
+   * Mount `<TitleTooltips />` at the root so every native `title="…"` renders
+   * in the library's `Tooltip`. Pass an object to configure `delayDuration`,
+   * or `false` to disable.
+   * @default true
+   */
+  titleTooltips?: boolean | TitleTooltipsProps
+}
 ```

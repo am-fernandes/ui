@@ -302,30 +302,28 @@ export function UnidadesSelecionaveis({
 
 ### Tabela estática
 
-Para um resumo pequeno, sem interação, use `tableStyles()` numa `<table>` comum:
+Para um resumo pequeno, sem interação, monte a `<table>` no app com tokens (`text-sm`, `border-border`, `text-muted-foreground`, `tabular-nums`). Não há helper público de classes de tabela — use `DataTable` quando houver busca, ordenação, paginação ou export.
 
 ```tsx
-import { formatBRL, tableStyles } from "@amfernandesinc/ui"
-
-const t = tableStyles()
+import { formatBRL } from "@amfernandesinc/ui"
 
 export function ResumoParcelas({ parcelas }: { parcelas: { n: number; valor: number; vencimento: string }[] }) {
   return (
-    <table className={t.table}>
+    <table className="w-full caption-bottom text-sm">
       <caption className="sr-only">Parcelas da proposta</caption>
-      <thead className={t.header}>
-        <tr className={t.row}>
-          <th scope="col" className={t.head}>Parcela</th>
-          <th scope="col" className={t.head}>Vencimento</th>
-          <th scope="col" className={`${t.head} text-right`}>Valor</th>
+      <thead className="[&_tr]:border-b">
+        <tr className="border-b">
+          <th scope="col" className="px-3 py-2.5 text-left font-medium text-muted-foreground">Parcela</th>
+          <th scope="col" className="px-3 py-2.5 text-left font-medium text-muted-foreground">Vencimento</th>
+          <th scope="col" className="px-3 py-2.5 text-right font-medium text-muted-foreground">Valor</th>
         </tr>
       </thead>
-      <tbody className={t.body}>
+      <tbody className="[&_tr:last-child]:border-0">
         {parcelas.map((p) => (
-          <tr key={p.n} className={t.row}>
-            <td className={t.cell}>{p.n}</td>
-            <td className={t.cell}>{p.vencimento}</td>
-            <td className={`${t.cell} text-right tabular-nums`}>{formatBRL(p.valor)}</td>
+          <tr key={p.n} className="border-b">
+            <td className="px-3 py-2.5">{p.n}</td>
+            <td className="px-3 py-2.5">{p.vencimento}</td>
+            <td className="px-3 py-2.5 text-right tabular-nums">{formatBRL(p.valor)}</td>
           </tr>
         ))}
       </tbody>

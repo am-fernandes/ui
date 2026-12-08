@@ -24,7 +24,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `onValueChange` | `(value: string) => void` | — | — |
 | `collapsible` | `boolean` | — | — |
 
-Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); props de `@radix-ui/react-primitive`; atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
 
 #### `AccordionMultipleProps`
 
@@ -39,7 +39,7 @@ Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); pr
 | `defaultValue` | `string[]` | — | — |
 | `onValueChange` | `(value: string[]) => void` | — | — |
 
-Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); props de `@radix-ui/react-primitive`; atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
 
 
 ### AccordionItemData
@@ -82,14 +82,16 @@ export type AccordionProps = AccordionSingleProps | AccordionMultipleProps
 | `navbar` | `React.ReactNode` | — | Fixed bar above the content. It has the same 64px height as the menu header, so the bottom borders line up. Its content is laid out in a flex row — use `ml-auto` to push items to the right. Below 768px it moves into the mobile bar, to the right of the brand. |
 | `footer` | `React.ReactNode` | — | Free area just above the account band (a version, a notice). The signed-in person is `account`, drawn by the shell, not this slot. Read `useAppShell().collapsed` to adapt the content to the 64px icon rail. |
 | `account` | `AppShellAccount` | — | Who is signed in, in a fixed row at the bottom of the menu: avatar (unless `avatar: false`), name, the theme control and sign-out. Omit it and that band keeps only the theme control. There is no prop to reorder or restyle it. |
-| `theme` | `Theme` | `defaultTheme` | Theme store the shell's control reads and writes. Defaults to `defaultTheme` (`amf-ui:theme`). Pass the instance the app created when its storage key is different — the same one `installTheme()` and `themeInitScript` use. The shell does not call `installTheme`. |
+| `accountLoading` | `boolean` | `false` | The session/account is still loading (before `account` has arrived): draws the account band as skeletons (circle avatar, name bar, theme and sign-out blocks) so the footer never shifts when the user arrives. |
+| `theme` | `Theme` | — | Theme store the shell's control reads and writes. Inherits from `<UIProvider>` when mounted inside one, else defaults to `defaultTheme` (`amf-ui:theme`). Pass an explicit `createTheme` instance when overriding. |
 | `themeToggle` | `boolean` | `true` | The light/dark control in the account band. There is no prop to move it. `false` hides only that control, for a shell that does not own the page theme. |
+| `height` | `AppShellHeight` | `"viewport"` | `"viewport"` (`h-dvh`, default) fills the screen. `"container"` (`h-full`) fills the parent box — use it below an Electron title bar or global banner. |
 | `contentPadding` | `boolean` | `true` | Standard content padding: 24px on desktop and 16px below 768px. Pass `false` for edge-to-edge screens (maps, boards, full-bleed tables). |
 | `collapsed` | `boolean` | — | The desktop menu is the 64px icon rail (controlled). Pair it with `onCollapsedChange`; you then own the persistence (per user, in your backend…) and `storageKey` is not used. |
 | `onCollapsedChange` | `(collapsed: boolean) => void` | — | Called when the menu is collapsed or expanded (button or `useAppShell().toggle`). |
 | `defaultCollapsed` | `boolean` | `true` | Initial collapsed state when the user never toggled the menu (the choice is persisted in localStorage, see `storageKey`). |
 | `storageKey` | `string \| false` | `"amf-ui:sidebar:collapsed"` | localStorage key for the user's choice. Give each app (or user, or screen) its own; `false` keeps the choice only while the page is open. |
-| `loading` | `boolean` | `false` | The shell is still loading (the session being checked, the menu being fetched): its own parts turn into skeletons, in their places, out of the tab order. The collapse button and the mobile menu button become blocks and bars; each entry of `items` becomes its icon block and a bar the width of its label; a text `brandText` becomes a bar the width of the name. The account band does the same: a circle (when the avatar shows), a bar the width of the name, and a block for each icon. `brand`, `navbar`, `footer` and the page are yours: pass skeletons there too, and put the page's in a `SkeletonGroup`, which tells screen readers it is loading. |
+| `loading` | `boolean` | `false` | The shell is still loading (the session being checked, the menu being fetched): its own parts turn into skeletons, in their places, out of the tab order. Pair with `accountLoading` when `account` has not arrived yet. |
 | `labels` | `Partial<AppShellLabels>` | — | Override any of the default pt-BR strings. |
 | `children` | `React.ReactNode` | — | Page content, rendered inside `<main id="conteudo">` — the only area that scrolls. |
 | `mainRef` | `React.Ref<HTMLElement>` | — | Ref to the `<main>` that scrolls. The page scrolls inside it, not the window, so give it to your router's scroll restoration (or call `mainRef.current.scrollTo(0, 0)` on navigation). |
@@ -145,9 +147,21 @@ export interface AppShellAccount {
    * first letter of the first name and of the last name.
    */
   src?: string
-  /** Signs the person out. The button is part of the row whenever `account` is set. */
-  onSignOut: () => void
+  /**
+   * Signs the person out. Return a Promise and the button shows a spinner and
+   * ignores double clicks until it settles.
+   */
+  // biome-ignore lint/suspicious/noConfusingVoidType: a sync callback or a Promise to wait for
+  onSignOut: () => void | Promise<unknown>
 }
+```
+
+### AppShellHeight
+
+`import type { AppShellHeight } from "@amfernandesinc/ui"`
+
+```ts
+export type AppShellHeight = "viewport" | "container"
 ```
 
 ### AppShellItem
@@ -284,10 +298,16 @@ export interface AppShellProps {
    */
   account?: AppShellAccount
   /**
-   * Theme store the shell's control reads and writes. Defaults to `defaultTheme`
-   * (`amf-ui:theme`). Pass the instance the app created when its storage key is
-   * different — the same one `installTheme()` and `themeInitScript` use. The
-   * shell does not call `installTheme`.
+   * The session/account is still loading (before `account` has arrived): draws
+   * the account band as skeletons (circle avatar, name bar, theme and sign-out
+   * blocks) so the footer never shifts when the user arrives.
+   * @default false
+   */
+  accountLoading?: boolean
+  /**
+   * Theme store the shell's control reads and writes. Inherits from
+   * `<UIProvider>` when mounted inside one, else defaults to `defaultTheme`
+   * (`amf-ui:theme`). Pass an explicit `createTheme` instance when overriding.
    */
   theme?: Theme
   /**
@@ -296,6 +316,12 @@ export interface AppShellProps {
    * @default true
    */
   themeToggle?: boolean
+  /**
+   * `"viewport"` (`h-dvh`, default) fills the screen. `"container"` (`h-full`)
+   * fills the parent box — use it below an Electron title bar or global banner.
+   * @default "viewport"
+   */
+  height?: AppShellHeight
   /**
    * Standard content padding: 24px on desktop and 16px below 768px. Pass
    * `false` for edge-to-edge screens (maps, boards, full-bleed tables).
@@ -325,13 +351,7 @@ export interface AppShellProps {
   /**
    * The shell is still loading (the session being checked, the menu being
    * fetched): its own parts turn into skeletons, in their places, out of the
-   * tab order. The collapse button and the mobile menu button become blocks
-   * and bars; each entry of `items` becomes its icon block and a bar the
-   * width of its label; a text `brandText` becomes a bar the width of the
-   * name. The account band does the same: a circle (when the avatar shows),
-   * a bar the width of the name, and a block for each icon. `brand`, `navbar`,
-   * `footer` and the page are yours: pass skeletons there too, and put the
-   * page's in a `SkeletonGroup`, which tells screen readers it is loading.
+   * tab order. Pair with `accountLoading` when `account` has not arrived yet.
    * @default false
    */
   loading?: boolean
@@ -443,7 +463,8 @@ export interface BreadcrumbLabels {
 `import type { BreadcrumbProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface BreadcrumbProps extends Omit<React.ComponentPropsWithoutRef<"nav">, "className"> {
+export interface BreadcrumbProps
+  extends Omit<React.ComponentPropsWithoutRef<"nav">, "className" | "style"> {
   items: BreadcrumbItemData[]
   /**
    * Show at most this many entries: the first one, a "…" button and the last
@@ -633,7 +654,6 @@ Standalone pagination for lists, cards and server-side tables. Works with a know
 | `renderLink` | `RenderLink` | — | With `getPageHref`, renders the links with your router's `<Link>`, so a page change does not reload the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Pass every prop on: they carry the classes, `aria-current` and the click handler that reports the page. |
 | `disabled` | `boolean` | `false` | — |
 | `size` | `"sm" \| "md"` | `"md"` | `md` = 40px controls (the `Button` height), `sm` = 32px. |
-| `width` | `"fit" \| "full"` | `"fit"` | `fit` stays in the row. `full` takes the row and shares it with siblings (`w-full` and `flex-1`). |
 | `labels` | `Partial<PaginationLabels>` | — | — |
 
 ### getPaginationItems
@@ -746,12 +766,6 @@ export interface PaginationProps {
   disabled?: boolean
   /** `md` = 40px controls (the `Button` height), `sm` = 32px. @default "md" */
   size?: "sm" | "md"
-  /**
-   * `fit` stays in the row. `full` takes the row and shares it with siblings
-   * (`w-full` and `flex-1`).
-   * @default "fit"
-   */
-  width?: "fit" | "full"
   labels?: Partial<PaginationLabels>
 }
 ```
@@ -885,7 +899,7 @@ export interface StepperStep {
 | `aria-labelledby` | `string` | — | Id of a visible title that names the list of tabs. |
 | `fill` | `boolean` | `false` | The tabs fill the height left in a column: the root grows, and the active panel grows with it. |
 
-Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react-tabs` (`TabsProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-tabs` (`TabsProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
 
 ### TabsItemData
 
@@ -909,7 +923,7 @@ export interface TabsItemData {
 export interface TabsProps
   extends Omit<
     React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>,
-    "children" | "className"
+    "children" | "className" | "style" | "asChild"
   > {
   items: TabsItemData[]
   /**

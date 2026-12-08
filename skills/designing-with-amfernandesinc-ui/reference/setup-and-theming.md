@@ -60,15 +60,15 @@ Para conferir: abra um `Dialog` no app. Se ele aparece centralizado, com fundo `
 // fora da verificação: arquivo de entrada do Vite (depende do index.html do app)
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
-import { TitleTooltips, Toaster } from "@amfernandesinc/ui"
+import { UIProvider } from "@amfernandesinc/ui"
 import "./index.css"
 import { App } from "./App"
 
 createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
-    <App />
-    <Toaster />
-    <TitleTooltips />
+    <UIProvider>
+      <App />
+    </UIProvider>
   </StrictMode>,
 )
 ```
@@ -81,7 +81,7 @@ Os componentes da lib já trazem `"use client"`, então dá para importá-los de
 // fora da verificação: depende de next e next-themes
 // app/layout.tsx
 import { ThemeProvider } from "next-themes"
-import { TitleTooltips, Toaster } from "@amfernandesinc/ui"
+import { UIProvider } from "@amfernandesinc/ui"
 import "./globals.css"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -89,9 +89,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" suppressHydrationWarning>
       <body>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          {children}
-          <Toaster />
-          <TitleTooltips />
+          {/* next-themes owns <html>.dark: theme={false} skips installTheme */}
+          <UIProvider theme={false}>{children}</UIProvider>
         </ThemeProvider>
       </body>
     </html>
@@ -105,7 +104,7 @@ Os helpers de `@amfernandesinc/ui/lib/*` (datas, dinheiro, validadores) não tê
 
 - Ligue com a classe `dark` no `<html>` (ou num ancestral da parte que deve ficar escura). Os tokens trocam sozinhos e `color-scheme` acompanha, então barras de rolagem e campos nativos também escurecem.
 - O que o navegador desenha sozinho também segue o sistema, sem nada no app: `checkbox`, `radio`, `range` e `progress` nativos na cor primária (`accent-color`, também numa parte escura); campo preenchido pelo autofill com a superfície e o texto do campo, sem o azul do Chrome; e nenhum realce cinza ao tocar no celular.
-- Não há provider da lib. O `AppShell` desenha o seletor (sol no escuro, lua no claro) na linha do pé do menu, entre o nome e o sair. Não monte outro na navbar nem no footer. A escolha fica em `defaultTheme` (`amf-ui:theme`); um app que já usa outra chave passa `theme={theme}` com a mesma instância de `createTheme({ storageKey })`. `installTheme()` continua no boot, e `useIsDark()` onde a tela precisa saber o tema. `next-themes` (`attribute="class"`) também serve: esconda o seletor do shell com `themeToggle={false}`.
+- Prefira `<UIProvider>` na raiz: ele chama `installTheme()`, monta toaster e title-tooltips, e compartilha o store com o `AppShell`. O shell desenha o seletor (sol no escuro, lua no claro) na linha do pé do menu, entre o nome e o sair — não monte outro na navbar nem no footer. A escolha fica em `defaultTheme` (`amf-ui:theme`); um app que já usa outra chave passa `theme={createTheme({ storageKey })}` no provider (e no shell só se precisar sobrescrever). `next-themes` (`attribute="class"`): `theme={false}` no provider e `themeToggle={false}` no shell.
 - Ajustes só do escuro: variante `dark:` do Tailwind (já configurada para a classe `dark`).
 - Os gráficos têm cores próprias validadas para cada tema; não as troque.
 
@@ -282,20 +281,20 @@ Os de componente recebem `className` da lib (tamanho e cor certos para o lugar).
 
 ## Personalizar sem quebrar
 
-- `className` passa pelo `cn` (tailwind-merge): serve para layout (largura, margem, posição no grid). Não troque cor, raio, altura ou sombra de um componente.
+- Os componentes da lib **não** aceitam `className`, `style` nem `asChild`. Layout (largura, margem, posição no grid) fica no wrapper do app; aparência do controle fica nas props semânticas (`tone`, `width`, `size`, `truncate`, `padding`, `fill`, `height`…).
 - Precisa de variação visual nova (uma cor de marca, outro tamanho)? É mudança na lib, não no app.
-- Para um componente seu com a cara do sistema, use os tokens e utilitários acima; para classes de um componente da lib sem ele, há `buttonVariants`, `badgeVariants`, `alertVariants`, `toggleVariants`, `typographyVariants`, `tableStyles`.
+- Para um componente seu com a cara do sistema, use os tokens e utilitários (`cn`, `bg-card`, `rounded-element`, `h-control-md`). Factories CVA e `tableStyles` saíram da API pública.
 
 ```tsx
-import { buttonVariants, cn } from "@amfernandesinc/ui"
+import { Button } from "@amfernandesinc/ui"
 
 export function LinkComoBotao({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} className={cn(buttonVariants({ variant: "outline" }))}>
+    <Button href={href} variant="outline">
       {children}
-    </a>
+    </Button>
   )
 }
 ```
 
-(Para links do roteador, prefira `<Button asChild><Link …/></Button>`.)
+(Para o `Link` do roteador: `<Button href={…} renderLink={({ href, …props }) => <Link to={href} {…props} />} />`.)
