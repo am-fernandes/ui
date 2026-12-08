@@ -1,5 +1,38 @@
 import "@testing-library/jest-dom/vitest"
 
+// Node 22+/26 ships an experimental global `localStorage` that is `undefined`
+// unless `--localstorage-file` is passed. That getter shadows jsdom's Storage
+// and breaks every theme/AppShell test. Install an in-memory Storage with own
+// methods so `vi.spyOn(window.localStorage, "setItem")` works in unit tests.
+if (typeof window !== "undefined" && window.localStorage == null) {
+  const store = new Map<string, string>()
+  const memoryStorage = {
+    get length() {
+      return store.size
+    },
+    clear() {
+      store.clear()
+    },
+    getItem(key: string) {
+      return store.has(key) ? (store.get(key) ?? null) : null
+    },
+    key(index: number) {
+      return [...store.keys()][index] ?? null
+    },
+    removeItem(key: string) {
+      store.delete(key)
+    },
+    setItem(key: string, value: string) {
+      store.set(String(key), String(value))
+    },
+  } satisfies Storage
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    enumerable: true,
+    value: memoryStorage,
+  })
+}
+
 // jsdom does not implement matchMedia. Stub it for components that rely on
 // media-query hooks (e.g. useIsMobile -> AppShell).
 if (typeof window !== "undefined" && !window.matchMedia) {
