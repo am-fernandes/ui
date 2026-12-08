@@ -19,15 +19,16 @@ const meta: Meta<typeof Progress> = {
           "**Props principais:**",
           "- `value: number | null` — progresso atual, de 0 a `max`. `null` ou ausente: indeterminado (uma faixa que corre a barra).",
           "- `max: number` — valor de “concluído”, por exemplo `7` na etapa 3 de 7. Default `100`.",
-          "- Aceita demais props do `Radix Progress.Root` e do `<div>` nativo (`className`, `aria-label`, etc.).",
-          "- Dê sempre um nome à barra (`aria-label` ou `aria-labelledby`): “Envio do contrato”, “Etapa 3 de 7”.",
+          "- `size` — `sm` (barra fina) ou `md` (padrão).",
+          "- Dê sempre um nome à barra (`aria-label` ou `aria-labelledby`). Não há `className` / `style`.",
           "",
           "**Exemplo de uso:**",
           "",
           "```tsx",
           'import { Progress } from "@amfernandesinc/ui"',
           "",
-          "<Progress value={60} />",
+          '<Progress value={60} aria-label="Envio do contrato" />',
+          '<Progress value={3} max={7} size="sm" aria-label="Etapa 3 de 7" />',
           "```",
         ].join("\n"),
       },
@@ -36,8 +37,17 @@ const meta: Meta<typeof Progress> = {
   argTypes: {
     value: {
       control: { type: "number", min: 0, max: 100, step: 1 },
-      description: "Progresso atual (0–100).",
-      table: { type: { summary: "number" } },
+      description: "Progresso atual (0–max).",
+      table: { type: { summary: "number | null" } },
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md"],
+      description: "Espessura da barra.",
+      table: {
+        type: { summary: '"sm" | "md"' },
+        defaultValue: { summary: '"md"' },
+      },
     },
   },
   decorators: [
@@ -91,6 +101,20 @@ export const Indeterminate: Story = {
         story:
           "Sem `value` (ou com `null`): indeterminado, para quando não se sabe quanto falta. Uma faixa corre a barra; com movimento reduzido ela fica parada no meio.",
       },
+    },
+  },
+}
+
+export const Sizes: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <Progress value={60} size="sm" aria-label="Envio fino" />
+      <Progress value={60} size="md" aria-label="Envio padrão" />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: { story: '`size="sm"` é mais fino; `md` é o padrão.' },
     },
   },
 }

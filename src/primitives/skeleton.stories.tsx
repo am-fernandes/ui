@@ -17,25 +17,49 @@ const meta: Meta<typeof Skeleton> = {
           '**Acessibilidade:** ponha os blocos de uma área que carrega dentro de um `SkeletonGroup`. Ele é o único `role="status"` da área e diz "Carregando…" uma vez ao leitor de tela, em vez de um status vazio por bloco. O texto vem de `labels.loading` (padrão em `defaultSkeletonLabels`).',
           "",
           "**API:**",
-          "- `className` — define dimensões e formato (`h-4 w-48`, `size-12 rounded-full`, etc).",
-          "- Aceita todos os atributos HTML de `<div>` (`data-*`, etc.).",
-          "",
-          "**Padrão de uso:** componha múltiplos skeletons em layouts que espelham a UI final.",
+          "- `width` / `height` — escala fechada (`3`…`96`, frações, `full`).",
+          "- `shape` — `rect` (padrão) ou `circle` (avatar).",
+          '- `SkeletonGroup` — um `role="status"` por área; `labels.loading` (pt-BR).',
+          "- `SkeletonText` — barra na largura do texto futuro (dentro de `Typography`).",
+          "- Não há `className` / `style` — layout do conjunto fica no wrapper do app.",
           "",
           "**Exemplo:**",
           "",
           "```tsx",
           'import { Skeleton, SkeletonGroup } from "@amfernandesinc/ui"',
           "",
-          '<SkeletonGroup labels={{ loading: "Carregando contatos…" }} className="flex items-center gap-4">',
-          '  <Skeleton width="12" height="12" />',
-          '  <div className="space-y-2">',
-          '    <Skeleton height="4" width="48" />',
-          '    <Skeleton height="4" width="32" />',
+          '<SkeletonGroup labels={{ loading: "Carregando contatos…" }}>',
+          '  <div className="flex items-center gap-4">',
+          '    <Skeleton width="12" height="12" shape="circle" />',
+          '    <div className="space-y-2">',
+          '      <Skeleton height="4" width="48" />',
+          '      <Skeleton height="4" width="32" />',
+          "    </div>",
           "  </div>",
           "</SkeletonGroup>",
           "```",
         ].join("\n"),
+      },
+    },
+  },
+  argTypes: {
+    width: {
+      control: "select",
+      options: ["3", "4", "8", "10", "12", "24", "32", "48", "full"],
+      description: "Largura na escala fechada.",
+    },
+    height: {
+      control: "select",
+      options: ["3", "4", "8", "10", "12", "24", "32", "48", "full"],
+      description: "Altura na escala fechada.",
+    },
+    shape: {
+      control: "inline-radio",
+      options: ["rect", "circle"],
+      description: "Retângulo ou círculo.",
+      table: {
+        type: { summary: '"rect" | "circle"' },
+        defaultValue: { summary: '"rect"' },
       },
     },
   },
@@ -51,9 +75,13 @@ export const Default: Story = {
 }
 
 export const Circle: Story = {
-  render: () => <Skeleton width="12" height="12" />,
+  render: () => <Skeleton width="12" height="12" shape="circle" />,
   parameters: {
-    docs: { description: { story: "Círculo perfeito — útil como placeholder de avatar." } },
+    docs: {
+      description: {
+        story: '`shape="circle"` — placeholder de avatar (mesmo `width`/`height`).',
+      },
+    },
   },
 }
 

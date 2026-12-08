@@ -22,6 +22,9 @@ Design system oficial da AM Fernandes — 62 componentes React acessíveis, them
 - **Densidade enterprise.** Default é `text-sm` (14px) e `py-3`. Pensado para apps internos com formulários longos e tabelas densas.
 - **Acessibilidade ≥ WCAG AA.** Contraste, foco visível, ARIA correta, suporte a `prefers-reduced-motion`.
 - **Cursor pointer em tudo clicável.** Botões, links, rows interativas, tabs — sempre `cursor: pointer` (não `default`).
+- **Sem escape hatch.** Componentes não aceitam `className`, `style` nem `asChild`. Aparência vem de props semânticas (`tone`, `width`, `size`, `truncate`, `padding`, `fill`, `height`…). Layout da página (`flex`, `grid`, `gap-*`) fica no app.
+- **Padrões de produto, não layout Polaris.** Agrupe ações com `ButtonGroup` (`align` / `orientation`) em vez de `ml-auto` / `justify-self-start`. Ainda **não** há `Stack` / `Inline` / `Columns` à la Shopify Polaris ou SEEK Braid — o ritmo de página continua Tailwind. Ver **Primitives / ButtonGroup → Philosophy · Polaris / Braid**.
+- **Um `UIProvider` na raiz.** Tema + `<Toaster />` + `<TitleTooltips />` (desligáveis). Conta do shell ainda carregando: `accountLoading` no `AppShell`, separado de `loading`.
 
 ## Instalação
 
@@ -44,6 +47,18 @@ No CSS de entrada da app:
 ```
 
 Pronto. Tokens, paleta e fonte ficam ativos globalmente. O `styles` já importa o Tailwind (não repita `@import "tailwindcss"`) e declara o `@source` da lib, então as classes usadas só dentro dos componentes são geradas sem configuração no app.
+
+Na raiz do React, monte o provider:
+
+```tsx
+import { UIProvider } from "@amfernandesinc/ui"
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return <UIProvider>{children}</UIProvider>
+}
+```
+
+Com `next-themes` (ou outro) dono da classe `dark`: `<UIProvider theme={false}>` e `themeToggle={false}` no `AppShell`.
 
 > **Na 0.5.x**, acrescente `@source "../node_modules/@amfernandesinc/ui/dist";` no CSS de entrada (caminho relativo a ele). Sem essa linha, o Tailwind v4 não lê `node_modules` e Dialog, Popover e Select aparecem sem estilo.
 
@@ -109,13 +124,13 @@ bun run test
 
 | Categoria | Count | Conteúdo |
 |---|---|---|
-| **Primitives** | 17 | Avatar, Badge, Button, Checkbox, IconButton, Input, NumberInput, RadioGroup, SegmentedControl, Separator, Skeleton, Slider, Switch, Textarea, Toggle, Token, Typography |
-| **Overlays** | 11 | Alert, AlertDialog, Collapsible, Dialog, DropdownMenu, Popover, Progress, Sheet, Toaster (Sonner), Tooltip, Tour |
+| **Primitives** | 18 | Avatar, Badge, Button, ButtonGroup, Checkbox, IconButton, Input, NumberInput, RadioGroup, SegmentedControl, Separator, Skeleton, Slider, Switch, Textarea, Toggle, Token, Typography |
+| **Overlays** | 12 | Alert, AlertDialog, Collapsible, Dialog, DropdownMenu, Popover, Progress, Sheet, Toaster (Sonner), Tooltip, Tour, UIProvider |
 | **Navigation** | 7 | Accordion, AppShell, Breadcrumb, CommandPalette, Pagination, Stepper, Tabs |
 | **Forms** | 6 | Calendar, Combobox, DateInput, DateRangePicker, Select, TimePicker |
-| **Data** | 12 | BarChart, Card, DataTable, EmptyState, Image, LineChart, Schedule, ScrollArea, Sparkline, Timeline, Tree, Video, (table primitives) |
+| **Data** | 12 | BarChart, Card, DataTable, EmptyState, Image, LineChart, Schedule, ScrollArea, Sparkline, Timeline, Tree, Video |
 | **Domain** | 9 | CEPInput, CNPJInput, CPFInput, CurrencyInput, FileUpload, InputOTP, MultiInput, PercentageInput, PhoneInput |
-| **Hooks** | — | `useIsMobile`, `useComboboxOptions`, helpers de className, BRL, bytes, validadores brasileiros |
+| **Hooks** | — | `useIsMobile`, `useComboboxOptions`, `cn`, BRL, bytes, validadores brasileiros |
 | **Foundations** | — | Cores, tipografia, espaçamento, iconografia, motion, z-index |
 
 Navegue pela sidebar à esquerda para ver cada componente, suas props e variantes. A aba **Hooks** documenta os helpers/hooks não-componentes expostos pelo barrel.
@@ -148,6 +163,10 @@ Para apps internas que já usam cópias shadcn locais:
 
 **Posso usar com Vite ou Next.js?** Sim. O package é ESM puro; qualquer bundler com React 19 + Tailwind v4 funciona.
 
-**Posso adicionar variantes a um componente existente?** Use `className` (passa pelo `cn()` com tailwind-merge). Para variantes de marca, abra uma issue.
+**Posso adicionar variantes a um componente existente?** Não. Os componentes não aceitam `className`, `style` nem `asChild`: use as props semânticas (`tone`, `width`, `size`, `truncate`, `padding`…) ou envolva o componente num elemento do app. Para variantes de marca, abra uma issue.
+
+**Como monto tema, toasts e tooltips de `title`?** Prefira um único `<UIProvider>` na raiz. Ele instala o tema, monta `<Toaster />` e `<TitleTooltips />`. Dá para desligar cada peça ou continuar montando-as à mão. Ver **Overlays / UIProvider**.
+
+**Como agrupo Cancelar + Salvar sem `flex gap-2`?** Use `<ButtonGroup align="end">`. Voltar à esquerda e ações à direita: `align="between"`. Ver **Primitives / ButtonGroup**.
 
 **Como contribuir?** Veja [`CONTRIBUTING.md`](https://github.com/amfernandesinc/ui/blob/main/CONTRIBUTING.md) na raiz do repo. Para mudanças urgentes, contate o time interno.

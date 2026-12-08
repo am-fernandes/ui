@@ -22,10 +22,14 @@ const meta: Meta<typeof Typography> = {
           "- `caption` → `<span>` — text-xs (12px), muted",
           "",
           "**API:**",
-          "- `variant` — escolhe o estilo tipográfico.",
+          "- `variant` — estilo tipográfico.",
           "- `as` — sobrescreve o elemento HTML renderizado.",
-          "- `className` — classes Tailwind extras.",
-          "- Aceita todos os atributos HTML do elemento gerado.",
+          "- `tone` — `inherit` (padrão) · `muted` · `destructive`.",
+          "- `align` — `start` · `center` · `end`.",
+          "- `weight` — `normal` · `medium` · `semibold`.",
+          "- `tabular` — números monoespaçados (`tabular-nums`).",
+          "- `truncate` — uma linha com reticências.",
+          "- Não há `className` / `style`.",
           "",
           "**Exemplo:**",
           "",
@@ -34,7 +38,8 @@ const meta: Meta<typeof Typography> = {
           "",
           '<Typography variant="heading">AM Fernandes</Typography>',
           '<Typography variant="title" as="h1">Título principal da página</Typography>',
-          '<Typography variant="body" as="blockquote">Citação</Typography>',
+          '<Typography variant="body" tone="muted" truncate>Texto longo…</Typography>',
+          '<Typography variant="body" tabular>R$ 12.345,67</Typography>',
           "```",
         ].join("\n"),
       },
@@ -73,6 +78,37 @@ const meta: Meta<typeof Typography> = {
             "'div' | 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'label' | 'small' | 'blockquote'",
         },
       },
+    },
+    tone: {
+      control: "inline-radio",
+      options: ["inherit", "muted", "destructive"],
+      description: "Cor do texto.",
+      table: {
+        type: { summary: '"inherit" | "muted" | "destructive"' },
+        defaultValue: { summary: '"inherit"' },
+      },
+    },
+    align: {
+      control: "inline-radio",
+      options: ["start", "center", "end"],
+      description: "Alinhamento horizontal.",
+      table: { type: { summary: '"start" | "center" | "end"' } },
+    },
+    weight: {
+      control: "inline-radio",
+      options: ["normal", "medium", "semibold"],
+      description: "Peso tipográfico.",
+      table: { type: { summary: '"normal" | "medium" | "semibold"' } },
+    },
+    tabular: {
+      control: "boolean",
+      description: "Números monoespaçados.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    truncate: {
+      control: "boolean",
+      description: "Uma linha com reticências.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
     children: {
       control: "text",
@@ -270,6 +306,30 @@ export const ToneAndAlign: Story = {
       description: {
         story:
           "`tone` troca a cor (`muted`, `destructive`). `align` alinha (`start`, `center`, `end`). Não há `className`.",
+      },
+    },
+  },
+}
+
+export const WeightTabularTruncate: Story = {
+  render: () => (
+    <div className="flex w-56 flex-col gap-3">
+      <Typography variant="body" weight="semibold">
+        Semibold
+      </Typography>
+      <Typography variant="body" tabular>
+        R$ 12.345,67
+      </Typography>
+      <Typography variant="body" truncate>
+        Residencial Bosque das Araucárias — Torre Norte · Unidade 1204
+      </Typography>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`weight` ajusta o peso. `tabular` alinha colunas de números. `truncate` corta em uma linha (o container precisa ter largura limitada).",
       },
     },
   },

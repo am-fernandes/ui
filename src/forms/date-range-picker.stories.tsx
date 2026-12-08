@@ -23,6 +23,8 @@ const meta = {
           "- `numberOfMonths` — quantos meses renderizar (default `2`).",
           "- `label`, `description`, `error`, `required`, `labelPosition`, `disabled` — wiring de `FieldShell`.",
           "- `placeholder` — texto exibido quando `from` e `to` estão vazios.",
+          "- `labels` — textos trocáveis (ex.: limpar); padrão em pt-BR (`defaultDateRangePickerLabels`).",
+          "- Não há `className` / `style`.",
           "",
           "**Exemplo de uso:**",
           "",

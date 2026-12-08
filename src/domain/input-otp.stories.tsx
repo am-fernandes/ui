@@ -21,7 +21,7 @@ const meta = {
           "- `onComplete` — disparado quando todos os slots estão preenchidos.",
           "- `pattern` — regex em string para aceitar caracteres. Default `REGEXP_ONLY_DIGITS`.",
           "- `label`, `description`, `error`, `required`, `labelPosition` — slots do `FieldShell`.",
-          "- `disabled`, `id`, `className` — controle nativo.",
+          "- `disabled`, `id` — controle nativo. Não há `className` / `style`.",
           "",
           "**Re-exports:**",
           "- `REGEXP_ONLY_DIGITS` (string) — `'^\\d+$'` para dígitos apenas.",

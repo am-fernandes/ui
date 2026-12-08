@@ -16,15 +16,19 @@ const meta: Meta<typeof Button> = {
     docs: {
       description: {
         component: [
-          "Botão base do design system. 6 variantes, 3 tamanhos, estados (`loading`, `disabled`) e composição via `asChild`. Para um botão quadrado só de ícone use o `IconButton`.",
+          "Botão base do design system. 6 variantes, 3 tamanhos, estados (`loading`, `disabled`) e link via `href`. Para um botão quadrado só de ícone use o `IconButton`.",
+          "",
+          "**Agrupar ações:** vários botões no rodapé, toolbar ou grid → use `ButtonGroup` (`align` / `orientation`) em vez de `ml-auto`, `justify-self-start` ou `flex gap-2`. Ver **Primitives / ButtonGroup** (inclui a discussão Polaris / Braid).",
           "",
           "**API:**",
           "- `variant` — `default | destructive | outline | secondary | ghost | link`.",
           "- `size` — `sm` (32px), `md` (40px, padrão) ou `lg` (44px). É a altura da caixa inteira, igual à de um `Input`, `IconButton` ou `Toggle` do mesmo tamanho.",
+          "- `width` — `fit` (padrão) abraça o rótulo; `full` ocupa a largura do container (`w-full min-w-0`), sem `flex-1`.",
+          "- `truncate` — uma linha só com reticências; o texto completo aparece no tooltip da lib quando está cortado. Botões nunca quebram em várias linhas.",
           "- `loading` — spinner no lugar do rótulo, sem mudar a largura; o botão mantém o foco, ignora cliques e é anunciado como ocupado.",
           '- `labels` — textos para o leitor de tela (`loading`: "Carregando…").',
           "- `disabled` — desabilita o botão.",
-          "- `asChild` — renderiza o filho como elemento raiz (use com `<a>` ou `<Link>`).",
+          "- `href` / `renderLink` — o botão vira link (`<a>` ou o `Link` do roteador). Não existe `asChild` nem `className`.",
           '- `type` — `"button"` por padrão: dentro de um `<form>` o botão não envia nada. Use `type="submit"` no botão que envia.',
           "- Repassa os demais atributos HTML de `<button>` (`onClick`, `aria-*`, etc).",
           "",
@@ -36,7 +40,8 @@ const meta: Meta<typeof Button> = {
           '<Button variant="default">Confirmar</Button>',
           '<Button variant="outline" onClick={handleCancel}>Cancelar</Button>',
           '<Button type="submit" loading={isSaving}>Salvar</Button>',
-          '<Button asChild><a href="/docs">Docs</a></Button>',
+          '<Button href="/docs">Docs</Button>',
+          '<Button width="full" truncate>Enviar proposta comercial para análise</Button>',
           "```",
         ].join("\n"),
       },
@@ -84,12 +89,6 @@ const meta: Meta<typeof Button> = {
         defaultValue: { summary: "'button'" },
       },
     },
-    asChild: {
-      control: "boolean",
-      description:
-        "Renderiza o filho como elemento raiz (mantém estilos via Radix Slot). Use com `<a>` ou `<Link>`.",
-      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
-    },
     children: {
       control: "text",
       description: "Conteúdo (texto, ícone ou ambos).",
@@ -98,8 +97,19 @@ const meta: Meta<typeof Button> = {
     width: {
       control: "select",
       options: ["fit", "full"],
-      description: "fit abraça o rótulo. full ocupa a linha e divide com os irmãos.",
+      description: "fit abraça o rótulo. full ocupa a largura do container, sem flex-1.",
       table: { type: { summary: '"fit" | "full"' }, defaultValue: { summary: "fit" } },
+    },
+    truncate: {
+      control: "boolean",
+      description:
+        "Uma linha só com reticências. O texto completo vai no tooltip da lib quando está cortado.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    href: {
+      control: "text",
+      description: "Quando definido, o botão renderiza como link.",
+      table: { type: { summary: "string" } },
     },
     onClick: {
       control: false,
@@ -193,8 +203,8 @@ export const LongLabel: Story = {
       data-testid="narrow"
       className="flex w-44 flex-col items-start gap-3 rounded-element border border-dashed border-border-strong p-2"
     >
-      <Button variant="outline" width="full" title={LONG_LABEL}>
-        <span className="min-w-0 truncate">{LONG_LABEL}</span>
+      <Button variant="outline" width="full" truncate>
+        {LONG_LABEL}
       </Button>
     </div>
   ),
@@ -202,7 +212,7 @@ export const LongLabel: Story = {
     docs: {
       description: {
         story: [
-          'O rótulo de um botão fica numa linha só: a altura é a do controle e não cresce. Rótulo curto é a regra. Quando o texto pode ser maior que o espaço, use `width="full"` e o texto num `<span className="min-w-0 truncate">`, com `title` para o texto inteiro.',
+          'O rótulo de um botão fica numa linha só: a altura é a do controle e não cresce. Rótulo curto é a regra. Quando o texto pode ser maior que o espaço, use `width="full"` com `truncate` — o texto completo aparece no tooltip da lib quando está cortado.',
         ].join("\n"),
       },
     },
@@ -371,19 +381,17 @@ export const AllStates: Story = {
   },
 }
 
-export const AsChild: Story = {
+export const Href: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-3">
-      <Button asChild>
-        <a href="https://am-fernandes.com.br" target="_blank" rel="noreferrer">
-          Link externo
-        </a>
+      <Button href="https://am-fernandes.com.br" target="_blank" rel="noreferrer">
+        Link externo
       </Button>
-      <Button asChild variant="outline">
-        <a href="/docs">Ir para docs</a>
+      <Button href="/docs" variant="outline">
+        Ir para docs
       </Button>
-      <Button asChild variant="outline" disabled>
-        <a href="#relatorio">Relatório indisponível</a>
+      <Button href="#relatorio" variant="outline" disabled>
+        Relatório indisponível
       </Button>
     </div>
   ),
@@ -391,7 +399,7 @@ export const AsChild: Story = {
     docs: {
       description: {
         story:
-          "`asChild` faz o botão renderizar como o filho (aqui um `<a>`), preservando estilos. Útil para integrar com bibliotecas de roteamento (Next.js `Link`, etc.). Com `disabled` ou `loading`, o filho recebe `aria-disabled` e `data-disabled` (um link não tem `disabled`), fica esmaecido, continua alcançável pelo teclado e o clique não navega nem chama os handlers. O spinner não é injetado no filho.",
+          "`href` faz o botão renderizar como `<a>`. Para o `Link` do roteador, passe `renderLink`. Com `disabled` ou `loading`, o link perde o `href`, recebe `aria-disabled` e `data-disabled`, fica esmaecido, continua alcançável pelo teclado e o clique não navega nem chama os handlers.",
       },
     },
   },

@@ -125,7 +125,8 @@ export const WithAction: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Use o slot `action` para CTAs alinhados à direita (`ml-auto`).",
+        story:
+          "Use o slot `action` para CTAs. A lib alinha a ação à direita no layout do alerta — sem `className` no `Alert`.",
       },
     },
   },

@@ -17,10 +17,12 @@ const meta: Meta<typeof Badge> = {
           "Etiqueta compacta para status, tags ou contadores.",
           "",
           "**API:**",
-          "- `variant` — controla a cor: `default` (primary), `secondary`, `destructive`, `info`, `success`, `warning`, `outline`.",
-          "- `dot` — ponto colorido + rótulo, sem fundo. Para tabelas densas, onde uma coluna de badges cheios pesaria mais que o conteúdo.",
+          "- `variant` — cor: `default` (primary), `secondary`, `destructive`, `info`, `success`, `warning`, `outline`.",
+          "- `dot` — ponto colorido + rótulo, sem fundo. Para tabelas densas.",
+          "- `shape` — `default` (chip) ou `counter` (pílula 20px para contagem sobre ícone).",
+          "- `href` / `renderLink` / `target` / `rel` — vira link real (`<a>` ou o `Link` do roteador). Não há `asChild` nem `className`.",
           "- `children` — texto, número ou JSX (incluindo ícones).",
-          "- A cor é a `variant`. Categoria usa `Token`. Não há `className`.",
+          "- A cor é a `variant`. Categoria usa `Token`.",
           "",
           "**Exemplo:**",
           "",
@@ -29,8 +31,8 @@ const meta: Meta<typeof Badge> = {
           "",
           "<Badge>Novo</Badge>",
           '<Badge variant="secondary">Rascunho</Badge>',
-          '<Badge variant="destructive">Erro</Badge>',
-          '<Badge variant="outline">Beta</Badge>',
+          '<Badge shape="counter" variant="destructive">{formatCount(12)}</Badge>',
+          '<Badge href="/tags/beta" variant="outline">Beta</Badge>',
           "```",
         ].join("\n"),
       },
@@ -53,6 +55,20 @@ const meta: Meta<typeof Badge> = {
       control: "boolean",
       description: "Ponto + rótulo em vez do fundo cheio.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    shape: {
+      control: "inline-radio",
+      options: ["default", "counter"],
+      description: "Chip padrão ou contador compacto.",
+      table: {
+        type: { summary: '"default" | "counter"' },
+        defaultValue: { summary: '"default"' },
+      },
+    },
+    href: {
+      control: "text",
+      description: "Quando definido, o badge renderiza como link.",
+      table: { type: { summary: "string" } },
     },
     children: {
       control: "text",
@@ -195,7 +211,9 @@ export const AsCounter: Story = {
         <div key={n} className="relative inline-flex">
           <BellIcon className="size-6 text-muted-foreground" />
           <span className="absolute -right-2 -top-2">
-            <Badge variant="destructive">{formatCount(n)}</Badge>
+            <Badge shape="counter" variant="destructive">
+              {formatCount(n)}
+            </Badge>
           </span>
         </div>
       ))}
@@ -205,18 +223,14 @@ export const AsCounter: Story = {
     docs: {
       description: {
         story: [
-          "Pattern de contador sobreposto a um ícone — útil para notificações, mensagens, carrinho.",
+          '`shape="counter"` — pílula 20px para contagem sobre ícone (notificações, mensagens).',
           "",
-          "Use o helper `formatCount(count, max?)` (exportado da lib) para limitar o número exibido — default cap em **9999+**. Acima do max vira `${max}+`; valores negativos/non-finite são clamped para `0`.",
+          "Use `formatCount(count, max?)` para limitar o número — default **9999+**.",
           "",
           "```tsx",
           'import { Badge, formatCount } from "@amfernandesinc/ui"',
           "",
-          '<Badge variant="destructive">{formatCount(unreadCount)}</Badge>',
-          '// 3       → "3"',
-          '// 9999    → "9999"',
-          '// 12345   → "9999+"',
-          '// custom: formatCount(1234, 99) → "99+"',
+          '<Badge shape="counter" variant="destructive">{formatCount(unreadCount)}</Badge>',
           "```",
         ].join("\n"),
       },
@@ -240,17 +254,25 @@ export const InText: Story = {
   },
 }
 
-export const AsChildLink: Story = {
+export const AsLink: Story = {
   render: () => (
-    <Badge asChild>
-      <a href="/">Tag</a>
-    </Badge>
+    <div className="flex flex-wrap items-center gap-2">
+      <Badge href="/tags/beta" variant="outline">
+        Beta
+      </Badge>
+      <Badge href="/status/aprovado" variant="success" target="_blank">
+        Aprovado
+      </Badge>
+    </div>
   ),
   parameters: {
     docs: {
       description: {
-        story:
-          "`asChild` delega o elemento renderizado para o filho — útil para envolver `<a>`, `<Link>` (Next/React Router) ou outros elementos sem perder os estilos do Badge.",
+        story: [
+          "`href` torna o badge um link real. Para o `Link` do roteador, passe `renderLink`.",
+          "",
+          "Não existe `asChild` — o elemento é sempre `<span>` ou `<a>` controlado pela lib.",
+        ].join("\n"),
       },
     },
   },

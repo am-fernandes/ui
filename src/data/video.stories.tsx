@@ -24,7 +24,7 @@ const meta = {
           "- `loop` — repete em loop.",
           '- `captions: VideoCaptionTrack[]` — legendas com `{ src, srcLang, label, default? }`. Renderiza um `<track kind="captions">` por entrada.',
           "- `preload` — `'none'`, `'metadata'` (default) ou `'auto'`. Aplicado apenas quando o vídeo entra no viewport.",
-          "- `objectFit` — `'contain'` (default: mostra o quadro inteiro, sem cortar vídeo vertical de celular), `'cover'` ou `'fill'`. O `className` vai para o invólucro.",
+          "- `objectFit` — `'contain'` (default: quadro inteiro), `'cover'` ou `'fill'`. Limite o tamanho com um wrapper do app — não há `className` no `Video`.",
           '- `crossOrigin` — não é definido por padrão, então um vídeo em servidor sem cabeçalhos CORS toca. Legendas de outra origem precisam de `crossOrigin="anonymous"` e CORS no servidor delas (há um aviso em desenvolvimento).',
           "- Estados: um indicador de carregamento até os metadados chegarem; em erro de rede ou codec, a mensagem de `labels.error` e o botão `labels.retry`. Com `src` recusado, `labels.invalid`. Os dois estados levam o nome do vídeo.",
           '- `allowedProtocols` **substitui** a lista padrão (`http:`, `https:`). Para uma prévia `blob:`, use `[...DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, "blob:"]`.',

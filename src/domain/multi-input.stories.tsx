@@ -171,7 +171,7 @@ export const MaxItems3: Story = {
     const [value, setValue] = useState<string[]>(["um", "dois"])
     return (
       <div className="w-[420px]">
-        <Toaster position="top-right" />
+        <Toaster />
         <MultiInput
           label="Top 3 prioridades"
           description="Limite de 3 itens. Excedentes são recusados."

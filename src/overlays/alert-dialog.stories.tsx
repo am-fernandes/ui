@@ -3,6 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from "@storybook/test"
 import { useRef, useState } from "react"
 
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
 import { Input } from "../primitives/input"
 import { Textarea } from "../primitives/textarea"
 import { AlertDialog } from "./alert-dialog"
@@ -292,12 +293,12 @@ export const OverDialog: Story = {
           title="Editar proposta"
           description="Há alterações que ainda não foram salvas."
           footer={
-            <>
+            <ButtonGroup aria-label="Ações">
               <Button variant="outline" onClick={() => setConfirming(true)}>
                 Descartar
               </Button>
               <Button onClick={() => setEditing(false)}>Salvar</Button>
-            </>
+            </ButtonGroup>
           }
         >
           <Input label="Cliente" defaultValue="Ana Souza" />

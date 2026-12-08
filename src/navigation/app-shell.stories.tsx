@@ -162,7 +162,11 @@ const meta: Meta<typeof AppShell> = {
           "",
           "`useAppShell()` devolve `{ collapsed, isMobile, closeMenu, toggle }` para o footer, a navbar e a página adaptarem o próprio conteúdo (`toggle` recolhe ou expande, para um atalho de teclado).",
           "",
-          "O shell ocupa a altura da tela (`h-dvh`).",
+          'Altura: `height="viewport"` (padrão, `h-dvh`) ou `height="container"` (`h-full`) sob outra barra fixa. Não há `className`.',
+          "- **Loading** — `loading` skeletoniza o shell (menu, brand). A conta é separada: use `accountLoading` quando só o usuário ainda não chegou.",
+          "- **Roteador** — `renderLink` nos itens do menu (mesmo contrato de `Button`/`Breadcrumb`).",
+          "- **Tema** — com `UIProvider theme={false}` (ou `next-themes`), passe `themeToggle={false}` para não desenhar o seletor no pé do menu.",
+          "Preferível montar `<UIProvider>` na raiz: o shell herda o tema automaticamente.",
         ].join("\n"),
       },
     },
@@ -187,6 +191,7 @@ const meta: Meta<typeof AppShell> = {
     items,
     isActive: (item) => item.id === "leads",
     children: <LeadsPage />,
+    height: "container",
   },
 }
 export default meta
@@ -225,7 +230,28 @@ export const Loading: Story = {
     docs: {
       description: {
         story:
-          "`loading` troca as peças do shell por skeletons, fora da ordem do Tab: o botão de recolher, o botão de menu do celular, cada item (bloco do ícone e barra da largura do rótulo), o `brandText` em texto e a linha da conta. Marca, `footer`, `navbar` e a página são seus: passe skeletons neles também, e a página dentro de um `SkeletonGroup`.",
+          "`loading` troca as peças do shell por skeletons, fora da ordem do Tab: o botão de recolher, o botão de menu do celular, cada item (bloco do ícone e barra da largura do rótulo) e o `brandText` em texto. A conta segue `account`/`accountLoading` em separado. Marca, `footer`, `navbar` e a página são seus: passe skeletons neles também, e a página dentro de um `SkeletonGroup`.",
+      },
+    },
+  },
+}
+
+/**
+ * Só a conta ainda não chegou: o restante do shell (itens, marca) já é usável.
+ */
+export const AccountLoading: Story = {
+  args: {
+    brand,
+    brandText: "Dash",
+    defaultCollapsed: false,
+    navbar: <NavbarContent />,
+    accountLoading: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`accountLoading` skeletoniza só a faixa da conta no pé do menu, sem misturar com `loading` do restante do shell. Use quando a sessão/usuário ainda está a caminho e o menu já pode ser mostrado.",
       },
     },
   },

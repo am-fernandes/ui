@@ -7,6 +7,7 @@ import { CurrencyInput } from "../../domain/currency-input"
 import { Combobox, type ComboboxOption } from "../../forms/combobox"
 import { DateInput } from "../../forms/date-input"
 import { Button } from "../../primitives/button"
+import { ButtonGroup } from "../../primitives/button-group"
 import { Input } from "../../primitives/input"
 import { Switch } from "../../primitives/switch"
 
@@ -152,7 +153,7 @@ function RhfForm() {
           )}
         />
 
-        <div className="flex gap-2">
+        <ButtonGroup aria-label="Ações do formulário">
           <Button type="submit" disabled={isSubmitting}>
             Enviar
           </Button>
@@ -166,7 +167,7 @@ function RhfForm() {
           >
             Limpar
           </Button>
-        </div>
+        </ButtonGroup>
       </form>
 
       {submitted ? (

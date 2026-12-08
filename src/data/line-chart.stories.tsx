@@ -57,6 +57,7 @@ const meta = {
           "- Com duas a quatro séries, o nome vai no fim de cada linha (quando os fins não se encostam); a legenda está sempre lá e mostra ou oculta séries.",
           "- Uma linha vertical acompanha o ponteiro até o x mais próximo, com um tooltip de todas as séries naquele ponto; as setas fazem o mesmo pelo teclado.",
           '- `formatValue` e `formatX` formatam valores e o eixo x (meses ISO viram `"mar."`). A tabela com os números está sempre lá para o leitor de tela; `showTable` a mostra.',
+          "- `height` — altura do SVG em px (número). Sem `className`: o gráfico não estica por utility Tailwind.",
         ].join("\n"),
       },
     },

@@ -30,7 +30,8 @@ const meta = {
           "- Anexo com nome `.pdf` e `url` do próprio domínio abre em outra aba na origem da aplicação. O servidor precisa enviar `Content-Type: application/pdf` e `X-Content-Type-Options: nosniff`; sem isso, um HTML ou SVG renomeado roda script ali.",
           "- `onReject` — chamado com `{ file, reason: 'type' | 'size' | 'max-files' }[]`.",
           "- `showRejections` — mostra, embaixo da dropzone, por que cada arquivo da última tentativa foi recusado (padrão `true`; os textos ficam em `labels`). Passe `false` quando `onReject` já avisa, com um toast por exemplo.",
-          "- `label`, `description`, `error`, `className`, `dropzoneClassName` — customização visual.",
+          "- `label`, `description`, `error`, `required`, `disabled`, `readOnly` — campo com rótulo e estados. Não há `className` / `dropzoneClassName`.",
+          "- `labels` — textos trocáveis (pt-BR por padrão).",
           "",
           "**Exemplo de uso:**",
           "",
@@ -427,7 +428,7 @@ export const RejectionHandler: Story = {
     }
     return (
       <div className="w-[460px]">
-        <Toaster position="top-right" />
+        <Toaster />
         <FileUpload
           multiple
           maxFiles={3}

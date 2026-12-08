@@ -4,6 +4,7 @@ import { MoreHorizontal, Pencil, Trash2 } from "lucide-react"
 import { useState } from "react"
 
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
 import { IconButton } from "../primitives/icon-button"
 import { Input } from "../primitives/input"
 import { Dialog } from "./dialog"
@@ -25,24 +26,30 @@ const meta: Meta<typeof Dialog> = {
           "- `title: ReactNode` — obrigatório (a11y).",
           "- `description?: ReactNode` — texto secundário.",
           "- `children?: ReactNode` — body.",
-          "- `footer?: ReactNode` — slot do rodapé (justify-end, gap-2).",
+          "- `footer?: ReactNode | ({ close }) => ReactNode` — rodapé (a lib já alinha à direita com gap). Prefira `ButtonGroup` para as ações.",
           "- `size?: 'sm' | 'md' | 'lg' | 'xl'` — largura máxima. Default `'md'`.",
+          "- `padding?: 'default' | 'none'` — padding do corpo. `none` para conteúdo edge-to-edge (mapa, tabela).",
           "- `dismissible?: boolean` — quando `false`, Escape/click fora não fecham e o X some. Default `true`.",
           "- `hideCloseButton?: boolean` — esconde o X mas mantém Escape/click fora.",
           "- `closeLabel?: string` — `aria-label` do X. Default `'Fechar'`.",
           "- `open` / `onOpenChange` — controlled mode.",
+          "- `contentProps` — `id` / `data-*` / `aria-*` / handlers no painel (sem `className` / `style`).",
+          "- Não há `className` / `style`.",
           "",
           "**Exemplo:**",
           "",
           "```tsx",
-          'import { Dialog, Button, Input } from "@amfernandesinc/ui"',
+          'import { Dialog, Button, ButtonGroup, Input } from "@amfernandesinc/ui"',
           "",
           "<Dialog",
           "  trigger={<Button>Editar perfil</Button>}",
           '  title="Editar perfil"',
           '  description="Atualize seu nome e e-mail."',
           "  footer={({ close }) => (",
-          '    <><Button variant="outline" onClick={close}>Cancelar</Button><Button>Salvar</Button></>',
+          '    <ButtonGroup aria-label="Ações">',
+          '      <Button variant="outline" onClick={close}>Cancelar</Button>',
+          '      <Button type="submit">Salvar</Button>',
+          "    </ButtonGroup>",
           "  )}",
           ">",
           '  <Input label="Nome" />',
@@ -56,6 +63,15 @@ const meta: Meta<typeof Dialog> = {
     title: { control: "text" },
     description: { control: "text" },
     size: { control: "inline-radio", options: ["sm", "md", "lg", "xl"] },
+    padding: {
+      control: "inline-radio",
+      options: ["default", "none"],
+      description: "Padding do corpo.",
+      table: {
+        type: { summary: '"default" | "none"' },
+        defaultValue: { summary: '"default"' },
+      },
+    },
     dismissible: { control: "boolean" },
     hideCloseButton: { control: "boolean" },
     closeLabel: { control: "text" },
@@ -102,12 +118,12 @@ export const WithFooter: Story = {
       </div>
     ),
     footer: ({ close }) => (
-      <>
+      <ButtonGroup aria-label="Ações do formulário">
         <Button variant="outline" onClick={close}>
           Cancelar
         </Button>
-        <Button>Salvar</Button>
-      </>
+        <Button type="submit">Salvar</Button>
+      </ButtonGroup>
     ),
   },
 }
@@ -281,12 +297,12 @@ export const OpenedFromMenu: Story = {
           title="Editar proposta #1042"
           description="Altere os dados e salve."
           footer={
-            <>
+            <ButtonGroup aria-label="Ações">
               <Button variant="outline" onClick={() => setEditing(false)}>
                 Cancelar
               </Button>
               <Button onClick={() => setEditing(false)}>Salvar</Button>
-            </>
+            </ButtonGroup>
           }
         >
           <Input label="Cliente" defaultValue="Ana Souza" />
@@ -324,12 +340,12 @@ export const LongContent: Story = {
       </div>
     ),
     footer: ({ close }) => (
-      <>
+      <ButtonGroup aria-label="Ações">
         <Button variant="outline" onClick={close}>
           Cancelar
         </Button>
         <Button>Aceitar</Button>
-      </>
+      </ButtonGroup>
     ),
   },
   parameters: {
@@ -385,14 +401,14 @@ export const LongForm: Story = {
       </form>
     ),
     footer: ({ close }) => (
-      <>
+      <ButtonGroup aria-label="Ações da proposta">
         <Button variant="outline" onClick={close}>
           Cancelar
         </Button>
         <Button type="submit" form="proposta">
           Salvar
         </Button>
-      </>
+      </ButtonGroup>
     ),
   },
   parameters: {

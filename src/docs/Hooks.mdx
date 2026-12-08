@@ -15,12 +15,7 @@ Além dos componentes, `@amfernandesinc/ui` exporta um conjunto pequeno e estáv
 | `useDebounce` | hook | atrasa atualização de um valor até que o input pare por `delay` ms |
 | `useCopyToClipboard` | hook | copia texto para a área de transferência com feedback via toast |
 | `useComboboxOptions` | hook | converte `Array<{ id, nome }>` em `ComboboxOption[]` memoizado |
-| `cn` | function | merge de `className`s Tailwind via `clsx` + `tailwind-merge` |
-| `buttonVariants` | function (CVA) | classnames do `Button` por `variant` |
-| `badgeVariants` | function (CVA) | classnames do `Badge` por `variant` |
-| `alertVariants` | function (CVA) | classnames do `Alert` por `variant` |
-| `typographyVariants` | function (CVA) | classnames do `Typography` por `variant` |
-| `tableStyles` | function | objeto com classnames para `<table>` cru |
+| `cn` | function | merge de `className`s Tailwind via `clsx` + `tailwind-merge` (só para o layout do app) |
 | `toCents`, `fromCents` | function | conversão float ↔ centavos inteiros |
 | `centsToDisplay` | function | centavos → string `"1.234,56"` |
 | `formatBRL` | function | float → string `"R$ 1.234,56"` |
@@ -47,7 +42,7 @@ Importação genérica:
 ```ts
 import {
   useIsMobile, useAppShell, useDebounce, useCopyToClipboard, useComboboxOptions,
-  cn, buttonVariants, badgeVariants, alertVariants, typographyVariants, tableStyles,
+  cn,
   toCents, fromCents, centsToDisplay, formatBRL, toBRLMoney, parseMaskedValue,
   percentOfTotal, percentFromValue,
   bytes, kb, mb, gb,
@@ -117,17 +112,20 @@ import { AppShell, Avatar, Button, useAppShell } from "@amfernandesinc/ui"
 
 function MenuDaConta() {
   const { collapsed } = useAppShell()
-  if (collapsed) return <Avatar alt="Usuário" fallback="U" className="size-8" />
+  if (collapsed) return <Avatar alt="Usuário" fallback="U" size="sm" />
   return (
     <div className="flex items-center gap-2">
-      <Avatar alt="Usuário" fallback="U" className="size-8" />
-      <span className="flex-1 truncate text-sm font-medium">Usuário</span>
+      <Avatar alt="Usuário" fallback="U" size="sm" />
+      <span className="min-w-0 flex-1 truncate text-sm font-medium">Usuário</span>
       <Button variant="ghost" aria-label="Sair">…</Button>
     </div>
   )
 }
 
-<AppShell items={items} footer={<MenuDaConta />}>{children}</AppShell>
+{/* Conta e tema ficam no pé do menu via `account`; o `footer` é livre acima. */}
+<AppShell items={items} account={{ name: "Usuário", onSignOut }} footer={<MenuDaConta />}>
+  {children}
+</AppShell>
 ```
 
 **Notas:**
@@ -135,6 +133,7 @@ function MenuDaConta() {
 - Lança erro se for chamado fora de um `<AppShell>`.
 - Dentro do menu mobile, `collapsed` é sempre `false`: o footer aparece no layout expandido.
 - `isMobile` vem de `useIsMobile` — `false` no primeiro render (SSR), atualiza depois do mount.
+- Prefira `account` / `accountLoading` do `AppShell` para a faixa fixa da conta; o exemplo acima é só para conteúdo livre no `footer`.
 
 ---
 
@@ -274,85 +273,7 @@ function Card({ isActive, className }: { isActive?: boolean; className?: string 
 }
 ```
 
-**Notas:** sempre passe `className` do consumidor por último — o `tailwind-merge` faz a última classe ganhar.
-
-### `buttonVariants`
-
-CVA factory que gera os classnames do `Button`. Útil para estilizar elementos não-`<button>` com a aparência de botão (e.g. `<Link>` do Next.js, `<a>` cru) sem usar `asChild`.
-
-**Signature:**
-
-```ts
-function buttonVariants(props?: {
-  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
-  className?: string
-}): string
-```
-
-```tsx
-import { buttonVariants, cn } from "@amfernandesinc/ui"
-import Link from "next/link"
-
-<Link href="/contratos" className={cn(buttonVariants({ variant: "outline" }))}>
-  Ver contratos
-</Link>
-```
-
-### `badgeVariants`
-
-```ts
-function badgeVariants(props?: {
-  variant?: "default" | "secondary" | "destructive" | "outline"
-  className?: string
-}): string
-```
-
-### `alertVariants`
-
-```ts
-function alertVariants(props?: {
-  variant?: "default" | "info" | "success" | "warning" | "destructive"
-  className?: string
-}): string
-```
-
-### `typographyVariants`
-
-```ts
-function typographyVariants(props?: {
-  variant?: "heading" | "title" | "subtitle" | "lead" | "body" | "caption"
-  className?: string
-}): string
-```
-
-### `tableStyles`
-
-Retorna um objeto com classnames para cada parte de uma `<table>` HTML crua. Use quando `DataTable` for excessivo (e.g. tabela puramente decorativa).
-
-**Signature:**
-
-```ts
-function tableStyles(): {
-  table: string; header: string; body: string; footer: string
-  row: string; head: string; cell: string; caption: string
-}
-```
-
-```tsx
-const t = tableStyles()
-
-<table className={t.table}>
-  <thead className={t.header}>
-    <tr><th className={t.head}>Nome</th><th className={t.head}>Valor</th></tr>
-  </thead>
-  <tbody>
-    <tr className={t.row}>
-      <td className={t.cell}>Contrato A</td>
-      <td className={t.cell}>R$ 1.234,56</td>
-    </tr>
-  </tbody>
-</table>
-```
+**Notas:** use `cn` só no layout do app. Os componentes da lib **não** aceitam `className` — factories CVA (`buttonVariants`, `badgeVariants`, …) e `tableStyles` saíram da API pública. Para um botão-link, use `<Button href>` (ou `renderLink`); para tabela rica, use `DataTable`.
 
 ---
 

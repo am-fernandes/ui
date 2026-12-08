@@ -20,7 +20,7 @@ const meta: Meta<typeof Input> = {
           "**Posições do label:** `up` (default), `left`, `hidden` (sr-only para a11y sem visual).",
           "**Slots:** `leadingIcon` (esquerda) e `trailingIcon` (direita).",
           "**Tamanhos:** `size` — `sm` (32px), `md` (40px, padrão) ou `lg` (44px). É a altura da caixa com a borda, igual à de um `Button` do mesmo tamanho.",
-          '**Largura:** `width="full"` faz o campo ocupar a linha e crescer num flex (`w-full` e `flex-1`). `wrapperClassName` ainda pinta a caixa; `fieldClassName`, o campo com rótulo. Não há `className` no `<input>`.',
+          "**Largura:** o campo já ocupa a largura do container (`w-full`). Limite com um wrapper do app (`w-80`, `max-w-md`). Não há `className`, `wrapperClassName` nem `fieldClassName`.",
           "**Somente leitura:** `readOnly` mostra um valor que não se edita (calculado, travado, já enviado). O campo ganha fundo `muted` e perde o anel de hover, mas continua focável, copiável e vai no envio do formulário. Não use `disabled` para isso: o valor sai do `FormData` e fica apagado.",
         ].join("\n"),
       },

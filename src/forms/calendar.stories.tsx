@@ -14,15 +14,15 @@ const meta = {
     docs: {
       description: {
         component: [
-          "Wrapper sobre `react-day-picker` v9 com defaults da AM Fernandes (locale **pt-BR** fixo, `ghost` button variant, tokens do design system).",
-          "Repassa todas as props do `DayPicker` e adiciona um helper `disabledDays` com **presets declarativos**.",
+          "Wrapper sobre `react-day-picker` v9 com defaults da AM Fernandes (locale **pt-BR** fixo, chevrons `ghost`, tokens do design system). Não há `className` nem `buttonVariant` — a navegação é da lib.",
+          "Repassa as props do `DayPicker` e adiciona um helper `disabledDays` com **presets declarativos**.",
           "",
           "**Props principais:**",
           "- `mode: 'single' | 'range' | 'multiple'` — discriminated union do react-day-picker.",
           "- `selected` / `onSelect` — controle externo (tipo depende de `mode`).",
           "- `numberOfMonths` — quantos meses renderizar lado a lado (útil em `range`).",
-          "- `buttonVariant` — variante do `Button` aplicada aos chevrons de navegação.",
           "- `disabledDays` — `Date | Date[] | 'past' | 'future' | 'today' | 'weekends' | 'weekdays' | preset[] | (d: Date) => boolean`. Tem precedência sobre `disabled` do react-day-picker.",
+          "- `today` — dia de referência (padrão: hoje em `America/Sao_Paulo`).",
           "",
           "**Exemplo de uso:**",
           "",
@@ -49,12 +49,6 @@ const meta = {
       control: { type: "number", min: 1, max: 3 },
       description: "Quantos meses renderizar lado a lado.",
       table: { type: { summary: "number" }, defaultValue: { summary: "1" } },
-    },
-    buttonVariant: {
-      control: "select",
-      options: ["default", "outline", "ghost", "link", "secondary", "destructive"],
-      description: "Variante do `Button` aplicada aos controles de navegação.",
-      table: { type: { summary: "ButtonProps['variant']" }, defaultValue: { summary: "'ghost'" } },
     },
     showOutsideDays: {
       control: "boolean",

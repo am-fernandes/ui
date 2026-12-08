@@ -28,7 +28,7 @@ const meta = {
           "- `size` — altura do campo: `sm` (32px), `md` (40px, padrão) ou `lg` (44px).",
           "- `readOnly` — somente leitura: o valor fica legível, recebe foco e é enviado, mas não é editável.",
           "- `disabled` — desabilita a edição.",
-          "- Demais props do `<input>` nativo (exceto `value`, `onChange`, `type`) são repassadas (`id`, `aria-*`, `className`).",
+          "- Demais props do `<input>` nativo (exceto `value`, `onChange`, `type`, `className`, `style`) são repassadas (`id`, `aria-*`, …).",
           "",
           "**Exemplo de uso:**",
           "",

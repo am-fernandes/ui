@@ -184,7 +184,7 @@ const meta = {
           "- `pageIndex` / `onPaginationChange` / `rowCount` / `pageCount` / `manualPagination` — paginação server-side. `rowCount` é o total no servidor: o rodapé o mostra e a contagem de páginas sai dele.",
           "- `labels?: { search?, empty?, rowCount?(filtered, total) => string }` — sobrescreve os textos default.",
           "- `onRowClick?: (row, event) => void` — torna cada linha clicável. A linha continua linha; o teclado chega à ação por um `<button>` que envolve o conteúdo da primeira célula. Clique ou tecla em controle dentro da linha (botão, link, campo, menu) não dispara `onRowClick`.",
-          "- `rowClassName?: (row, index) => string | undefined` — classes por linha. Retorne `undefined` para a linha herdar o estilo padrão. Útil para destacar linhas.",
+          '- `rowTone?: (row, index) => "default" | "muted" | "accent" | undefined` — superfície semântica por linha (`muted` para inativas/vencidas, `accent` para destaque). Sem `className` por linha.',
           "- `loading?: boolean` — exibe estado skeleton: linhas (count = `pagination.pageSize ?? 5`, células = `columns.length`), input de busca, contagem e botões de paginação. Wrapper recebe `aria-busy`.",
           "- `downloadable?: boolean | { filename?, sheetName?, rowToRecord? }` — botão `Exportar para Excel` (ghost) à direita; abre um menu (`DropdownMenu`, com setas e Escape) com os escopos: dados filtrados, página atual, todos. Gera `.xlsx` com `write-excel-file`, carregado só no primeiro export (ou `.csv` para o Excel brasileiro, se o nome terminar em `.csv`).",
           "- `aria-label` / `aria-labelledby` / `caption` — nome acessível da `<table>` (a `caption` também aparece, sob as linhas).",
@@ -312,11 +312,15 @@ const meta = {
         "Disparado no clique na linha ou no botão da primeira célula (Enter/Espaço). Recebe `(row, event)`. Controles dentro da linha não o disparam.",
       table: { type: { summary: "(row: TData, event: MouseEvent) => void" } },
     },
-    rowClassName: {
+    rowTone: {
       control: false,
       description:
-        "Função que recebe `(row, index)` e retorna classes para a linha. Use para destacar linhas — ex: `row.status === 'vencido' ? 'bg-muted' : undefined`. O status em si fica na célula, com `<Badge dot>`.",
-      table: { type: { summary: "(row: TData, index: number) => string | undefined" } },
+        'Tom de superfície por linha: `"muted"` | `"accent"` | `"default"`. Ex.: `row.status === "vencido" ? "muted" : undefined`. O status em si fica na célula (`<Badge dot>`).',
+      table: {
+        type: {
+          summary: '(row: TData, index: number) => "default" | "muted" | "accent" | undefined',
+        },
+      },
     },
   },
   args: {
@@ -1137,10 +1141,7 @@ export const WithRowColoring: Story = {
         columns={columns}
         data={contratos.slice(0, 10)}
         sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-        rowClassName={(row) => {
-          if (row.status === "vencido") return "bg-muted"
-          return undefined
-        }}
+        rowTone={(row) => (row.status === "vencido" ? "muted" : undefined)}
       />
     </div>
   ),
@@ -1148,7 +1149,7 @@ export const WithRowColoring: Story = {
     docs: {
       description: {
         story:
-          "`rowClassName(row, index)` permite estilizar linhas individualmente. Aqui as linhas `vencido` ganham o fundo neutro (`bg-muted`); quem diz o status é o ponto colorido da célula. A paleta não tem fundo claro de status. Retorne `undefined` para manter o estilo padrão.",
+          '`rowTone(row, index)` pinta a superfície da linha com um tom fechado (`muted` / `accent`). Aqui as linhas `vencido` usam `"muted"`; quem diz o status é o ponto colorido da célula. Retorne `undefined` ou `"default"` para o estilo padrão.',
       },
     },
   },
@@ -1174,9 +1175,9 @@ export const ClickableAndColored: Story = {
             data={contratos.slice(0, 8)}
             sortableColumns={["numero", "cliente", "vencimento", "valor"]}
             onRowClick={(row) => setSelected(row.numero)}
-            rowClassName={(row) => {
-              if (row.numero === selected) return "bg-accent text-accent-foreground"
-              if (row.status === "vencido") return "bg-muted"
+            rowTone={(row) => {
+              if (row.numero === selected) return "accent"
+              if (row.status === "vencido") return "muted"
               return undefined
             }}
           />
@@ -1189,7 +1190,7 @@ export const ClickableAndColored: Story = {
     docs: {
       description: {
         story:
-          "`onRowClick` e `rowClassName` se combinam: a linha selecionada usa `bg-accent text-accent-foreground`, e as vencidas, o fundo neutro.",
+          '`onRowClick` e `rowTone` se combinam: a linha selecionada usa `"accent"`, e as vencidas `"muted"`.',
       },
     },
   },

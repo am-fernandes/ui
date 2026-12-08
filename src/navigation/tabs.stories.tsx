@@ -21,8 +21,10 @@ const meta: Meta<typeof Tabs> = {
           "- `defaultValue?: string` — aba inicial (uncontrolled). Default: a primeira aba habilitada.",
           "- `value?` / `onValueChange?` — modo controlled.",
           "- `orientation?: 'horizontal' | 'vertical'` — layout das abas. Default `'horizontal'`.",
+          "- `fill?: boolean` — ocupa a altura do container (lista + painel esticam). Útil em shells/painéis.",
           "- `keepMounted?: boolean` — mantém os painéis no DOM (escondidos), para formulários, filtros e uploads não zerarem ao trocar de aba. Sem ele, o painel inativo é desmontado.",
           "- `lazy?: boolean` — com `keepMounted`, monta cada painel só na primeira visita (e o mantém depois).",
+          "- Não há `className` / `style`.",
           "",
           "**Shape do item (`TabsItemData`):**",
           "```ts",
@@ -81,6 +83,11 @@ const meta: Meta<typeof Tabs> = {
         type: { summary: "'horizontal' | 'vertical'" },
         defaultValue: { summary: "'horizontal'" },
       },
+    },
+    fill: {
+      control: "boolean",
+      description: "Ocupa a altura do container (lista + painel).",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
     keepMounted: {
       control: "boolean",

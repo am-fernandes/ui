@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from "@storybook/test"
 import { useState } from "react"
 
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
 import { Input } from "../primitives/input"
 import { Textarea } from "../primitives/textarea"
 import { Sheet } from "./sheet"
@@ -23,21 +24,24 @@ const meta: Meta<typeof Sheet> = {
           "- `title: ReactNode` — obrigatório (a11y).",
           "- `description?: ReactNode` — texto secundário.",
           "- `children?: ReactNode` — body.",
-          "- `footer?: ReactNode` — rodapé (`mt-auto`, justify-end).",
+          "- `footer?: ReactNode | ({ close }) => ReactNode` — rodapé (`mt-auto`, justify-end). Prefira `ButtonGroup` nas ações.",
           "- `side?: 'top' | 'right' | 'bottom' | 'left'` — borda de origem. Default `'right'`.",
+          "- `size?: 'sm' | 'md' | 'lg'` — largura dos painéis laterais (320 / 384 / 672px). Sem `xl`/`full`.",
           "- `closeLabel?: string` — `aria-label` do X. Default `'Fechar'`.",
           "- `hideCloseButton?: boolean` — esconde o X.",
           "- `open` / `onOpenChange` — controlled mode.",
+          "- Não há `className` / `style`.",
           "",
           "**Exemplo:**",
           "",
           "```tsx",
-          'import { Sheet, Button } from "@amfernandesinc/ui"',
+          'import { Sheet, Button, ButtonGroup } from "@amfernandesinc/ui"',
           "",
           "<Sheet",
           "  trigger={<Button>Abrir filtros</Button>}",
           '  title="Filtros"',
           '  side="right"',
+          '  size="md"',
           ">",
           "  {/* form fields */}",
           "</Sheet>",
@@ -50,6 +54,15 @@ const meta: Meta<typeof Sheet> = {
     title: { control: "text" },
     description: { control: "text" },
     side: { control: "inline-radio", options: ["top", "right", "bottom", "left"] },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
+      description: "Largura dos painéis laterais.",
+      table: {
+        type: { summary: '"sm" | "md" | "lg"' },
+        defaultValue: { summary: '"md"' },
+      },
+    },
     closeLabel: { control: "text" },
     hideCloseButton: { control: "boolean" },
     open: { control: "boolean" },
@@ -143,12 +156,12 @@ export const WithFooter: Story = {
       </div>
     ),
     footer: ({ close }) => (
-      <>
+      <ButtonGroup aria-label="Ações">
         <Button variant="outline" onClick={close}>
           Cancelar
         </Button>
         <Button>Salvar</Button>
-      </>
+      </ButtonGroup>
     ),
   },
   parameters: {
@@ -195,14 +208,14 @@ export const LongForm: Story = {
       </form>
     ),
     footer: ({ close }) => (
-      <>
+      <ButtonGroup aria-label="Ações do lead">
         <Button variant="outline" onClick={close}>
           Cancelar
         </Button>
         <Button type="submit" form="lead">
           Salvar
         </Button>
-      </>
+      </ButtonGroup>
     ),
   },
   parameters: {
@@ -248,14 +261,14 @@ export const WithForm: Story = {
       title="Novo contato"
       description="Preencha os dados para criar um contato."
       footer={({ close }) => (
-        <>
+        <ButtonGroup aria-label="Ações do contato">
           <Button variant="outline" onClick={close}>
             Cancelar
           </Button>
           <Button type="submit" form="contact-form">
             Salvar
           </Button>
-        </>
+        </ButtonGroup>
       )}
     >
       <form

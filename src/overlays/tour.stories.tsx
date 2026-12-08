@@ -4,6 +4,7 @@ import { Download, Filter, Plus, Search } from "lucide-react"
 import * as React from "react"
 
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
 import { Input } from "../primitives/input"
 import { Dialog } from "./dialog"
 import { Sheet } from "./sheet"
@@ -51,13 +52,15 @@ function LeadsScreen({ children }: { children?: React.ReactNode }) {
             leadingIcon={<Search className="size-4" />}
           />
         </div>
-        <div className="ml-auto flex gap-2">
-          <Button id="tour-filtros" variant="outline">
-            <Filter /> Filtros
-          </Button>
-          <Button id="tour-exportar" variant="outline">
-            <Download /> Exportar
-          </Button>
+        <div className="ms-auto w-fit">
+          <ButtonGroup aria-label="Ações da lista">
+            <Button id="tour-filtros" variant="outline">
+              <Filter /> Filtros
+            </Button>
+            <Button id="tour-exportar" variant="outline">
+              <Download /> Exportar
+            </Button>
+          </ButtonGroup>
         </div>
       </div>
       <div className="h-48 rounded-md border bg-muted/40" />
@@ -113,6 +116,8 @@ const meta = {
           "- `steps` — `{ target, title, content?, side?, align? }`. O `target` pode ser um ref, um seletor CSS ou uma função que devolve o elemento.",
           '- `open` controla quando o tour roda; `onClose(reason, dontShowAgain)` avisa como terminou: `"completed"` (Concluir na última etapa) ou `"dismissed"` (X ou Esc). `dontShowAgain` é o estado do checkbox. Salve a conclusão ali para não repetir o tour.',
           "- `spotlight` escurece a página em volta do alvo (padrão ligado). `showProgress` mostra “2 de 5”. `hideCloseButton` esconde o X. `withDontShowAgain` adiciona o checkbox “Não mostrar novamente” na última etapa.",
+          "- `labels` — textos trocáveis (próximo, concluir, fechar, progresso…); padrão em pt-BR (`defaultTourLabels`).",
+          "- Não há `className` / `style`.",
           "",
           "Não é modal: a página continua usável e clicar fora não encerra o tour. O foco vai para o balão a cada etapa e volta para onde estava no fim; o Tab, passando dos botões do balão, vai para o alvo e segue pela página.",
           "Mantenha tours curtos e nunca deixe informação essencial só dentro deles.",

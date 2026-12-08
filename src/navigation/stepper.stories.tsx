@@ -27,6 +27,8 @@ const meta = {
           "- `activeStep` (a partir de 0): as anteriores ficam concluídas. `activeStep={steps.length}` marca todas como concluídas.",
           "- `onStepClick` deixa as etapas clicáveis (navegação não linear).",
           '- `orientation="vertical"` empilha as etapas e mostra o `content` da etapa atual embaixo dela.',
+          "- `labels` — textos trocáveis do resumo compacto; padrão em pt-BR (`defaultStepperLabels`).",
+          "- Não há `className` / `style`.",
           "",
           "Na horizontal, quando o espaço não cabe as etapas, o Stepper vira um resumo “Etapa 2 de 4 · Endereço” com uma barra de progresso.",
         ].join("\n"),
