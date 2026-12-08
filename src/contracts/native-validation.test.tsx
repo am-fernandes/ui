@@ -8,6 +8,7 @@ import { CurrencyInput } from "../domain/currency-input"
 import { FileUpload } from "../domain/file-upload"
 import { InputOTP } from "../domain/input-otp"
 import { MultiInput } from "../domain/multi-input"
+import { PercentageInput } from "../domain/percentage-input"
 import { Combobox } from "../forms/combobox"
 import { DateInput } from "../forms/date-input"
 import { DateRangePicker } from "../forms/date-range-picker"
@@ -215,6 +216,37 @@ describe("what is not a submit the user started", () => {
     expect(errors()).toHaveLength(0)
     expect(document.activeElement).toBe(document.body)
     return Promise.resolve().then(() => expect(cancelled).toBe(false))
+  })
+
+  it.each([
+    ["NumberInput", <NumberInput key="n" label="Idade" min={18} max={120} defaultValue={10} />],
+    [
+      "CurrencyInput",
+      <CurrencyInput key="c" label="Valor" min={100} max={1000} defaultValue={10} />,
+    ],
+    ["PercentageInput", <PercentageInput key="p" label="Taxa" max={10} defaultValue={50} />],
+  ])("checkValidity() on %s shows nothing", (_, ui) => {
+    const { container } = render(<form>{ui}</form>)
+    const form = container.querySelector("form") as HTMLFormElement
+    act(() => {
+      form.checkValidity()
+    })
+    expect(errors()).toHaveLength(0)
+  })
+
+  it("checkValidity() on FileUpload shows nothing and keeps the focus", () => {
+    const { container } = render(
+      <form>
+        <FileUpload label="Contrato" required />
+      </form>,
+    )
+    const form = container.querySelector("form") as HTMLFormElement
+    const dropzone = screen.getByRole("button", { name: /Contrato/ })
+    act(() => {
+      form.checkValidity()
+    })
+    expect(errors()).toHaveLength(0)
+    expect(dropzone).not.toHaveFocus()
   })
 
   it("checkValidity() from a type=button click shows nothing and moves no focus", async () => {

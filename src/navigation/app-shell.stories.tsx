@@ -193,6 +193,122 @@ const meta: Meta<typeof AppShell> = {
     children: <LeadsPage />,
     height: "container",
   },
+  argTypes: {
+    height: {
+      control: "inline-radio",
+      options: ["viewport", "container"],
+      description: "`viewport` = `h-dvh`; `container` = `h-full` sob outra barra fixa.",
+      table: {
+        type: { summary: '"viewport" | "container"' },
+        defaultValue: { summary: '"viewport"' },
+      },
+    },
+    contentPadding: {
+      control: "boolean",
+      description: "Padding de 24px no desktop e 16px no mobile no `<main>`.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "true" } },
+    },
+    themeToggle: {
+      control: "boolean",
+      description: "Desenha o seletor de tema na faixa da conta.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "true" } },
+    },
+    defaultCollapsed: {
+      control: "boolean",
+      description: "Estado inicial do menu quando não há escolha salva.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "true" } },
+    },
+    collapsed: {
+      control: "boolean",
+      description: "Modo controlado do menu recolhido; use com `onCollapsedChange`.",
+      table: { type: { summary: "boolean" } },
+    },
+    loading: {
+      control: "boolean",
+      description: "Skeletoniza as peças do shell; a conta usa `accountLoading`.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    accountLoading: {
+      control: "boolean",
+      description: "Skeletoniza só a faixa da conta, sem mexer no resto do shell.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    storageKey: {
+      control: "text",
+      description: "Chave do localStorage do menu recolhido; `false` não persiste.",
+      table: { type: { summary: "string | false" } },
+    },
+    items: {
+      control: false,
+      description: "Itens do menu (`AppShellItem[]`).",
+      table: { type: { summary: "AppShellItem[]" } },
+    },
+    isActive: {
+      control: false,
+      description: "Marca o item da página atual.",
+      table: { type: { summary: "(item) => boolean" } },
+    },
+    renderLink: {
+      control: false,
+      description: "Link do roteador para itens com `href`.",
+      table: { type: { summary: "RenderLink" } },
+    },
+    brand: {
+      control: false,
+      description: "Marca no topo do menu e na barra mobile.",
+      table: { type: { summary: "ReactNode" } },
+    },
+    brandText: {
+      control: false,
+      description: "Nome do produto ao lado da marca.",
+      table: { type: { summary: "ReactNode" } },
+    },
+    onBrandClick: {
+      control: false,
+      description: "Torna a marca um botão.",
+      table: { category: "Eventos" },
+    },
+    navbar: {
+      control: false,
+      description: "Barra fixa acima do conteúdo.",
+      table: { type: { summary: "ReactNode" } },
+    },
+    footer: {
+      control: false,
+      description: "Área livre acima da faixa da conta.",
+      table: { type: { summary: "ReactNode" } },
+    },
+    account: {
+      control: false,
+      description: "Conta no pé do menu (`name`, `onSignOut`, `src`, `avatar`).",
+      table: { type: { summary: "AppShellAccount" } },
+    },
+    theme: {
+      control: false,
+      description: "Store de tema; herda do `UIProvider`.",
+      table: { type: { summary: "Theme" } },
+    },
+    onCollapsedChange: {
+      control: false,
+      description: "Avisa a troca do menu recolhido.",
+      table: { category: "Eventos" },
+    },
+    labels: {
+      control: false,
+      description: "Textos do shell.",
+      table: { type: { summary: "Partial<AppShellLabels>" } },
+    },
+    mainRef: {
+      control: false,
+      description: "Ref do `<main>` que rola.",
+      table: { type: { summary: "Ref<HTMLElement>" } },
+    },
+    children: {
+      control: false,
+      description: "Conteúdo dentro do `<main>`.",
+      table: { type: { summary: "ReactNode" } },
+    },
+  },
 }
 export default meta
 type Story = StoryObj<typeof AppShell>

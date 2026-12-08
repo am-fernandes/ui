@@ -65,6 +65,21 @@ describe("ButtonGroup", () => {
     expect(screen.getByRole("group")).toHaveClass("justify-between")
   })
 
+  it("width=fit hugs the actions, for a group nested inside align=between", () => {
+    render(
+      <ButtonGroup align="between">
+        <Button>Voltar</Button>
+        <ButtonGroup width="fit" align="end">
+          <Button>Salvar</Button>
+        </ButtonGroup>
+      </ButtonGroup>,
+    )
+    const groups = screen.getAllByRole("group")
+    expect(groups[1]).toHaveAttribute("data-width", "fit")
+    expect(groups[1]).toHaveClass("w-fit", "max-w-full")
+    expect(groups[1]).not.toHaveClass("w-full")
+  })
+
   it("drops className and style smuggled at runtime", () => {
     render(
       // @ts-expect-error — escape hatches are stripped

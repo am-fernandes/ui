@@ -9,6 +9,9 @@ import { Toaster, toast } from "./sonner"
 type PlaygroundArgs = {
   richColors: boolean
   closeButton: boolean
+  duration: number
+  expand: boolean
+  visibleToasts: number
   message: string
   variant: "default" | "success" | "error" | "warning" | "info"
   description: string
@@ -74,6 +77,26 @@ const meta: Meta<typeof Toaster> = {
       description: "Mostra botão `X` em cada toast.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "true" } },
     },
+    duration: {
+      control: { type: "number", min: 0, step: 500 },
+      description: "Duração padrão em ms dos toasts que não são erro.",
+      table: { type: { summary: "number" } },
+    },
+    expand: {
+      control: "boolean",
+      description: "Expande os toasts empilhados sem precisa passar o mouse.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    visibleToasts: {
+      control: { type: "number", min: 1 },
+      description: "Quantos toasts aparecem ao mesmo tempo.",
+      table: { type: { summary: "number" } },
+    },
+    labels: {
+      control: false,
+      description: "Textos lidos pelo leitor de tela (`region`, `close`).",
+      table: { type: { summary: "Partial<ToasterLabels>" } },
+    },
   },
 }
 
@@ -85,6 +108,9 @@ export const Playground: Story = {
   args: {
     richColors: false,
     closeButton: true,
+    duration: 4000,
+    expand: false,
+    visibleToasts: 3,
     message: "Salvo com sucesso!",
     variant: "success",
     description: "",
@@ -111,7 +137,16 @@ export const Playground: Story = {
     },
   },
   render: (args) => {
-    const { richColors, closeButton, message, variant, description } = args
+    const {
+      richColors,
+      closeButton,
+      duration,
+      expand,
+      visibleToasts,
+      message,
+      variant,
+      description,
+    } = args
     function fire() {
       const opts = description ? { description } : undefined
       switch (variant) {
@@ -133,7 +168,13 @@ export const Playground: Story = {
     }
     return (
       <>
-        <Toaster richColors={richColors} closeButton={closeButton} />
+        <Toaster
+          richColors={richColors}
+          closeButton={closeButton}
+          duration={duration}
+          expand={expand}
+          visibleToasts={visibleToasts}
+        />
         <Button onClick={fire}>Disparar toast</Button>
       </>
     )

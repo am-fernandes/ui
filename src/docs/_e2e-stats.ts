@@ -3,7 +3,7 @@
  * Run `bun run sync:e2e-stats` to refresh.
  *
  * Source: tests/e2e/*.spec.ts + src story files
- * Generated: 2026-11-25T23:40:44.159Z
+ * Generated: 2026-12-08T19:49:30.039Z
  */
 
 export interface E2ESpec {
@@ -12,7 +12,7 @@ export interface E2ESpec {
   describes: number
 }
 
-export const E2E_GENERATED_AT = "2026-11-25T23:40:44.159Z"
+export const E2E_GENERATED_AT = "2026-12-08T19:49:30.039Z"
 
 export const E2E_SPECS: readonly E2ESpec[] = [
   {
@@ -32,8 +32,8 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "data-table.spec.ts",
-    tests: 23,
-    describes: 16,
+    tests: 22,
+    describes: 15,
   },
   {
     file: "domain.spec.ts",
@@ -52,8 +52,8 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "form-integration.spec.ts",
-    tests: 3,
-    describes: 1,
+    tests: 5,
+    describes: 2,
   },
   {
     file: "forms.spec.ts",
@@ -66,9 +66,14 @@ export const E2E_SPECS: readonly E2ESpec[] = [
     describes: 7,
   },
   {
+    file: "native-ui.spec.ts",
+    tests: 4,
+    describes: 1,
+  },
+  {
     file: "navigation.spec.ts",
-    tests: 28,
-    describes: 5,
+    tests: 29,
+    describes: 6,
   },
   {
     file: "number-input.spec.ts",
@@ -77,8 +82,8 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "overlays.spec.ts",
-    tests: 69,
-    describes: 16,
+    tests: 72,
+    describes: 17,
   },
   {
     file: "pagination.spec.ts",
@@ -126,13 +131,18 @@ export const E2E_SPECS: readonly E2ESpec[] = [
     describes: 1,
   },
   {
+    file: "timeline.spec.ts",
+    tests: 4,
+    describes: 1,
+  },
+  {
     file: "token.spec.ts",
     tests: 11,
     describes: 1,
   },
   {
     file: "tour.spec.ts",
-    tests: 12,
+    tests: 16,
     describes: 1,
   },
   {
@@ -147,10 +157,10 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
 ] as const
 
-export const E2E_TOTAL_TESTS = 523
+export const E2E_TOTAL_TESTS = 540
 
 export const STORYBOOK_STATS = {
-  totalStoryFiles: 65,
-  playFunctionFiles: 37,
-  playFunctionsTotal: 44,
+  totalStoryFiles: 70,
+  playFunctionFiles: 41,
+  playFunctionsTotal: 48,
 } as const

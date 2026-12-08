@@ -298,6 +298,7 @@ export {
   toast,
   type ToastFn,
   type ToastOptions,
+  type ToastPromiseOptions,
   type ToasterLabels,
   type ToasterProps,
 } from "./overlays/sonner"
@@ -329,6 +330,7 @@ export {
   type ButtonGroupAlign,
   type ButtonGroupOrientation,
   type ButtonGroupProps,
+  type ButtonGroupWidth,
 } from "./primitives/button-group"
 export { Checkbox, type CheckboxProps } from "./primitives/checkbox"
 export {

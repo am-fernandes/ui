@@ -61,11 +61,11 @@ const meta: Meta<typeof Toggle> = {
     },
     size: {
       control: "inline-radio",
-      options: ["sm", "md", "lg"],
+      options: ["sm", "md", "lg", "default"],
       description:
         'Altura da caixa, borda incluída: 32, 40 ou 44px, as mesmas do `Button`. `"default"` é o nome antigo de `md` e continua aceito.',
       table: {
-        type: { summary: "'sm' | 'md' | 'lg'" },
+        type: { summary: "'sm' | 'md' | 'lg' | 'default'" },
         defaultValue: { summary: "'md'" },
       },
     },

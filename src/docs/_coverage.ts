@@ -3,7 +3,7 @@
  * Run `bun run sync:coverage` to refresh.
  *
  * Source: coverage/coverage-summary.json (vitest + v8 provider)
- * Generated: 2026-11-25T23:40:44.214Z
+ * Generated: 2026-12-08T19:49:27.146Z
  */
 
 export interface CoverageMetric {
@@ -28,28 +28,28 @@ export interface CoverageRow {
   branches: number
 }
 
-export const COVERAGE_GENERATED_AT = "2026-11-25T23:40:44.214Z"
+export const COVERAGE_GENERATED_AT = "2026-12-08T19:49:27.146Z"
 
 export const TOTAL_COVERAGE: CoverageFile = {
   lines: {
-    total: 15772,
-    covered: 15637,
-    pct: 99.14,
+    total: 17530,
+    covered: 17376,
+    pct: 99.12,
   },
   statements: {
-    total: 15772,
-    covered: 15637,
-    pct: 99.14,
+    total: 17530,
+    covered: 17376,
+    pct: 99.12,
   },
   functions: {
-    total: 851,
-    covered: 828,
-    pct: 97.29,
+    total: 981,
+    covered: 952,
+    pct: 97.04,
   },
   branches: {
-    total: 5718,
-    covered: 5338,
-    pct: 93.35,
+    total: 6393,
+    covered: 5947,
+    pct: 93.02,
   },
 } as const
 
@@ -57,18 +57,18 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
   {
     file: "data/_xlsx-export.ts",
     group: "Data",
-    lines: 96.57,
-    statements: 96.57,
+    lines: 97.94,
+    statements: 97.94,
     functions: 100,
-    branches: 89.65,
+    branches: 89.53,
   },
   {
     file: "data/bar-chart.tsx",
     group: "Data",
-    lines: 99.38,
-    statements: 99.38,
-    functions: 66.66,
-    branches: 79.59,
+    lines: 99.37,
+    statements: 99.37,
+    functions: 60,
+    branches: 79.86,
   },
   {
     file: "data/card.tsx",
@@ -81,18 +81,18 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
   {
     file: "data/columns.tsx",
     group: "Data",
-    lines: 94.21,
-    statements: 94.21,
+    lines: 94.5,
+    statements: 94.5,
     functions: 87.5,
-    branches: 84.46,
+    branches: 83.8,
   },
   {
     file: "data/data-table.tsx",
     group: "Data",
-    lines: 97.74,
-    statements: 97.74,
+    lines: 98.7,
+    statements: 98.7,
     functions: 100,
-    branches: 89.87,
+    branches: 89.75,
   },
   {
     file: "data/empty-state.tsx",
@@ -105,18 +105,18 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
   {
     file: "data/image.tsx",
     group: "Data",
-    lines: 96.61,
-    statements: 96.61,
+    lines: 96.62,
+    statements: 96.62,
     functions: 100,
     branches: 98.41,
   },
   {
     file: "data/line-chart.tsx",
     group: "Data",
-    lines: 97.85,
-    statements: 97.85,
-    functions: 75,
-    branches: 73.73,
+    lines: 97.79,
+    statements: 97.79,
+    functions: 66.66,
+    branches: 73.95,
   },
   {
     file: "data/schedule.tsx",
@@ -124,7 +124,7 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 96.96,
+    branches: 97.05,
   },
   {
     file: "data/scroll-area.tsx",
@@ -143,7 +143,7 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     branches: 70.58,
   },
   {
-    file: "data/_internal/table-styles.ts",
+    file: "data/timeline.tsx",
     group: "Data",
     lines: 100,
     statements: 100,
@@ -156,7 +156,7 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 94.47,
+    branches: 94.73,
   },
   {
     file: "data/video.tsx",
@@ -196,21 +196,21 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 87.5,
+    branches: 90.9,
   },
   {
     file: "domain/file-upload.tsx",
     group: "Domain",
-    lines: 97.3,
-    statements: 97.3,
-    functions: 98.03,
-    branches: 93.58,
+    lines: 97.38,
+    statements: 97.38,
+    functions: 98.11,
+    branches: 94.3,
   },
   {
     file: "domain/input-otp.tsx",
     group: "Domain",
-    lines: 98.47,
-    statements: 98.47,
+    lines: 98.49,
+    statements: 98.49,
     functions: 100,
     branches: 93.47,
   },
@@ -228,7 +228,7 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 88.88,
+    branches: 91.66,
   },
   {
     file: "domain/phone-input.tsx",
@@ -241,8 +241,8 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
   {
     file: "forms/calendar-quick-nav.tsx",
     group: "Forms",
-    lines: 97.83,
-    statements: 97.83,
+    lines: 97.81,
+    statements: 97.81,
     functions: 100,
     branches: 93.82,
   },
@@ -252,23 +252,23 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 88.7,
+    branches: 89.83,
   },
   {
     file: "forms/combobox.tsx",
     group: "Forms",
-    lines: 99.54,
-    statements: 99.54,
+    lines: 99.56,
+    statements: 99.56,
     functions: 96.66,
-    branches: 96.48,
+    branches: 96.24,
   },
   {
     file: "forms/date-input.tsx",
     group: "Forms",
-    lines: 99,
-    statements: 99,
+    lines: 99.01,
+    statements: 99.01,
     functions: 100,
-    branches: 92.36,
+    branches: 92.59,
   },
   {
     file: "forms/date-range-picker.tsx",
@@ -276,7 +276,7 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 98.71,
+    branches: 97.56,
   },
   {
     file: "forms/select.tsx",
@@ -284,15 +284,15 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     lines: 100,
     statements: 100,
     functions: 77.77,
-    branches: 98.33,
+    branches: 98.46,
   },
   {
     file: "forms/time-picker.tsx",
     group: "Forms",
-    lines: 99.14,
-    statements: 99.14,
+    lines: 99.17,
+    statements: 99.17,
     functions: 100,
-    branches: 93.93,
+    branches: 93.61,
   },
   {
     file: "hooks/use-copy-to-clipboard.ts",
@@ -319,6 +319,22 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     branches: 83.33,
   },
   {
+    file: "hooks/use-table-pagination.ts",
+    group: "Hooks",
+    lines: 100,
+    statements: 100,
+    functions: 100,
+    branches: 100,
+  },
+  {
+    file: "hooks/use-theme.ts",
+    group: "Hooks",
+    lines: 100,
+    statements: 100,
+    functions: 100,
+    branches: 100,
+  },
+  {
     file: "lib/brazil.ts",
     group: "Lib",
     lines: 100,
@@ -332,7 +348,7 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 97.43,
+    branches: 97.5,
   },
   {
     file: "lib/date.ts",
@@ -341,6 +357,14 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     statements: 100,
     functions: 100,
     branches: 97.95,
+  },
+  {
+    file: "lib/form.ts",
+    group: "Lib",
+    lines: 100,
+    statements: 100,
+    functions: 100,
+    branches: 50,
   },
   {
     file: "lib/format-count.ts",
@@ -383,6 +407,14 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     branches: 100,
   },
   {
+    file: "lib/theme-init-script.ts",
+    group: "Lib",
+    lines: 100,
+    statements: 100,
+    functions: 100,
+    branches: 100,
+  },
+  {
     file: "lib/url.ts",
     group: "Lib",
     lines: 100,
@@ -401,18 +433,18 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
   {
     file: "navigation/accordion.tsx",
     group: "Navigation",
-    lines: 99.34,
-    statements: 99.34,
+    lines: 99.33,
+    statements: 99.33,
     functions: 100,
     branches: 96.42,
   },
   {
     file: "navigation/app-shell.tsx",
     group: "Navigation",
-    lines: 100,
-    statements: 100,
-    functions: 100,
-    branches: 100,
+    lines: 98.41,
+    statements: 98.41,
+    functions: 92.85,
+    branches: 92.89,
   },
   {
     file: "navigation/breadcrumb.tsx",
@@ -425,8 +457,8 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
   {
     file: "navigation/command-palette.tsx",
     group: "Navigation",
-    lines: 99.4,
-    statements: 99.4,
+    lines: 99.41,
+    statements: 99.41,
     functions: 100,
     branches: 93.61,
   },
@@ -436,7 +468,7 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 99.26,
+    branches: 99.25,
   },
   {
     file: "navigation/stepper.tsx",
@@ -444,7 +476,7 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 99.2,
+    branches: 97.79,
   },
   {
     file: "navigation/tabs.tsx",
@@ -452,7 +484,7 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 92.3,
+    branches: 86.04,
   },
   {
     file: "overlays/alert-dialog.tsx",
@@ -521,10 +553,18 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
   {
     file: "overlays/sonner.tsx",
     group: "Overlays",
+    lines: 98.8,
+    statements: 98.8,
+    functions: 88.88,
+    branches: 94,
+  },
+  {
+    file: "overlays/title-tooltips.tsx",
+    group: "Overlays",
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 96.77,
+    branches: 92.8,
   },
   {
     file: "overlays/tooltip.tsx",
@@ -537,10 +577,18 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
   {
     file: "overlays/tour.tsx",
     group: "Overlays",
-    lines: 99.29,
-    statements: 99.29,
+    lines: 99.33,
+    statements: 99.33,
     functions: 100,
-    branches: 97.56,
+    branches: 97.63,
+  },
+  {
+    file: "overlays/ui-provider.tsx",
+    group: "Overlays",
+    lines: 100,
+    statements: 100,
+    functions: 100,
+    branches: 83.33,
   },
   {
     file: "primitives/avatar.tsx",
@@ -556,18 +604,18 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 100,
+    branches: 83.33,
   },
   {
-    file: "primitives/button.tsx",
+    file: "primitives/button-group.tsx",
     group: "Primitives",
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 100,
+    branches: 83.33,
   },
   {
-    file: "primitives/button-group.tsx",
+    file: "primitives/button.tsx",
     group: "Primitives",
     lines: 100,
     statements: 100,
@@ -603,8 +651,8 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     group: "Primitives",
     lines: 100,
     statements: 100,
-    functions: 92.59,
-    branches: 89.47,
+    functions: 93.75,
+    branches: 89.67,
   },
   {
     file: "primitives/radio-group.tsx",
@@ -641,16 +689,16 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
   {
     file: "primitives/slider.tsx",
     group: "Primitives",
-    lines: 98.26,
-    statements: 98.26,
+    lines: 98.27,
+    statements: 98.27,
     functions: 100,
     branches: 90.32,
   },
   {
     file: "primitives/switch.tsx",
     group: "Primitives",
-    lines: 98.95,
-    statements: 98.95,
+    lines: 98.97,
+    statements: 98.97,
     functions: 100,
     branches: 94.73,
   },
@@ -673,10 +721,10 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
   {
     file: "primitives/token.tsx",
     group: "Primitives",
-    lines: 100,
-    statements: 100,
-    functions: 100,
-    branches: 96.55,
+    lines: 98.47,
+    statements: 98.47,
+    functions: 80,
+    branches: 96.87,
   },
   {
     file: "primitives/typography.tsx",
@@ -684,6 +732,6 @@ export const COVERAGE_ROWS: readonly CoverageRow[] = [
     lines: 100,
     statements: 100,
     functions: 100,
-    branches: 100,
+    branches: 93.33,
   },
 ] as const

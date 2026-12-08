@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
-import { Skeleton, SkeletonGroup, SkeletonText } from "./skeleton"
+import { Skeleton, SkeletonGroup, SkeletonText, skeletonSizes } from "./skeleton"
 import { Typography } from "./typography"
 
 const meta: Meta<typeof Skeleton> = {
@@ -45,12 +45,12 @@ const meta: Meta<typeof Skeleton> = {
   argTypes: {
     width: {
       control: "select",
-      options: ["3", "4", "8", "10", "12", "24", "32", "48", "full"],
+      options: [...skeletonSizes],
       description: "Largura na escala fechada.",
     },
     height: {
       control: "select",
-      options: ["3", "4", "8", "10", "12", "24", "32", "48", "full"],
+      options: [...skeletonSizes],
       description: "Altura na escala fechada.",
     },
     shape: {
@@ -66,6 +66,10 @@ const meta: Meta<typeof Skeleton> = {
 }
 export default meta
 type Story = StoryObj<typeof Skeleton>
+
+export const Playground: Story = {
+  args: { width: "48", height: "4", shape: "rect" },
+}
 
 export const Default: Story = {
   render: () => <Skeleton height="4" width="48" />,

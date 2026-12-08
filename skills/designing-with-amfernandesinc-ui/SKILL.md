@@ -25,7 +25,7 @@ Não aplique estas APIs a projetos com shadcn/ui puro, MUI, Chakra etc.: a apar�
 
 ## Antes de escrever código
 
-1. **Veja a versão instalada:** `node_modules/@amfernandesinc/ui/package.json`. Esta skill descreve a **0.6** (o código atual da lib). A 0.5.x não tem tema escuro, os três raios, `Select`, `NumberInput`, `Slider`, `IconButton`, `DropdownMenu`, gráficos, `AppShell` (era `Sidebar`) e outros: num app em 0.5.x, use só o que o `dist/index.d.ts` instalado exporta, e veja a migração em [`reference/anti-patterns.md`](reference/anti-patterns.md#versões-05x-e-06).
+1. **Veja a versão instalada:** `node_modules/@amfernandesinc/ui/package.json`. Esta skill descreve a **0.9** e o próximo release (0.10). A 0.5.x não tem tema escuro, os três raios, `Select`, `NumberInput`, `Slider`, `IconButton`, `DropdownMenu`, gráficos, `AppShell` (era `Sidebar`) e outros: num app em 0.5.x, use só o que o `dist/index.d.ts` instalado exporta, e veja a migração em [`reference/anti-patterns.md`](reference/anti-patterns.md#versões-05x-e-06).
 2. **Confira o setup** (próxima seção): os dois imports de CSS (mais a linha `@source` na 0.5.x) e um `<UIProvider>` (ou `<Toaster />` + `<TitleTooltips />`). Se faltar algo, conserte primeiro: sem isso, componentes aparecem sem estilo e toasts somem em silêncio.
 3. **Escolha os componentes** pelo mapa abaixo e **leia as props exatas** em `reference/api/` antes de usar cada um.
 
@@ -130,7 +130,7 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Código de verificação | `InputOTP` (`length`) |
 | Arquivos (com câmera, preview, anexos do servidor) | `FileUpload` (`File[]`; `maxSize={mb(10)}`) |
 | Ação | `Button` (`variant`, `size`, `loading`, `width`, `truncate`, `href`/`renderLink`) |
-| Grupo de ações | `ButtonGroup` (`align`: `start`/`center`/`end`/`between`; `orientation`) — no lugar de `ml-auto` / `justify-self-start` / `flex gap-2` |
+| Grupo de ações | `ButtonGroup` (`align`: `start`/`center`/`end`/`between`; `orientation`; `width`: `full`/`fit`) — no lugar de `ml-auto` / `justify-self-start` / `flex gap-2` |
 | Ação só com ícone | `IconButton` (`icon`, `label` obrigatórios) |
 | Status curto | `Badge` (`variant`, `dot`, `shape`) |
 | Etiqueta/categoria, removível ou link | `Token` (`color`, `onRemove`, `href`) |
@@ -266,7 +266,7 @@ export const cpfOk = isValidCPF("529.982.247-25") // true
 
 ## Textos e idioma
 
-Todo texto embutido vem de um objeto `labels` com padrão pt-BR (`defaultDataTableLabels`, `defaultSelectLabels`…, 28 ao todo). Troque só o que precisa: `labels={{ placeholder: "Choose…" }}`. Textos que dependem de quantidade são funções. `Dialog`/`Sheet` usam `closeLabel`; `AlertDialog`, `confirmLabel`/`cancelLabel`. Não escreva texto pt-BR fixo dentro de componentes seus que devam ser traduzíveis. Veja [`reference/i18n.md`](reference/i18n.md).
+Todo texto embutido vem de um objeto `labels` com padrão pt-BR (`defaultDataTableLabels`, `defaultSelectLabels`…, 31 ao todo). Troque só o que precisa: `labels={{ placeholder: "Choose…" }}`. Textos que dependem de quantidade são funções. `Dialog`/`Sheet` usam `closeLabel`; `AlertDialog`, `confirmLabel`/`cancelLabel`. Não escreva texto pt-BR fixo dentro de componentes seus que devam ser traduzíveis. Veja [`reference/i18n.md`](reference/i18n.md).
 
 ## Imports, SSR e ícones
 

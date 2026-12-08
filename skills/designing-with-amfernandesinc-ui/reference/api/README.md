@@ -178,7 +178,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (183)
+## Tipos (185)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -201,6 +201,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `ButtonGroupAlign` → [primitives.md](./primitives.md)
 - `ButtonGroupOrientation` → [primitives.md](./primitives.md)
 - `ButtonGroupProps` → [primitives.md](./primitives.md)
+- `ButtonGroupWidth` → [primitives.md](./primitives.md)
 - `ButtonLabels` → [primitives.md](./primitives.md)
 - `ButtonProps` → [primitives.md](./primitives.md)
 - `ButtonWidth` → [primitives.md](./primitives.md)
@@ -340,6 +341,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `ToasterProps` → [overlays.md](./overlays.md)
 - `ToastFn` → [overlays.md](./overlays.md)
 - `ToastOptions` → [overlays.md](./overlays.md)
+- `ToastPromiseOptions` → [overlays.md](./overlays.md)
 - `ToggleProps` → [primitives.md](./primitives.md)
 - `TokenColor` → [primitives.md](./primitives.md)
 - `TokenLabels` → [primitives.md](./primitives.md)

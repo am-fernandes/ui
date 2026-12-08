@@ -68,7 +68,8 @@ test.describe("Native UI in the system's look", () => {
   // Autofill cannot be triggered from a test: the rule is checked in the
   // stylesheet the page loaded (the build keeps it, unlayered).
   test("an autofilled field keeps the field's surface and text", async ({ page }) => {
-    const rule = await page.evaluate(() => {
+    const rules = await page.evaluate(() => {
+      const found: Array<{ fill: string; transition: string }> = []
       for (const sheet of document.styleSheets) {
         let rules: CSSRuleList
         try {
@@ -78,17 +79,16 @@ test.describe("Native UI in the system's look", () => {
         }
         for (const r of rules) {
           if (r instanceof CSSStyleRule && r.selectorText.includes("input:-webkit-autofill")) {
-            return {
+            found.push({
               fill: r.style.getPropertyValue("-webkit-text-fill-color"),
               transition: r.style.getPropertyValue("transition"),
-            }
+            })
           }
         }
       }
-      return null
+      return found
     })
-    expect(rule).not.toBeNull()
-    expect(rule?.fill).toContain("--foreground")
-    expect(rule?.transition).toContain("600000s")
+    expect(rules.some((rule) => rule.fill.includes("--foreground"))).toBe(true)
+    expect(rules.some((rule) => rule.transition.includes("600000s"))).toBe(true)
   })
 })

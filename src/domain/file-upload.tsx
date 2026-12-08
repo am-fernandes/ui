@@ -21,7 +21,11 @@ import { Progress } from "../overlays/progress"
 import { toast } from "../overlays/sonner"
 import { Tooltip } from "../overlays/tooltip"
 import { ButtonWithClass } from "../primitives/_internal/button-with-class"
-import { claimSubmitFocus } from "../primitives/_internal/use-native-error"
+import {
+  claimSubmitFocus,
+  isSubmitInProgress,
+  useSubmitState,
+} from "../primitives/_internal/use-native-error"
 import { Button } from "../primitives/button"
 
 export type FileUploadRejectionReason = "type" | "size" | "max-files"
@@ -356,6 +360,7 @@ function FileUpload({
   ref,
   onBlur,
 }: FileUploadProps) {
+  useSubmitState()
   const mergedLabels: ResolvedFileUploadLabels = { ...defaultFileUploadLabels, ...labels }
   // Disabled wins: a disabled field is dimmed, not read-only.
   const readOnly = readOnlyProp && !disabled
@@ -600,19 +605,12 @@ function FileUpload({
                   <span
                     aria-hidden
                     data-slot="file-upload-required"
-                    className="ml-0.5 text-destructive-text"
-                  >
-                    *
-                  </span>
+                    className="ml-0.5 text-destructive-text before:content-['*']"
+                  />
                   <span className="sr-only"> ({mergedLabels.required})</span>
                 </>
               ) : null}
             </span>
-            {hasHint ? (
-              <span id={hintId} className="text-xs text-muted-foreground">
-                {renderedDescription}
-              </span>
-            ) : null}
           </button>
           {camera ? (
             <ButtonWithClass
@@ -628,6 +626,11 @@ function FileUpload({
           ) : null}
         </div>
       )}
+      {!readOnly && hasHint ? (
+        <span id={hintId} className="text-xs text-muted-foreground">
+          {renderedDescription}
+        </span>
+      ) : null}
       {error != null && error !== "" ? (
         <p id={errorId} role="alert" className="text-xs text-destructive-text">
           {error}
@@ -672,10 +675,16 @@ function FileUpload({
           // under the dropzone instead, and the dropzone takes the focus.
           required={required && isEmpty}
           onInvalid={(e) => {
+            const doc = e.currentTarget.ownerDocument
+            // `checkValidity()` / `reportValidity()` called by the app is not
+            // a submit: keep the browser's own behaviour (no field error, no
+            // focus moved) until `submitForm` / `reportFormValidity` or a
+            // submit the user started marks the document as submitting.
+            if (!isSubmitInProgress(doc)) return
             e.preventDefault()
             setMissing(true)
             // Not when another field was stopped first in the same submit.
-            if (claimSubmitFocus(e.currentTarget.ownerDocument)) dropzoneRef.current?.focus()
+            if (claimSubmitFocus(doc)) dropzoneRef.current?.focus()
           }}
           className="sr-only"
           onChange={(e) => {
@@ -972,7 +981,7 @@ function ItemRow({
     tile = (
       <span className={cn(TILE_CLASS, disabled && "opacity-50")}>
         {status === "uploading" ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden />
+          <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
         ) : (
           <FileIcon className="size-4" aria-hidden />
         )}
@@ -1330,7 +1339,7 @@ function CameraDialog({
               role="status"
               className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-muted-foreground"
             >
-              <Loader2 className="size-6 animate-spin" aria-hidden />
+              <Loader2 className="size-6 animate-spin motion-reduce:animate-none" aria-hidden />
               <span>{labels.cameraStarting}</span>
             </div>
           ) : null}

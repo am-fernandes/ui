@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { parseBRNumber } from "@/lib/currency"
 import { useLimitError } from "../../primitives/_internal/use-limit-error"
+import { isSubmitInProgress } from "../../primitives/_internal/use-native-error"
 import {
   type Decimals,
   MAX_UNITS,
@@ -213,7 +214,9 @@ function DecimalInput({
 
   const handleInvalid = (e: React.FormEvent<HTMLInputElement>) => {
     onInvalid?.(e)
-    setLimitShown(true)
+    // The app's `checkValidity()` must not show the limit error; only a
+    // submit being validated (user, `submitForm`, `reportFormValidity`).
+    if (isSubmitInProgress(e.currentTarget.ownerDocument)) setLimitShown(true)
   }
 
   return (

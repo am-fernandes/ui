@@ -73,6 +73,34 @@ const meta = {
       description: "Desabilita o trigger.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
+    readOnly: {
+      control: "boolean",
+      description: "Mostra o período sem abrir o calendário; o valor segue no formulário.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
+      description: "Altura do gatilho.",
+      table: { type: { summary: "'sm' | 'md' | 'lg'" }, defaultValue: { summary: "'md'" } },
+    },
+    defaultValue: {
+      control: "object",
+      description: "Período inicial do modo não controlado.",
+      table: { type: { summary: "DateRangeValue" } },
+    },
+    min: { control: "text", description: "Menor data permitida (`YYYY-MM-DD`)." },
+    max: { control: "text", description: "Maior data permitida (`YYYY-MM-DD`)." },
+    disabledDays: {
+      control: "text",
+      description: "Preset, data ou lista de dias desabilitados.",
+      table: { type: { summary: "DisabledDays" } },
+    },
+    name: {
+      control: "text",
+      description: "Nome dos campos no `FormData` (`name-from` e `name-to`).",
+    },
+    form: { control: "text", description: "Id de um `<form>` externo." },
     onValueChange: { control: false, table: { category: "Eventos" } },
   },
 } satisfies Meta<typeof DateRangePicker>
@@ -92,18 +120,7 @@ export const Playground: Story = {
     const [range, setRange] = useState<DateRangeValue>(args.value ?? { from: "", to: "" })
     return (
       <div className="flex w-[360px] flex-col gap-2">
-        <DateRangePicker
-          label={args.label}
-          value={range}
-          onValueChange={setRange}
-          placeholder={args.placeholder}
-          numberOfMonths={args.numberOfMonths}
-          disabled={args.disabled}
-          description={args.description}
-          error={args.error}
-          required={args.required}
-          labelPosition={args.labelPosition}
-        />
+        <DateRangePicker {...args} value={range} onValueChange={setRange} />
         <span className="text-xs text-muted-foreground">
           ISO: {range.from || "(vazio)"} → {range.to || "(vazio)"}
         </span>

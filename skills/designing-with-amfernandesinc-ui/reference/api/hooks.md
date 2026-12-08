@@ -75,6 +75,8 @@ const defaultTheme: Theme
 ```ts
 export interface Theme {
   installTheme: () => void
+  /** Stops the listeners `installTheme` added. Several providers can share one store. */
+  uninstallTheme: () => void
   toggleTheme: () => void
   setPreference: (preference: ThemePreference) => void
   usePreference: () => ThemePreference

@@ -57,7 +57,7 @@ const meta: Meta<typeof AlertDialog> = {
     cancelLabel: { control: "text" },
     confirmVariant: {
       control: "inline-radio",
-      options: ["default", "destructive", "outline", "secondary", "ghost"],
+      options: ["default", "destructive", "outline", "secondary", "ghost", "link"],
     },
     open: { control: "boolean" },
   },

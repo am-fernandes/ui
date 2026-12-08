@@ -236,7 +236,7 @@ function ButtonWithClass({
         aria-hidden="true"
         className="absolute inset-0 flex items-center justify-center"
       >
-        <Loader2 className="animate-spin" />
+        <Loader2 className="animate-spin motion-reduce:animate-none" />
       </span>
     </>
   ) : (

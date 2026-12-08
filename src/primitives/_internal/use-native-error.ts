@@ -73,6 +73,16 @@ export function startSubmit(doc: Document) {
 }
 
 /**
+ * Whether a submit the user started (or `submitForm` / `reportFormValidity`)
+ * is currently being validated. A `checkValidity()` / `reportValidity()` the
+ * app calls outside those helpers must not turn fields red or move focus.
+ */
+export function isSubmitInProgress(doc?: Document): boolean {
+  const targetDoc = doc ?? (typeof document !== "undefined" ? document : undefined)
+  return targetDoc ? Boolean(docStates.get(targetDoc)?.submitting) : false
+}
+
+/**
  * Whether a field stopped by the browser takes the focus. In a submit started
  * by the user (or via `submitForm` / `reportFormValidity`), only the first one
  * does, as with the browser's bubble. Outside one, a field that shows its own
@@ -99,6 +109,17 @@ function watchSubmits(doc: Document) {
       doc.removeEventListener("keydown", state.onKeyDown, true)
     }
   }
+}
+
+/**
+ * Keeps the document's submit watcher alive for a field that shows its own
+ * validation message (FileUpload), without going through `useNativeError`.
+ */
+export function useSubmitState() {
+  React.useEffect(() => {
+    if (typeof document === "undefined") return
+    return watchSubmits(document)
+  }, [])
 }
 
 function isControl(node: EventTarget | null): node is FormControl {

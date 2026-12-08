@@ -116,7 +116,11 @@ function IconButton({
       {...(unavailable ? unavailableHandlers(props.onKeyDown) : null)}
       onClick={unavailable ? ignoreActivation : onClick}
     >
-      {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : icon}
+      {loading ? (
+        <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+      ) : (
+        icon
+      )}
     </button>
   )
 

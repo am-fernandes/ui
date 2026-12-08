@@ -232,7 +232,12 @@ function AlertDialog({
                   aria-busy={pending || undefined}
                   onClick={handleConfirm}
                 >
-                  {pending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+                  {pending ? (
+                    <Loader2
+                      className="animate-spin motion-reduce:animate-none"
+                      aria-hidden="true"
+                    />
+                  ) : null}
                   {confirmLabel}
                 </ButtonWithClass>
               </AlertDialogPrimitive.Action>

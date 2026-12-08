@@ -800,7 +800,10 @@ export interface ToastFn {
   error: (message: ToastMessage, data?: ToastOptions) => string | number
   loading: (message: ToastMessage, data?: ToastOptions) => string | number
   message: (message: ToastMessage, data?: ToastOptions) => string | number
-  promise: typeof sonnerToast.promise
+  promise: <ToastData>(
+    promise: Parameters<typeof sonnerToast.promise>[0],
+    data?: ToastPromiseOptions<ToastData>,
+  ) => ReturnType<typeof sonnerToast.promise>
   dismiss: typeof sonnerToast.dismiss
 }
 ```
@@ -816,6 +819,22 @@ export type ToastOptions = Omit<
   ExternalToast,
   "className" | "classNames" | "style" | "unstyled" | "descriptionClassName"
 >
+```
+
+### ToastPromiseOptions
+
+`import type { ToastPromiseOptions } from "@amfernandesinc/ui"`
+
+Options accepted by `toast.promise`, without custom styling escape hatches.
+
+```ts
+export type ToastPromiseOptions<Data = unknown> = WithoutStyle<
+  Omit<SonnerPromiseData<Data>, "loading" | "success" | "error">
+> & {
+  loading?: PromiseResult<SonnerPromiseData<Data>["loading"]>
+  success?: PromiseResult<SonnerPromiseData<Data>["success"]>
+  error?: PromiseResult<SonnerPromiseData<Data>["error"]>
+}
 ```
 
 ## `overlays/title-tooltips` — `@amfernandesinc/ui/title-tooltips`

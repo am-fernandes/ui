@@ -243,6 +243,12 @@ describe("Button", () => {
       expect(button.getAttribute("style")).toBeNull()
     })
 
+    it("drops internalClassName smuggled at runtime", () => {
+      const smuggled = { internalClassName: "bg-pink-500" }
+      render(<Button {...(smuggled as Record<string, unknown>)}>x</Button>)
+      expect(screen.getByRole("button")).not.toHaveClass("bg-pink-500")
+    })
+
     it("buttonVariants() alone is the md button, with one border colour per variant", () => {
       expect(buttonVariants().split(" ")).toEqual(
         expect.arrayContaining(["h-control-md", "px-3", "border", "border-transparent"]),

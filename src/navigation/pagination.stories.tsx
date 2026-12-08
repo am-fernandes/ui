@@ -35,12 +35,107 @@ const meta = {
     },
   },
   args: { page: 1, totalPages: 10, onPageChange: () => {} },
+  argTypes: {
+    page: {
+      control: { type: "number", min: 1 },
+      description: "Página atual, 1-based.",
+      table: { type: { summary: "number" } },
+    },
+    totalPages: {
+      control: { type: "number", min: 1 },
+      description: "Total de páginas quando o total de itens não é conhecido.",
+      table: { type: { summary: "number" } },
+    },
+    totalItems: {
+      control: { type: "number", min: 0 },
+      description: "Total de itens; com `pageSize`, calcula as páginas e o resumo.",
+      table: { type: { summary: "number" } },
+    },
+    pageSize: {
+      control: { type: "number", min: 1 },
+      description: "Itens por página quando `totalItems` é usado.",
+      table: { type: { summary: "number" } },
+    },
+    pageSizeOptions: {
+      control: "object",
+      description: "Tamanhos do seletor de itens por página.",
+      table: { type: { summary: "number[]" } },
+    },
+    siblingCount: {
+      control: { type: "number", min: 0 },
+      description: "Páginas vizinhas visíveis antes das reticências.",
+      table: { type: { summary: "number" }, defaultValue: { summary: "1" } },
+    },
+    variant: {
+      control: "inline-radio",
+      options: ["pages", "compact"],
+      description: "Números com reticências ou “Página X de Y”.",
+      table: {
+        type: { summary: '"pages" | "compact"' },
+        defaultValue: { summary: '"pages"' },
+      },
+    },
+    showFirstLast: {
+      control: "boolean",
+      description: "Atalhos para a primeira e a última página.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    hasMore: {
+      control: "boolean",
+      description: "Modo cursor: sem total, só anterior/próxima.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md"],
+      description: "Altura dos controles: 32px ou 40px.",
+      table: {
+        type: { summary: '"sm" | "md"' },
+        defaultValue: { summary: '"md"' },
+      },
+    },
+    disabled: {
+      control: "boolean",
+      description: "Desabilita todos os controles.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    getPageHref: {
+      control: false,
+      description: "Gera href por página; links reais com fallback seguro.",
+      table: { type: { summary: "(page: number) => string" } },
+    },
+    renderLink: {
+      control: false,
+      description: "Link do roteador para os hrefs.",
+      table: { type: { summary: "RenderLink" } },
+    },
+    labels: {
+      control: false,
+      description: "Textos da paginação.",
+      table: { type: { summary: "Partial<PaginationLabels>" } },
+    },
+    onPageChange: {
+      control: false,
+      description: "Chamado com a nova página.",
+      table: { category: "Eventos" },
+    },
+    onPageSizeChange: {
+      control: false,
+      description: "Chamado com o novo tamanho de página.",
+      table: { category: "Eventos" },
+    },
+  },
 } satisfies Meta<typeof Pagination>
 export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   render: () => <Controlled />,
+}
+
+export const Playground: Story = {
+  args: { page: 3, totalPages: 10 },
+  render: (args) => <Controlled {...args} initialPage={args.page} />,
 }
 
 export const ManyPages: Story = {

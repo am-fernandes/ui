@@ -55,6 +55,33 @@ const meta = {
       description: "Desabilita os dois inputs.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
+    readOnly: {
+      control: "boolean",
+      description: "Mostra a hora sem permitir edição; o valor segue no formulário.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    required: { control: "boolean", description: "Marca o campo e barra o envio vazio." },
+    label: { control: "text", description: "Rótulo visível do campo." },
+    description: { control: "text", description: "Ajuda abaixo do campo." },
+    error: { control: "text", description: "Mensagem de erro; também marca `aria-invalid`." },
+    labelPosition: {
+      control: "select",
+      options: ["up", "left", "hidden"],
+      table: { defaultValue: { summary: "'up'" } },
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
+      description: "Altura da caixa.",
+      table: { type: { summary: "'sm' | 'md' | 'lg'" }, defaultValue: { summary: "'md'" } },
+    },
+    defaultValue: {
+      control: "text",
+      description: "Hora inicial do modo não controlado (`HH:MM`).",
+      table: { type: { summary: "string" } },
+    },
+    name: { control: "text", description: "Nome no `FormData` (input escondido)." },
+    form: { control: "text", description: "Id de um `<form>` externo." },
     id: {
       control: "text",
       description: "Encaminhado ao input de horas (FieldShell associa com a `label` internamente).",
@@ -85,12 +112,10 @@ export const Playground: Story = {
     return (
       <div className="flex flex-col gap-2">
         <TimePicker
-          id={args.id}
-          label="Horário"
+          {...args}
+          label={args.label ?? "Horário"}
           value={value}
           onValueChange={setValue}
-          disabled={args.disabled}
-          aria-label={args["aria-label"]}
         />
         <span className="text-xs text-muted-foreground">Valor: {value || "(vazio)"}</span>
       </div>

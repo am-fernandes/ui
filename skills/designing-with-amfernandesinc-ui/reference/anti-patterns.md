@@ -136,7 +136,7 @@ export function JeitoCerto({ excluir }: { excluir: () => Promise<void> }) {
 
 ## Versões: 0.5.x e 0.6
 
-Esta skill descreve a **0.6** (o código atual do repositório, próximo release). Confira a versão instalada em `node_modules/@amfernandesinc/ui/package.json`. A 0.5.x não tem:
+Esta skill descreve a **0.9** e o próximo release (0.10). Confira a versão instalada em `node_modules/@amfernandesinc/ui/package.json`. A 0.5.x não tem:
 
 - tema escuro (era só claro) e os três raios (era 4px em tudo);
 - `Select`, `NumberInput`, `Slider`, `IconButton`, `SegmentedControl`, `Token`, `DropdownMenu`, `EmptyState`, `Pagination`, `Stepper`, `Schedule`, `Tour`, `BarChart`, `LineChart`, `Sparkline`;
@@ -171,6 +171,21 @@ Mudanças de comportamento: o `TimePicker` reporta `""` a cada edição que deix
 Tema escuro: opcional; ligue a classe `dark` no `<html>` (ou numa seção) quando quiser e troque cores fixas das suas telas por tokens. Numa seção, os menus e dialogs abertos dali também saem escuros.
 
 O `@source "…/@amfernandesinc/ui/dist"` do CSS do app pode sair: na 0.6 o `styles` já o declara (deixá-lo não atrapalha).
+
+### Migrar de 0.9.x para 0.10
+
+Mudanças que quebram:
+
+| Mudança | O que fazer |
+|---|---|
+| Sem `className`/`style`/`asChild`/`toastOptions` e sem as factories CVA/`tableStyles` públicas | Tire os escape hatches do app. Layout no wrapper; aparência nas props semânticas. O runtime também descarta `internalClassName` e os `*ClassName` antigos. |
+| `UIProvider` na raiz | Monte um `UIProvider` (tema + toaster + title tooltips) ou as três peças soltas. |
+| Conta e tema no `AppShell` | Mova usuário/perfil/sair do `footer` para `account`; `themeToggle={false}` esconde só o tema. `next-themes`: `theme={false}` no provider e `themeToggle={false}` no shell. |
+| `ButtonGroup` | Use `align` e `width="fit"` no lugar de wrappers `ml-auto`/`justify-self-*`; grupo interno de `between` usa `width="fit"`. |
+| `Calendar` sem `buttonVariant`/`components` | As setas são fixas; customização de célula sai do calendário. |
+| `toast`/`toast.promise` sem estilo | `className`/`style`/`classNames`/`unstyled` são descartados também nos resultados da Promise. |
+
+O passo a passo completo fica na página **Migração 0.10** do Storybook.
 
 ### Escopo antigo e cópias do shadcn
 

@@ -44,6 +44,63 @@ const meta = {
     icon: <Pencil />,
     label: "Editar",
   },
+  argTypes: {
+    variant: {
+      control: "inline-radio",
+      options: ["default", "secondary", "outline", "ghost", "destructive"],
+      description: "Mesmas cores do `Button`; o padrão é `ghost`.",
+      table: {
+        type: { summary: "'default' | 'secondary' | 'outline' | 'ghost' | 'destructive'" },
+        defaultValue: { summary: "'ghost'" },
+      },
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
+      description: "Lado do quadrado: 32, 40 ou 44px, a altura do controle.",
+      table: {
+        type: { summary: "'sm' | 'md' | 'lg'" },
+        defaultValue: { summary: "'md'" },
+      },
+    },
+    disabled: {
+      control: "boolean",
+      description: "Fica `aria-disabled`, fora da ativação, mas continua no Tab e com tooltip.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    loading: {
+      control: "boolean",
+      description: "Spinner no lugar do ícone; mantém o foco e ignora a ativação.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    tooltip: {
+      control: "boolean",
+      description: "Mostra `label` como tooltip no hover e no foco. Padrão `true`.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "true" } },
+    },
+    tooltipSide: {
+      control: "select",
+      options: ["top", "right", "bottom", "left"],
+      description: "Lado do tooltip.",
+      table: { type: { summary: "'top' | 'right' | 'bottom' | 'left'" } },
+    },
+    label: {
+      control: "text",
+      description: "Nome acessível e texto do tooltip. Obrigatório.",
+      table: { type: { summary: "string" } },
+    },
+    icon: {
+      control: false,
+      description: "O ícone (elemento).",
+      table: { type: { summary: "ReactNode" } },
+    },
+    labels: {
+      control: false,
+      description: "Texto do leitor de tela em `loading`.",
+      table: { type: { summary: "Partial<ButtonLabels>" } },
+    },
+    onClick: { control: false, description: "Handler de clique.", table: { category: "Eventos" } },
+  },
 } satisfies Meta<typeof IconButton>
 export default meta
 type Story = StoryObj<typeof meta>

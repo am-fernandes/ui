@@ -180,6 +180,19 @@ function StepperLabel({
     if (el) setTruncated(el.scrollWidth > el.clientWidth)
   }
 
+  // Measure on mount and when the label box changes: the keyboard has to
+  // reach the full text too, not only the pointer.
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const update = () => setTruncated(el.scrollWidth > el.clientWidth)
+    update()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   // A label cut by the ellipsis shows its full text in the library's Tooltip,
   // never in the browser's native `title`.
   return (
@@ -195,8 +208,12 @@ function StepperLabel({
         ref={ref}
         data-slot="stepper-label"
         onPointerEnter={measure}
+        // Only a truncated label needs a tab stop; the full text stays in the
+        // DOM for screen readers either way.
+        tabIndex={truncated ? 0 : undefined}
         className={cn(
           "max-w-full truncate text-sm font-medium",
+          truncated && "cursor-help focus-visible:focus-outline",
           state === "upcoming" && !step.status ? "text-muted-foreground" : "text-foreground",
         )}
       >

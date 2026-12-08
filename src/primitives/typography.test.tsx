@@ -116,6 +116,17 @@ describe("Typography", () => {
     expect(el).toHaveAttribute("data-align", "center")
   })
 
+  it("gives an inline caption a box when it needs truncation or alignment", () => {
+    render(
+      <Typography variant="caption" align="center" truncate>
+        Legenda longa
+      </Typography>,
+    )
+    const el = screen.getByText("Legenda longa")
+    expect(el.tagName).toBe("SPAN")
+    expect(el).toHaveClass("inline-block", "w-full", "max-w-full", "truncate", "text-center")
+  })
+
   it("uses inherit tone to override caption muted colour and destructive for errors", () => {
     const { rerender } = render(
       <Typography variant="caption" tone="inherit">

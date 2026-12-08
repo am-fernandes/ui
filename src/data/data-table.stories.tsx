@@ -1437,7 +1437,7 @@ export const WithError: Story = {
             error={state === "error" ? "Não foi possível carregar os contratos." : undefined}
             onRetry={() => {
               setState("loading")
-              window.setTimeout(() => setState("ready"), 600)
+              window.setTimeout(() => setState("ready"), 1200)
             }}
             pagination={{ pageSize: 5 }}
           />

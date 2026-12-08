@@ -75,7 +75,11 @@ function CEPInput({ onValueChange, onComplete, loading = false, labels, ...props
             {loading ? l.loading : ""}
           </span>
           {loading ? (
-            <Loader2 data-slot="cep-input-spinner" className="size-4 animate-spin" aria-hidden />
+            <Loader2
+              data-slot="cep-input-spinner"
+              className="size-4 animate-spin motion-reduce:animate-none"
+              aria-hidden
+            />
           ) : null}
         </>
       }

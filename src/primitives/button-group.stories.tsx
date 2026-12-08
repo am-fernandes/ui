@@ -88,8 +88,9 @@ const meta: Meta<typeof ButtonGroup> = {
           "  - `between` → extremos (substitui `ml-auto` entre “Voltar” e ações)",
           "- **`orientation`** — `horizontal` (padrão) · `vertical`",
           "  - Vertical também preenche a altura (`h-full`); use `align` no eixo da coluna.",
+          "- **`width`** — `full` (padrão) ocupa o container; `fit` abraça as ações. Use `fit` num grupo aninhado em `between`.",
           '- **`aria-label`** — nome do grupo quando o conjunto é significativo ("Ações do formulário"). Opcional em clusters puramente visuais.',
-          "- **Filhos** — `Button`, `IconButton`, ou outro `ButtonGroup` aninhado. Gap interno fixo; não há `className` / `style`.",
+          '- **Filhos** — `Button`, `IconButton`, ou outro `ButtonGroup` aninhado (com `width="fit"` quando o grupo de fora usa `between`). Gap interno fixo; não há `className` / `style`.',
           "",
           "---",
           "",
@@ -125,7 +126,7 @@ const meta: Meta<typeof ButtonGroup> = {
           "// No lugar de ml-auto",
           '<ButtonGroup align="between" aria-label="Barra da página">',
           '  <Button variant="outline">Voltar</Button>',
-          "  <ButtonGroup>",
+          '  <ButtonGroup width="fit" align="end">',
           '    <IconButton icon={<Search />} label="Buscar" />',
           "    <Button>Novo</Button>",
           "  </ButtonGroup>",
@@ -153,6 +154,16 @@ const meta: Meta<typeof ButtonGroup> = {
       table: {
         type: { summary: '"horizontal" | "vertical"' },
         defaultValue: { summary: '"horizontal"' },
+      },
+    },
+    width: {
+      control: "inline-radio",
+      options: ["full", "fit"],
+      description:
+        "`full` ocupa o container; `fit` abraça as ações e é o ajuste para um grupo aninhado dentro de `between`.",
+      table: {
+        type: { summary: '"full" | "fit"' },
+        defaultValue: { summary: '"full"' },
       },
     },
     "aria-label": {

@@ -114,8 +114,8 @@ export interface DataTableLabels {
   paginationNext: string
   /**
    * Visible label of the page-size select (when pageSizeOptions is set).
-   * Doubles as the accessible name — the `<select>` is wrapped by a `<label>`
-   * with this text, so screen readers and voice-control match what's visible.
+   * It is also the accessible name of the `Select` trigger, so screen readers
+   * and voice-control match what is visible.
    */
   pageSize: string
   /** Render the row-count line, given filtered + total counts. */
@@ -1292,7 +1292,7 @@ function DataTable<TData>({
       return (
         <div
           data-slot="data-table-download-skeleton"
-          className="h-10 w-40 animate-pulse rounded-element bg-primary/10"
+          className="h-10 w-40 animate-pulse motion-reduce:animate-none rounded-element bg-primary/10"
         />
       )
     }
@@ -1360,7 +1360,13 @@ function DataTable<TData>({
                     onChange={(e) => handleGlobalFilterChange(e.target.value)}
                     placeholder={resolvedSearchPlaceholder}
                     leadingIcon={
-                      <Search className={cn("size-4", loading && "animate-pulse")} aria-hidden />
+                      <Search
+                        className={cn(
+                          "size-4",
+                          loading && "animate-pulse motion-reduce:animate-none",
+                        )}
+                        aria-hidden
+                      />
                     }
                     aria-label={mergedLabels.searchAriaLabel}
                   />
@@ -1556,7 +1562,7 @@ function DataTable<TData>({
                         >
                           <div
                             className={cn(
-                              "h-5 animate-pulse rounded-inner bg-primary/10",
+                              "h-5 animate-pulse motion-reduce:animate-none rounded-inner bg-primary/10",
                               SKELETON_CELL_WIDTHS[(rowIdx + colIdx) % SKELETON_CELL_WIDTHS.length],
                             )}
                           />
@@ -1698,7 +1704,7 @@ function DataTable<TData>({
         >
           {showRowCount && counts !== null ? (
             loading ? (
-              <div className="h-4 w-32 animate-pulse rounded-inner bg-primary/10" />
+              <div className="h-4 w-32 animate-pulse motion-reduce:animate-none rounded-inner bg-primary/10" />
             ) : (
               <span className="text-xs text-muted-foreground">
                 {rowCountFn(counts.filtered, counts.total)}

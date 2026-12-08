@@ -98,7 +98,7 @@ test.describe("Stepper", () => {
     expect(overflow).toBeLessThanOrEqual(0)
   })
 
-  test("with many steps the list needs ~8rem per step, and a cut label has a title", async ({
+  test("with many steps the list needs ~8rem per step, and a cut label opens the full text", async ({
     page,
   }) => {
     // 9 steps → the list from 72rem (1152px) of container.
@@ -109,11 +109,11 @@ test.describe("Stepper", () => {
       .locator('[data-slot="stepper-label"]')
       .filter({ hasText: "Documentos do cônjuge" })
     await label.hover()
-    await expect(label).toHaveAttribute("title", "Documentos do cônjuge e comprovantes")
-    // A label that fits gets no title.
+    await expect(page.getByRole("tooltip")).toHaveText("Documentos do cônjuge e comprovantes")
+    // A label that fits gets no tooltip.
     const short = page.locator('[data-slot="stepper-label"]').filter({ hasText: "Lead" })
     await short.hover()
-    await expect(short).not.toHaveAttribute("title")
+    await expect(page.getByRole("tooltip")).toHaveCount(0)
 
     await page.setViewportSize({ width: 1100, height: 720 })
     await expect(page.getByRole("list", { name: "Progresso" })).toBeHidden()

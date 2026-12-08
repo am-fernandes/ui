@@ -53,6 +53,8 @@ const meta: Meta<typeof Combobox> = {
           "- `label` / `description` / `error` / `required` — wiring de `FieldShell` (ARIA + visual).",
           "- `labelPosition: 'up' | 'left' | 'hidden'` — layout do label.",
           "- `disabled` — desabilita o trigger.",
+          "- `readOnly` — mostra a escolha sem abrir a lista; o valor continua indo no formulário.",
+          "- `loading`, `shouldFilter`, `maxVisibleOptions`, `popoverWidth` — busca no servidor, filtro local, teto de opções e largura da lista.",
           "",
           "**Exemplo de uso:**",
           "",
@@ -121,7 +123,62 @@ const meta: Meta<typeof Combobox> = {
       description: "Desabilita o combobox.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
+    readOnly: {
+      control: "boolean",
+      description: "Mostra a escolha sem abrir a lista nem limpar; continua enviando o valor.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    loading: {
+      control: "boolean",
+      description: "A lista diz que está carregando em vez de “nada encontrado”.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
+      description: "Altura do gatilho: 32, 40 ou 44px.",
+      table: {
+        type: { summary: "'sm' | 'md' | 'lg'" },
+        defaultValue: { summary: "'md'" },
+      },
+    },
+    popoverWidth: {
+      control: "select",
+      options: ["trigger", "sm", "md", "lg", "auto"],
+      description: "Largura da lista de opções.",
+      table: {
+        type: { summary: "'trigger' | 'sm' | 'md' | 'lg' | 'auto'" },
+        defaultValue: { summary: "'trigger'" },
+      },
+    },
+    shouldFilter: {
+      control: "boolean",
+      description: "Desliga o filtro local quando as opções já vêm do servidor.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "true" } },
+    },
+    maxVisibleOptions: {
+      control: { type: "number", min: 1 },
+      description: "Máximo de opções renderizadas de uma vez.",
+      table: { type: { summary: "number" }, defaultValue: { summary: "100" } },
+    },
+    name: {
+      control: "text",
+      description: "Nome no `FormData` (input escondido).",
+      table: { type: { summary: "string" } },
+    },
+    form: {
+      control: "text",
+      description: "Id de um `<form>` externo.",
+      table: { type: { summary: "string" } },
+    },
     onValueChange: { control: false, table: { category: "Eventos" } },
+    onSearchChange: { control: false, table: { category: "Eventos" } },
+    onBlur: { control: false, table: { category: "Eventos" } },
+    labels: {
+      control: false,
+      description: "Textos da lista.",
+      table: { type: { summary: "Partial<ComboboxLabels>" } },
+    },
   },
 }
 
@@ -137,6 +194,12 @@ export const Playground: Story = {
     emptyMessage: "Nenhuma opção encontrada.",
     multiple: false,
     disabled: false,
+    readOnly: false,
+    loading: false,
+    size: "md",
+    popoverWidth: "trigger",
+    shouldFilter: true,
+    maxVisibleOptions: 100,
   },
   render: (args) => {
     const [singleValue, setSingleValue] = useState<string | undefined>()

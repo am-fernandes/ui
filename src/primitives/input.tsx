@@ -18,7 +18,10 @@ const affixPadding: Record<ControlSize, { leading: string; trailing: string }> =
 }
 
 export interface InputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "className" | "style"> {
+  extends Omit<
+    React.InputHTMLAttributes<HTMLInputElement>,
+    "size" | "className" | "style" | "width"
+  > {
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode

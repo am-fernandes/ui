@@ -23,7 +23,9 @@ beforeEach(() => {
     media: query,
     addEventListener: (_event: string, listener: () => void) =>
       schemeChangeListeners.push(listener),
-    removeEventListener: vi.fn(),
+    removeEventListener: (_event: string, listener: () => void) => {
+      schemeChangeListeners = schemeChangeListeners.filter((current) => current !== listener)
+    },
   })) as unknown as typeof window.matchMedia
 })
 
@@ -203,6 +205,18 @@ describe("createTheme", () => {
     theme.installTheme()
 
     expect(schemeChangeListeners).toHaveLength(1)
+  })
+
+  it("uninstallTheme só remove os listeners quando o último provider sai", () => {
+    const theme = createTheme({ storageKey: STORAGE_KEY })
+    theme.installTheme()
+    theme.installTheme()
+
+    theme.uninstallTheme()
+    expect(schemeChangeListeners).toHaveLength(1)
+
+    theme.uninstallTheme()
+    expect(schemeChangeListeners).toHaveLength(0)
   })
 
   it("acompanha a escolha salva em outra aba", () => {

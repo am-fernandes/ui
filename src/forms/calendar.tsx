@@ -125,6 +125,7 @@ function Calendar({
     modifiersClassNames: _mcn,
     modifiersStyles: _mst,
     components: _comp,
+    buttonVariant: _bv,
     ...props
   } = rawProps as Record<string, unknown>
 

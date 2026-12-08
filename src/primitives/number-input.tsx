@@ -8,6 +8,7 @@ import { parseBRNumber } from "@/lib/currency"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { useLimitError } from "./_internal/use-limit-error"
+import { isSubmitInProgress } from "./_internal/use-native-error"
 import { Input, type InputProps } from "./input"
 
 export interface NumberInputLabels {
@@ -346,7 +347,9 @@ function NumberInput({
         }}
         onInvalid={(event) => {
           onInvalid?.(event)
-          setLimitShown(true)
+          // Only a real submit turns the limit message on. `checkValidity()`
+          // by the app must not paint the field red.
+          if (isSubmitInProgress(event.currentTarget.ownerDocument)) setLimitShown(true)
         }}
         onChange={(event) => {
           const input = event.target

@@ -26,7 +26,7 @@ const defaultIcons: NonNullable<SonnerToasterProps["icons"]> = {
   info: <InfoIcon className={`${iconClass} text-link`} />,
   warning: <TriangleAlertIcon className={`${iconClass} text-warning`} />,
   error: <OctagonXIcon className={`${iconClass} text-destructive-text`} />,
-  loading: <Loader2Icon className="size-4 animate-spin" />,
+  loading: <Loader2Icon className="size-4 animate-spin motion-reduce:animate-none" />,
 }
 
 // `group/toast` is what lets the icon read the toast's `data-rich-colors`.
@@ -191,17 +191,53 @@ export type ToastOptions = Omit<
   "className" | "classNames" | "style" | "unstyled" | "descriptionClassName"
 >
 
+const FORBIDDEN_TOAST_PROPS = [
+  "className",
+  "classNames",
+  "style",
+  "unstyled",
+  "descriptionClassName",
+] as const
+
+type WithoutStyle<T> = Omit<T, (typeof FORBIDDEN_TOAST_PROPS)[number]>
+
 function sanitizeOptions(data: ToastOptions | undefined): ExternalToast | undefined {
   if (!data) return undefined
-  const {
-    className: _c,
-    classNames: _cn,
-    style: _s,
-    unstyled: _u,
-    descriptionClassName: _dc,
-    ...clean
-  } = data as ExternalToast
+  const clean = { ...(data as ExternalToast) }
+  for (const key of FORBIDDEN_TOAST_PROPS) delete (clean as Record<string, unknown>)[key]
   return clean
+}
+
+/** A string/ReactNode stays as it is; an object result loses its style props. */
+function sanitizePromiseResult<T>(result: T): T {
+  if (typeof result === "function") {
+    return ((data: unknown) =>
+      Promise.resolve((result as (value: unknown) => unknown)(data)).then(
+        sanitizePromiseResult,
+      )) as T
+  }
+  if (typeof result === "object" && result !== null && !React.isValidElement(result)) {
+    return sanitizeOptions(result as ToastOptions) as T
+  }
+  return result
+}
+
+type SonnerPromiseData<Data = unknown> = NonNullable<Parameters<typeof sonnerToast.promise>[1]>
+type PromiseResult<T> = T extends (...args: infer Args) => infer Result
+  ? (...args: Args) => PromiseResult<Awaited<Result>>
+  : T extends React.ReactElement
+    ? T
+    : T extends object
+      ? WithoutStyle<T>
+      : T
+
+/** Options accepted by `toast.promise`, without custom styling escape hatches. */
+export type ToastPromiseOptions<Data = unknown> = WithoutStyle<
+  Omit<SonnerPromiseData<Data>, "loading" | "success" | "error">
+> & {
+  loading?: PromiseResult<SonnerPromiseData<Data>["loading"]>
+  success?: PromiseResult<SonnerPromiseData<Data>["success"]>
+  error?: PromiseResult<SonnerPromiseData<Data>["error"]>
 }
 
 /**
@@ -231,6 +267,20 @@ function persistentError(error: PromiseError): PromiseError {
   return extend(error)
 }
 
+/** `toast.promise` data: the same styles stripped from the top level and from each result. */
+function sanitizePromiseData(
+  data: ToastPromiseOptions<unknown> | undefined,
+): SonnerPromiseData | undefined {
+  if (!data) return undefined
+  const clean = sanitizeOptions(data as ToastOptions) as SonnerPromiseData
+  return {
+    ...clean,
+    ...(data.loading === undefined ? null : { loading: sanitizePromiseResult(data.loading) }),
+    ...(data.success === undefined ? null : { success: sanitizePromiseResult(data.success) }),
+    ...(data.error === undefined ? null : { error: persistentError(data.error) }),
+  }
+}
+
 type ToastMessage = Parameters<typeof sonnerToast>[0]
 
 export interface ToastFn {
@@ -241,7 +291,10 @@ export interface ToastFn {
   error: (message: ToastMessage, data?: ToastOptions) => string | number
   loading: (message: ToastMessage, data?: ToastOptions) => string | number
   message: (message: ToastMessage, data?: ToastOptions) => string | number
-  promise: typeof sonnerToast.promise
+  promise: <ToastData>(
+    promise: Parameters<typeof sonnerToast.promise>[0],
+    data?: ToastPromiseOptions<ToastData>,
+  ) => ReturnType<typeof sonnerToast.promise>
   dismiss: typeof sonnerToast.dismiss
 }
 
@@ -266,10 +319,7 @@ const toast: ToastFn = Object.assign(
     message: (message: ToastMessage, data?: ToastOptions) =>
       sonnerToast.message(message, sanitizeOptions(data)),
     promise: ((promise, data) =>
-      sonnerToast.promise(
-        promise,
-        data && { ...data, error: persistentError(data.error) },
-      )) as typeof sonnerToast.promise,
+      sonnerToast.promise(promise, sanitizePromiseData(data))) as ToastFn["promise"],
     dismiss: sonnerToast.dismiss,
   },
 )

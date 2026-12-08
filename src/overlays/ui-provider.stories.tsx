@@ -47,7 +47,7 @@ const meta: Meta<typeof UIProvider> = {
           "</UIProvider>",
           "```",
           "",
-          "No Storybook global, o preview já envolve as stories com o equivalente a este provider (tema + toaster + title tooltips). As stories abaixo mostram o contrato da API.",
+          "As stories abaixo montam o provider localmente para mostrar o contrato da API. O Storybook global não monta um `UIProvider` (as stories que precisam de toaster/title tooltips o fazem por conta própria).",
         ].join("\n"),
       },
     },

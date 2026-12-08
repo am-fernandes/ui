@@ -106,6 +106,10 @@ function Typography({
   const props = omitStyleProps(rawProps)
   const resolvedVariant: TypographyVariant = variant ?? "body"
   const Element = (as ?? defaultElementByVariant[resolvedVariant]) as React.ElementType
+  // `text-overflow`/`text-align` do nothing on an inline element. Caption and
+  // other inline tags become inline-block when truncation or alignment needs a
+  // box; block elements already have one.
+  const inlineElement = Element === "span" || Element === "small" || Element === "label"
   return (
     <Element
       ref={ref}
@@ -119,7 +123,9 @@ function Typography({
         align && alignClass[align],
         weight && weightClass[weight],
         tabular && "tabular-nums",
+        (truncate || (align && inlineElement)) && "inline-block max-w-full",
         truncate && "min-w-0 truncate",
+        align && inlineElement && "w-full",
       )}
     />
   )

@@ -336,7 +336,7 @@ export function FiltroNativo({ onFilter }: { onFilter: (dados: Record<string, st
 
 - `type` nativo (`email`, `password`, `search`, `tel`, `url`). Use `autoComplete` e `inputMode` certos.
 - `leadingIcon`/`trailingIcon` recebem o **elemento** (`<Search />`).
-- No `Input`, `width="full"` faz o campo ocupar a largura do container (`w-full min-w-0`, sem `flex-1`). Não há `className`, `wrapperClassName` nem `fieldClassName`: largura no grid fica num `<div>` em volta.
+- Campos ocupam a largura do container. Não há `width` no `Input`, nem `className`, `wrapperClassName` ou `fieldClassName`: a largura no grid fica num `<div>` em volta.
 - `Textarea`: `maxLength` limita e mostra contador ("27/500", anunciado sem incomodar), `autoResize` cresce com o texto.
 
 ### NumberInput, CurrencyInput, PercentageInput

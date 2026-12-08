@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { reportFormValidity } from "../lib/form"
 import { toast } from "../overlays/sonner"
 import { FileUpload, type FileUploadItem } from "./file-upload"
 
@@ -1078,7 +1079,9 @@ describe("FileUpload", () => {
     it("required marca o rótulo e entra no nome da dropzone", () => {
       render(<FileUpload label="Anexar contrato" required />)
       expect(screen.getByRole("button", { name: "Anexar contrato (obrigatório)" })).toBeVisible()
-      expect(document.querySelector("[data-slot=file-upload-required]")).toHaveTextContent("*")
+      expect(document.querySelector("[data-slot=file-upload-required]")).toHaveClass(
+        "before:content-['*']",
+      )
     })
 
     it("required: o form não passa vazio; aparece o aviso e o foco vai à dropzone", () => {
@@ -1090,7 +1093,7 @@ describe("FileUpload", () => {
       const form = document.querySelector("form") as HTMLFormElement
       let valid = true
       act(() => {
-        valid = form.reportValidity()
+        valid = reportFormValidity(form)
       })
       expect(valid).toBe(false)
       const dropzone = screen.getByRole("button", { name: /Anexar contrato/ })
@@ -1107,7 +1110,7 @@ describe("FileUpload", () => {
       )
       const form = document.querySelector("form") as HTMLFormElement
       act(() => {
-        form.reportValidity()
+        reportFormValidity(form)
       })
       choose(makeFile("a.pdf", "application/pdf"))
       expect(screen.queryByText("Selecione um arquivo.")).not.toBeInTheDocument()
@@ -1135,7 +1138,7 @@ describe("FileUpload", () => {
         </form>,
       )
       act(() => {
-        ;(document.querySelector("form") as HTMLFormElement).reportValidity()
+        reportFormValidity(document.querySelector("form") as HTMLFormElement)
       })
       expect(screen.getByRole("button", { name: "Attach (required)" })).toBeInTheDocument()
       expect(screen.getByRole("alert")).toHaveTextContent("Choose a file.")

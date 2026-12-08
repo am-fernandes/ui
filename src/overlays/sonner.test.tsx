@@ -176,6 +176,27 @@ describe("Toaster", () => {
       expect(screen.getByText("detalhe-estendido")).toBeInTheDocument()
     })
 
+    it("strips style and className from toast.promise results", async () => {
+      render(<Toaster />)
+      act(() => {
+        const smuggled = {
+          className: "hack-top",
+          style: { background: "hotpink" },
+          success: {
+            message: "promise-sanitized",
+            className: "hack-success",
+            style: { background: "hotpink" },
+          },
+        }
+        toast.promise(Promise.resolve("ok"), smuggled as Record<string, unknown>)
+      })
+      const text = await screen.findByText("promise-sanitized")
+      const toastEl = text.closest("[data-sonner-toast]") as HTMLElement
+      expect(toastEl).not.toHaveClass("hack-top")
+      expect(toastEl).not.toHaveClass("hack-success")
+      expect(toastEl.style.background).toBe("")
+    })
+
     it("shows a close button by default, labelled in Portuguese", async () => {
       render(<Toaster />)
       toast("com-x")

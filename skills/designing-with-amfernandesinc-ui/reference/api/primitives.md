@@ -252,13 +252,14 @@ export type ButtonWidth = "fit" | "full"
 
 `import { ButtonGroup } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/button-group"`
 
-Lays out `Button` / `IconButton` (and similar actions) with a fixed gap and closed alignment. Spans the container so placement is decided by `align` instead of wrappers (`justify-self-start`, `ml-auto`, `flex justify-end`). Not a segmented control: for mutually exclusive options use `SegmentedControl`.
+Lays out `Button` / `IconButton` (and similar actions) with a fixed gap and closed alignment. Spans the container so placement is decided by `align` instead of wrappers (`justify-self-start`, `ml-auto`, `flex justify-end`). Mid step between “controls with no className” and a full Polaris/Braid layout system (`Stack` / `Inline`): closes action clustering only. Not a `SegmentedControl` — mutually exclusive options stay there.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `children` | `React.ReactNode` | **obrigatória** | — |
 | `align` | `ButtonGroupAlign` | `"start"` | Where the buttons sit along the main axis. The group spans its container (`w-full` / `h-full`), so `start` replaces a `justify-self-start` wrapper, `end` replaces `ml-auto` / `justify-end`, and `between` spreads actions across the row. |
 | `orientation` | `ButtonGroupOrientation` | `"horizontal"` | Row of actions, or a column (stacked confirm/cancel on narrow panels). |
+| `width` | `ButtonGroupWidth` | `"full"` | `full` spans the container, so `align` places the actions. `fit` hugs the actions: use it for a group nested inside `align="between"`, where the outer group already puts it at the right edge. |
 | `aria-label` | `string` | — | Name of the group when the set of actions is meaningful ("Ações do formulário"). Omit for a purely visual cluster. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
@@ -299,12 +300,27 @@ export interface ButtonGroupProps {
    */
   orientation?: ButtonGroupOrientation
   /**
+   * `full` spans the container, so `align` places the actions. `fit` hugs the
+   * actions: use it for a group nested inside `align="between"`, where the
+   * outer group already puts it at the right edge.
+   * @default "full"
+   */
+  width?: ButtonGroupWidth
+  /**
    * Name of the group when the set of actions is meaningful
    * ("Ações do formulário"). Omit for a purely visual cluster.
    */
   "aria-label"?: string
   ref?: React.Ref<HTMLDivElement>
 }
+```
+
+### ButtonGroupWidth
+
+`import type { ButtonGroupWidth } from "@amfernandesinc/ui"`
+
+```ts
+export type ButtonGroupWidth = "full" | "fit"
 ```
 
 ## `primitives/checkbox` — `@amfernandesinc/ui/checkbox`
@@ -463,7 +479,10 @@ Repassa também: atributos HTML do React (`HTMLAttributes`, `InputHTMLAttributes
 
 ```ts
 export interface InputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "className" | "style"> {
+  extends Omit<
+    React.InputHTMLAttributes<HTMLInputElement>,
+    "size" | "className" | "style" | "width"
+  > {
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode

@@ -793,7 +793,7 @@ test.describe("Avatar fallback", () => {
         }
       }),
     )
-    expect(sizes.map((size) => size.width)).toEqual([24, 32, 40, 64])
+    expect(sizes.map((size) => size.width)).toEqual([24, 32, 40, 48, 64])
     // The default stays where it was: 14px in 40px.
     expect(sizes[2]?.fontSize).toBeCloseTo(14, 0)
     for (const size of sizes) expect(size.fontSize / size.width).toBeCloseTo(0.35, 2)

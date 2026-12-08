@@ -43,7 +43,9 @@ function UIProvider({
   titleTooltips = true,
 }: UIProviderProps) {
   React.useEffect(() => {
-    if (theme !== false) theme.installTheme()
+    if (theme === false) return
+    theme.installTheme()
+    return () => theme.uninstallTheme()
   }, [theme])
 
   const toasterProps = typeof toaster === "object" ? toaster : undefined

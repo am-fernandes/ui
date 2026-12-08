@@ -57,6 +57,37 @@ const meta = {
       description: "Texto exibido quando `value` está vazio.",
       table: { type: { summary: "string" }, defaultValue: { summary: "'dd/mm/aaaa'" } },
     },
+    description: { control: "text", description: "Ajuda abaixo do campo." },
+    error: { control: "text", description: "Mensagem de erro; também marca `aria-invalid`." },
+    required: { control: "boolean", description: "Marca o campo e barra o envio nativo vazio." },
+    labelPosition: {
+      control: "select",
+      options: ["up", "left", "hidden"],
+      table: { defaultValue: { summary: "'up'" } },
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
+      description: "Altura do campo e do botão do calendário.",
+      table: { type: { summary: "'sm' | 'md' | 'lg'" }, defaultValue: { summary: "'md'" } },
+    },
+    readOnly: {
+      control: "boolean",
+      description: "Mostra a data sem abrir o calendário; o valor segue no formulário.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    defaultValue: {
+      control: "text",
+      description: "Data inicial do modo não controlado (`YYYY-MM-DD`).",
+      table: { type: { summary: "string" } },
+    },
+    disabledDays: {
+      control: "text",
+      description: "Preset, data ou lista de dias desabilitados.",
+      table: { type: { summary: "DisabledDays" } },
+    },
+    min: { control: "text", description: "Menor data permitida (`YYYY-MM-DD`)." },
+    max: { control: "text", description: "Maior data permitida (`YYYY-MM-DD`)." },
     disabled: {
       control: "boolean",
       description: "Desabilita o campo e o botão do calendário.",
@@ -93,14 +124,7 @@ export const Playground: Story = {
     const [value, setValue] = useState(args.value)
     return (
       <div className="flex w-[280px] flex-col gap-2">
-        <DateInput
-          id={args.id}
-          label={args.label}
-          value={value}
-          onValueChange={setValue}
-          placeholder={args.placeholder}
-          disabled={args.disabled}
-        />
+        <DateInput {...args} value={value} onValueChange={setValue} />
         <span className="text-xs text-muted-foreground">ISO: {value || "(vazio)"}</span>
       </div>
     )

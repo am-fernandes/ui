@@ -500,8 +500,8 @@ export interface DataTableLabels {
   paginationNext: string
   /**
    * Visible label of the page-size select (when pageSizeOptions is set).
-   * Doubles as the accessible name — the `<select>` is wrapped by a `<label>`
-   * with this text, so screen readers and voice-control match what's visible.
+   * It is also the accessible name of the `Select` trigger, so screen readers
+   * and voice-control match what is visible.
    */
   pageSize: string
   /** Render the row-count line, given filtered + total counts. */

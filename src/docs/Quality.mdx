@@ -202,7 +202,7 @@ exclude: ["src/**/*.stories.tsx", "src/**/*.test.tsx", "src/docs/**", "src/index
 
 ### Princípios (F.I.R.S.T.)
 
-- **Fast** — vitest abaixo de 1 min com 346 testes; Storybook test runner ~ 42 s para 289 stories; E2E ~30 s para 29 specs em paralelo.
+- **Fast** — a suíte vitest roda em paralelo; o Storybook test runner cobre todas as stories e os specs E2E rodam contra o Storybook estático.
 - **Independent** — sem ordem implícita; cada `it()` / `test()` é isolado.
 - **Repeatable** — sem `Date.now()` real, sem rede, sem timers vazando entre testes.
 - **Self-validating** — passa ou falha, sem inspeção manual de logs.

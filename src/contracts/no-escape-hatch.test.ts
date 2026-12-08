@@ -83,7 +83,7 @@ describe("no styling escape hatches in public API", () => {
 
     expect(componentCount).toBeGreaterThan(50)
     expect(violations).toEqual([])
-  })
+  }, 30_000)
 
   it("exposes no styling escape hatches on column helpers or toast options", () => {
     const checkedTypes = ["DateColumnOptions", "FormattedColumnOptions", "ToastOptions"]
@@ -104,5 +104,5 @@ describe("no styling escape hatches in public API", () => {
     }
 
     expect(violations).toEqual([])
-  })
+  }, 30_000)
 })

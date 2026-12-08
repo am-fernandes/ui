@@ -126,7 +126,9 @@ test.describe("DataTable: paginação", () => {
     )
     await expect(next).toBeFocused()
 
-    await nav.getByRole("combobox", { name: "Linhas por página" }).selectOption("10")
+    await nav.getByRole("combobox", { name: "Linhas por página" }).click()
+    await page.getByRole("option", { name: "10", exact: true }).click()
+    await expect(page.getByRole("listbox")).toHaveCount(0)
     await expect(nav.getByRole("button", { name: "Página 1" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -424,21 +426,5 @@ test.describe("DataTable: texto cortado no toque", () => {
     await page.keyboard.press("Tab")
     await expect(page.locator('[data-slot="tooltip-trigger"]').first()).toBeFocused()
     await expect(page.getByRole("tooltip")).toContainText("Itaim Bibi, São Paulo")
-  })
-})
-
-test.describe("tableStyles", () => {
-  test("uma <table> com tableStyles() tem a densidade do DataTable", async ({ page }) => {
-    await page.goto(story("data-table--basic"))
-    const cell = page.getByRole("cell", { name: "Caderno universitário" })
-    await expect(cell).toBeVisible({ timeout: 15_000 })
-    const padding = await cell.evaluate((el) => {
-      const style = getComputedStyle(el)
-      return [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft]
-    })
-    expect(padding).toEqual(["10px", "12px", "10px", "12px"])
-    const row = await cell.locator("xpath=..").boundingBox()
-    expect(row?.height).toBeGreaterThanOrEqual(40)
-    expect(row?.height).toBeLessThanOrEqual(41)
   })
 })

@@ -7,6 +7,7 @@ import { omitStyleProps } from "./_internal/strip-style-props"
 
 export type ButtonGroupAlign = "start" | "center" | "end" | "between"
 export type ButtonGroupOrientation = "horizontal" | "vertical"
+export type ButtonGroupWidth = "full" | "fit"
 
 const alignClass: Record<ButtonGroupAlign, string> = {
   start: "justify-start",
@@ -31,6 +32,13 @@ export interface ButtonGroupProps {
    */
   orientation?: ButtonGroupOrientation
   /**
+   * `full` spans the container, so `align` places the actions. `fit` hugs the
+   * actions: use it for a group nested inside `align="between"`, where the
+   * outer group already puts it at the right edge.
+   * @default "full"
+   */
+  width?: ButtonGroupWidth
+  /**
    * Name of the group when the set of actions is meaningful
    * ("Ações do formulário"). Omit for a purely visual cluster.
    */
@@ -51,12 +59,14 @@ function ButtonGroup({
   children,
   align = "start",
   orientation = "horizontal",
+  width = "full",
   "aria-label": ariaLabel,
   ref,
   ...rawProps
 }: ButtonGroupProps) {
   const props = omitStyleProps(rawProps)
   const isVertical = orientation === "vertical"
+  const isFull = width === "full"
 
   return (
     <div
@@ -67,12 +77,13 @@ function ButtonGroup({
       data-slot="button-group"
       data-align={align}
       data-orientation={orientation}
+      data-width={width}
       {...props}
       className={cn(
         "flex gap-2",
         isVertical
-          ? "h-full min-h-0 w-full min-w-0 flex-col"
-          : "w-full min-w-0 flex-wrap items-center",
+          ? cn("flex-col", isFull ? "h-full min-h-0 w-full min-w-0" : "w-fit max-w-full")
+          : cn(isFull ? "w-full min-w-0" : "w-fit max-w-full", "flex-wrap items-center"),
         alignClass[align],
       )}
     >

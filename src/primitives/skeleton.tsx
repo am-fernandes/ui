@@ -107,7 +107,7 @@ export interface SkeletonProps
 }
 
 const skeletonBaseClass = cn(
-  "animate-pulse bg-primary/10",
+  "animate-pulse bg-primary/10 motion-reduce:animate-none",
   // Forced colours drop the fill: the block keeps its shape in grey.
   "forced-colors:bg-[GrayText]",
 )

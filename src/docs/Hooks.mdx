@@ -11,10 +11,15 @@ Além dos componentes, `@amfernandesinc/ui` exporta um conjunto pequeno e estáv
 | Símbolo | Tipo | O que faz |
 |---|---|---|
 | `useIsMobile` | hook | `true` quando a viewport é menor que 768 px (reativo a resize) |
-| `useAppShell` | hook | estado do `AppShell` (`collapsed`, `isMobile`, `closeMenu`) para navbar, footer e página |
+| `useAppShell` | hook | estado do `AppShell` (`collapsed`, `isMobile`, `closeMenu`, `toggle`) para navbar, footer e página |
+| `useTablePagination` | hook | volta à página 0 quando as dependências de filtro mudam, para o `DataTable` |
 | `useDebounce` | hook | atrasa atualização de um valor até que o input pare por `delay` ms |
 | `useCopyToClipboard` | hook | copia texto para a área de transferência com feedback via toast |
 | `useComboboxOptions` | hook | converte `Array<{ id, nome }>` em `ComboboxOption[]` memoizado |
+| `createTheme` | function | cria um store de tema com `storageKey`, `toggleTheme`, `setPreference`, `usePreference`, `useIsDark`, `installTheme` e `uninstallTheme` |
+| `defaultTheme` | const | store padrão na chave `amf-ui:theme`, usado pelo `UIProvider`/`AppShell` |
+| `themeInitScript` | function | gera o script que aplica o tema antes da primeira pintura (SSR/SPA) |
+| `submitForm`, `reportFormValidity` | function | disparam a validação nativa com as mensagens da lib no lugar do balão |
 | `cn` | function | merge de `className`s Tailwind via `clsx` + `tailwind-merge` (só para o layout do app) |
 | `toCents`, `fromCents` | function | conversão float ↔ centavos inteiros |
 | `centsToDisplay` | function | centavos → string `"1.234,56"` |
@@ -23,25 +28,27 @@ Além dos componentes, `@amfernandesinc/ui` exporta um conjunto pequeno e estáv
 | `parseMaskedValue` | function | `"1.234,56"` → `1234.56` |
 | `percentOfTotal`, `percentFromValue` | function | cálculos percentuais centavos-safe |
 | `bytes`, `kb`, `mb`, `gb` | function | conversão ergonômica para bytes (binário) |
-| `formatCount` | function | formata contadores capando em `max` (`"999+"`) |
-| `formatDate` | function | formata Date/string: `brl`, `brl-full`, `us`, `time`, `iso` |
-| `parseDate` | function | cria Date UTC a partir de string |
+| `formatCount` | function | formata contadores capando em `max` (`"9999+"`) |
+| `formatDate` | function | formata Date/string no fuso de São Paulo: `brl`, `brl-full`, `us`, `time`, `iso` |
+| `parseDate` | function | cria o instante da meia-noite de São Paulo a partir de string |
 | `isValidDate` | function | verifica se o valor é data válida |
-| `addDays`, `subDays`, `addMonths` | function | aritmética UTC-safe |
+| `addDays`, `subDays`, `addMonths` | function | aritmética no fuso de São Paulo |
 | `diffInDays`, `compareDates`, `isSameDay` | function | comparação e diff de datas |
-| `startOfDay`, `endOfDay`, `startOfMonth`, `endOfMonth` | function | limites de período UTC |
+| `startOfDay`, `endOfDay`, `startOfMonth`, `endOfMonth` | function | limites de período no fuso de São Paulo |
 | `isPast`, `isFuture` | function | predicados relativos ao momento atual |
 | `isValidCPF`, `isValidCNPJ`, `isValidCEP`, `isValidPhone` | function | validadores brasileiros (DV oficial p/ CPF/CNPJ) |
 | `formatCPF`, `formatCNPJ`, `formatPhone`, `formatCEP` | function | formatadores para exibição |
+| `dateColumn`, `formattedColumn` | function | colunas prontas da `DataTable` (data, formato, `tone`, `mono`) |
 | `defaultDataTableLabels` etc. | const | defaults pt-BR dos componentes com prop `labels` |
 | `REGEXP_ONLY_DIGITS` | const | regex `/^\d+$/` (re-export de `input-otp`) |
-| `toast` | function | API imperativa de toasts (re-export de `sonner`) |
+| `toast` | function | API imperativa de toasts; erros ficam abertos e opções de estilo são descartadas |
 
 Importação genérica:
 
 ```ts
 import {
-  useIsMobile, useAppShell, useDebounce, useCopyToClipboard, useComboboxOptions,
+  useIsMobile, useAppShell, useTablePagination, useDebounce, useCopyToClipboard, useComboboxOptions,
+  createTheme, defaultTheme, themeInitScript, submitForm, reportFormValidity,
   cn,
   toCents, fromCents, centsToDisplay, formatBRL, toBRLMoney, parseMaskedValue,
   percentOfTotal, percentFromValue,
@@ -54,6 +61,7 @@ import {
   isPast, isFuture,
   isValidCPF, isValidCNPJ, isValidCEP, isValidPhone,
   formatCPF, formatCNPJ, formatPhone, formatCEP,
+  dateColumn, formattedColumn,
   REGEXP_ONLY_DIGITS, toast,
 } from "@amfernandesinc/ui"
 ```
@@ -102,6 +110,7 @@ function useAppShell(): {
   collapsed: boolean // menu no trilho de 64px (sempre false dentro do menu mobile)
   isMobile: boolean  // viewport abaixo de 768 px
   closeMenu: () => void // fecha o menu mobile
+  toggle: () => void // recolhe/expande o menu desktop
 }
 ```
 
@@ -134,6 +143,28 @@ function MenuDaConta() {
 - Dentro do menu mobile, `collapsed` é sempre `false`: o footer aparece no layout expandido.
 - `isMobile` vem de `useIsMobile` — `false` no primeiro render (SSR), atualiza depois do mount.
 - Prefira `account` / `accountLoading` do `AppShell` para a faixa fixa da conta; o exemplo acima é só para conteúdo livre no `footer`.
+
+---
+
+### `useTablePagination`
+
+Volta à primeira página quando os valores de `resetDeps` mudam. Passe os valores que definem o filtro (um status, uma busca, `[...filtros]`); a comparação é por `JSON.stringify`, então `Set`/`Map` viram `{}` e precisam ser convertidos em array.
+
+```tsx
+import { DataTable, useTablePagination } from "@amfernandesinc/ui"
+
+const { pageIndex, onPaginationChange } = useTablePagination([status])
+
+<DataTable
+  columns={columns}
+  data={filtrados}
+  pagination={{ pageSize: 20 }}
+  pageIndex={pageIndex}
+  onPaginationChange={onPaginationChange}
+/>
+```
+
+**Notas:** BigInt e referência circular lançam no `JSON.stringify`; funções e `undefined` viram `null` (num array) ou somem (num objeto). Não use como dependência algo que muda de identidade a cada render sem necessidade.
 
 ---
 
@@ -202,6 +233,44 @@ function CopiableCode({ value }: { value: string }) {
 - `navigator.clipboard` exige HTTPS ou `localhost`. Em HTTP, `copy` vai chamar `toast.error`.
 - A função `copy` é estável entre renders (memoizada com `useCallback`).
 - O toast de sucesso usa o texto `"Copiado!"` e o de erro `"Erro ao copiar"`.
+
+---
+
+## Tema
+
+### `createTheme` / `defaultTheme`
+
+`createTheme({ storageKey })` cria um store independente: lê a escolha salva no `installTheme()`, alterna com `toggleTheme()`, define com `setPreference("light" | "dark" | "system")`, expõe `usePreference()` e `useIsDark()`, e remove os listeners com `uninstallTheme()`. O `UIProvider` chama install/uninstall e compartilha o store com o `AppShell`.
+
+```tsx
+import { createTheme, themeInitScript } from "@amfernandesinc/ui"
+
+export const theme = createTheme({ storageKey: "meu-app-tema" })
+// Crie fora do render (ou memoize): cada instância nova instala listeners próprios.
+```
+
+O `defaultTheme` usa a chave `amf-ui:theme`; é o store padrão do `UIProvider` e do `AppShell`.
+
+### `themeInitScript`
+
+Gera o script que aplica a classe `dark` antes da primeira pintura. Use no `<head>` com a mesma chave do `createTheme`:
+
+```ts
+themeInitScript("meu-app-tema")
+```
+
+Em Next.js, renderize com `dangerouslySetInnerHTML` dentro de `<head>` e marque `<html suppressHydrationWarning>`; numa SPA, cole o texto num `<script>` do `index.html`.
+
+### `submitForm` / `reportFormValidity`
+
+Disparam `requestSubmit`/`reportValidity` marcando o documento como “submit em andamento”, para as mensagens nativas virarem o erro do campo da lib em vez do balão do navegador.
+
+```ts
+import { reportFormValidity, submitForm } from "@amfernandesinc/ui"
+
+submitForm(formRef.current)       // envia com validação nativa
+reportFormValidity(formRef.current) // true/false, sem balão
+```
 
 ---
 
@@ -368,14 +437,15 @@ Formata um inteiro para uso em badges/contadores de notificação, capando em `m
 function formatCount(count: number, max?: number): string
 ```
 
-- Default `max = 999`.
+- Default `max = 9999`.
 - `count <= max` → `String(count)`.
-- `count > max` → `"${max}+"` (e.g. `"999+"`).
+- `count > max` → `"${max}+"` (e.g. `"9999+"`).
 - `count < 0`, `NaN`, `Infinity` → `"0"` (contadores são não-negativos).
 
 ```ts
 formatCount(3)      // "3"
-formatCount(1234)   // "999+"
+formatCount(1234)   // "1234"
+formatCount(12345)  // "9999+"
 formatCount(50, 9)  // "9+"
 ```
 
@@ -383,35 +453,37 @@ formatCount(50, 9)  // "9+"
 
 ## Helpers de data
 
-Funções UTC-safe sem dependência de `date-fns`. Aceitam `Date | string | null | undefined` — nunca lançam exceção.
+Funções com fuso fixo em `America/Sao_Paulo` (ou o `timeZone` informado), sem depender do fuso da máquina. Aceitam `Date | string | null | undefined` — nunca lançam exceção. Data pura (`"2024-01-15"`) nunca muda de dia; instantes são vistos no fuso de São Paulo.
 
 ### `formatDate`
 
 ```ts
 type DateFormat = "brl" | "brl-full" | "us" | "time" | "iso"
 
-function formatDate(date: Date | string | null | undefined, format?: DateFormat): string
+function formatDate(date: Date | string | null | undefined, format?: DateFormat, timeZone?: string): string
 ```
 
 | Formato | Saída |
 |---|---|
 | `"brl"` (default) | `"15/01/2024"` |
-| `"brl-full"` | `"15/01/2024 14:30"` |
+| `"brl-full"` | `"15/01/2024 11:30"` (instante `14:30Z`) |
 | `"us"` | `"2024-01-15"` |
-| `"time"` | `"14:30"` |
+| `"time"` | `"11:30"` |
 | `"iso"` | `"2024-01-15T14:30:00.000Z"` |
 
 ```ts
 formatDate("2024-01-15")                        // "15/01/2024"
-formatDate("2024-01-15T14:30:00Z", "brl-full")  // "15/01/2024 14:30"
+formatDate("2024-01-15T14:30:00Z", "brl-full")  // "15/01/2024 11:30"
+formatDate("2024-01-15T14:30:00Z", "brl-full", "UTC") // "15/01/2024 14:30"
 formatDate(null)                                 // ""
 ```
 
 ### `parseDate`
 
 ```ts
-parseDate("2024-01-15")           // 2024-01-15T00:00:00.000Z
-parseDate("2024-01-15", "14:30")  // 2024-01-15T14:30:00.000Z
+parseDate("2024-01-15")           // 2024-01-15T03:00:00.000Z (meia-noite de São Paulo)
+parseDate("2024-01-15", "14:30")  // 2024-01-15T17:30:00.000Z
+parseDate("2024-01-15", "14:30", "UTC") // 2024-01-15T14:30:00.000Z
 ```
 
 ### `isValidDate`
@@ -430,11 +502,6 @@ subDays("2024-01-15T00:00:00Z", 5)    // 2024-01-10T00:00:00.000Z
 addMonths("2024-11-01T00:00:00Z", 3)  // 2025-02-01T00:00:00.000Z
 ```
 
-- Default `max = 9999`.
-- `count <= max` → `String(count)`.
-- `count > max` → `"${max}+"` (e.g. `"9999+"`).
-- `count < 0`, `NaN`, `Infinity` → `"0"` (clamped — contadores são não-negativos).
-
 ```ts
 compareDates("2024-01-01", "2024-12-31")                           // número negativo (a < b)
 diffInDays("2024-01-10T00:00:00Z", "2024-01-01T00:00:00Z")        // 9
@@ -443,16 +510,11 @@ isSameDay("2024-06-15T00:00Z", "2024-06-15T23:59Z")               // true
 
 `compareDates` é compatível com `Array.sort()`.
 
-formatCount(3)         // "3"
-formatCount(9999)      // "9999"
-formatCount(12345)     // "9999+"
-formatCount(50, 9)     // "9+"
-
 ```ts
-startOfDay("2024-06-15T14:30Z")   // 2024-06-15T00:00:00.000Z
-endOfDay("2024-06-15T00:00Z")     // 2024-06-15T23:59:59.999Z
-startOfMonth("2024-06-15Z")       // 2024-06-01T00:00:00.000Z
-endOfMonth("2024-06-15Z")         // 2024-06-30T23:59:59.999Z
+startOfDay("2024-06-15T14:30Z")   // 2024-06-15T03:00:00.000Z (00:00 em São Paulo)
+endOfDay("2024-06-15T00:00Z")     // 2024-06-15T02:59:59.999Z
+startOfMonth("2024-06-15Z")       // 2024-06-01T03:00:00.000Z
+endOfMonth("2024-06-15Z")         // 2024-07-01T02:59:59.999Z
 ```
 
 ### Predicados
@@ -510,15 +572,7 @@ Todas aceitam entrada mascarada ou só dígitos (idempotente).
 
 ## i18n labels
 
-Três componentes da lib aceitam um prop `labels?: Partial<XLabels>` para overridar strings visíveis (incluindo `aria-label`s e mensagens de estado). Defaults são em **pt-BR**.
-
-| Componente | Type | Default constant |
-|---|---|---|
-| `DataTable` | `DataTableLabels` | `defaultDataTableLabels` |
-| `FileUpload` | `FileUploadLabels` | `defaultFileUploadLabels` |
-| `CommandPalette` | `CommandPaletteLabels` | `defaultCommandPaletteLabels` |
-
-**Override parcial:**
+Todo componente com texto visível expõe `labels?: Partial<XLabels>` e um `defaultXLabels` correspondente; são **31 objetos** em 32 componentes (detalhes e tabela completa em **Foundations/i18n**). Os defaults são em **pt-BR**.
 
 ```tsx
 import { DataTable } from "@amfernandesinc/ui"
@@ -567,7 +621,7 @@ import { InputOTP, REGEXP_ONLY_DIGITS } from "@amfernandesinc/ui"
 
 ### `toast`
 
-Re-export do `toast` do `sonner`. API imperativa para disparar notificações. Funciona em par com o componente `<Toaster />` (que deve estar montado no root da app).
+API imperativa sobre o `sonner` para disparar notificações. Funciona com `<Toaster />` (ou `<UIProvider>`) montado uma vez no root. Erros ficam até serem fechados; opções de estilo (`className`, `style`, `classNames`, `unstyled`) são descartadas em `toast()` e nos resultados de `toast.promise`.
 
 ```ts
 toast.success("Salvo com sucesso!")
@@ -601,7 +655,8 @@ import type {
   DateRangeValue,
   FileUploadRejection,
   FileUploadRejectionReason,
-  TableStyles,
+  ToastOptions,
+  ToastPromiseOptions,
   TreeNodeData,
   TypographyProps,
   VideoCaptionTrack,

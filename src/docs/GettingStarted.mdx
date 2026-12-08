@@ -4,9 +4,11 @@ import { Meta } from "@storybook/addon-docs/blocks"
 
 # @amfernandesinc/ui
 
-Design system oficial da AM Fernandes — 62 componentes React acessíveis, theming em OKLCH, tema claro e escuro, fonte Geist self-hosted.
+Design system oficial da AM Fernandes — 68 componentes React acessíveis, theming em OKLCH, tema claro e escuro, fonte Geist self-hosted.
 
 > **Vindo da 0.5?** A 0.6 quebra tokens, layout e datas. Siga a página **Migração 0.6** antes de atualizar.
+>
+> **Vindo da 0.9?** Veja **Migração 0.10** para `className`/`style`, `UIProvider`, `account` no `AppShell`, `ButtonGroup` e `Calendar`.
 
 ## Pré-requisitos
 
@@ -75,7 +77,7 @@ import { Button } from "@amfernandesinc/ui/button"
 import { isValidCPF } from "@amfernandesinc/ui/lib/brazil"
 ```
 
-O `exports` map do package expõe 78 entradas — uma para cada componente, mais subpaths utilitários (`lib/brazil`, `lib/currency`, `lib/date`, `lib/format`, `lib/size`, `lib/text`, `lib/url`, `hooks/*`) e os CSS (`styles`, `fonts`). Tanto o barrel quanto os subpaths apontam para os mesmos chunks; o subpath é só uma garantia extra de tree-shaking quando o bundler não consegue eliminar exports não usados via análise estática do barrel.
+O `exports` map do package expõe 84 entradas — uma para cada componente, mais subpaths utilitários (`lib/brazil`, `lib/currency`, `lib/date`, `lib/format`, `lib/size`, `lib/text`, `lib/url`, `hooks/*`) e os CSS (`styles`, `fonts`). Tanto o barrel quanto os subpaths apontam para os mesmos chunks; o subpath é só uma garantia extra de tree-shaking quando o bundler não consegue eliminar exports não usados via análise estática do barrel.
 
 ## Tema escuro
 
@@ -110,7 +112,7 @@ export function Demo() {
 - **Acessibilidade ≥ AA**, com uma exceção aceita: o texto branco sobre `warning` (3,2:1). Componentes seguem padrões ARIA; status badges, contraste e foco validados via `addon-a11y` no Storybook e `injectAxe`/`checkA11y` em CI.
 - **API plana por padrão.** Cada componente expõe um único export com `title`/`description`/`children` (overlays) ou `items` (navegação). Slots `headerAction`/`footer`/`trigger`/`action` cobrem os edge cases sem expor subcomponentes Radix.
 - **Forms sem wrapper.** Combine os controles (`Combobox`, `DateInput`, `Calendar`, etc.) com `react-hook-form` direto — todos eles aceitam `label`/`description`/`error` nativamente. `react-hook-form` é uma **devDependency**: o consumer instala a própria versão.
-- **i18n por componente.** Todo texto que um componente escreve sozinho sai de `labels?: Partial<XLabels>`, com padrão em pt-BR (28 objetos, `defaultXLabels` exportados). Veja **Foundations/i18n**.
+- **i18n por componente.** Todo texto que um componente escreve sozinho sai de `labels?: Partial<XLabels>`, com padrão em pt-BR (31 objetos, `defaultXLabels` exportados). Veja **Foundations/i18n**.
 
 ## Testes
 
@@ -124,13 +126,13 @@ bun run test
 
 | Categoria | Count | Conteúdo |
 |---|---|---|
-| **Primitives** | 18 | Avatar, Badge, Button, ButtonGroup, Checkbox, IconButton, Input, NumberInput, RadioGroup, SegmentedControl, Separator, Skeleton, Slider, Switch, Textarea, Toggle, Token, Typography |
-| **Overlays** | 12 | Alert, AlertDialog, Collapsible, Dialog, DropdownMenu, Popover, Progress, Sheet, Toaster (Sonner), Tooltip, Tour, UIProvider |
+| **Primitives** | 20 | Avatar, Badge, Button, ButtonGroup, Checkbox, IconButton, Input, NumberInput, RadioGroup, SegmentedControl, Separator, Skeleton, SkeletonGroup, SkeletonText, Slider, Switch, Textarea, Toggle, Token, Typography |
+| **Overlays** | 13 | Alert, AlertDialog, Collapsible, Dialog, DropdownMenu, Popover, Progress, Sheet, Toaster (Sonner), TitleTooltips, Tooltip, Tour, UIProvider |
 | **Navigation** | 7 | Accordion, AppShell, Breadcrumb, CommandPalette, Pagination, Stepper, Tabs |
 | **Forms** | 6 | Calendar, Combobox, DateInput, DateRangePicker, Select, TimePicker |
-| **Data** | 12 | BarChart, Card, DataTable, EmptyState, Image, LineChart, Schedule, ScrollArea, Sparkline, Timeline, Tree, Video |
+| **Data** | 13 | BarChart, Card, DataTable, EmptyState, Image, LineChart, Schedule, ScrollArea, ScrollBar, Sparkline, Timeline, Tree, Video |
 | **Domain** | 9 | CEPInput, CNPJInput, CPFInput, CurrencyInput, FileUpload, InputOTP, MultiInput, PercentageInput, PhoneInput |
-| **Hooks** | — | `useIsMobile`, `useComboboxOptions`, `cn`, BRL, bytes, validadores brasileiros |
+| **Hooks** | — | `useIsMobile`, `useAppShell`, `useTablePagination`, `useComboboxOptions`, `createTheme`/`themeInitScript`, `cn`, BRL, bytes, validadores brasileiros |
 | **Foundations** | — | Cores, tipografia, espaçamento, iconografia, motion, z-index |
 
 Navegue pela sidebar à esquerda para ver cada componente, suas props e variantes. A aba **Hooks** documenta os helpers/hooks não-componentes expostos pelo barrel.

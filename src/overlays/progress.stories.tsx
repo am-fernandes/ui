@@ -49,6 +49,11 @@ const meta: Meta<typeof Progress> = {
         defaultValue: { summary: '"md"' },
       },
     },
+    max: {
+      control: "number",
+      description: "Valor de “concluído”; `value` é lido de 0 a `max`.",
+      table: { type: { summary: "number" }, defaultValue: { summary: "100" } },
+    },
   },
   decorators: [
     (Story) => (

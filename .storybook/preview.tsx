@@ -12,6 +12,9 @@ const preview: Preview = {
       storySort: {
         order: [
           "Getting Started",
+          "Changelog",
+          "Migração 0.10",
+          "Migração 0.6",
           "Quality",
           "Hooks",
           "Foundations",

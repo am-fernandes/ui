@@ -242,17 +242,14 @@ function DateRangePicker({
           : placeholder
 
   // The name is the label (or aria-label) and then the period, so a screen
-  // reader says what the field is and what it holds. An aria-label made of the
-  // label alone hid the period, the "obrigatório" of the label, and any label
-  // that is not plain text. The placeholder is left out.
+  // reader says what the field is and what it holds. The placeholder is left
+  // out (and hidden from the name) to avoid reading "Período Selecione…".
   const hasLabel = label != null && label !== ""
   const nameId = `${ids.controlId}-name`
   const valueId = `${ids.controlId}-value`
   // A consumer aria-label still wins over the label, as before.
   const ownName = ariaLabel != null || !hasLabel
-  const labelledBy = [ownName ? nameId : ids.labelId, hasPeriod ? valueId : null]
-    .filter(Boolean)
-    .join(" ")
+  const labelledBy = [ownName ? nameId : ids.labelId, valueId].filter(Boolean).join(" ")
 
   const trigger = (
     <button

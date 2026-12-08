@@ -13,7 +13,7 @@ import {
 } from "../primitives/_internal/control-size"
 import { FieldShell, type LabelPosition } from "../primitives/_internal/field-shell"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
-import { useNativeError } from "../primitives/_internal/use-native-error"
+import { isSubmitInProgress, useNativeError } from "../primitives/_internal/use-native-error"
 import { assignRef } from "./_internal/assign-ref"
 import {
   dateToIso,
@@ -417,7 +417,9 @@ function DateInput({
           // A native submit stopped on a text that is not a date: the
           // field shows why, as it does when it is left.
           onInvalid={() => {
-            if (typedProblem != null) setOwnError(typedProblem)
+            // `checkValidity()` by the app shows nothing; a real submit shows
+            // the typed-date problem in the field's own error.
+            if (typedProblem != null && isSubmitInProgress()) setOwnError(typedProblem)
           }}
           onKeyDown={(e) => {
             // Alt + ↓ opens the calendar, as in a native date field.

@@ -291,7 +291,7 @@ export function NomeDoCard({ nome }: { nome: string }) {
 
 ## Toasts
 
-`<Toaster />` montado uma vez na raiz. `toast` é o do Sonner, com uma diferença: erros (`toast.error` e o erro de `toast.promise`) ficam até serem fechados.
+`<Toaster />` montado uma vez na raiz. `toast` é o do Sonner com duas diferenças: erros (`toast.error` e o erro de `toast.promise`) ficam até serem fechados, e opções de estilo (`className`, `style`, `classNames`, `unstyled`) são descartadas em `toast()` e em todos os resultados de `toast.promise`. Posição, ícones, cores, raio e z-index são da lib.
 
 ```tsx
 import { toast } from "@amfernandesinc/ui"

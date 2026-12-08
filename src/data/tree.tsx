@@ -172,7 +172,7 @@ interface TreeContextValue {
   store: TreeStore
   activate: (id: string) => void
   toggle: (id: string) => void
-  registerItemRef: (id: string, node: HTMLLIElement | null) => void
+  registerItemRef: (id: string, node: HTMLElement | null) => void
   maxDepth: number
   indentSize: number
   labels: TreeLabels
@@ -288,8 +288,8 @@ function Tree({
     }
   }, [visible, expandedSet, onLoadChildren])
 
-  const itemRefs = React.useRef<Map<string, HTMLLIElement>>(new Map())
-  const registerItemRef = React.useCallback((id: string, node: HTMLLIElement | null) => {
+  const itemRefs = React.useRef<Map<string, HTMLElement>>(new Map())
+  const registerItemRef = React.useCallback((id: string, node: HTMLElement | null) => {
     if (node) itemRefs.current.set(id, node)
     else itemRefs.current.delete(id)
   }, [])
@@ -502,8 +502,9 @@ const TreeNode = React.memo(function TreeNode({ node, depth, path }: TreeNodePro
   const hasSelection = useTreeState(store, (s) => s.selected !== undefined)
 
   const labelId = React.useId()
+  const groupId = React.useId()
   const registerRef = React.useCallback(
-    (el: HTMLLIElement | null) => registerItemRef(node.id, el),
+    (el: HTMLElement | null) => registerItemRef(node.id, el),
     [registerItemRef, node.id],
   )
 
@@ -524,25 +525,23 @@ const TreeNode = React.memo(function TreeNode({ node, depth, path }: TreeNodePro
   const childIndent = `${(depth + 1) * indentSize + 8}px`
 
   return (
-    <li
-      ref={registerRef}
-      role="treeitem"
-      data-id={node.id}
-      // Named by its own label: without this, an open folder would be read
-      // with the names of everything inside it.
-      aria-labelledby={labelId}
-      aria-expanded={hasChildren ? isExpanded : undefined}
-      aria-selected={hasSelection ? isSelected : undefined}
-      aria-busy={loading || undefined}
-      tabIndex={isFocused ? 0 : -1}
-      // The ring goes on the row, not around the whole branch.
-      className="outline-none [&:focus-visible>[data-slot=tree-row]]:focus-outline-inset"
-    >
+    <li role="presentation">
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard is handled by the tree (role="tree"). */}
       <div
+        ref={registerRef}
+        role="treeitem"
+        data-id={node.id}
+        // Named by its own label: without this, an open folder would be read
+        // with the names of everything inside it.
+        aria-labelledby={labelId}
+        aria-expanded={hasChildren ? isExpanded : undefined}
+        aria-selected={hasSelection ? isSelected : undefined}
+        aria-busy={loading || undefined}
+        aria-owns={hasChildren && isExpanded ? groupId : undefined}
+        tabIndex={isFocused ? 0 : -1}
         data-slot="tree-row"
         className={cn(
-          "flex cursor-pointer select-none items-center gap-1 rounded-element py-1.5 pr-2 transition-colors state-layer",
+          "flex cursor-pointer select-none items-center gap-1 rounded-element py-1.5 pr-2 transition-colors state-layer focus-visible:focus-outline-inset",
           // Forced colours drop the selected fill: an outline marks it there.
           isSelected &&
             "bg-accent text-accent-foreground forced-colors:outline forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]",
@@ -580,7 +579,7 @@ const TreeNode = React.memo(function TreeNode({ node, depth, path }: TreeNodePro
       </div>
       {hasChildren && isExpanded ? (
         // biome-ignore lint/a11y/useSemanticElements: WAI-ARIA tree pattern requires role="group".
-        <ul role="group">
+        <ul id={groupId} role="group">
           {loading ? (
             <li
               role="treeitem"
@@ -589,7 +588,10 @@ const TreeNode = React.memo(function TreeNode({ node, depth, path }: TreeNodePro
               className={cn(placeholderRow, "flex items-center gap-2")}
               style={{ paddingInlineStart: childIndent }}
             >
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <Loader2
+                className="size-4 animate-spin motion-reduce:animate-none"
+                aria-hidden="true"
+              />
               {labels.loading}
             </li>
           ) : null}

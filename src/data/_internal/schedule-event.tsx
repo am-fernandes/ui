@@ -154,7 +154,7 @@ export function ScheduleEventButton({
             className="hidden shrink-0 tabular-nums text-muted-foreground sm:inline"
           >
             {formatTime(event.start, locale)}
-          </span>
+          </span>{" "}
           <span aria-hidden="true" className="min-w-0 truncate">
             {event.title}
           </span>
@@ -185,7 +185,7 @@ export function ScheduleEventButton({
         <>
           <span aria-hidden="true" className="truncate font-medium">
             {event.title}
-          </span>
+          </span>{" "}
           {showTime ? (
             <span aria-hidden="true" className="truncate tabular-nums">
               {formatEventTime(event, allDayLabel, locale)}
@@ -201,7 +201,7 @@ export function ScheduleEventButton({
         <>
           <span aria-hidden="true" className="w-28 shrink-0 tabular-nums text-muted-foreground">
             {formatRowTime(event, day ?? event.start, allDayLabel, locale)}
-          </span>
+          </span>{" "}
           <span
             aria-hidden="true"
             className={cn(
