@@ -37,8 +37,10 @@ export {
   type SortingState,
 } from "./data/data-table"
 export {
+  actionsColumn,
   dateColumn,
   formattedColumn,
+  type ActionsColumnOptions,
   type ColumnTone,
   type DateColumnOptions,
   type DateColumnShowTime,

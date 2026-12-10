@@ -32,6 +32,8 @@ export interface DataTableColumnMeta<TData = unknown> {
 interface InternalColumnMeta<TData> extends DataTableColumnMeta<TData> {
   /** Set by `formattedColumn` without `align`: right when the values are numbers. */
   alignNumbers?: boolean
+  /** Set by `actionsColumn`: the header is `labels.actions`, for a screen reader only. */
+  actions?: boolean
 }
 
 /** The DataTable part of a column's `meta`. */

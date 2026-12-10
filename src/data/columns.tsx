@@ -378,3 +378,33 @@ export function formattedColumn<TData, TValue = unknown>(
     },
   } as ColumnDef<TData>
 }
+
+export interface ActionsColumnOptions<TData> {
+  /**
+   * What a row's cell shows: a `DropdownMenu` or an `IconButton`, named
+   * after the row ("Ações de Ana Souza").
+   */
+  cell: (row: TData) => React.ReactNode
+}
+
+/**
+ * The column of a row's actions, at the right edge: its header ("Ações",
+ * `labels.actions`) is read by a screen reader and not shown, it does not
+ * sort, and it stays out of the exported file. In place of a `header` with a
+ * `<span className="sr-only">`.
+ *
+ * @example
+ * actionsColumn<Lead>({
+ *   cell: (lead) => <DropdownMenu trigger={<IconButton icon={<MoreHorizontal />} label={`Ações de ${lead.nome}`} />} items={…} />,
+ * })
+ */
+export function actionsColumn<TData>({ cell }: ActionsColumnOptions<TData>): ColumnDef<TData> {
+  const meta: InternalColumnMeta<TData> = { align: "right", actions: true, export: false }
+  return {
+    id: "actions",
+    header: "",
+    enableSorting: false,
+    meta,
+    cell: ({ row }: { row: Row<TData> }) => cell(row.original),
+  }
+}

@@ -164,6 +164,8 @@ export interface DataTableLabels {
   clearSelection: string
   /** Name of the scrolling box when the table has no `aria-label` / `aria-labelledby`. */
   scrollRegion: string
+  /** Header of the `actionsColumn`, read by a screen reader only. */
+  actions: string
 }
 
 const numberFormatter = new Intl.NumberFormat("pt-BR")
@@ -197,6 +199,7 @@ export const defaultDataTableLabels: DataTableLabels = {
   exportPage: "Exportar página atual",
   exportAll: "Exportar todos os dados",
   clearFilters: "Limpar filtros",
+  actions: "Ações",
   exportError: "Não foi possível exportar os dados. Tente de novo.",
   error: "Não foi possível carregar os dados.",
   retry: "Tentar de novo",
@@ -1545,6 +1548,8 @@ function DataTable<TData>({
                               <ArrowUpDown className="size-3.5 opacity-50" aria-hidden />
                             )}
                           </button>
+                        ) : columnMeta(header.column.columnDef.meta).actions ? (
+                          <span className="sr-only">{mergedLabels.actions}</span>
                         ) : (
                           flexRender(header.column.columnDef.header, header.getContext())
                         )}
