@@ -29,6 +29,7 @@ import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
+import { Skeleton, type SkeletonSize } from "../primitives/skeleton"
 import { InsideRowActionContext, columnMeta, valueToText } from "./_internal/column-meta"
 import {
   SELECTION_COLUMN_ID,
@@ -636,8 +637,14 @@ function sortEmptyCells<TData>(columns: ColumnDef<TData>[]): ColumnDef<TData>[] 
   })
 }
 
-/** Width classes used to vary skeleton cell widths so rows don't look uniform. */
-const SKELETON_CELL_WIDTHS = ["w-3/4", "w-1/2", "w-2/3", "w-5/6", "w-3/5"] as const
+/** Skeleton cell widths, varied so the rows don't look uniform. */
+const SKELETON_CELL_WIDTHS = [
+  "3/4",
+  "1/2",
+  "2/3",
+  "full",
+  "1/2",
+] as const satisfies readonly SkeletonSize[]
 
 function DataTable<TData>({
   columns,
@@ -1290,12 +1297,7 @@ function DataTable<TData>({
   )
   const renderDownloadMenu = () => {
     if (loading) {
-      return (
-        <div
-          data-slot="data-table-download-skeleton"
-          className="h-10 w-40 animate-pulse motion-reduce:animate-none rounded-element bg-primary/10"
-        />
-      )
+      return <Skeleton data-slot="data-table-download-skeleton" width="40" height="10" />
     }
     // The library's menu: arrows, Home/End, typeahead, Escape back to the
     // trigger. While a file is being made the trigger is busy (`loading`,
@@ -1561,11 +1563,11 @@ function DataTable<TData>({
                           {...pinFor(column.id, "body")}
                           className={cn(cellDensity, pinFor(column.id, "body").className)}
                         >
-                          <div
-                            className={cn(
-                              "h-5 animate-pulse motion-reduce:animate-none rounded-inner bg-primary/10",
-                              SKELETON_CELL_WIDTHS[(rowIdx + colIdx) % SKELETON_CELL_WIDTHS.length],
-                            )}
+                          <Skeleton
+                            height="5"
+                            width={
+                              SKELETON_CELL_WIDTHS[(rowIdx + colIdx) % SKELETON_CELL_WIDTHS.length]
+                            }
                           />
                         </TableCell>
                       ))}
@@ -1705,7 +1707,7 @@ function DataTable<TData>({
         >
           {showRowCount && counts !== null ? (
             loading ? (
-              <div className="h-4 w-32 animate-pulse motion-reduce:animate-none rounded-inner bg-primary/10" />
+              <Skeleton width="32" height="4" />
             ) : (
               <span className="text-xs text-muted-foreground">
                 {rowCountFn(counts.filtered, counts.total)}

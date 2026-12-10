@@ -1994,6 +1994,14 @@ describe("DataTable", () => {
       expect(skeletonRows).toHaveLength(8)
     })
 
+    it("draws the library Skeleton, which keeps its shape in forced colours", () => {
+      const { container } = render(<DataTable columns={columns} data={[]} loading />)
+      const cell = container.querySelector('[data-slot="data-table-skeleton-row"] td > *')
+      expect(cell).toHaveAttribute("data-slot", "skeleton")
+      expect(cell).toHaveAttribute("aria-hidden", "true")
+      expect(cell?.getAttribute("class")).toContain("forced-colors:bg-[GrayText]")
+    })
+
     it("renders one skeleton cell per column", () => {
       const { container } = render(<DataTable columns={columns} data={[]} loading />)
       const firstRow = container.querySelector('[data-slot="data-table-skeleton-row"]')
