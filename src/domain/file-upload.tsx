@@ -21,6 +21,7 @@ import { Progress } from "../overlays/progress"
 import { toast } from "../overlays/sonner"
 import { Tooltip } from "../overlays/tooltip"
 import { ButtonWithClass } from "../primitives/_internal/button-with-class"
+import { takeBackBrowserFocus } from "../primitives/_internal/required-proxy"
 import {
   claimSubmitFocus,
   isSubmitInProgress,
@@ -686,6 +687,9 @@ function FileUpload({
             // Not when another field was stopped first in the same submit.
             if (claimSubmitFocus(doc)) dropzoneRef.current?.focus()
           }}
+          // Focused only by the browser stopping a submit the app started
+          // itself (`form.requestSubmit()`): the dropzone takes over.
+          onFocus={takeBackBrowserFocus}
           className="sr-only"
           onChange={(e) => {
             ingest(e.target.files)

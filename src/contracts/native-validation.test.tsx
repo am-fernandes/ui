@@ -199,6 +199,32 @@ describe("a native submit stopped on a field", () => {
     expect(errors()).toHaveLength(0)
   })
 
+  it.each([
+    [
+      "Combobox",
+      <Combobox key="f" label="Cidade" required options={options} />,
+      '[data-slot="required-proxy"]',
+    ],
+    ["TimePicker", <TimePicker key="f" label="Hora" required />, '[data-slot="required-proxy"]'],
+    [
+      "FileUpload",
+      <FileUpload key="f" label="Contrato" required />,
+      'input[type="file"][aria-hidden="true"]',
+    ],
+  ])(
+    "%s: when the app's own requestSubmit() makes the browser focus the hidden input, the field takes over",
+    (_, ui, hidden) => {
+      setup(ui)
+      const input = document.querySelector<HTMLInputElement>(hidden)!
+      // What the browser does after `invalid` when nothing cancelled it.
+      act(() => input.focus())
+      expect(document.activeElement).not.toBe(input)
+      expect(document.activeElement).not.toBe(document.body)
+      expect((document.activeElement as HTMLElement).closest('[aria-hidden="true"]')).toBeNull()
+      expect(errors().length).toBeGreaterThan(0)
+    },
+  )
+
   it("on Enter in a field too (implicit submission)", async () => {
     const { onSubmit, user } = setup(<Input label="Nome" required pattern="[a-z]+" />)
     const name = screen.getByRole("textbox", { name: "Nome" })

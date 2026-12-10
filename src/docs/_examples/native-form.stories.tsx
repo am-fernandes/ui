@@ -81,3 +81,43 @@ export const EnvioVazio: Story = {
     await expect(canvas.getByRole("textbox", { name: "Nome" })).toHaveFocus()
   },
 }
+
+function SubmitByCode() {
+  const [sent, setSent] = useState(false)
+  return (
+    <div className="flex w-[420px] flex-col gap-6">
+      <form
+        id="pedido"
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault()
+          setSent(true)
+        }}
+      >
+        <Combobox
+          label="Cidade"
+          name="cidade"
+          required
+          options={[{ value: "salvador", label: "Salvador" }]}
+        />
+      </form>
+      {/* A menu item or a shortcut: the app calls requestSubmit() itself,
+          without submitForm(). */}
+      <Button onClick={() => document.querySelector<HTMLFormElement>("#pedido")?.requestSubmit()}>
+        Salvar pelo atalho
+      </Button>
+      {sent ? <p className="text-sm">Enviado</p> : null}
+    </div>
+  )
+}
+
+export const EnvioPeloCodigo: Story = {
+  name: "requestSubmit() do app: o campo assume o foco e a mensagem",
+  render: () => <SubmitByCode />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole("button", { name: "Salvar pelo atalho" }))
+    await expect(canvas.getByRole("alert")).toBeInTheDocument()
+    await expect(canvas.getByRole("combobox", { name: /Cidade/ })).toHaveFocus()
+  },
+}

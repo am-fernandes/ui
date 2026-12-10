@@ -92,3 +92,20 @@ test.describe("Native UI in the system's look", () => {
     expect(rules.some((rule) => rule.transition.includes("600000s"))).toBe(true)
   })
 })
+
+test.describe("A submit the app starts itself", () => {
+  test("requestSubmit() from code: the field takes the focus and shows the message, not a hidden spot", async ({
+    page,
+  }) => {
+    await page.goto(story("form-integration-native-form--envio-pelo-codigo"))
+    const root = page.locator("#storybook-root")
+    await root.getByRole("button", { name: "Salvar pelo atalho" }).click()
+    await expect(root.getByRole("alert")).toBeVisible()
+    await expect(root.getByRole("combobox", { name: /Cidade/ })).toBeFocused()
+    const focusedHidden = await page.evaluate(
+      () => document.activeElement?.closest('[aria-hidden="true"]') !== null,
+    )
+    expect(focusedHidden).toBe(false)
+    await expect(root.getByText("Enviado")).toHaveCount(0)
+  })
+})
