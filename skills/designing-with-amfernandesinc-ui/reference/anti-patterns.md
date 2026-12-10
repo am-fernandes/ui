@@ -136,7 +136,7 @@ export function JeitoCerto({ excluir }: { excluir: () => Promise<void> }) {
 
 ## Versões: 0.5.x e 0.6
 
-Esta skill descreve a **0.9** e o próximo release (0.10). Confira a versão instalada em `node_modules/@amfernandesinc/ui/package.json`. A 0.5.x não tem:
+Esta skill descreve a **0.10** (a 0.9 está na seção de migração abaixo). Confira a versão instalada em `node_modules/@amfernandesinc/ui/package.json`. A 0.5.x não tem:
 
 - tema escuro (era só claro) e os três raios (era 4px em tudo);
 - `Select`, `NumberInput`, `Slider`, `IconButton`, `SegmentedControl`, `Token`, `DropdownMenu`, `EmptyState`, `Pagination`, `Stepper`, `Schedule`, `Tour`, `BarChart`, `LineChart`, `Sparkline`;
@@ -179,8 +179,8 @@ Mudanças que quebram:
 | Mudança | O que fazer |
 |---|---|
 | Sem `className`/`style`/`asChild`/`toastOptions` e sem as factories CVA/`tableStyles` públicas | Tire os escape hatches do app. Layout no wrapper; aparência nas props semânticas. O runtime também descarta `internalClassName` e os `*ClassName` antigos. |
-| `UIProvider` na raiz | Monte um `UIProvider` (tema + toaster + title tooltips) ou as três peças soltas. |
-| Conta e tema no `AppShell` | Mova usuário/perfil/sair do `footer` para `account`; `themeToggle={false}` esconde só o tema. `next-themes`: `theme={false}` no provider (o shell esconde o sol/lua sozinho). |
+| `UIProvider` na raiz | Monte um `UIProvider` (tema + toaster + title tooltips) ou as peças soltas. Tire o `<Toaster />` antigo (um segundo não desenha nada). Tema com outra chave: `<UIProvider theme={meuTema}>`, senão a escolha salva se perde (padrão `amf-ui:theme`). |
+| Conta e tema no `AppShell` | Mova usuário/perfil/sair do `footer` para `account`. O sol/lua aparece por padrão: tire o seletor de tema da navbar; `themeToggle={false}` esconde só o da lib. `next-themes`: `theme={false}` no provider (o shell esconde o sol/lua sozinho). |
 | `ButtonGroup` | Use `align` e `width="fit"` no lugar de wrappers `ml-auto`/`justify-self-*`; grupo interno de `between` usa `width="fit"`. |
 | `Calendar` com props fechadas | Setas fixas; sem `components`, `classNames`, `locale`, `weekStartsOn`, `formatters`, `footer`. Fica seleção, meses, `disabledDays`, `modifiers` (só para `labels.labelDayButton`/`onSelect`), `today`, `labels`. Legenda e detalhe do dia vão fora do calendário. |
 | `toast`/`toast.promise` sem estilo | `className`/`style`/`classNames`/`unstyled` são descartados também nos resultados da Promise. |

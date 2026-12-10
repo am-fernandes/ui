@@ -25,7 +25,7 @@ Não aplique estas APIs a projetos com shadcn/ui puro, MUI, Chakra etc.: a apar�
 
 ## Antes de escrever código
 
-1. **Veja a versão instalada:** `node_modules/@amfernandesinc/ui/package.json`. Esta skill descreve a **0.9** e o próximo release (0.10). A 0.5.x não tem tema escuro, os três raios, `Select`, `NumberInput`, `Slider`, `IconButton`, `DropdownMenu`, gráficos, `AppShell` (era `Sidebar`) e outros: num app em 0.5.x, use só o que o `dist/index.d.ts` instalado exporta, e veja a migração em [`reference/anti-patterns.md`](reference/anti-patterns.md#versões-05x-e-06).
+1. **Veja a versão instalada:** `node_modules/@amfernandesinc/ui/package.json`. Esta skill descreve a **0.10**. Num app ainda em 0.9, o que mudou (e como migrar) está em [`reference/anti-patterns.md`](reference/anti-patterns.md#migrar-de-09x-para-010); na dúvida, vale o `dist/index.d.ts` instalado. A 0.5.x não tem tema escuro, os três raios, `Select`, `NumberInput`, `Slider`, `IconButton`, `DropdownMenu`, gráficos, `AppShell` (era `Sidebar`) e outros: num app em 0.5.x, use só o que o `dist/index.d.ts` instalado exporta, e veja a migração em [`reference/anti-patterns.md`](reference/anti-patterns.md#versões-05x-e-06).
 2. **Confira o setup** (próxima seção): os dois imports de CSS (mais a linha `@source` na 0.5.x) e um `<UIProvider>` (ou `<Toaster />` + `<TitleTooltips />`). Se faltar algo, conserte primeiro: sem isso, componentes aparecem sem estilo e toasts somem em silêncio.
 3. **Escolha os componentes** pelo mapa abaixo e **leia as props exatas** em `reference/api/` antes de usar cada um.
 
