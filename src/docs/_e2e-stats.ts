@@ -3,7 +3,7 @@
  * Run `bun run sync:e2e-stats` to refresh.
  *
  * Source: tests/e2e/*.spec.ts + src story files
- * Generated: 2026-12-10T15:57:40.212Z
+ * Generated: 2026-12-10T23:57:03.016Z
  */
 
 export interface E2ESpec {
@@ -12,7 +12,7 @@ export interface E2ESpec {
   describes: number
 }
 
-export const E2E_GENERATED_AT = "2026-12-10T15:57:40.212Z"
+export const E2E_GENERATED_AT = "2026-12-10T23:57:03.016Z"
 
 export const E2E_SPECS: readonly E2ESpec[] = [
   {
@@ -61,6 +61,11 @@ export const E2E_SPECS: readonly E2ESpec[] = [
     describes: 31,
   },
   {
+    file: "layout.spec.ts",
+    tests: 8,
+    describes: 4,
+  },
+  {
     file: "mobile.spec.ts",
     tests: 14,
     describes: 9,
@@ -72,7 +77,7 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "navigation.spec.ts",
-    tests: 29,
+    tests: 30,
     describes: 6,
   },
   {
@@ -121,6 +126,11 @@ export const E2E_SPECS: readonly E2ESpec[] = [
     describes: 1,
   },
   {
+    file: "stories-render.spec.ts",
+    tests: 1,
+    describes: 0,
+  },
+  {
     file: "tablet.spec.ts",
     tests: 3,
     describes: 3,
@@ -134,6 +144,11 @@ export const E2E_SPECS: readonly E2ESpec[] = [
     file: "timeline.spec.ts",
     tests: 4,
     describes: 1,
+  },
+  {
+    file: "token-guard.spec.ts",
+    tests: 3,
+    describes: 0,
   },
   {
     file: "token.spec.ts",
@@ -157,10 +172,10 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
 ] as const
 
-export const E2E_TOTAL_TESTS = 548
+export const E2E_TOTAL_TESTS = 561
 
 export const STORYBOOK_STATS = {
-  totalStoryFiles: 74,
+  totalStoryFiles: 80,
   playFunctionFiles: 41,
   playFunctionsTotal: 49,
 } as const
