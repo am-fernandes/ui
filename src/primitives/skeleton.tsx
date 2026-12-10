@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "./_internal/dom-props"
+import { useLibraryLabels } from "./_internal/library-labels"
 import type { SkeletonSize } from "./_internal/skeleton-sizes"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
@@ -168,7 +169,8 @@ export interface SkeletonGroupProps extends ClosedDomProps<React.HTMLAttributes<
  */
 function SkeletonGroup({ labels, children, ref, ...rawProps }: SkeletonGroupProps) {
   const props = omitStyleProps(rawProps)
-  const message = labels?.loading ?? defaultSkeletonLabels.loading
+  const app = useLibraryLabels("skeleton")
+  const message = labels?.loading ?? app?.loading ?? defaultSkeletonLabels.loading
   // A live region reads changes, not what it had when it appeared: the words
   // go in right after the region is on the page.
   const [spoken, setSpoken] = React.useState("")

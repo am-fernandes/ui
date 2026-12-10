@@ -8,6 +8,7 @@ import { matchesSearch } from "@/lib/text"
 import { cn } from "@/lib/utils"
 import { libraryClass } from "../overlays/_internal/library-class"
 import { Dialog } from "../overlays/dialog"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 
 export interface CommandPaletteItem {
   /**
@@ -163,7 +164,11 @@ function CommandPalette({
   closeOnSelect = true,
   labels,
 }: CommandPaletteProps) {
-  const mergedLabels: CommandPaletteLabels = { ...defaultCommandPaletteLabels, ...labels }
+  const mergedLabels: CommandPaletteLabels = {
+    ...defaultCommandPaletteLabels,
+    ...useLibraryLabels("commandPalette"),
+    ...labels,
+  }
   const resolvedPlaceholder = placeholder ?? mergedLabels.placeholder
   const resolvedEmptyMessage = emptyMessage ?? mergedLabels.emptyMessage
   // cmdk only reports the highlighted item when it is controlled, so the

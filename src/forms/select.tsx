@@ -16,6 +16,7 @@ import {
   fieldReadOnlyClass,
   fieldTriggerSizeClass,
 } from "../primitives/_internal/field-shell"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
 import { useNativeError } from "../primitives/_internal/use-native-error"
 
@@ -149,7 +150,7 @@ function Select({
   onBlur,
   ref,
 }: SelectProps) {
-  const labels = { ...defaultSelectLabels, ...labelsProp }
+  const labels = { ...defaultSelectLabels, ...useLibraryLabels("select"), ...labelsProp }
   const ids = useFieldIds(id)
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const container = useOverlayContainer()

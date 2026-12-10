@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils"
 import { motionSheet, overlayBase } from "../overlays/_internal/animations"
 import { useLayerTheme } from "../overlays/_internal/layer-theme"
 import { Tooltip } from "../overlays/tooltip"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { TruncatedText } from "../primitives/_internal/truncated-text"
 import { Avatar } from "../primitives/avatar"
 import { IconButton } from "../primitives/icon-button"
@@ -538,7 +539,7 @@ function AppShell({
     }, 0)
     return () => window.clearTimeout(id)
   }, [inUIProvider, themeToggle, theme])
-  const l: AppShellLabels = { ...defaultAppShellLabels, ...labels }
+  const l: AppShellLabels = { ...defaultAppShellLabels, ...useLibraryLabels("appShell"), ...labels }
   const isMobile = useIsMobile()
   // The saved choice comes through an external store: the server and the
   // hydrating render both see "nothing saved", so they agree; the saved value

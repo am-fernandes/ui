@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { Tooltip } from "../overlays/tooltip"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import {
   ChartFrame,
   type ChartLabels,
@@ -92,7 +93,7 @@ function BarChart<T extends Record<string, unknown>>({
   id,
 }: BarChartProps<T>) {
   checkSeriesCount(series.length, "BarChart")
-  const labels = { ...defaultChartLabels, ...labelsProp }
+  const labels = { ...defaultChartLabels, ...useLibraryLabels("chart"), ...labelsProp }
   const autoId = React.useId()
   const baseId = id ?? autoId
   const titleId = `${baseId}-title`

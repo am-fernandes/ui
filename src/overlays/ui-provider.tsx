@@ -1,25 +1,96 @@
 "use client"
 
 import * as React from "react"
+import type { Labels as CalendarDayPickerLabels } from "react-day-picker"
 
 import { ThemeStoreProvider } from "@/hooks/_internal/theme-context"
+import { themeForKey } from "@/hooks/_internal/theme-for-key"
 import { type Theme, defaultTheme } from "@/hooks/use-theme"
 import { LinkProvider, type RenderLink } from "@/lib/render-link"
+import type { ChartLabels } from "../data/bar-chart"
+import type { DataTableLabels } from "../data/data-table"
+import type { ImageLabels } from "../data/image"
+import type { ScheduleLabels } from "../data/schedule"
+import type { TreeLabels } from "../data/tree"
+import type { VideoLabels } from "../data/video"
+import type { CEPInputLabels } from "../domain/cep-input"
+import type { CurrencyInputLabels } from "../domain/currency-input"
+import type { FileUploadLabels } from "../domain/file-upload"
+import type { MultiInputLabels } from "../domain/multi-input"
+import type { PercentageInputLabels } from "../domain/percentage-input"
+import type { CalendarLabels } from "../forms/calendar"
+import type { ComboboxLabels } from "../forms/combobox"
+import type { DateInputLabels } from "../forms/date-input"
+import type { DateRangePickerLabels } from "../forms/date-range-picker"
+import type { SelectLabels } from "../forms/select"
+import type { TimePickerLabels } from "../forms/time-picker"
+import type { AppShellLabels } from "../navigation/app-shell"
+import type { BreadcrumbLabels } from "../navigation/breadcrumb"
+import type { CommandPaletteLabels } from "../navigation/command-palette"
+import type { PaginationLabels } from "../navigation/pagination"
+import type { StepperLabels } from "../navigation/stepper"
+import { LibraryLabelsContext } from "../primitives/_internal/library-labels"
 import {
   type ValidationLabels,
   ValidationLabelsContext,
   defaultValidationLabels,
 } from "../primitives/_internal/validation-labels"
+import type { ButtonLabels } from "../primitives/button"
+import type { NumberInputLabels } from "../primitives/number-input"
+import type { SkeletonLabels } from "../primitives/skeleton"
+import type { SliderLabels } from "../primitives/slider"
+import type { TextareaLabels } from "../primitives/textarea"
+import type { TokenLabels } from "../primitives/token"
+import type { ToasterLabels } from "./sonner"
+import type { TourLabels } from "./tour"
+
 import { Toaster, type ToasterProps } from "./sonner"
 import { TitleTooltips, type TitleTooltipsProps } from "./title-tooltips"
 
-/** Texts the whole app shares, swapped once at the root. */
+/**
+ * Texts the whole app shares, swapped once at the root, one key per
+ * component (`dataTable`, `pagination`…). Each component merges its pt-BR
+ * defaults, then these, then its own `labels` prop. `Timeline` is left out:
+ * it renders on the server, where there is no context; give it `labels`.
+ */
 export interface UIProviderLabels {
   /**
    * What a field says when the browser stops a submit on it ("Preencha este
    * campo.", "Escolha uma opção."). Defaults in `defaultValidationLabels`.
    */
   validation?: Partial<ValidationLabels>
+  appShell?: Partial<AppShellLabels>
+  breadcrumb?: Partial<BreadcrumbLabels>
+  /** `Button` and `IconButton`. */
+  button?: Partial<ButtonLabels>
+  calendar?: Partial<CalendarDayPickerLabels> & Partial<CalendarLabels>
+  cepInput?: Partial<CEPInputLabels>
+  /** `BarChart` and `LineChart`. */
+  chart?: Partial<ChartLabels>
+  combobox?: Partial<ComboboxLabels>
+  commandPalette?: Partial<CommandPaletteLabels>
+  currencyInput?: Partial<CurrencyInputLabels>
+  dataTable?: Partial<DataTableLabels>
+  dateInput?: Partial<DateInputLabels>
+  dateRangePicker?: Partial<DateRangePickerLabels>
+  fileUpload?: Partial<FileUploadLabels>
+  image?: Partial<ImageLabels>
+  multiInput?: Partial<MultiInputLabels>
+  numberInput?: Partial<NumberInputLabels>
+  pagination?: Partial<PaginationLabels>
+  percentageInput?: Partial<PercentageInputLabels>
+  schedule?: Partial<ScheduleLabels>
+  select?: Partial<SelectLabels>
+  skeleton?: Partial<SkeletonLabels>
+  slider?: Partial<SliderLabels>
+  stepper?: Partial<StepperLabels>
+  textarea?: Partial<TextareaLabels>
+  timePicker?: Partial<TimePickerLabels>
+  toaster?: Partial<ToasterLabels>
+  token?: Partial<TokenLabels>
+  tour?: Partial<TourLabels>
+  tree?: Partial<TreeLabels>
+  video?: Partial<VideoLabels>
 }
 
 export interface UIProviderProps {
@@ -32,6 +103,14 @@ export interface UIProviderProps {
    * @default defaultTheme
    */
   theme?: Theme | false
+  /**
+   * Key under which the person's light/dark choice is saved, for an app that
+   * already saved it under its own (`"meu-app:tema"`): the simple form of
+   * `theme`, with the store made and kept by the library. Use the same key in
+   * `themeInitScript`. Ignored when `theme` is given.
+   * @default "amf-ui:theme"
+   */
+  themeStorageKey?: string
   /**
    * Mount `<Toaster />` at the root. Pass an object to configure it
    * (`richColors`, `closeButton`, `labels`), or `false` to disable.
@@ -56,7 +135,12 @@ export interface UIProviderProps {
    * Without it, links are plain `<a>`.
    */
   renderLink?: RenderLink
-  /** Texts the whole app shares (`validation`). The library's pt-BR by default. */
+  /**
+   * Texts the whole app shares, one key per component (`validation`,
+   * `dataTable`, `pagination`…): for an app in another language, or with its
+   * own words. The library's pt-BR by default; a component's own `labels`
+   * prop still wins.
+   */
   labels?: UIProviderLabels
 }
 
@@ -85,12 +169,15 @@ function UIProvider(props: UIProviderProps) {
 
 function RootUIProvider({
   children,
-  theme = defaultTheme,
+  theme: themeProp,
+  themeStorageKey,
   toaster = true,
   titleTooltips = true,
   renderLink,
   labels,
 }: UIProviderProps) {
+  const theme =
+    themeProp ?? (themeStorageKey === undefined ? defaultTheme : themeForKey(themeStorageKey))
   React.useEffect(() => {
     if (theme === false) return
     theme.installTheme()
@@ -102,6 +189,7 @@ function RootUIProvider({
     () => (validation ? { ...defaultValidationLabels, ...validation } : defaultValidationLabels),
     [validation],
   )
+  const libraryLabels = React.useMemo(() => labels ?? {}, [labels])
   const toasterProps = typeof toaster === "object" ? toaster : undefined
   const titleTooltipsProps = typeof titleTooltips === "object" ? titleTooltips : undefined
 
@@ -110,9 +198,11 @@ function RootUIProvider({
       <ThemeStoreProvider theme={theme === false ? null : theme}>
         <LinkProvider renderLink={renderLink}>
           <ValidationLabelsContext.Provider value={validationLabels}>
-            {children}
-            {toaster !== false ? <Toaster {...toasterProps} /> : null}
-            {titleTooltips !== false ? <TitleTooltips {...titleTooltipsProps} /> : null}
+            <LibraryLabelsContext.Provider value={libraryLabels}>
+              {children}
+              {toaster !== false ? <Toaster {...toasterProps} /> : null}
+              {titleTooltips !== false ? <TitleTooltips {...titleTooltipsProps} /> : null}
+            </LibraryLabelsContext.Provider>
           </ValidationLabelsContext.Provider>
         </LinkProvider>
       </ThemeStoreProvider>

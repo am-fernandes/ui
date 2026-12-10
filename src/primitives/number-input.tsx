@@ -7,6 +7,7 @@ import { flushSync } from "react-dom"
 import { parseBRNumber } from "@/lib/currency"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
+import { useLibraryLabels } from "./_internal/library-labels"
 import { useLimitError } from "./_internal/use-limit-error"
 import { isSubmitInProgress } from "./_internal/use-native-error"
 import { Input, type InputProps } from "./input"
@@ -155,7 +156,7 @@ function NumberInput({
   onInvalid,
   ...props
 }: NumberInputProps) {
-  const labels = { ...defaultNumberInputLabels, ...labelsProp }
+  const labels = { ...defaultNumberInputLabels, ...useLibraryLabels("numberInput"), ...labelsProp }
   const autoId = React.useId()
   const inputId = id ?? `${autoId}-number`
   const inputRef = React.useRef<HTMLInputElement>(null)

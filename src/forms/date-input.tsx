@@ -12,6 +12,7 @@ import {
   controlPaddingX,
 } from "../primitives/_internal/control-size"
 import { FieldShell, type LabelPosition } from "../primitives/_internal/field-shell"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
 import { isSubmitInProgress, useNativeError } from "../primitives/_internal/use-native-error"
 import { assignRef } from "./_internal/assign-ref"
@@ -181,7 +182,11 @@ function DateInput({
   "aria-label": ariaLabel,
   ref,
 }: DateInputProps) {
-  const l: DateInputLabels = { ...defaultDateInputLabels, ...labels }
+  const l: DateInputLabels = {
+    ...defaultDateInputLabels,
+    ...useLibraryLabels("dateInput"),
+    ...labels,
+  }
   const ids = useFieldIds(id)
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const [open, setOpen] = React.useState(false)

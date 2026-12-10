@@ -9,6 +9,7 @@ import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { Select } from "../forms/select"
 import { buttonVariants } from "../primitives/_internal/button-with-class"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { IconButton } from "../primitives/icon-button"
 import { isModifiedClick } from "./_internal/link-click"
 
@@ -174,7 +175,11 @@ function Pagination({
   labels,
 }: PaginationProps) {
   const renderLink = useRenderLink()
-  const l: PaginationLabels = { ...defaultPaginationLabels, ...labels }
+  const l: PaginationLabels = {
+    ...defaultPaginationLabels,
+    ...useLibraryLabels("pagination"),
+    ...labels,
+  }
   const safePageSize = pageSize > 0 ? pageSize : 10
   const total = totalPageCount(totalItems, totalPages, safePageSize)
   const isCursor = total === undefined

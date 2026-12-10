@@ -26,6 +26,7 @@ import {
   type LabelPosition,
   fieldReadOnlyClass,
 } from "../primitives/_internal/field-shell"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
 import { useNativeError } from "../primitives/_internal/use-native-error"
 
@@ -175,7 +176,11 @@ function parseNumberInput(raw: string): ParsedNumberResult {
 }
 
 function MultiInput(props: MultiInputProps) {
-  const l: MultiInputLabels = { ...defaultMultiInputLabels, ...props.labels }
+  const l: MultiInputLabels = {
+    ...defaultMultiInputLabels,
+    ...useLibraryLabels("multiInput"),
+    ...props.labels,
+  }
   const {
     size = "md",
     disabled = false,

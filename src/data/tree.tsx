@@ -5,6 +5,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface TreeNodeData {
@@ -214,7 +215,11 @@ function Tree({
   const expandedSet = isExpandedControlled ? controlledExpanded : internalExpanded
   const selectedId = isSelectedControlled ? selected : internalSelected
 
-  const labels = React.useMemo(() => ({ ...defaultTreeLabels, ...labelsProp }), [labelsProp])
+  const appLabels = useLibraryLabels("tree")
+  const labels = React.useMemo(
+    () => ({ ...defaultTreeLabels, ...appLabels, ...labelsProp }),
+    [appLabels, labelsProp],
+  )
 
   // Dev-time check for duplicate ids.
   React.useMemo(() => {

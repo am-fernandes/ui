@@ -1,5 +1,6 @@
 "use client"
 
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { formatUnits } from "./_internal/decimal-engine"
 import { type DecimalFieldProps, DecimalInput } from "./_internal/decimal-input"
 
@@ -94,7 +95,11 @@ function PercentageInput({
       defaultValue={defaultValue}
       onValueChange={(next) => report?.(allowEmpty ? next : (next ?? 0))}
       allowEmpty={allowEmpty}
-      limitLabels={{ ...defaultPercentageInputLabels, ...labels }}
+      limitLabels={{
+        ...defaultPercentageInputLabels,
+        ...useLibraryLabels("percentageInput"),
+        ...labels,
+      }}
       writeLimit={(text) => `${text}%`}
       allowNegative={min != null && min < 0}
       min={min}

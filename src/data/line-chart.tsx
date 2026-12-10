@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import {
   ChartFrame,
   type ChartLabels,
@@ -91,7 +92,7 @@ function LineChart<T extends Record<string, unknown>>({
   id,
 }: LineChartProps<T>) {
   checkSeriesCount(series.length, "LineChart")
-  const labels = { ...defaultChartLabels, ...labelsProp }
+  const labels = { ...defaultChartLabels, ...useLibraryLabels("chart"), ...labelsProp }
   const autoId = React.useId()
   const baseId = id ?? autoId
   const titleId = `${baseId}-title`

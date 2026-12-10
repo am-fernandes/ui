@@ -1121,16 +1121,17 @@ Single root setup for `@amfernandesinc/ui`. Mount once at the root of the app to
 |---|---|---|---|
 | `children` | `React.ReactNode` | **obrigatória** | — |
 | `theme` | `Theme \| false` | `defaultTheme` | Theme store installed on mount (`installTheme()`) and shared with `<AppShell>` so the shell uses the same key automatically. Defaults to `defaultTheme` (`amf-ui:theme`). Pass `false` when another manager (`next-themes`) owns the `dark` class on `<html>`. |
+| `themeStorageKey` | `string` | `"amf-ui:theme"` | Key under which the person's light/dark choice is saved, for an app that already saved it under its own (`"meu-app:tema"`): the simple form of `theme`, with the store made and kept by the library. Use the same key in `themeInitScript`. Ignored when `theme` is given. |
 | `toaster` | `boolean \| ToasterProps` | `true` | Mount `<Toaster />` at the root. Pass an object to configure it (`richColors`, `closeButton`, `labels`), or `false` to disable. |
 | `titleTooltips` | `boolean \| TitleTooltipsProps` | `true` | Mount `<TitleTooltips />` at the root so every native `title="…"` renders in the library's `Tooltip`. Pass an object to configure `delayDuration`, or `false` to disable. |
 | `renderLink` | `RenderLink` | — | Your router's link, for every link of the library: `Button`, `Badge` and `Token` with `href`, `Breadcrumb`, `Pagination` and the `AppShell` items. A click then navigates without reloading the page. Pass every prop on: they carry the classes, `aria-current` and the click handler. React Router: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Next.js: `renderLink={(props) => <Link {...props} />}`. Without it, links are plain `<a>`. |
-| `labels` | `UIProviderLabels` | — | Texts the whole app shares (`validation`). The library's pt-BR by default. |
+| `labels` | `UIProviderLabels` | — | Texts the whole app shares, one key per component (`validation`, `dataTable`, `pagination`…): for an app in another language, or with its own words. The library's pt-BR by default; a component's own `labels` prop still wins. |
 
 ### UIProviderLabels
 
 `import type { UIProviderLabels } from "@amfernandesinc/ui"`
 
-Texts the whole app shares, swapped once at the root.
+Texts the whole app shares, swapped once at the root, one key per component (`dataTable`, `pagination`…). Each component merges its pt-BR defaults, then these, then its own `labels` prop. `Timeline` is left out: it renders on the server, where there is no context; give it `labels`.
 
 ```ts
 export interface UIProviderLabels {
@@ -1139,6 +1140,38 @@ export interface UIProviderLabels {
    * campo.", "Escolha uma opção."). Defaults in `defaultValidationLabels`.
    */
   validation?: Partial<ValidationLabels>
+  appShell?: Partial<AppShellLabels>
+  breadcrumb?: Partial<BreadcrumbLabels>
+  /** `Button` and `IconButton`. */
+  button?: Partial<ButtonLabels>
+  calendar?: Partial<CalendarDayPickerLabels> & Partial<CalendarLabels>
+  cepInput?: Partial<CEPInputLabels>
+  /** `BarChart` and `LineChart`. */
+  chart?: Partial<ChartLabels>
+  combobox?: Partial<ComboboxLabels>
+  commandPalette?: Partial<CommandPaletteLabels>
+  currencyInput?: Partial<CurrencyInputLabels>
+  dataTable?: Partial<DataTableLabels>
+  dateInput?: Partial<DateInputLabels>
+  dateRangePicker?: Partial<DateRangePickerLabels>
+  fileUpload?: Partial<FileUploadLabels>
+  image?: Partial<ImageLabels>
+  multiInput?: Partial<MultiInputLabels>
+  numberInput?: Partial<NumberInputLabels>
+  pagination?: Partial<PaginationLabels>
+  percentageInput?: Partial<PercentageInputLabels>
+  schedule?: Partial<ScheduleLabels>
+  select?: Partial<SelectLabels>
+  skeleton?: Partial<SkeletonLabels>
+  slider?: Partial<SliderLabels>
+  stepper?: Partial<StepperLabels>
+  textarea?: Partial<TextareaLabels>
+  timePicker?: Partial<TimePickerLabels>
+  toaster?: Partial<ToasterLabels>
+  token?: Partial<TokenLabels>
+  tour?: Partial<TourLabels>
+  tree?: Partial<TreeLabels>
+  video?: Partial<VideoLabels>
 }
 ```
 
@@ -1157,6 +1190,14 @@ export interface UIProviderProps {
    * @default defaultTheme
    */
   theme?: Theme | false
+  /**
+   * Key under which the person's light/dark choice is saved, for an app that
+   * already saved it under its own (`"meu-app:tema"`): the simple form of
+   * `theme`, with the store made and kept by the library. Use the same key in
+   * `themeInitScript`. Ignored when `theme` is given.
+   * @default "amf-ui:theme"
+   */
+  themeStorageKey?: string
   /**
    * Mount `<Toaster />` at the root. Pass an object to configure it
    * (`richColors`, `closeButton`, `labels`), or `false` to disable.
@@ -1181,7 +1222,12 @@ export interface UIProviderProps {
    * Without it, links are plain `<a>`.
    */
   renderLink?: RenderLink
-  /** Texts the whole app shares (`validation`). The library's pt-BR by default. */
+  /**
+   * Texts the whole app shares, one key per component (`validation`,
+   * `dataTable`, `pagination`…): for an app in another language, or with its
+   * own words. The library's pt-BR by default; a component's own `labels`
+   * prop still wins.
+   */
   labels?: UIProviderLabels
 }
 ```

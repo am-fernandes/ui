@@ -179,7 +179,7 @@ Mudanças que quebram:
 | Mudança | O que fazer |
 |---|---|
 | Sem `className`/`style`/`asChild`/`toastOptions` e sem as factories CVA/`tableStyles` públicas | Tire os escape hatches do app. Layout no wrapper; aparência nas props semânticas. O runtime também descarta `internalClassName` e os `*ClassName` antigos. |
-| `UIProvider` na raiz | Monte um `UIProvider` (tema + toaster + title tooltips) ou as peças soltas. Tire o `<Toaster />` antigo (um segundo não desenha nada). Tema com outra chave: `<UIProvider theme={meuTema}>`, senão a escolha salva se perde (padrão `amf-ui:theme`). |
+| `UIProvider` na raiz | Monte um `UIProvider` (tema + toaster + title tooltips) ou as peças soltas. Tire o `<Toaster />` antigo (um segundo não desenha nada). Tema com outra chave: `<UIProvider themeStorageKey="chave-antiga">`, senão a escolha salva se perde (padrão `amf-ui:theme`). |
 | Conta e tema no `AppShell` | Mova usuário/perfil/sair do `footer` para `account`. O sol/lua aparece por padrão: tire o seletor de tema da navbar; `themeToggle={false}` esconde só o da lib. `next-themes`: `theme={false}` no provider (o shell esconde o sol/lua sozinho). |
 | `ButtonGroup` | Use `align` e `width="fit"` no lugar de wrappers `ml-auto`/`justify-self-*`; grupo interno de `between` usa `width="fit"`. |
 | `Calendar` com props fechadas | Setas fixas; sem `components`, `classNames`, `locale`, `weekStartsOn`, `formatters`, `footer`. Fica seleção, meses, `disabledDays`, `modifiers` (só para `labels.labelDayButton`/`onSelect`), `today`, `labels`. Legenda e detalhe do dia vão fora do calendário. |

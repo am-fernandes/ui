@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils"
 import { Pagination, type PaginationLabels } from "../navigation/pagination"
 import { DropdownMenu } from "../overlays/dropdown-menu"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import type { Density } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
@@ -979,7 +980,11 @@ function DataTable<TData>({
     handlePaginationChange,
   ])
 
-  const mergedLabels: DataTableLabels = { ...defaultDataTableLabels, ...labels }
+  const mergedLabels: DataTableLabels = {
+    ...defaultDataTableLabels,
+    ...useLibraryLabels("dataTable"),
+    ...labels,
+  }
   const resolvedSearchPlaceholder = searchPlaceholder ?? mergedLabels.search
   const resolvedEmptyMessage = emptyMessage ?? mergedLabels.empty
   const rowCountFn = mergedLabels.rowCount

@@ -21,6 +21,7 @@ import { Progress } from "../overlays/progress"
 import { toast } from "../overlays/sonner"
 import { Tooltip } from "../overlays/tooltip"
 import { ButtonWithClass } from "../primitives/_internal/button-with-class"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { takeBackBrowserFocus } from "../primitives/_internal/required-proxy"
 import {
   claimSubmitFocus,
@@ -362,7 +363,11 @@ function FileUpload({
   onBlur,
 }: FileUploadProps) {
   useSubmitState()
-  const mergedLabels: ResolvedFileUploadLabels = { ...defaultFileUploadLabels, ...labels }
+  const mergedLabels: ResolvedFileUploadLabels = {
+    ...defaultFileUploadLabels,
+    ...useLibraryLabels("fileUpload"),
+    ...labels,
+  }
   // Disabled wins: a disabled field is dimmed, not read-only.
   const readOnly = readOnlyProp && !disabled
   const resolvedLabel: React.ReactNode =

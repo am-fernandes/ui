@@ -15,6 +15,7 @@ import { useAnnounceWhen } from "./announce"
 import { useComposedRefs } from "./compose-refs"
 import { controlHeight, controlPaddingX } from "./control-size"
 import type { ButtonDomProp, ClosedDomProps } from "./dom-props"
+import { useLibraryLabels } from "./library-labels"
 import { ignoreActivation, unavailableHandlers } from "./soft-disabled"
 import { omitStyleProps } from "./strip-style-props"
 
@@ -215,7 +216,8 @@ function ButtonWithClass({
   //   body. And always on links, where `disabled` means nothing.
   const nativeDisabled = !isLink && Boolean(disabled)
   const softDisabled = Boolean(disabled || loading) && !nativeDisabled
-  useAnnounceWhen(loading, labels?.loading ?? defaultButtonLabels.loading)
+  const appLabels = useLibraryLabels("button")
+  useAnnounceWhen(loading, labels?.loading ?? appLabels?.loading ?? defaultButtonLabels.loading)
 
   const controlRef = React.useRef<HTMLElement | null>(null)
   const labelRef = React.useRef<HTMLSpanElement | null>(null)

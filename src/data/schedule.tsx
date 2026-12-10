@@ -7,6 +7,7 @@ import * as React from "react"
 
 import { DEFAULT_TIME_ZONE } from "@/lib/date"
 import { cn } from "@/lib/utils"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import type { HeadingLevel } from "../primitives/_internal/scale"
 import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { useHydrated } from "../primitives/_internal/use-hydrated"
@@ -187,13 +188,18 @@ export interface ScheduleProps {
   labels?: Partial<ScheduleLabels>
 }
 
-function mergeLabels(labels?: Partial<ScheduleLabels>): ScheduleLabels {
-  const merged = { ...defaultScheduleLabels, ...labels }
+/** Defaults, then the app's texts from `UIProvider`, then the prop; one level deep. */
+function mergeLabels(
+  app?: Partial<ScheduleLabels>,
+  labels?: Partial<ScheduleLabels>,
+): ScheduleLabels {
   return {
-    ...merged,
-    previous: { ...defaultScheduleLabels.previous, ...labels?.previous },
-    next: { ...defaultScheduleLabels.next, ...labels?.next },
-    views: { ...defaultScheduleLabels.views, ...labels?.views },
+    ...defaultScheduleLabels,
+    ...app,
+    ...labels,
+    previous: { ...defaultScheduleLabels.previous, ...app?.previous, ...labels?.previous },
+    next: { ...defaultScheduleLabels.next, ...app?.next, ...labels?.next },
+    views: { ...defaultScheduleLabels.views, ...app?.views, ...labels?.views },
   }
 }
 
@@ -232,7 +238,7 @@ function Schedule({
   headingLevel = 2,
   labels,
 }: ScheduleProps) {
-  const l = mergeLabels(labels)
+  const l = mergeLabels(useLibraryLabels("schedule"), labels)
   const titleId = React.useId()
 
   // Every date inside is a TZDate of `timeZone`: date-fns does its sums in

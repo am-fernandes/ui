@@ -14,6 +14,7 @@ import {
   type ToasterProps as SonnerToasterProps,
   toast as sonnerToast,
 } from "sonner"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 
 // A typed toast is neutral by default: the popover surface, with the icon in
 // the status colour. With `richColors` it takes the strong fill of the status.
@@ -222,7 +223,7 @@ function MountedToaster({
 }: ToasterProps) {
   const sectionRef = React.useRef<HTMLElement>(null)
   useToastsAboveModals(sectionRef)
-  const l: ToasterLabels = { ...defaultToasterLabels, ...labels }
+  const l: ToasterLabels = { ...defaultToasterLabels, ...useLibraryLabels("toaster"), ...labels }
 
   return (
     <Sonner

@@ -8,6 +8,7 @@ import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlMinHeight, controlPaddingX } from "./_internal/control-size"
 import type { ClosedDomProps, FieldDomProp } from "./_internal/dom-props"
 import { FieldShell, type LabelPosition, fieldReadOnlyClass } from "./_internal/field-shell"
+import { useLibraryLabels } from "./_internal/library-labels"
 import { observeValue } from "./_internal/observe-value"
 import { omitStyleProps } from "./_internal/strip-style-props"
 import { useFieldIds } from "./_internal/use-field-ids"
@@ -85,7 +86,7 @@ function Textarea({
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const hasError = error != null && error !== ""
   const hasDescription = description != null && description !== ""
-  const l: TextareaLabels = { ...defaultTextareaLabels, ...labels }
+  const l: TextareaLabels = { ...defaultTextareaLabels, ...useLibraryLabels("textarea"), ...labels }
 
   const isControlled = value !== undefined
   // The counter of an uncontrolled textarea follows the DOM, not `onChange`:

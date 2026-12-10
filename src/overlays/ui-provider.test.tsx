@@ -132,4 +132,43 @@ describe("UIProvider", () => {
       expect(screen.getByRole("link", { name })).toHaveAttribute("data-router-link", href)
     }
   })
+
+  it("labels: the app's texts for every component, once at the root; a component's own prop wins", () => {
+    render(
+      <UIProvider
+        toaster={false}
+        titleTooltips={false}
+        labels={{ breadcrumb: { navigation: "Breadcrumb" }, textarea: {} }}
+      >
+        <Breadcrumb items={[{ label: "Início", href: "/" }, { label: "Lead" }]} />
+        <Breadcrumb
+          items={[{ label: "Início", href: "/" }, { label: "Proposta" }]}
+          labels={{ navigation: "Caminho" }}
+        />
+      </UIProvider>,
+    )
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument()
+    expect(screen.getByRole("navigation", { name: "Caminho" })).toBeInTheDocument()
+  })
+
+  it("themeStorageKey saves the choice under the app's own key, with one store per key", async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(
+      <UIProvider toaster={false} titleTooltips={false} themeStorageKey="meu-app:tema">
+        <AppShell items={[]} account={{ name: "Ana", onSignOut: () => {} }}>
+          <p>Conteúdo</p>
+        </AppShell>
+      </UIProvider>,
+    )
+    await user.click(screen.getAllByRole("button", { name: "Usar tema escuro" })[0] as HTMLElement)
+    expect(window.localStorage.getItem("meu-app:tema")).toBe("dark")
+    expect(window.localStorage.getItem("amf-ui:theme")).toBeNull()
+    // A re-render keeps the same store: the choice is still applied.
+    rerender(
+      <UIProvider toaster={false} titleTooltips={false} themeStorageKey="meu-app:tema">
+        <p>Conteúdo</p>
+      </UIProvider>,
+    )
+    expect(document.documentElement).toHaveClass("dark")
+  })
 })

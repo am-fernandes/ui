@@ -3,6 +3,7 @@
 import { Loader2 } from "lucide-react"
 
 import { maskCEP } from "@/lib/_internal/masks"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { type MaskSpec, MaskedInput, type MaskedInputProps } from "./_internal/masked-input"
 
 export interface CEPInputLabels {
@@ -49,7 +50,7 @@ const cepSpec: MaskSpec = {
 }
 
 function CEPInput({ onValueChange, onComplete, loading = false, labels, ...props }: CEPInputProps) {
-  const l: CEPInputLabels = { ...defaultCEPInputLabels, ...labels }
+  const l: CEPInputLabels = { ...defaultCEPInputLabels, ...useLibraryLabels("cepInput"), ...labels }
 
   // `onValueChange` only runs when an edit changes the value, so this is the
   // moment the CEP becomes complete, never a re-render of a complete one.

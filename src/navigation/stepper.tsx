@@ -6,6 +6,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useHoverOrKeyboardTooltip } from "../overlays/_internal/tooltip-open"
 import { Tooltip } from "../overlays/tooltip"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { IconButton } from "../primitives/icon-button"
 
 export interface StepperStep {
@@ -242,7 +243,7 @@ function Stepper({
   keepMounted = false,
   labels,
 }: StepperProps) {
-  const l: StepperLabels = { ...defaultStepperLabels, ...labels }
+  const l: StepperLabels = { ...defaultStepperLabels, ...useLibraryLabels("stepper"), ...labels }
   const total = steps.length
   const vertical = orientation === "vertical"
   /** Rendered as a button (a disabled step is a disabled button). */

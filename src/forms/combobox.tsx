@@ -14,6 +14,7 @@ import {
   type LabelPosition,
   fieldTriggerSizeClass,
 } from "../primitives/_internal/field-shell"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { RequiredProxy } from "../primitives/_internal/required-proxy"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
 import { useNativeError } from "../primitives/_internal/use-native-error"
@@ -228,7 +229,11 @@ export function Combobox(props: ComboboxProps) {
     size = "md",
     ref,
   } = props
-  const l: ComboboxLabels = { ...defaultComboboxLabels, ...props.labels }
+  const l: ComboboxLabels = {
+    ...defaultComboboxLabels,
+    ...useLibraryLabels("combobox"),
+    ...props.labels,
+  }
 
   const resolvedPlaceholder = placeholder ?? l.placeholder
   const resolvedSearchPlaceholder = searchPlaceholder ?? l.search

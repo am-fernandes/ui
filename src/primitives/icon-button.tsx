@@ -11,6 +11,7 @@ import { buttonVariants } from "./_internal/button-with-class"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlSquare } from "./_internal/control-size"
 import type { ButtonDomProp, ClosedDomProps } from "./_internal/dom-props"
+import { useLibraryLabels } from "./_internal/library-labels"
 import { ignoreActivation, unavailableHandlers } from "./_internal/soft-disabled"
 import { omitStyleProps } from "./_internal/strip-style-props"
 import { type ButtonLabels, defaultButtonLabels } from "./button"
@@ -86,7 +87,8 @@ function IconButton({
 }: IconButtonProps) {
   const buttonRef = React.useRef<HTMLButtonElement | null>(null)
   const unavailable = disabled || loading
-  useAnnounceWhen(loading, labels?.loading ?? defaultButtonLabels.loading)
+  const appLabels = useLibraryLabels("button")
+  useAnnounceWhen(loading, labels?.loading ?? appLabels?.loading ?? defaultButtonLabels.loading)
   const mergedRef = useComposedRefs(buttonRef, ref)
 
   // On hover and on keyboard focus only, not on focus placed by code.
