@@ -103,7 +103,7 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | `<table>` montado à mão | `<DataTable columns={…} data={…} />` (tabela estática: markup do app com tokens) |
 | `<label>` + `<input>` + `<p>` de erro | `<Input label="…" description="…" error={msg} required />` |
 | `forwardRef` | `ref` como prop comum (React 19) |
-| `clsx` / `twMerge` direto | `cn` da lib |
+| `clsx` / `twMerge` / `cn` | O componente que faz aquilo; a lib não exporta utilitário de classe |
 | `toLocaleString("pt-BR", { style: "currency" })` | `formatBRL(valor)` |
 
 ## Mapa de componentes ("preciso de…")

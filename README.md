@@ -50,7 +50,7 @@ import { Button } from "@amfernandesinc/ui/button"
 | Data       | 13    | BarChart, Card, DataTable, EmptyState, Image, LineChart, Schedule, ScrollArea, ScrollBar, Sparkline, Timeline, Tree, Video |
 | Domain     | 9     | CEPInput, CNPJInput, CPFInput, CurrencyInput, FileUpload, InputOTP, MultiInput, PercentageInput, PhoneInput |
 
-Helpers utilitários (BRL em centavos, tamanhos em bytes, `cn`, `columns`, hooks) estão documentados na aba **Hooks** do Storybook.
+Helpers utilitários (BRL em centavos, tamanhos em bytes, `columns`, hooks) estão documentados na aba **Hooks** do Storybook.
 
 ## Filosofia
 

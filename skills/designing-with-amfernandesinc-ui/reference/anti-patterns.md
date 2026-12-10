@@ -29,7 +29,7 @@ import {
   Tabs,
   Token,
   Tooltip,
-  cn,
+  Grid,
   formatBRL,
   toast,
 } from "@amfernandesinc/ui"
@@ -38,7 +38,7 @@ export function JeitoCerto({ excluir }: { excluir: () => Promise<void> }) {
   const [paletaAberta, setPaletaAberta] = React.useState(false)
   return (
     <AppShell items={[{ id: "leads", label: "Leads", href: "/leads" }]}>
-      <div className={cn("grid gap-4", "md:grid-cols-2")}>
+      <Grid columns={2}>
         <Card title="Proposta 123" description="Enviada ontem" headerAction={<Button size="sm">Abrir</Button>} footer={<span>{formatBRL(250000)}</span>}>
           Corpo do card
         </Card>
@@ -82,7 +82,7 @@ export function JeitoCerto({ excluir }: { excluir: () => Promise<void> }) {
           title="Comandos"
           groups={[{ heading: "Páginas", items: [{ label: "Leads", onSelect: () => {} }] }]}
         />
-      </div>
+      </Grid>
     </AppShell>
   )
 }
@@ -136,7 +136,7 @@ export function JeitoCerto({ excluir }: { excluir: () => Promise<void> }) {
 | `Image` sem `alt` / `Video` sem `aria-label` | Sem nome acessível | `alt` (ou `decorative`), `aria-label` |
 | `Card headingLevel={1}` | Aceita 2 a 6 | O `h1` da página vem do `Typography` |
 | `z-[9999]`, `duration-300` em overlay seu | Fura as camadas e o movimento do sistema | `z-(--z-popover)`, `duration-(--duration-fast)` |
-| `clsx`/`tailwind-merge` direto | Duplica o `cn` | `cn` da lib |
+| `cn`, `clsx`, `tailwind-merge` no app | Monta visual fora do sistema; a lib não exporta utilitário de classe | O componente que faz aquilo (`Stack`, `Grid`, `Typography tone`…); o que faltar é pedido na lib |
 | `forwardRef` | React 19 passa `ref` como prop | `ref` comum |
 | Texto pt-BR fixo num componente compartilhado | Não dá para traduzir | `labels` ou props de texto |
 
@@ -197,6 +197,7 @@ Mudanças que quebram:
 | `density="compact"` no `EmptyState` | Troque `compact` por `density="compact"`, a mesma palavra da `DataTable`. |
 | `renderLink` só no `UIProvider` (`LinkProvider` com as peças soltas) | Tire `renderLink` de `Button`/`Badge`/`Token`/`Breadcrumb`/`Pagination`/`AppShell` e passe uma vez em `<UIProvider renderLink={…}>`, dentro do roteador. |
 | Tamanhos em escalas fechadas (`ScrollHeight`, `ChartHeight`) | `DataTable maxHeight` e `Schedule timeGridMaxHeight`: `"sm"` 320 · `"md"` 576 · `"lg"` 768px (a agenda aceita `"none"`). `hourHeight` → `Schedule density="compact"`. `LineChart`/`BarChart` `height`: `"sm"` 200 · `"md"` 280 · `"lg"` 360px. `Sparkline` `width`/`height` → `size="sm" \| "md"`. `Tree indentSize` sai. `--field-label-width` sai do app (o `FormLayout` alinha os rótulos à esquerda). |
+| Sem `cn` na lib | Troque `cn(...)` pelo componente que faz aquilo (`Stack`, `Inline`, `Grid`, `FormLayout`, `FilterBar`, `List`, `Table`, `DescriptionList`, `KpiCard`). Área sem componente na lib: `clsx` do app, só tokens, `biome-ignore lint/plugin: <motivo>`. |
 | Atributos HTML numa lista fechada | Sobram `id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, `data-*`, eventos e os de formulário. Saem `hidden` (não renderize), `contentEditable`, `dangerouslySetInnerHTML`, `rows` fora do `Textarea`, `width`/`height` fora da `Image`. |
 
 O passo a passo completo fica na página **Migração 0.10** do Storybook.

@@ -97,14 +97,13 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `useIsMobile` → [hooks.md](./hooks.md)
 - `useTablePagination` → [hooks.md](./hooks.md)
 
-## Funções (51)
+## Funções (50)
 
 - `actionsColumn` → [data.md](./data.md)
 - `addDays` → [helpers.md](./helpers.md)
 - `addMonths` → [helpers.md](./helpers.md)
 - `bytes` → [helpers.md](./helpers.md)
 - `centsToDisplay` → [helpers.md](./helpers.md)
-- `cn` → [helpers.md](./helpers.md)
 - `compareDates` → [helpers.md](./helpers.md)
 - `compareText` → [helpers.md](./helpers.md)
 - `createTheme` → [hooks.md](./hooks.md)

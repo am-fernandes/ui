@@ -166,126 +166,76 @@ export function TemaNoLogin() {
 }
 ```
 
-## Tokens de cor (classes)
+## O visual é da lib
 
-Use sempre os pares superfície + texto. Todas existem como `bg-*`, `text-*`, `border-*`, `ring-*`, `fill-*`, `stroke-*`.
+Cor, raio, altura, tipografia, espaço e movimento vêm dos componentes. O app não escreve classe de cor, raio, tamanho de texto, espaço ou largura, e a lib não exporta `cn` nem utilitário de classe. Cada coisa que uma tela pede tem o seu componente:
 
-| Papel | Tokens |
+| Quero | Use |
 |---|---|
-| Página | `bg-background`, `text-foreground` |
-| Superfície sobre a página (painel, barra de filtros, card) | `bg-card`, `text-card-foreground`, borda `border-border-strong` |
-| Overlays | `bg-popover`, `text-popover-foreground` |
-| Ação principal | `bg-primary`, `text-primary-foreground` (+ `primary-hover`, `primary-pressed`) |
-| Ação secundária | `bg-secondary`, `text-secondary-foreground` |
-| Fundo discreto | `bg-muted`; texto de apoio `text-muted-foreground`; mais leve `text-subtle-foreground` |
-| Destaque leve | `bg-accent`, `text-accent-foreground` |
-| Erro / perigo | `bg-destructive`, `text-destructive-foreground`; texto de erro sobre superfície: `text-destructive-text` |
-| Status | `success`, `warning`, `info` (cada um com `-foreground`) |
-| Linhas e campos | `border-border` (divisória), `border-border-strong` (contorno, campo e controle), `border-input` (botão outline, marcação do combobox múltiplo, ano atual do calendário), `text-placeholder`, `ring` (foco), `text-link` |
-| Categorias (tags, agenda) | `category-{gray,red,orange,yellow,green,teal,blue,purple,pink}-{bg,text,solid}` |
-| Menu lateral | `sidebar`, `sidebar-foreground`, `sidebar-primary`, `sidebar-accent`, `sidebar-border`, `sidebar-ring` |
-| Gráficos | `chart-1`…`chart-6` (séries), `chart-seq-1`…`5` (sequencial), `chart-div-1`…`7` (divergente) |
-| Fundo de modal | `bg-scrim`, `bg-scrim-light` |
+| Título da página, descrição, ações, trilha ou voltar, avatar | `PageLayout` |
+| Título de um painel | `Card title`; fora de um card, `Typography variant="section"` |
+| Texto de apoio (cinza), legenda | `Typography tone="muted"`, `variant="caption"` |
+| Números que se alinham de linha a linha | `Typography tabular`; `numeric` na coluna da `Table`; `DescriptionList` e `List` já alinham |
+| Blocos um sob o outro / lado a lado / em colunas | `Stack` / `Inline` / `Grid` (`gap` de `xs` a `xl`) |
+| Campos em colunas, rótulos à esquerda alinhados | `FormLayout` (e `FormRow`) |
+| Linha de filtros acima de uma lista | `FilterBar` |
+| Painel sobre a página | `Card` (`padding`, `primaryAction`) |
+| Registros um sob o outro, linha clicável | `List` (`href` ou `onSelect`) |
+| Os dados de um registro (rótulo e valor) | `DescriptionList` |
+| Tabela só para ler / com busca, ordenação e export | `Table` / `DataTable` |
+| Indicador de painel | `KpiCard` numa `Grid columns={4}` |
+| Área que rola | `ScrollArea maxHeight` (`sm`, `md`, `lg`) |
+| Link no meio de um texto | `TextLink` |
+| Status / categoria | `Badge` / `Token` |
+| Carregando | `loading` no componente; `Skeleton variant` |
 
-Regras:
+Os tamanhos estão em escalas fechadas, com o mesmo nome em toda a lib: `Space` (`xs` 4 · `sm` 8 · `md` 16 · `lg` 24 · `xl` 32px), `Density` (`default`, `compact`), `HeadingLevel` (1 a 6), `ScrollHeight` (`sm` 320 · `md` 576 · `lg` 768px), `ChartHeight` (`sm` 200 · `md` 280 · `lg` 360px).
 
-- Texto de apoio é `text-muted-foreground`, não `text-gray-500`.
-- Uma área que fica sobre a página é `bg-card` com `border border-border-strong rounded-container`, sem sombra.
-- Status sempre com texto ou ícone, nunca só a cor.
+## Altura de controle
 
-## Raio
-
-| Nível | Classe | Onde |
-|---|---|---|
-| `inner` 4px | `rounded-inner` (= `rounded-xs`, `rounded-sm`) | peças dentro de um controle: caixa do checkbox, chip dentro de campo, aba |
-| `element` 6px | `rounded-element` (= `rounded-md`, `rounded`) | o controle: botão, campo, item de menu, linha clicável |
-| `container` 10px | `rounded-container` (= `rounded-lg` e acima) | card, dialog, sheet, popover, painel, imagem em destaque |
-
-O raio de dentro sai do de fora: um bloco a 4px da borda de um `rounded-container` usa `rounded-element` (`p-0.75` mais a borda de 1px, ou `p-1` sem borda). `rounded-full` só para avatar, ponto de status, pílula.
-
-## Altura de controle e densidade
-
-| `size` | Altura | Classe para o que é seu |
-|---|---|---|
-| `sm` | 32px | `h-control-sm` / `min-h-control-sm` / `size-control-sm` |
-| `md` (padrão) | 40px | `h-control-md` |
-| `lg` | 44px | `h-control-lg` |
-
-Campos, `Button`, `IconButton`, `Toggle`, `Select`, `SegmentedControl` do mesmo `size` têm a mesma altura e se alinham numa linha de filtros. Em toque, `lg` dá a área mínima confortável. A `DataTable` tem `density="default" | "compact"`.
-
-## Utilitários da lib
-
-| Utilitário | Para |
+| `size` | Altura |
 |---|---|
-| `focus-visible:focus-outline` | o anel de foco do sistema em algo clicável seu |
-| `focus-visible:focus-outline-inset` | o mesmo, para dentro (célula, linha, item de lista que cortaria o anel) |
-| `state-layer` | hover e pressed de uma superfície clicável sua (camada da cor do texto, não aparece desabilitado) |
-| `state-hover`, `state-pressed` | as mesmas camadas para estados que não são de ponteiro (`data-[highlighted]:state-hover`) |
-| `field-states` (+ `field-error`) | aparência de campo num controle seu (borda, hover, foco) |
+| `sm` | 32px |
+| `md` (padrão) | 40px |
+| `lg` | 44px |
 
-```tsx
-import { ChevronRight } from "lucide-react"
-import { cn } from "@amfernandesinc/ui"
-
-export function LinhaClicavel({ titulo, onOpen }: { titulo: string; onOpen: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className={cn(
-        "flex w-full cursor-pointer items-center justify-between rounded-element px-3 py-2 text-left text-sm",
-        "state-layer focus-visible:focus-outline",
-      )}
-    >
-      {titulo}
-      <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
-    </button>
-  )
-}
-```
-
-## z-index e movimento
-
-- Camadas: `z-(--z-overlay)` 40, `z-(--z-modal)` 50, `z-(--z-popover)` 60, `z-(--z-tooltip)` 70, `z-(--z-toast)` 80. Um cabeçalho fixo seu fica abaixo de 40.
-- Durações: `--duration-fast` (175ms, menus e tooltips), `--duration-medium` (410ms, painéis), saída sempre `--duration-exit`; curva `--ease-standard`. Em CSS: `duration-(--duration-fast) ease-(--ease-standard)`.
-- `prefers-reduced-motion` desliga as animações da lib; nas suas, use `motion-safe:` ou `motion-reduce:`.
+Campos, `Button`, `IconButton`, `Toggle`, `Select`, `SegmentedControl` do mesmo `size` têm a mesma altura e se alinham numa `FilterBar`. Em toque, `lg` dá a área mínima confortável. A `DataTable` e a `Table` têm `density="default" | "compact"`.
 
 ## Tipografia
 
-Fonte `font-sans` (Geist) e `font-mono` (Geist Mono, para códigos, IDs, valores alinhados). Corpo `text-sm`. Números em coluna: `tabular-nums`. Títulos e textos de página: `Typography` (`variant` `heading`, `title`, `subtitle`, `section`, `lead`, `body`, `caption`; `as` para a tag certa). `section` (18px, semibold) é o mesmo título do `Card`, do `Dialog` e do `Sheet`: use-o num painel do app para ele bater com os da lib.
+Fonte Geist (e Geist Mono para códigos e IDs). Títulos e textos de página: `Typography` (`variant` `heading`, `title`, `subtitle`, `section`, `lead`, `body`, `caption`; `as` para a tag certa; `tone="muted"`; `tabular`; `truncate`). `section` (18px, semibold) é o mesmo título do `Card`, do `Dialog` e do `Sheet`.
 
 ```tsx
-import { Typography } from "@amfernandesinc/ui"
+import { Stack, Typography } from "@amfernandesinc/ui"
 
 export function Cabecalho() {
   return (
-    <header className="space-y-1">
-      <Typography variant="heading" as="h1">
-        Propostas
+    <Stack gap="xs">
+      <Typography variant="section" as="h2">
+        Propostas do mês
       </Typography>
-      <Typography variant="body" tone="muted">
-        Acompanhe as propostas enviadas neste mês.
-      </Typography>
-    </header>
+      <Typography tone="muted">Acompanhe as propostas enviadas neste mês.</Typography>
+    </Stack>
   )
 }
 ```
 
+O cabeçalho de uma página inteira é o `PageLayout`, não um `Typography` com `h1`.
+
 ## Ícones
 
-`lucide-react`, tamanho padrão `size-4` (16px), `aria-hidden="true"` quando decorativos. Ícone nunca vai nos `children` de um `Button` (que é só texto): vai em `icon`, com `iconPosition="end"` para "Continuar →" e menus. Duas formas, conforme a prop:
+`lucide-react`. A lib dá o tamanho e a cor do ícone em cada lugar e o esconde do leitor de tela quando é decorativo. Ícone nunca vai nos `children` de um `Button` (que é só texto): vai em `icon`, com `iconPosition="end"` para "Continuar →" e menus. Duas formas, conforme a prop:
 
 | Pede o **elemento** (`<Trash2 />`) | Pede o **componente** (`Trash2`) |
 |---|---|
 | `Button icon`, `IconButton icon`, `Input leadingIcon`/`trailingIcon`, `Alert icon`, `EmptyState icon` | `Token icon`, `icon` dos itens de `AppShell`, `DropdownMenu`, `CommandPalette`, dos nós da `Tree` e das opções de `RadioGroup` e `SegmentedControl` |
 
-Os de componente recebem `className` da lib (tamanho e cor certos para o lugar). Na dúvida, o tipo está em `reference/api/`.
+Na dúvida, o tipo está em `reference/api/`.
 
 ## Personalizar sem quebrar
 
-- Os componentes da lib **não** aceitam `className`, `style` nem `asChild`. Layout (largura, margem, posição no grid) fica no wrapper do app; aparência do controle fica nas props semânticas (`tone`, `width`, `size`, `truncate`, `padding`, `fill`, `height`…).
-- Precisa de variação visual nova (uma cor de marca, outro tamanho)? É mudança na lib, não no app.
-- Para um componente seu com a cara do sistema, use os tokens e utilitários (`cn`, `bg-card`, `rounded-element`, `h-control-md`). Factories CVA e `tableStyles` saíram da API pública.
+- Os componentes da lib **não** aceitam `className`, `style` nem `asChild`. A aparência fica nas props semânticas (`tone`, `width`, `size`, `truncate`, `padding`, `fill`, `density`), e o layout nos componentes de layout (`PageLayout`, `Stack`, `Inline`, `Grid`, `FormLayout`, `FilterBar`), não num wrapper com classes.
+- Precisa de uma variação visual nova (uma cor de marca, outro tamanho, um bloco que não existe)? É mudança na lib, não no app.
 
 ```tsx
 import { Button, type ButtonText } from "@amfernandesinc/ui"
@@ -300,6 +250,14 @@ export function LinkComoBotao({ href, children }: { href: string; children: Butt
 ```
 
 (Para o `Link` do roteador: `<UIProvider renderLink={({ href, …props }) => <Link to={href} {…props} />}>` na raiz, uma vez, para todos os links da lib.)
+
+### Fora da lib: a exceção marcada
+
+Uma área que a lib ainda não cobre (um mapa, um editor de texto rico, um tipo de gráfico que não existe) é um pedido para a lib. Enquanto ele não chega, o app desenha só essa área, e o lint aponta cada linha dela. Marque a linha com o motivo, para a exceção ficar visível e ser encontrada depois:
+
+- `{/* biome-ignore lint/plugin: mapa de unidades, sem componente na lib */}` antes do elemento.
+- Só os tokens da lib, nunca uma cor do Tailwind (`text-gray-500`) ou um valor solto (`#1a73e8`, `13px`). Pares de cor: `bg-background`/`text-foreground` (página), `bg-card`/`text-card-foreground` com `border-border-strong` (painel), `text-muted-foreground` (apoio), `bg-primary`/`text-primary-foreground`, `bg-destructive`/`text-destructive-foreground`, `success`/`warning`/`info` com `-foreground`, `border-border` (divisória). Raio: `rounded-inner` 4px (peça dentro de um controle), `rounded-element` 6px (controle), `rounded-container` 10px (painel). Altura de controle: `h-control-sm`/`md`/`lg`. Clicável: `state-layer` e `focus-visible:focus-outline`. Camadas: abaixo de `z-(--z-overlay)` (40). Movimento: `duration-(--duration-fast) ease-(--ease-standard)`, com `motion-safe:`.
+- Nunca redefina um token (`--primary`, `--radius-*`, `@theme { --color-* }`): o plugin de CSS recusa.
 
 ### Lint do app (Biome 2)
 

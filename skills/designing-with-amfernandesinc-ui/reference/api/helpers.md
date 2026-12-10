@@ -551,13 +551,3 @@ Default allowlist for media `src` props — Image, Video, Avatar.
 ```ts
 const DEFAULT_ALLOWED_RESOURCE_PROTOCOLS = ["http:", "https:"] as const
 ```
-
-## `lib/utils` — `@amfernandesinc/ui/lib/utils`
-
-### cn
-
-`import { cn } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/utils"`
-
-```ts
-cn(...inputs: ClassValue[]): string
-```

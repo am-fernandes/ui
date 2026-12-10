@@ -151,7 +151,6 @@ export {
   DEFAULT_ALLOWED_RESOURCE_PROTOCOLS,
   isAllowedUrl,
 } from "./lib/url"
-export { cn } from "./lib/utils"
 
 // Navigation
 export { Accordion, type AccordionItemData, type AccordionProps } from "./navigation/accordion"

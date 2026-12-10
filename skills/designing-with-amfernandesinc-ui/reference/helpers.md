@@ -115,7 +115,7 @@ export function filtrarCorretores(lista: Corretor[], termo: string): Corretor[] 
 
 ## Classes
 
-`cn(...)` = `clsx` + `tailwind-merge` (a classe que vem depois ganha). Use só no layout do app. As factories CVA (`buttonVariants`, `badgeVariants`, `alertVariants`, `toggleVariants`, `typographyVariants`) e `tableStyles` são internas e não saem no barrel: para reproduzir um controle, use o próprio componente.
+A lib não exporta utilitário de classe (`cn`, factories CVA, `tableStyles`): o visual e o layout vêm dos componentes (ver **O visual é da lib** em `setup-and-theming.md`). Para reproduzir um controle, use o próprio componente.
 
 ## Hooks
 

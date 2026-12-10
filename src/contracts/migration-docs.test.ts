@@ -46,6 +46,7 @@ const SKILL_TERMS: Record<string, string> = {
   "empty-state-density": '`density="compact"` no `EmptyState`',
   "alert-dialog-tone": "`tone` no `AlertDialog`",
   "closed-sizes": "Tamanhos em escalas fechadas",
+  "cn-private": "Sem `cn` na lib",
 }
 
 const SUMMARY = "0-migracao-0-10"
