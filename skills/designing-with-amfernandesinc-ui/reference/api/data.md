@@ -1017,7 +1017,7 @@ export interface EmptyStateProps
 |---|---|---|---|
 | `src` | `string \| null` | — | Address of the image. Empty, `null` or `undefined` means "no image": the `fallback` shows, as a normal state and not as an error. |
 | `alt` | `string` | **obrigatória** | Text alternative. It stays with the screen reader when the image fails, is refused or is missing: the fallback takes it as its name. |
-| `aspectRatio` | `number` | — | — |
+| `aspectRatio` | `AspectRatio` | — | Proportion of the box, on a closed set: `"1:1"`, `"4:3"`, `"3:2"`, `"16:9"`, `"3:4"`, `"9:16"`. The box takes the width of its place and the height follows. Without it, the image keeps its own size. |
 | `placeholder` | `"blur" \| "skeleton" \| "none"` | `"skeleton"` | What shows while the image loads. `"blur"` shows `blurDataURL` blurred; without it, a plain muted block. |
 | `blurDataURL` | `string` | — | A tiny version of the image (a `data:image/…` URI, or an address with an allowed protocol) shown blurred while the real one loads, with `placeholder="blur"`. |
 | `fallback` | `React.ReactNode` | — | Shown in place of the image when there is no `src`, when the address is refused and when it fails to load. Defaults to an icon with the text from `labels` (the text hides when the box is narrower than 8rem). |
@@ -1077,7 +1077,12 @@ export interface ImageProps
    * is refused or is missing: the fallback takes it as its name.
    */
   alt: string
-  aspectRatio?: number
+  /**
+   * Proportion of the box, on a closed set: `"1:1"`, `"4:3"`, `"3:2"`,
+   * `"16:9"`, `"3:4"`, `"9:16"`. The box takes the width of its place and the
+   * height follows. Without it, the image keeps its own size.
+   */
+  aspectRatio?: AspectRatio
   /**
    * What shows while the image loads. `"blur"` shows `blurDataURL` blurred;
    * without it, a plain muted block.
@@ -1943,7 +1948,7 @@ export interface TreeProps
 | `aria-labelledby` | `string` | — | Override aria-labelledby instead. |
 | `poster` | `string` | — | — |
 | `captions` | `VideoCaptionTrack[]` | — | — |
-| `aspectRatio` | `number` | `16 / 9` | — |
+| `aspectRatio` | `AspectRatio` | `"16:9"` | Proportion of the box, on a closed set: `"16:9"` (default), `"9:16"` for a phone video, `"4:3"`, `"3:2"`, `"1:1"`, `"3:4"`. |
 | `objectFit` | `keyof typeof objectFitMap` | `"contain"` | How the video fills the box. `"contain"` shows the whole frame, so a vertical phone video in a 16:9 box is not cropped. |
 | `preload` | `"none" \| "metadata" \| "auto"` | `"metadata"` | — |
 | `crossOrigin` | `React.VideoHTMLAttributes<HTMLVideoElement>["crossOrigin"]` | — | CORS mode of the media and its caption files. Not set by default: a video on a host without CORS headers still plays. Captions served from another origin need `"anonymous"` (and CORS headers on that server). |
@@ -2012,7 +2017,12 @@ export interface VideoProps
   "aria-labelledby"?: string
   poster?: string
   captions?: VideoCaptionTrack[]
-  aspectRatio?: number
+  /**
+   * Proportion of the box, on a closed set: `"16:9"` (default), `"9:16"` for
+   * a phone video, `"4:3"`, `"3:2"`, `"1:1"`, `"3:4"`.
+   * @default "16:9"
+   */
+  aspectRatio?: AspectRatio
   /**
    * How the video fills the box. `"contain"` shows the whole frame, so a
    * vertical phone video in a 16:9 box is not cropped.

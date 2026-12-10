@@ -137,6 +137,15 @@ describe("Typography", () => {
     expect(el).toHaveAttribute("data-align", "center")
   })
 
+  it("sets an ID or a code in Geist Mono with `mono`", () => {
+    render(
+      <Typography as="span" variant="caption" mono>
+        CT-2026-0042
+      </Typography>,
+    )
+    expect(screen.getByText("CT-2026-0042")).toHaveClass("font-mono")
+  })
+
   it("gives an inline caption a box when it needs truncation or alignment", () => {
     render(
       <Typography variant="caption" align="center" truncate>

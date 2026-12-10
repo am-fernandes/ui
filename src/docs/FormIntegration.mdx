@@ -51,7 +51,7 @@ Todos os campos aceitam `readOnly` (mostra, recebe foco, vai no formulário) e `
 
 ```tsx
 import { useForm } from "react-hook-form"
-import { Input, Button } from "@amfernandesinc/ui"
+import { Button, FormLayout, Input } from "@amfernandesinc/ui"
 
 type FormValues = {
   nome: string
@@ -68,7 +68,8 @@ export function ContatoForm() {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
+    <form noValidate onSubmit={handleSubmit(onSubmit)}>
+      <FormLayout columns={1} actions={<Button type="submit">Enviar</Button>}>
       <Input
         label="Nome"
         required
@@ -82,7 +83,7 @@ export function ContatoForm() {
         {...register("email", { required: "Informe o e-mail" })}
         error={errors.email?.message}
       />
-      <Button type="submit">Enviar</Button>
+      </FormLayout>
     </form>
   )
 }

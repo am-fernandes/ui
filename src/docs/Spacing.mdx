@@ -4,7 +4,7 @@ import { Meta } from "@storybook/addon-docs/blocks"
 
 # Spacing
 
-Usamos a escala padrão do Tailwind v4 (`spacing-*`), baseada em múltiplos de `0.25rem` (4px). Não definimos tokens próprios de spacing — manter a escala Tailwind reduz fricção para quem já conhece o framework.
+O espaço entre blocos é uma escala fechada, `Space`, com cinco passos. O app escolhe o passo numa prop (`gap` do `Stack`, do `Inline` e do `Grid`); não escreve `gap-*`, `space-y-*`, `p-*` nem `m-*`.
 
 export const Bar = ({ size, label }) => (
   <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "6px 0" }}>
@@ -14,21 +14,28 @@ export const Bar = ({ size, label }) => (
   </div>
 )
 
-<Bar size="4px" label="0.5 / 1" />
-<Bar size="8px" label="2" />
-<Bar size="12px" label="3" />
-<Bar size="16px" label="4" />
-<Bar size="20px" label="5" />
-<Bar size="24px" label="6" />
-<Bar size="32px" label="8" />
-<Bar size="40px" label="10" />
-<Bar size="48px" label="12" />
-<Bar size="64px" label="16" />
-<Bar size="80px" label="20" />
-<Bar size="96px" label="24" />
+<Bar size="4px" label={'"xs"'} />
+<Bar size="8px" label={'"sm"'} />
+<Bar size="16px" label={'"md"'} />
+<Bar size="24px" label={'"lg"'} />
+<Bar size="32px" label={'"xl"'} />
 
-## Diretrizes
+## Onde cada passo entra
 
-- **Componentes internos:** gap `2`/`3` entre primitives (button + icon), `4`/`6` entre sections.
-- **Páginas:** padding `4` (16px) no mobile e `6` (24px) a partir de 768px. É o que o `AppShell` aplica no conteúdo por padrão (`contentPadding`); fora dele, use o mesmo.
-- **Cards:** padding interno `4` ou `6`; nunca menos que `4`.
+- **`xs` / `sm`:** peças de um mesmo item (um nome e o seu badge, uma lista de tokens, opções num popover).
+- **`md`** (padrão): blocos de uma seção (cards de uma grade, campos de um formulário, os itens de um `Stack`).
+- **`lg` / `xl`:** seções de uma página (o `Stepper` e o formulário, o cabeçalho e o conteúdo).
+
+O resto do espaço já vem dos componentes: o respiro da página (`AppShell`, `PageLayout`), o padding dos painéis (`Card padding`, `Dialog`, `Sheet`), o espaço entre campos (`FormLayout`) e entre filtros (`FilterBar`), a altura das linhas (`density` da `DataTable`, da `List` e da `Table`).
+
+```tsx
+import { Badge, Inline, Stack, Typography } from "@amfernandesinc/ui"
+
+<Stack gap="lg">
+  <Inline gap="sm">
+    <Typography as="span">Residencial Bosque</Typography>
+    <Badge variant="success">Ativo</Badge>
+  </Inline>
+  …
+</Stack>
+```

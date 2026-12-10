@@ -6,7 +6,7 @@ import { Meta } from "@storybook/addon-docs/blocks"
 
 Esta página documenta os **tokens não-cromáticos** declarados em `src/styles/tokens.css`. Para tokens de cor, veja [Colors](?path=/docs/foundations-colors--docs).
 
-A filosofia é simples: cada propriedade visual do design system passa por um token CSS (`var(--*)`) e por um utilitário Tailwind correspondente. Isso permite que o consumidor use `rounded-md`, `duration-fast`, `z-popover` direto no JSX, sem nunca hardcodear valores.
+Cada propriedade visual do design system passa por um token CSS (`var(--*)`) e por um utilitário Tailwind correspondente, usados **dentro da lib**. O app recebe tudo isso pelos componentes e pelas props em escalas fechadas: não escreve `rounded-md`, `duration-fast` nem `z-popover`, e não redefine um token (o lint de CSS recusa; o `UIProvider` avisa em dev). Esta página serve a quem mantém a lib e a quem precisa saber por que um componente tem a medida que tem.
 
 ## Radius
 
@@ -187,4 +187,4 @@ textarea::placeholder {
 
 A separação existe porque a cor da borda pode ser clarinha (passar despercebida visualmente), mas o placeholder precisa atingir **contraste WCAG-AA** contra o fundo branco. Com o valor atual, o placeholder atinge **4.85:1** sobre branco — acima do threshold de 4.5:1 para texto normal.
 
-Se você precisar customizar o placeholder em um campo específico, use a classe Tailwind `placeholder:text-*` direto, mas evite reduzir o contraste abaixo de AA.
+O placeholder é o mesmo em todos os campos da lib; um campo não troca a cor dele.

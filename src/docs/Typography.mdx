@@ -104,8 +104,10 @@ Componentes que usam mono internamente (sem o consumer precisar setar nada):
 - **`InputOTP`** — slots de código renderizados em Geist Mono para alinhamento perfeito por dígito.
 - **`CurrencyInput`**, **`PercentageInput`**, **`TimePicker`** — usam `font-variant-numeric: tabular-nums` (a Geist Mono fornece glyphs de largura fixa para dígitos), garantindo que valores numéricos não "dancem" enquanto o usuário digita ou ao trocar de valor.
 
-Use `font-mono` direto quando precisar de mono em UI custom (logs, IDs, hashes, snippets curtos inline).
+Para um ID, um número de contrato, um hash ou um código, `Typography` com `mono`. Numa coluna da `DataTable`, `formattedColumn({ mono: true })`.
 
 ```tsx
-<span className="font-mono text-xs">{contractId}</span>
+<Typography as="span" variant="caption" mono>
+  {contractId}
+</Typography>
 ```

@@ -271,6 +271,8 @@ Por isso um item de menu tem o mesmo raio de um botão, e uma aba tem menos raio
 
 ## Como usar
 
+No app, o raio vem do componente: o app não escreve `rounded-*`. O que segue vale para quem mantém a lib.
+
 - Use os nomes por papel: `rounded-inner`, `rounded-element` e `rounded-container`; em CSS, `var(--radius-inner)`, `var(--radius-element)` e `var(--radius-container)`.
 - A escala do Tailwind também cai nos três níveis: `rounded-xs` e `rounded-sm` → inner, `rounded-md` → element, `rounded-lg` até `rounded-4xl` → container. Código antigo continua funcionando, mas prefira os nomes por papel.
 - Peça nova dentro de outra: a de fora é `container`, com `p-1` em volta de `element` ou `p-1.5` em volta de `inner`. Se a de fora tem borda de 1px, use `p-0.75` ou `p-1.25`.

@@ -4,7 +4,7 @@ import { Meta } from "@storybook/addon-docs/blocks"
 
 # @amfernandesinc/ui
 
-Design system oficial da AM Fernandes — 68 componentes React acessíveis, theming em OKLCH, tema claro e escuro, fonte Geist self-hosted.
+Design system oficial da AM Fernandes — mais de 70 componentes React acessíveis, theming em OKLCH, tema claro e escuro, fonte Geist self-hosted.
 
 > **Vindo da 0.5?** A 0.6 quebra tokens, layout e datas. Siga a página **Migração 0.6** antes de atualizar.
 >
@@ -24,8 +24,8 @@ Design system oficial da AM Fernandes — 68 componentes React acessíveis, them
 - **Densidade enterprise.** Default é `text-sm` (14px) e `py-3`. Pensado para apps internos com formulários longos e tabelas densas.
 - **Acessibilidade ≥ WCAG AA.** Contraste, foco visível, ARIA correta, suporte a `prefers-reduced-motion`.
 - **Cursor pointer em tudo clicável.** Botões, links, rows interativas, tabs — sempre `cursor: pointer` (não `default`).
-- **Sem escape hatch.** Componentes não aceitam `className`, `style` nem `asChild`. Aparência vem de props semânticas (`tone`, `width`, `size`, `truncate`, `padding`, `fill`, `height`…). Layout da página (`flex`, `grid`, `gap-*`) fica no app.
-- **Padrões de produto, não layout Polaris.** Agrupe ações com `ButtonGroup` (`align` / `orientation`) em vez de `ml-auto` / `justify-self-start`. Ainda **não** há `Stack` / `Inline` / `Columns` à la Shopify Polaris ou SEEK Braid — o ritmo de página continua Tailwind. Ver **Primitives / ButtonGroup → Philosophy · Polaris / Braid**.
+- **Sem escape hatch.** Componentes não aceitam `className`, `style` nem `asChild`. Aparência vem de props semânticas em escalas fechadas (`tone`, `width`, `size`, `density`, `padding`, `maxHeight`, `aspectRatio`…), nunca de um valor solto em px ou cor.
+- **O layout também é da lib.** A página é `PageLayout`; blocos empilhados e lado a lado, `Stack` e `Inline` (`gap` na escala `Space`); colunas, `Grid` (pela largura do próprio bloco); formulário, `FormLayout`; filtros, `FilterBar`; ações, `ButtonGroup`. Registros são `List`, `Table`, `DescriptionList` e `KpiCard`. O app monta componentes e não escreve classe: o lint do app avisa em cada `className`, dizendo qual componente usar.
 - **Um `UIProvider` na raiz.** Tema + `<Toaster />` + `<TitleTooltips />` (desligáveis). No `AppShell`, `loading` põe o shell inteiro (conta inclusive) em skeleton; `accountLoading` só a faixa da conta, quando só o usuário ainda não chegou.
 
 ## Instalação
@@ -77,7 +77,7 @@ import { Button } from "@amfernandesinc/ui/button"
 import { isValidCPF } from "@amfernandesinc/ui/lib/brazil"
 ```
 
-O `exports` map do package expõe 84 entradas — uma para cada componente, mais subpaths utilitários (`lib/brazil`, `lib/currency`, `lib/date`, `lib/format`, `lib/size`, `lib/text`, `lib/url`, `hooks/*`) e os CSS (`styles`, `fonts`). Tanto o barrel quanto os subpaths apontam para os mesmos chunks; o subpath é só uma garantia extra de tree-shaking quando o bundler não consegue eliminar exports não usados via análise estática do barrel.
+O `exports` map do package expõe 94 entradas — uma para cada componente, mais subpaths utilitários (`lib/brazil`, `lib/currency`, `lib/date`, `lib/format`, `lib/size`, `lib/text`, `lib/url`, `hooks/*`) e os CSS (`styles`, `fonts`). Tanto o barrel quanto os subpaths apontam para os mesmos chunks; o subpath é só uma garantia extra de tree-shaking quando o bundler não consegue eliminar exports não usados via análise estática do barrel.
 
 ## Tema escuro
 
@@ -94,21 +94,20 @@ Nas suas próprias telas, use os tokens e não cores fixas: assim elas acompanha
 ## Primeiro componente
 
 ```tsx
-import { Button, Typography } from "@amfernandesinc/ui"
+import { Button, PageLayout } from "@amfernandesinc/ui"
 
 export function Demo() {
   return (
-    <div className="space-y-4">
-      <Typography variant="title">Olá, AM</Typography>
-      <Button onClick={() => alert("Funcionou")}>Salvar</Button>
-    </div>
+    <PageLayout title="Olá, AM" actions={<Button onClick={() => alert("Funcionou")}>Salvar</Button>}>
+      …
+    </PageLayout>
   )
 }
 ```
 
 ## Conceitos
 
-- **Tokens são a API.** Consuma cor/raio/espaço via classe Tailwind (`bg-primary`, `rounded-md`), nunca hardcoded.
+- **Os tokens são da lib.** Cor, raio, espaço e movimento chegam pelos componentes. O app não escreve `bg-primary` nem redefine `--primary`: o lint de CSS recusa, e o `UIProvider` avisa no console, fora de produção, quando um token foi mudado.
 - **Acessibilidade ≥ AA**, com uma exceção aceita: o texto branco sobre `warning` (3,2:1). Componentes seguem padrões ARIA; status badges, contraste e foco validados via `addon-a11y` no Storybook e `injectAxe`/`checkA11y` em CI.
 - **API plana por padrão.** Cada componente expõe um único export com `title`/`description`/`children` (overlays) ou `items` (navegação). Slots `headerAction`/`footer`/`trigger`/`action` cobrem os edge cases sem expor subcomponentes Radix.
 - **Forms sem wrapper.** Combine os controles (`Combobox`, `DateInput`, `Calendar`, etc.) com `react-hook-form` direto — todos eles aceitam `label`/`description`/`error` nativamente. `react-hook-form` é uma **devDependency**: o consumer instala a própria versão.
@@ -116,10 +115,16 @@ export function Demo() {
 
 ## Lint do app
 
-Os tipos já recusam `className`, `style` e `asChild`. Para o resto (reestilizar a lib por seletor como `[&_button]:…`, importar de `dist/` ou `sonner` direto, montar `<button>` e `<input>` nativos), o pacote traz um plugin do Biome 2:
+Os tipos já recusam `className`, `style` e `asChild` nos componentes. O resto, o pacote pega com dois plugins do Biome 2: `amf-ui.grit` no código (`className` e `style` em qualquer elemento, `<table>`, `<dl>`, `<h1>`–`<h6>`, `<a>`, `<button>` e `<input>` nativos, `clsx`, reestilizar a lib por seletor, importar de `dist/` ou `sonner` direto) e `amf-ui-css.grit` no CSS (redefinir um token, reestilizar por `[data-slot]`). Cada mensagem diz qual componente usar. Uma área que a lib ainda não cobre fica com `biome-ignore lint/plugin: <motivo>`, à vista.
 
 ```json
-{ "plugins": ["./node_modules/@amfernandesinc/ui/lint/amf-ui.grit"] }
+{
+  "plugins": [
+    "./node_modules/@amfernandesinc/ui/lint/amf-ui.grit",
+    "./node_modules/@amfernandesinc/ui/lint/amf-ui-css.grit"
+  ],
+  "css": { "parser": { "tailwindDirectives": true } }
+}
 ```
 
 ## Testes
@@ -173,7 +178,7 @@ Para apps internas que já usam cópias shadcn locais:
 
 **Posso usar com Vite ou Next.js?** Sim. O package é ESM puro; qualquer bundler com React 19 + Tailwind v4 funciona.
 
-**Posso adicionar variantes a um componente existente?** Não. Os componentes não aceitam `className`, `style` nem `asChild`: use as props semânticas (`tone`, `width`, `size`, `truncate`, `padding`…) ou envolva o componente num elemento do app. Para variantes de marca, abra uma issue.
+**Posso adicionar variantes a um componente existente?** Não. Os componentes não aceitam `className`, `style` nem `asChild`: use as props semânticas (`tone`, `width`, `size`, `truncate`, `padding`…). O que faltar (uma variante, um tamanho, um bloco) é uma mudança na lib: abra uma issue.
 
 **Como monto tema, toasts e tooltips de `title`?** Prefira um único `<UIProvider>` na raiz. Ele instala o tema, monta `<Toaster />` e `<TitleTooltips />`. Dá para desligar cada peça ou continuar montando-as à mão. Ver **Overlays / UIProvider**.
 

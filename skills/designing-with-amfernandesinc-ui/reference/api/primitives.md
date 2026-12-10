@@ -58,6 +58,16 @@ export interface PrimaryActionSpec extends ActionSpec {
 
 ## `primitives/_internal/scale`
 
+### AspectRatio
+
+`import type { AspectRatio } from "@amfernandesinc/ui"`
+
+Proportion of a picture or a video, width to height, on a closed set: `"1:1"` (avatar, logo), `"4:3"` and `"3:2"` (photo), `"16:9"` (video, banner), `"3:4"` and `"9:16"` (portrait, phone video).
+
+```ts
+export type AspectRatio = "1:1" | "4:3" | "3:2" | "16:9" | "3:4" | "9:16"
+```
+
 ### Density
 
 `import type { Density } from "@amfernandesinc/ui"`

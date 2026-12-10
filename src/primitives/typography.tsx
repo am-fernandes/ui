@@ -85,6 +85,11 @@ export interface TypographyProps
   /** Align digits vertically (`tabular-nums`), for KPIs, prices and counts. */
   tabular?: boolean
   /**
+   * Geist Mono, for what is read character by character: an ID, a contract
+   * number, a hash, a code.
+   */
+  mono?: boolean
+  /**
    * Single-line ellipsis truncation (`min-w-0 truncate`). Cut text shows the
    * whole of it in the library's tooltip on hover, as `Button truncate` does.
    */
@@ -105,6 +110,7 @@ function Typography({
   align,
   weight,
   tabular = false,
+  mono = false,
   truncate = false,
   loading = false,
   ref,
@@ -123,6 +129,7 @@ function Typography({
     align && alignClass[align],
     weight && weightClass[weight],
     tabular && "tabular-nums",
+    mono && "font-mono",
     (truncate || (align && inlineElement)) && "inline-block max-w-full",
     truncate && "min-w-0 truncate",
     align && inlineElement && "w-full",

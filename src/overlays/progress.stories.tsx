@@ -20,7 +20,7 @@ const meta: Meta<typeof Progress> = {
           "- `value: number | null` — progresso atual, de 0 a `max`. `null` ou ausente: indeterminado (uma faixa que corre a barra).",
           "- `max: number` — valor de “concluído”, por exemplo `7` na etapa 3 de 7. Default `100`.",
           "- `size` — `sm` (barra fina) ou `md` (padrão).",
-          "- Dê sempre um nome à barra (`aria-label` ou `aria-labelledby`). Não há `className` / `style`.",
+          "- Dê sempre um nome à barra: `label` (visível, acima dela) ou `aria-label`. Não há `className` / `style`.",
           "",
           "**Exemplo de uso:**",
           "",

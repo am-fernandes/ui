@@ -303,9 +303,8 @@ Menu of actions anchored to a trigger. Data-driven: describe the rows in `items`
 | `open` | `boolean` | — | — |
 | `defaultOpen` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
-| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | — |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | Where the menu opens. The gap to the trigger (4px) is the library's. |
 | `align` | `"start" \| "center" \| "end"` | `"start"` | — |
-| `sideOffset` | `number` | `4` | — |
 | `modal` | `boolean` | `true` | When `true` (default) the rest of the page is inert while the menu is open: a click outside only closes it. Set `false` for the "…" menu of a table row: with one row's menu open, a click on another row's "…" closes it and opens that one at once (with `modal`, it takes two clicks). Also for a menu inside a toolbar that must keep scrolling. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The menu panel (`[data-slot="dropdown-menu-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the menu panel: `id`, `data-*`, `aria-*`, handlers. The menu's own props win over these (its key and pointer handlers among them). |
@@ -408,12 +407,13 @@ export interface DropdownMenuProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** @default "bottom" */
+  /**
+   * Where the menu opens. The gap to the trigger (4px) is the library's.
+   * @default "bottom"
+   */
   side?: "top" | "right" | "bottom" | "left"
   /** @default "start" */
   align?: "start" | "center" | "end"
-  /** @default 4 */
-  sideOffset?: number
   /**
    * When `true` (default) the rest of the page is inert while the menu is
    * open: a click outside only closes it.
@@ -510,11 +510,9 @@ export interface DropdownMenuSubmenu {
 | `defaultOpen` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | — |
-| `side` | `"top" \| "right" \| "bottom" \| "left"` | — | — |
-| `sideOffset` | `number` | `4` | — |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | — | Where the panel opens. The gap to the trigger (4px) and the room kept from the edges of the screen (8px) are the library's. |
 | `width` | `PopoverWidth` | `"md"` | Panel width on the closed scale: `sm` 224px, `md` 288px, `lg` 384px, `auto` hugs content, `trigger` matches the trigger width. |
 | `padding` | `PopoverPadding` | `"default"` | Inner spacing: `"default"` 16px, `"compact"` 5px (lists, mini calendars), `"none"` 0px (edge-to-edge panels). |
-| `collisionPadding` | `PopoverContentProps["collisionPadding"]` | — | Minimum distance in px kept between the content and the viewport edges when it flips or shifts on collision. Uses the Radix default (`0`) when omitted. |
 | `modal` | `boolean` | — | — |
 | `aria-label` | `string` | — | Name of the popover, which is a `role="dialog"`: "Filtros", "Cidades". Without this or `aria-labelledby` it is named by its trigger; with neither a name nor a trigger, a warning in development. |
 | `aria-labelledby` | `string` | — | Id of the element that names the popover (its title). |
@@ -553,8 +551,11 @@ export interface PopoverProps {
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
   align?: "start" | "center" | "end"
+  /**
+   * Where the panel opens. The gap to the trigger (4px) and the room kept
+   * from the edges of the screen (8px) are the library's.
+   */
   side?: "top" | "right" | "bottom" | "left"
-  sideOffset?: number
   /**
    * Panel width on the closed scale: `sm` 224px, `md` 288px, `lg` 384px,
    * `auto` hugs content, `trigger` matches the trigger width.
@@ -567,8 +568,6 @@ export interface PopoverProps {
    * @default "default"
    */
   padding?: PopoverPadding
-  /** Minimum distance in px kept between the content and the viewport edges when it flips or shifts on collision. Uses the Radix default (`0`) when omitted. */
-  collisionPadding?: PopoverContentProps["collisionPadding"]
   modal?: boolean
   /**
    * Name of the popover, which is a `role="dialog"`: "Filtros", "Cidades".
@@ -945,28 +944,9 @@ export type ToastPromiseResult = string | (ToastOptions & { message: string })
 
 `import { TitleTooltips } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/title-tooltips"`
 
-Shows the `title` of any element in the lib's tooltip instead of the browser's: the same look, wait and placement as `Tooltip`. Mount it once, at the root, next to `<Toaster />` (or use `<UIProvider>`). The app keeps writing `title="…"`. - Under the pointer the title is blank (`title=""`), so the browser shows nothing; its text stays on `aria-label` (when it was the element's only name, as on an icon button) or `aria-description`, and the title comes back when the pointer leaves. - On keyboard focus the tooltip opens too, which the browser's never does. - Fields (`input`, `select`, `textarea`), `iframe`, `object`, `embed` and `option` keep the native title: the browser uses it for something else. `data-native-title` on an element or an ancestor keeps it too. - Touch shows nothing, as in the browser: what matters cannot live only in a tooltip.
+Shows the `title` of any element in the lib's tooltip instead of the browser's: the same look, wait and placement as `Tooltip`. Mount it once, at the root, next to `<Toaster />` (or use `<UIProvider>`). The app keeps writing `title="…"`. The wait before opening is the library's (200ms, as `Tooltip`); right after a tooltip closes, the next one opens at once, and keyboard focus opens it at once. - Under the pointer the title is blank (`title=""`), so the browser shows nothing; its text stays on `aria-label` (when it was the element's only name, as on an icon button) or `aria-description`, and the title comes back when the pointer leaves. - On keyboard focus the tooltip opens too, which the browser's never does. - Fields (`input`, `select`, `textarea`), `iframe`, `object`, `embed` and `option` keep the native title: the browser uses it for something else. `data-native-title` on an element or an ancestor keeps it too. - Touch shows nothing, as in the browser: what matters cannot live only in a tooltip.
 
-| Prop | Tipo | Padrão | Descrição |
-|---|---|---|---|
-| `delayDuration` | `number` | `200` | Wait, in milliseconds, between the pointer resting on an element and its tooltip opening: the same as `Tooltip`. Right after a tooltip closes, the next element's opens at once, as the browser does. Keyboard focus opens it at once. |
-
-### TitleTooltipsProps
-
-`import type { TitleTooltipsProps } from "@amfernandesinc/ui"`
-
-```ts
-export interface TitleTooltipsProps {
-  /**
-   * Wait, in milliseconds, between the pointer resting on an element and its
-   * tooltip opening: the same as `Tooltip`. Right after a tooltip closes, the
-   * next element's opens at once, as the browser does. Keyboard focus opens
-   * it at once.
-   * @default 200
-   */
-  delayDuration?: number
-}
-```
+_Sem props._
 
 ## `overlays/tooltip` — `@amfernandesinc/ui/tooltip`
 
@@ -981,10 +961,8 @@ export interface TitleTooltipsProps {
 | `open` | `boolean` | — | — |
 | `defaultOpen` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
-| `delayDuration` | `number` | `200` | — |
-| `side` | `"top" \| "right" \| "bottom" \| "left"` | — | — |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | — | Where the tooltip opens. The gap to the trigger (4px) and the wait on hover (200ms; keyboard focus opens at once) are the library's. |
 | `align` | `"start" \| "center" \| "end"` | — | — |
-| `sideOffset` | `number` | `4` | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="tooltip-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
 
@@ -1010,10 +988,12 @@ export interface TooltipProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  delayDuration?: number
+  /**
+   * Where the tooltip opens. The gap to the trigger (4px) and the wait on
+   * hover (200ms; keyboard focus opens at once) are the library's.
+   */
   side?: "top" | "right" | "bottom" | "left"
   align?: "start" | "center" | "end"
-  sideOffset?: number
   /** The content panel (`[data-slot="tooltip-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -1163,7 +1143,7 @@ Single root setup for `@amfernandesinc/ui`. Mount once at the root of the app to
 | `theme` | `Theme \| false` | `defaultTheme` | Theme store installed on mount (`installTheme()`) and shared with `<AppShell>` so the shell uses the same key automatically. Defaults to `defaultTheme` (`amf-ui:theme`). Pass `false` when another manager (`next-themes`) owns the `dark` class on `<html>`. |
 | `themeStorageKey` | `string` | `"amf-ui:theme"` | Key under which the person's light/dark choice is saved, for an app that already saved it under its own (`"meu-app:tema"`): the simple form of `theme`, with the store made and kept by the library. Use the same key in `themeInitScript`. Ignored when `theme` is given. |
 | `toaster` | `boolean \| ToasterProps` | `true` | Mount `<Toaster />` at the root. Pass an object to configure it (`richColors`, `closeButton`, `labels`), or `false` to disable. |
-| `titleTooltips` | `boolean \| TitleTooltipsProps` | `true` | Mount `<TitleTooltips />` at the root so every native `title="…"` renders in the library's `Tooltip`. Pass an object to configure `delayDuration`, or `false` to disable. |
+| `titleTooltips` | `boolean` | `true` | Mount `<TitleTooltips />` at the root so every native `title="…"` renders in the library's `Tooltip`, or `false` to disable. |
 | `renderLink` | `RenderLink` | — | Your router's link, for every link of the library: `TextLink`, `Button`, `Badge` and `Token` with `href`, `Breadcrumb`, `Pagination` and the `AppShell` items. A click then navigates without reloading the page. Pass every prop on: they carry the classes, `aria-current` and the click handler. React Router: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Next.js: `renderLink={(props) => <Link {...props} />}`. Without it, links are plain `<a>`. |
 | `labels` | `UIProviderLabels` | — | Texts the whole app shares, one key per component (`validation`, `dataTable`, `pagination`…): for an app in another language, or with its own words. The library's pt-BR by default; a component's own `labels` prop still wins. |
 
@@ -1247,11 +1227,10 @@ export interface UIProviderProps {
   toaster?: boolean | ToasterProps
   /**
    * Mount `<TitleTooltips />` at the root so every native `title="…"` renders
-   * in the library's `Tooltip`. Pass an object to configure `delayDuration`,
-   * or `false` to disable.
+   * in the library's `Tooltip`, or `false` to disable.
    * @default true
    */
-  titleTooltips?: boolean | TitleTooltipsProps
+  titleTooltips?: boolean
   /**
    * Your router's link, for every link of the library: `TextLink`, `Button`,
    * `Badge` and `Token` with `href`, `Breadcrumb`, `Pagination` and the
