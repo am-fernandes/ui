@@ -5,8 +5,13 @@ import * as React from "react"
 
 import type { RenderLinkProps } from "@/lib/render-link"
 import { LinkProvider } from "@/lib/render-link"
+import { frame } from "../../.storybook/frame"
+import { RouterLink as RouterLinkOfTheApp } from "../../.storybook/stand-ins"
 import { Badge } from "./badge"
+import { Inline } from "./inline"
+import { Stack } from "./stack"
 import { Token, type TokenColor } from "./token"
+import { Typography } from "./typography"
 
 const COLORS: TokenColor[] = [
   "gray",
@@ -50,29 +55,29 @@ export const Default: Story = {}
 
 export const Colors: Story = {
   render: () => (
-    <div className="flex flex-wrap gap-2">
+    <Inline>
       {COLORS.map((color) => (
         <Token key={color} label={color} color={color} icon={Tag} />
       ))}
-    </div>
+    </Inline>
   ),
 }
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <Inline>
       <Token label="Pequeno" size="sm" color="blue" icon={MapPin} onRemove={() => {}} />
       <Token label="Médio" size="md" color="blue" icon={MapPin} onRemove={() => {}} />
-    </div>
+    </Inline>
   ),
 }
 
 export const WithIcon: Story = {
   render: () => (
-    <div className="flex flex-wrap gap-2">
+    <Inline>
       <Token label="Torre A" icon={Building2} color="teal" />
       <Token label="Entrega em mar/2027" icon={CalendarDays} color="purple" />
-    </div>
+    </Inline>
   ),
 }
 
@@ -105,10 +110,10 @@ function RemovableDemo() {
     { label: "Pendentes", color: "yellow" as TokenColor },
     { label: "Acima de R$ 400 mil", color: "green" as TokenColor },
   ])
-  const empty = React.useRef<HTMLSpanElement>(null)
+  const empty = React.useRef<HTMLElement>(null)
   const { container, willRemove } = useFocusAfterRemove(empty)
   return (
-    <div ref={container} className="flex flex-wrap gap-2">
+    <Inline ref={container}>
       {filters.map((filter, index) => (
         <Token
           key={filter.label}
@@ -121,11 +126,11 @@ function RemovableDemo() {
         />
       ))}
       {filters.length === 0 ? (
-        <span ref={empty} tabIndex={-1} className="text-sm text-muted-foreground outline-none">
+        <Typography as="span" ref={empty} tabIndex={-1} tone="muted">
           Nenhum filtro.
-        </span>
+        </Typography>
       ) : null}
-    </div>
+    </Inline>
   )
 }
 
@@ -142,11 +147,12 @@ export const Removable: Story = {
 }
 
 export const LongLabel: Story = {
+  decorators: [frame({ width: 224 })],
   render: () => (
-    <div className="flex w-56 flex-col items-start gap-2">
+    <Stack gap="sm" align="start">
       <Token label="Residencial Jardim das Acácias — Torre B, bloco 2" color="teal" />
       <Token label="Torre A" color="teal" />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -162,8 +168,8 @@ function ClickableAndRemovableDemo() {
   const [tokens, setTokens] = React.useState(["Torre A", "Torre B", "Torre C"])
   const [lastClicked, setLastClicked] = React.useState("nenhum")
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2">
+    <Stack>
+      <Inline>
         {tokens.map((label) => (
           <Token
             key={label}
@@ -174,11 +180,9 @@ function ClickableAndRemovableDemo() {
             onRemove={() => setTokens((current) => current.filter((t) => t !== label))}
           />
         ))}
-      </div>
-      <p className="text-sm" data-testid="last-clicked">
-        Último clique: {lastClicked}
-      </p>
-    </div>
+      </Inline>
+      <Typography data-testid="last-clicked">Último clique: {lastClicked}</Typography>
+    </Stack>
   )
 }
 
@@ -200,34 +204,22 @@ export const Link: Story = {
 
 function RouterLinkDemo() {
   const [path, setPath] = React.useState("/propostas")
-  // Stands in for a router's <Link>: it navigates in the app, with no reload.
-  const renderLink = ({ href, onClick, ...props }: RenderLinkProps) => (
-    <a
-      {...props}
-      href={href}
-      data-router-link=""
-      onClick={(event) => {
-        onClick?.(event)
-        if (event.defaultPrevented) return
-        event.preventDefault()
-        setPath(href)
-      }}
-    />
+  // The router's <Link>: it navigates in the app, with no reload.
+  const renderLink = (props: RenderLinkProps) => (
+    <RouterLinkOfTheApp {...props} onNavigate={setPath} />
   )
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-2">
+    <Stack>
+      <Inline>
         <LinkProvider renderLink={renderLink}>
           <Token label="Proposta #1042" href="/propostas/1042" color="blue" />
         </LinkProvider>
         <LinkProvider renderLink={renderLink}>
           <Token label="Proposta #1043" href="/propostas/1043" color="blue" />
         </LinkProvider>
-      </div>
-      <p className="text-sm" data-testid="router-path">
-        Rota atual: {path}
-      </p>
-    </div>
+      </Inline>
+      <Typography data-testid="router-path">Rota atual: {path}</Typography>
+    </Stack>
   )
 }
 
@@ -249,11 +241,11 @@ export const Disabled: Story = {
 
 export const TokenVsBadge: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <Inline>
       <Badge variant="success">Aprovado</Badge>
       <Token label="Torre A" color="teal" icon={Building2} />
       <Token label="São Paulo" color="blue" onRemove={() => {}} />
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {

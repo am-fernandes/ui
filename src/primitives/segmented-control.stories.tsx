@@ -3,8 +3,13 @@ import { expect, userEvent, waitFor, within } from "@storybook/test"
 import { LayoutGrid, List, Rows3 } from "lucide-react"
 import * as React from "react"
 
+import { frame } from "../../.storybook/frame"
+import { Card } from "../data/card"
 import { Button } from "./button"
+import { Inline } from "./inline"
 import { SegmentedControl } from "./segmented-control"
+import { Stack } from "./stack"
+import { Typography } from "./typography"
 
 const periods = [
   { value: "dia", label: "Dia" },
@@ -69,11 +74,11 @@ export const Small: Story = {
 
 export const Sizes: Story = {
   render: (args) => (
-    <div className="flex flex-col items-start gap-3">
+    <Stack align="start">
       <SegmentedControl {...args} size="sm" />
       <SegmentedControl {...args} size="md" />
       <SegmentedControl {...args} size="lg" />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -87,13 +92,7 @@ export const Sizes: Story = {
 
 export const Fill: Story = {
   args: { fill: true },
-  decorators: [
-    (Story) => (
-      <div className="w-96 max-w-full">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 384, maxWidth: "100%" })],
 }
 
 export const Disabled: Story = {
@@ -109,10 +108,17 @@ export const DisabledOption: Story = {
 function SwitchingLayout() {
   const [view, setView] = React.useState("lista")
   const leads = ["Ana Souza", "Bruno Lima", "Carla Dias", "Diego Rocha"]
+  const cards = leads.map((lead) => (
+    <Card key={lead} padding="compact">
+      <Typography>{lead}</Typography>
+    </Card>
+  ))
   return (
-    <div className="flex w-[28rem] max-w-full flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-sm font-medium">Leads</h3>
+    <Stack>
+      <Inline align="between">
+        <Typography as="h3" weight="medium">
+          Leads
+        </Typography>
         <SegmentedControl
           label="Visualização"
           options={views.slice(0, 2)}
@@ -121,19 +127,14 @@ function SwitchingLayout() {
           size="sm"
           iconOnly
         />
-      </div>
-      <ul className={view === "grade" ? "grid grid-cols-2 gap-2" : "flex flex-col gap-2"}>
-        {leads.map((lead) => (
-          <li key={lead} className="rounded-md border px-3 py-2 text-sm">
-            {lead}
-          </li>
-        ))}
-      </ul>
-    </div>
+      </Inline>
+      {view === "grade" ? <Inline>{cards}</Inline> : <Stack gap="sm">{cards}</Stack>}
+    </Stack>
   )
 }
 
 export const SameContentDifferentLayout: Story = {
+  decorators: [frame({ width: 448, maxWidth: "100%" })],
   render: () => <SwitchingLayout />,
   parameters: {
     docs: {
@@ -149,7 +150,7 @@ function ControlledExample() {
   const [period, setPeriod] = React.useState("dia")
   const [changes, setChanges] = React.useState<string[]>([])
   return (
-    <div className="flex flex-col items-start gap-3">
+    <Stack align="start">
       <SegmentedControl
         label="Período"
         options={periods}
@@ -159,10 +160,12 @@ function ControlledExample() {
           setChanges((current) => [...current, next])
         }}
       />
-      <output className="text-sm" data-testid="changes">
-        onValueChange: {changes.length ? changes.join(", ") : "nenhum"}
+      <output data-testid="changes">
+        <Typography as="span">
+          onValueChange: {changes.length ? changes.join(", ") : "nenhum"}
+        </Typography>
       </output>
-    </div>
+    </Stack>
   )
 }
 
@@ -182,24 +185,29 @@ function FormExample() {
   const [sent, setSent] = React.useState<string | null>(null)
   return (
     <form
-      className="flex flex-col items-start gap-3"
       onSubmit={(event) => {
         event.preventDefault()
         setSent(String(new FormData(event.currentTarget).get("pessoa")))
       }}
     >
-      <SegmentedControl
-        label="Tipo de cliente"
-        labelPosition="up"
-        name="pessoa"
-        options={[
-          { value: "pf", label: "Pessoa física" },
-          { value: "pj", label: "Pessoa jurídica" },
-        ]}
-        defaultValue="pf"
-      />
-      <Button type="submit">Enviar</Button>
-      {sent ? <output className="text-sm">Enviado: {sent}</output> : null}
+      <Stack align="start">
+        <SegmentedControl
+          label="Tipo de cliente"
+          labelPosition="up"
+          name="pessoa"
+          options={[
+            { value: "pf", label: "Pessoa física" },
+            { value: "pj", label: "Pessoa jurídica" },
+          ]}
+          defaultValue="pf"
+        />
+        <Button type="submit">Enviar</Button>
+        {sent ? (
+          <output>
+            <Typography as="span">Enviado: {sent}</Typography>
+          </output>
+        ) : null}
+      </Stack>
     </form>
   )
 }
@@ -217,8 +225,9 @@ export const InForm: Story = {
 }
 
 export const AsField: Story = {
+  decorators: [frame({ width: 384 })],
   render: () => (
-    <div className="flex w-96 flex-col gap-6">
+    <Stack gap="lg">
       <SegmentedControl
         label="Período"
         labelPosition="up"
@@ -242,7 +251,7 @@ export const AsField: Story = {
         defaultValue="dia"
         disabled
       />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {

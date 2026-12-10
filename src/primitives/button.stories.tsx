@@ -3,9 +3,15 @@ import { expect, fn, userEvent, within } from "@storybook/test"
 import { ArrowRightIcon, DownloadIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 
+import { frame } from "../../.storybook/frame"
+import { Table } from "../data/table"
 import { Button } from "./button"
+import { ButtonGroup } from "./button-group"
 import { IconButton } from "./icon-button"
+import { Inline } from "./inline"
 import { Input } from "./input"
+import { Stack } from "./stack"
+import { Typography } from "./typography"
 
 const meta: Meta<typeof Button> = {
   title: "Primitives/Button",
@@ -154,14 +160,14 @@ export const Link: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <Inline>
       <Button variant="default">default</Button>
       <Button variant="destructive">destructive</Button>
       <Button variant="outline">outline</Button>
       <Button variant="secondary">secondary</Button>
       <Button variant="ghost">ghost</Button>
       <Button variant="link">link</Button>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: { description: { story: "Galeria com as 6 variantes lado a lado." } },
@@ -170,7 +176,7 @@ export const AllVariants: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <Inline>
       <Button size="sm">sm · 32px</Button>
       <Button size="md">md · 40px</Button>
       <Button size="lg">lg · 44px</Button>
@@ -183,7 +189,7 @@ export const Sizes: Story = {
       <Button size="lg" variant="outline">
         lg · 44px
       </Button>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
@@ -198,15 +204,13 @@ export const Sizes: Story = {
 const LONG_LABEL = "Enviar proposta comercial para análise"
 
 export const LongLabel: Story = {
+  decorators: [frame({ width: 176 })],
   render: () => (
-    <div
-      data-testid="narrow"
-      className="flex w-44 flex-col items-start gap-3 rounded-element border border-dashed border-border-strong p-2"
-    >
+    <Stack data-testid="narrow">
       <Button variant="outline" width="full" truncate>
         {LONG_LABEL}
       </Button>
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -221,7 +225,7 @@ export const LongLabel: Story = {
 
 export const WithIcons: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <Inline>
       <Button icon={<PlusIcon />}>Adicionar</Button>
       <Button variant="outline" icon={<DownloadIcon />}>
         Baixar
@@ -233,7 +237,7 @@ export const WithIcons: Story = {
         Excluir
       </Button>
       <IconButton icon={<SearchIcon />} label="Buscar" variant="default" />
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
@@ -272,30 +276,32 @@ function PendingSubmitExample() {
   const [submits, setSubmits] = useState(0)
   return (
     <form
-      className="flex w-80 flex-col items-start gap-3"
       onSubmit={(event) => {
         event.preventDefault()
         setSubmits((count) => count + 1)
         setSaving(true)
       }}
     >
-      <Input label="Nome da proposta" defaultValue="Torre B · 1204" />
-      <div className="flex gap-2">
-        <Button type="submit" loading={saving}>
-          Salvar proposta
-        </Button>
-        <Button variant="outline" onClick={() => setSaving(false)}>
-          Concluir envio
-        </Button>
-      </div>
-      <output className="text-sm" data-testid="submits">
-        Envios: {submits}
-      </output>
+      <Stack>
+        <Input label="Nome da proposta" defaultValue="Torre B · 1204" />
+        <ButtonGroup>
+          <Button type="submit" loading={saving}>
+            Salvar proposta
+          </Button>
+          <Button variant="outline" onClick={() => setSaving(false)}>
+            Concluir envio
+          </Button>
+        </ButtonGroup>
+        <output data-testid="submits">
+          <Typography as="span">Envios: {submits}</Typography>
+        </output>
+      </Stack>
     </form>
   )
 }
 
 export const LoadingOnSubmit: Story = {
+  decorators: [frame({ width: 320 })],
   render: () => <PendingSubmitExample />,
   parameters: {
     docs: {
@@ -309,7 +315,7 @@ export const LoadingOnSubmit: Story = {
 
 export const LoadingVariants: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <Inline>
       <Button loading>default</Button>
       <Button loading variant="destructive">
         destructive
@@ -323,7 +329,7 @@ export const LoadingVariants: Story = {
       <Button loading variant="ghost">
         ghost
       </Button>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: { description: { story: "Spinner combinado com cada variant." } },
@@ -345,24 +351,32 @@ export const AllStates: Story = {
   render: () => {
     const variants = ["default", "destructive", "outline", "secondary", "ghost", "link"] as const
     return (
-      <div className="grid grid-cols-4 items-center gap-3">
-        <span className="text-xs text-muted-foreground">variant</span>
-        <span className="text-xs text-muted-foreground">normal</span>
-        <span className="text-xs text-muted-foreground">disabled</span>
-        <span className="text-xs text-muted-foreground">loading</span>
-        {variants.map((v) => (
-          <div key={v} className="contents">
-            <span className="text-xs font-medium">{v}</span>
-            <Button variant={v}>Action</Button>
-            <Button variant={v} disabled>
-              Action
-            </Button>
-            <Button variant={v} loading>
-              Action
-            </Button>
-          </div>
-        ))}
-      </div>
+      <Table
+        aria-label="Variantes e estados do botão"
+        density="compact"
+        columns={[
+          { header: "variant", cell: (v) => <Typography mono>{v}</Typography> },
+          { header: "normal", cell: (v) => <Button variant={v}>Action</Button> },
+          {
+            header: "disabled",
+            cell: (v) => (
+              <Button variant={v} disabled>
+                Action
+              </Button>
+            ),
+          },
+          {
+            header: "loading",
+            cell: (v) => (
+              <Button variant={v} loading>
+                Action
+              </Button>
+            ),
+          },
+        ]}
+        rows={[...variants]}
+        getRowId={(v) => v}
+      />
     )
   },
   parameters: {
@@ -377,7 +391,7 @@ export const AllStates: Story = {
 
 export const Href: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <Inline>
       <Button href="https://am-fernandes.com.br" target="_blank" rel="noreferrer">
         Link externo
       </Button>
@@ -387,7 +401,7 @@ export const Href: Story = {
       <Button href="#relatorio" variant="outline" disabled>
         Relatório indisponível
       </Button>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
@@ -403,21 +417,22 @@ function FormExample() {
   const [log, setLog] = useState<string[]>([])
   return (
     <form
-      className="flex flex-col items-start gap-3"
       onSubmit={(event) => {
         event.preventDefault()
         setLog((current) => [...current, "enviado"])
       }}
     >
-      <div className="flex gap-2">
-        <Button variant="outline" onClick={() => setLog((current) => [...current, "cancelado"])}>
-          Cancelar
-        </Button>
-        <Button type="submit">Salvar</Button>
-      </div>
-      <output className="text-sm" data-testid="log">
-        {log.length ? log.join(", ") : "nada ainda"}
-      </output>
+      <Stack align="start">
+        <ButtonGroup>
+          <Button variant="outline" onClick={() => setLog((current) => [...current, "cancelado"])}>
+            Cancelar
+          </Button>
+          <Button type="submit">Salvar</Button>
+        </ButtonGroup>
+        <output data-testid="log">
+          <Typography as="span">{log.length ? log.join(", ") : "nada ainda"}</Typography>
+        </output>
+      </Stack>
     </form>
   )
 }
@@ -446,14 +461,14 @@ export const Controlled: Story = {
   render: () => {
     const [count, setCount] = useState(0)
     return (
-      <div className="flex flex-col items-center gap-3">
+      <Stack align="center">
         <Button onClick={() => setCount((n) => n + 1)} icon={<PlusIcon />}>
           Cliques: {count}
         </Button>
         <Button variant="ghost" onClick={() => setCount(0)}>
           Resetar
         </Button>
-      </div>
+      </Stack>
     )
   },
   parameters: {

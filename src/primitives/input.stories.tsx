@@ -3,9 +3,13 @@ import { expect, fn, userEvent, within } from "@storybook/test"
 import { EyeIcon, EyeOffIcon, MailIcon, SearchIcon } from "lucide-react"
 import { useState } from "react"
 
+import { StoryFrame, frame } from "../../.storybook/frame"
 import { FormLayout } from "../forms/form-layout"
 import { Button } from "./button"
+import { IconButton } from "./icon-button"
+import { Inline } from "./inline"
 import { Input } from "./input"
+import { Stack } from "./stack"
 
 const meta: Meta<typeof Input> = {
   title: "Primitives/Input",
@@ -85,26 +89,25 @@ export const LabelLeft: Story = {
 }
 
 export const LabelLeftWithMessages: Story = {
+  decorators: [frame({ width: 448 })],
   render: () => (
-    <div className="w-[28rem]">
-      <FormLayout columns={1}>
-        <Input
-          label="Nome"
-          labelPosition="left"
-          size="sm"
-          description="Como no documento."
-          placeholder="sm"
-        />
-        <Input
-          label="E-mail"
-          labelPosition="left"
-          description="Usado para o login."
-          error="Formato inválido"
-          defaultValue="ana@"
-        />
-        <Input label="Telefone" labelPosition="left" size="lg" error="Obrigatório" />
-      </FormLayout>
-    </div>
+    <FormLayout columns={1}>
+      <Input
+        label="Nome"
+        labelPosition="left"
+        size="sm"
+        description="Como no documento."
+        placeholder="sm"
+      />
+      <Input
+        label="E-mail"
+        labelPosition="left"
+        description="Usado para o login."
+        error="Formato inválido"
+        defaultValue="ana@"
+      />
+      <Input label="Telefone" labelPosition="left" size="lg" error="Obrigatório" />
+    </FormLayout>
   ),
   parameters: {
     docs: {
@@ -129,7 +132,7 @@ export const WithLeadingIcon: Story = {
   args: {
     label: "Buscar",
     placeholder: "Digite para buscar",
-    leadingIcon: <SearchIcon className="size-4" />,
+    leadingIcon: <SearchIcon />,
   },
 }
 
@@ -138,7 +141,7 @@ export const WithTrailingIcon: Story = {
     label: "E-mail",
     placeholder: "voce@exemplo.com",
     type: "email",
-    trailingIcon: <MailIcon className="size-4" />,
+    trailingIcon: <MailIcon />,
   },
 }
 
@@ -151,15 +154,13 @@ export const PasswordToggle: Story = {
         type={show ? "text" : "password"}
         placeholder="Digite a senha"
         trailingIcon={
-          // 24 by 24px: the minimum target (WCAG 2.2, SC 2.5.8), around a 16px icon.
-          <button
-            type="button"
+          // 32 by 32px (`sm`), above the minimum target (WCAG 2.2, SC 2.5.8), around a 16px icon.
+          <IconButton
+            size="sm"
+            icon={show ? <EyeOffIcon /> : <EyeIcon />}
+            label={show ? "Ocultar senha" : "Mostrar senha"}
             onClick={() => setShow(!show)}
-            aria-label={show ? "Ocultar senha" : "Mostrar senha"}
-            className="-mr-1 inline-flex size-6 cursor-pointer items-center justify-center rounded-inner state-layer focus-visible:focus-outline"
-          >
-            {show ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
-          </button>
+          />
         }
       />
     )
@@ -168,7 +169,7 @@ export const PasswordToggle: Story = {
     docs: {
       description: {
         story:
-          "Pattern para mostrar/ocultar senha via `trailingIcon`. O botão tem 24 por 24px em volta do ícone de 16px: o alvo mínimo de toque (WCAG 2.2, SC 2.5.8).",
+          'Mostrar/ocultar a senha: um `IconButton size="sm"` no `trailingIcon`. São 32 por 32px em volta do ícone de 16px, acima do alvo mínimo de toque (WCAG 2.2, SC 2.5.8).',
       },
     },
   },
@@ -191,26 +192,30 @@ export const ReadOnly: Story = {
 }
 
 export const ReadOnlyComparison: Story = {
+  decorators: [frame({ width: 320 })],
   render: () => (
-    <div className="flex w-80 flex-col gap-3">
+    <Stack>
       <Input label="Editável" defaultValue="R$ 1.250.000,00" />
       <Input label="Somente leitura" readOnly defaultValue="R$ 1.250.000,00" />
       <Input label="Desabilitado" disabled defaultValue="R$ 1.250.000,00" />
-    </div>
+    </Stack>
   ),
 }
 
 export const Sizes: Story = {
+  decorators: [frame({ width: 320 })],
   render: () => (
-    <div className="flex w-80 flex-col gap-3">
+    <Stack>
       <Input label="sm · 32px" size="sm" placeholder="Filtro de tabela" />
       <Input label="md · 40px" size="md" placeholder="Formulário" />
       <Input label="lg · 44px" size="lg" placeholder="Alvo de toque" />
-      <div className="flex items-end gap-2">
-        <Input label="Busca" size="sm" leadingIcon={<SearchIcon className="size-4" />} />
+      <Inline alignY="end">
+        <StoryFrame width={224}>
+          <Input label="Busca" size="sm" leadingIcon={<SearchIcon />} />
+        </StoryFrame>
         <Button size="sm">Buscar</Button>
-      </div>
-    </div>
+      </Inline>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -223,15 +228,16 @@ export const Sizes: Story = {
 }
 
 export const Types: Story = {
+  decorators: [frame({ width: 320 })],
   render: () => (
-    <div className="flex w-80 flex-col gap-3">
+    <Stack>
       <Input label="Texto" type="text" placeholder="text" />
       <Input label="E-mail" type="email" placeholder="email" />
       <Input label="Senha" type="password" placeholder="••••••••" />
       <Input label="Busca" type="search" placeholder="search" />
       <Input label="Telefone" type="tel" placeholder="(11) 99999-9999" />
       <Input label="URL" type="url" placeholder="https://" />
-    </div>
+    </Stack>
   ),
 }
 
@@ -251,11 +257,14 @@ export const Controlled: Story = {
 }
 
 export const FormExample: Story = {
+  decorators: [frame({ width: 320 })],
   render: () => (
-    <form className="flex w-80 flex-col gap-4">
-      <Input label="Nome completo" required placeholder="João da Silva" />
-      <Input label="E-mail" type="email" required placeholder="joao@exemplo.com" />
-      <Input label="Telefone" type="tel" description="Com DDD" placeholder="(11) 99999-9999" />
+    <form>
+      <FormLayout columns={1}>
+        <Input label="Nome completo" required placeholder="João da Silva" />
+        <Input label="E-mail" type="email" required placeholder="joao@exemplo.com" />
+        <Input label="Telefone" type="tel" description="Com DDD" placeholder="(11) 99999-9999" />
+      </FormLayout>
     </form>
   ),
 }

@@ -3,6 +3,10 @@ import { CrownIcon, UserIcon } from "lucide-react"
 
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS } from "@/lib/url"
 import { Avatar } from "./avatar"
+import { Badge } from "./badge"
+import { Inline } from "./inline"
+import { Stack } from "./stack"
+import { Typography } from "./typography"
 
 // A 100×200 portrait in three bands (green, blue, red), so a squashed or a
 // cropped photo is told apart at a glance and in tests/e2e/primitives.spec.ts.
@@ -66,7 +70,7 @@ export const Fallback: Story = {
 }
 
 export const FallbackIcon: Story = {
-  args: { alt: "Anônimo", fallback: <UserIcon className="size-5" /> },
+  args: { alt: "Anônimo", fallback: <UserIcon /> },
 }
 
 export const InvalidSrc: Story = {
@@ -78,22 +82,23 @@ export const InvalidSrc: Story = {
   },
 }
 
-export const WithStatusDot: Story = {
+export const WithStatus: Story = {
   render: () => (
-    <div className="relative inline-block">
-      <Avatar
-        src="https://github.com/shadcn.png"
-        alt="Ana Souza, online"
-        fallback={<UserIcon className="size-5" />}
-      />
-      <span className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-background bg-success" />
-    </div>
+    <Inline gap="sm">
+      <Avatar src="https://github.com/shadcn.png" alt="Ana Souza" fallback={<UserIcon />} />
+      <Stack gap="xs" align="start">
+        <Typography weight="medium">Ana Souza</Typography>
+        <Badge variant="success" dot>
+          Online
+        </Badge>
+      </Stack>
+    </Inline>
   ),
   parameters: {
     docs: {
       description: {
         story:
-          "Pattern para indicar status online: envolver o `Avatar` em `relative` (wrapper do app) e posicionar um `span` absoluto.",
+          "O status vai em texto, ao lado do nome (`Badge dot`), e não como um ponto sobre a foto: a cor sozinha não diz o status (WCAG 1.4.1), e o leitor de tela lê a palavra.",
       },
     },
   },
@@ -101,13 +106,13 @@ export const WithStatusDot: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex items-center gap-3">
+    <Inline>
       <Avatar alt="Ana Souza" fallback="AS" size="xs" />
       <Avatar alt="Ana Souza" fallback="AS" size="sm" />
       <Avatar alt="Ana Souza" fallback="AS" size="md" />
       <Avatar alt="Ana Souza" fallback="AS" size="lg" />
       <Avatar alt="Ana Souza" fallback="AS" size="xl" />
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
@@ -140,12 +145,9 @@ export const PortraitPhoto: Story = {
 
 export const IconFallbacks: Story = {
   render: () => (
-    <div className="flex items-center gap-3">
-      <Avatar alt="Usuário" fallback={<UserIcon className="size-5" />} />
-      <Avatar
-        alt="Premium"
-        fallback={<CrownIcon className="size-5 text-category-yellow-solid" />}
-      />
-    </div>
+    <Inline>
+      <Avatar alt="Usuário" fallback={<UserIcon />} />
+      <Avatar alt="Premium" fallback={<CrownIcon />} />
+    </Inline>
   ),
 }

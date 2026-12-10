@@ -2,10 +2,13 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fn, userEvent, waitFor, within } from "@storybook/test"
 import { useRef, useState } from "react"
 
+import { List } from "../data/list"
 import { Button } from "../primitives/button"
 import { ButtonGroup } from "../primitives/button-group"
 import { Input } from "../primitives/input"
+import { Stack } from "../primitives/stack"
 import { Textarea } from "../primitives/textarea"
+import { Typography } from "../primitives/typography"
 import { AlertDialog } from "./alert-dialog"
 import { Dialog } from "./dialog"
 
@@ -111,7 +114,7 @@ export const ConfirmOnce: Story = {
     const [sent, setSent] = useState(0)
     const [cancelled, setCancelled] = useState(0)
     return (
-      <div className="flex flex-col items-start gap-3">
+      <Stack align="start">
         <AlertDialog
           trigger={<Button>Aprovar proposta</Button>}
           title="Aprovar a proposta #1042?"
@@ -120,13 +123,13 @@ export const ConfirmOnce: Story = {
           onConfirm={() => setSent((n) => n + 1)}
           onCancel={() => setCancelled((n) => n + 1)}
         />
-        <p className="text-sm text-muted-foreground" data-testid="confirm-count">
+        <Typography tone="muted" data-testid="confirm-count">
           Aprovações enviadas: {sent}
-        </p>
-        <p className="text-sm text-muted-foreground" data-testid="cancel-count">
+        </Typography>
+        <Typography tone="muted" data-testid="cancel-count">
           Cancelamentos: {cancelled}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -163,7 +166,7 @@ export const AsyncConfirm: Story = {
         }, 2000)
       })
     return (
-      <div className="flex flex-col items-start gap-3">
+      <Stack align="start">
         <AlertDialog
           trigger={<Button>Aprovar proposta</Button>}
           title="Aprovar a proposta #1042?"
@@ -172,18 +175,18 @@ export const AsyncConfirm: Story = {
           onConfirm={approve}
         >
           {error ? (
-            <p role="alert" className="text-sm text-destructive-text">
+            <Typography role="alert" tone="destructive">
               {error}
-            </p>
+            </Typography>
           ) : null}
         </AlertDialog>
-        <p className="text-sm text-muted-foreground" data-testid="request-count">
+        <Typography tone="muted" data-testid="request-count">
           Pedidos enviados: {requests}
-        </p>
-        <p className="text-sm text-muted-foreground" data-testid="approved-count">
+        </Typography>
+        <Typography tone="muted" data-testid="approved-count">
           Aprovações concluídas: {approved}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -200,11 +203,11 @@ export const ControlledOpen: Story = {
   render: () => {
     const [open, setOpen] = useState(false)
     return (
-      <div className="flex flex-col items-start gap-3">
+      <Stack align="start">
         <Button variant="outline" onClick={() => setOpen(true)}>
           Abrir programaticamente
         </Button>
-        <p className="text-sm text-muted-foreground">open = {String(open)}</p>
+        <Typography tone="muted">open = {String(open)}</Typography>
         <AlertDialog
           open={open}
           onOpenChange={setOpen}
@@ -216,7 +219,7 @@ export const ControlledOpen: Story = {
             setOpen(false)
           }}
         />
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -260,14 +263,15 @@ export const LongBody: Story = {
       confirmLabel="Arquivar"
       onConfirm={() => console.log("archived")}
     >
-      <ul className="flex flex-col gap-1 text-sm">
-        {Array.from({ length: 40 }).map((_, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: static story content
-          <li key={i}>
-            Proposta #{1000 + i} · Unidade {101 + i}
-          </li>
-        ))}
-      </ul>
+      <List
+        aria-label="Propostas"
+        density="compact"
+        items={Array.from({ length: 40 }, (_, i) => ({
+          id: String(1000 + i),
+          title: `Proposta #${1000 + i}`,
+          meta: `Unidade ${101 + i}`,
+        }))}
+      />
     </AlertDialog>
   ),
   parameters: {

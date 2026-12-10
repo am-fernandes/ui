@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Badge } from "./badge"
 import { Inline } from "./inline"
 import { Input } from "./input"
+import { Skeleton } from "./skeleton"
 import { Stack } from "./stack"
 import { Typography } from "./typography"
 
@@ -31,9 +32,9 @@ export const Gaps: Story = {
       {(["xs", "sm", "md", "lg", "xl"] as const).map((gap) => (
         <Stack key={gap} gap={gap}>
           <Typography variant="caption">gap="{gap}"</Typography>
-          <div className="h-6 w-16 rounded-inner bg-muted" />
-          <div className="h-6 w-16 rounded-inner bg-muted" />
-          <div className="h-6 w-16 rounded-inner bg-muted" />
+          <Skeleton width="16" height="6" />
+          <Skeleton width="16" height="6" />
+          <Skeleton width="16" height="6" />
         </Stack>
       ))}
     </Inline>

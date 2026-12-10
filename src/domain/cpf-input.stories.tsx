@@ -3,13 +3,18 @@ import { expect, userEvent, within } from "@storybook/test"
 import * as React from "react"
 
 import { isValidCPF } from "@/lib/brazil"
+import { frame } from "../../.storybook/frame"
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { CPFInput } from "./cpf-input"
 
 const meta = {
   title: "Domain/CPFInput",
   component: CPFInput,
   tags: ["autodocs"],
+  decorators: [frame({ width: 320 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -81,11 +86,7 @@ export const Default: Story = {
   args: { value: "", onValueChange: () => {} },
   render: () => {
     const [value, setValue] = React.useState("")
-    return (
-      <div className="w-80">
-        <CPFInput id="cpf" label="CPF" value={value} onValueChange={setValue} />
-      </div>
-    )
+    return <CPFInput id="cpf" label="CPF" value={value} onValueChange={setValue} />
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -99,11 +100,7 @@ export const Filled: Story = {
   args: { value: "12345678909", onValueChange: () => {} },
   render: () => {
     const [value, setValue] = React.useState("12345678909")
-    return (
-      <div className="w-80">
-        <CPFInput id="cpf" label="CPF" value={value} onValueChange={setValue} />
-      </div>
-    )
+    return <CPFInput id="cpf" label="CPF" value={value} onValueChange={setValue} />
   },
 }
 
@@ -112,15 +109,7 @@ export const ErrorState: Story = {
   render: () => {
     const [value, setValue] = React.useState("12345678900")
     return (
-      <div className="w-80">
-        <CPFInput
-          id="cpf"
-          label="CPF"
-          value={value}
-          onValueChange={setValue}
-          error="CPF inválido"
-        />
-      </div>
+      <CPFInput id="cpf" label="CPF" value={value} onValueChange={setValue} error="CPF inválido" />
     )
   },
 }
@@ -128,9 +117,7 @@ export const ErrorState: Story = {
 export const Disabled: Story = {
   args: { value: "12345678909", onValueChange: () => {}, disabled: true },
   render: () => (
-    <div className="w-80">
-      <CPFInput id="cpf" label="CPF" value="12345678909" onValueChange={() => {}} disabled />
-    </div>
+    <CPFInput id="cpf" label="CPF" value="12345678909" onValueChange={() => {}} disabled />
   ),
 }
 
@@ -138,11 +125,7 @@ export const Required: Story = {
   args: { value: "", onValueChange: () => {} },
   render: () => {
     const [value, setValue] = React.useState("")
-    return (
-      <div className="w-80">
-        <CPFInput id="cpf" label="CPF" value={value} onValueChange={setValue} required />
-      </div>
-    )
+    return <CPFInput id="cpf" label="CPF" value={value} onValueChange={setValue} required />
   },
 }
 
@@ -151,15 +134,13 @@ export const Description: Story = {
   render: () => {
     const [value, setValue] = React.useState("")
     return (
-      <div className="w-80">
-        <CPFInput
-          id="cpf"
-          label="CPF"
-          description="Informe apenas dígitos; o formato será aplicado automaticamente."
-          value={value}
-          onValueChange={setValue}
-        />
-      </div>
+      <CPFInput
+        id="cpf"
+        label="CPF"
+        description="Informe apenas dígitos; o formato será aplicado automaticamente."
+        value={value}
+        onValueChange={setValue}
+      />
     )
   },
 }
@@ -170,7 +151,7 @@ export const WithValidationFeedback: Story = {
     const [value, setValue] = React.useState("")
     const showError = value.length === 11 && !isValidCPF(value)
     return (
-      <div className="w-80">
+      <Stack gap="xs">
         <CPFInput
           id="cpf"
           label="CPF"
@@ -178,10 +159,10 @@ export const WithValidationFeedback: Story = {
           onValueChange={setValue}
           error={showError ? "CPF inválido (DV incorreto)" : undefined}
         />
-        <p className="text-xs text-muted-foreground mt-1">
+        <Typography variant="caption" as="p">
           Dígitos: {value || "(vazio)"} — válido: {String(isValidCPF(value))}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -192,20 +173,23 @@ export const NativeForm: Story = {
     const [sent, setSent] = React.useState<string | null>(null)
     return (
       <form
-        className="flex w-80 flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault()
           setSent(String(new FormData(event.currentTarget).get("cpf")))
         }}
       >
-        <CPFInput id="cpf-native" label="CPF" name="cpf" defaultValue="529982" required />
-        <div className="flex gap-2">
-          <Button type="submit">Enviar</Button>
-          <Button type="reset" variant="outline">
-            Desfazer
-          </Button>
-        </div>
-        <p className="text-xs text-muted-foreground">Enviado: {sent ?? "(nada ainda)"}</p>
+        <Stack>
+          <CPFInput id="cpf-native" label="CPF" name="cpf" defaultValue="529982" required />
+          <ButtonGroup>
+            <Button type="submit">Enviar</Button>
+            <Button type="reset" variant="outline">
+              Desfazer
+            </Button>
+          </ButtonGroup>
+          <Typography variant="caption" as="p">
+            Enviado: {sent ?? "(nada ainda)"}
+          </Typography>
+        </Stack>
       </form>
     )
   },
@@ -235,7 +219,7 @@ export const NativeForm: Story = {
 export const ReadOnly: Story = {
   args: {},
   render: () => (
-    <div className="flex w-80 flex-col gap-4">
+    <Stack>
       <CPFInput id="cpf-editable" label="CPF (editável)" defaultValue={"52998224725"} />
       <CPFInput
         id="cpf-readonly"
@@ -243,7 +227,7 @@ export const ReadOnly: Story = {
         defaultValue={"52998224725"}
         readOnly
       />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -258,11 +242,11 @@ export const ReadOnly: Story = {
 export const Sizes: Story = {
   args: {},
   render: () => (
-    <div className="flex w-80 flex-col gap-4">
+    <Stack>
       <CPFInput id="cpf-sm" label="CPF (sm)" size="sm" defaultValue={"52998224725"} />
       <CPFInput id="cpf-md" label="CPF (md)" size="md" defaultValue={"52998224725"} />
       <CPFInput id="cpf-lg" label="CPF (lg)" size="lg" defaultValue={"52998224725"} />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {

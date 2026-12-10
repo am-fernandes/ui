@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { StoryFrame, frame } from "../../.storybook/frame"
 import { CurrencyInput } from "../domain/currency-input"
 import { Button } from "../primitives/button"
 import { Checkbox } from "../primitives/checkbox"
 import { Input } from "../primitives/input"
+import { Stack } from "../primitives/stack"
 import { Textarea } from "../primitives/textarea"
 import { Typography } from "../primitives/typography"
 import { FormLayout, FormRow } from "./form-layout"
@@ -54,7 +56,7 @@ function LeadFields() {
 
 export const Default: Story = {
   render: () => (
-    <form noValidate onSubmit={(event) => event.preventDefault()} className="max-w-3xl">
+    <form noValidate onSubmit={(event) => event.preventDefault()}>
       <FormLayout
         actions={
           <>
@@ -69,27 +71,32 @@ export const Default: Story = {
       </FormLayout>
     </form>
   ),
+  decorators: [frame({ maxWidth: 768 })],
 }
 
 export const FollowsItsOwnWidth: Story = {
   render: () => (
-    <div className="flex flex-col gap-8">
-      <section aria-label="Largo" className="w-[800px] max-w-full">
-        <Typography variant="caption">800px: duas colunas</Typography>
-        <FormLayout aria-label="Formulário largo">
-          <Input label="Nome" />
-          <Input label="E-mail" />
-          <Textarea label="Observações" />
-        </FormLayout>
-      </section>
-      <section aria-label="Estreito" className="w-[400px] max-w-full">
-        <Typography variant="caption">400px (um Dialog): uma coluna</Typography>
-        <FormLayout aria-label="Formulário estreito">
-          <Input label="Cidade" />
-          <Input label="UF" />
-        </FormLayout>
-      </section>
-    </div>
+    <Stack gap="xl">
+      <StoryFrame width={800} maxWidth="100%">
+        <Stack as="section" aria-label="Largo" gap="sm">
+          <Typography variant="caption">800px: duas colunas</Typography>
+          <FormLayout aria-label="Formulário largo">
+            <Input label="Nome" />
+            <Input label="E-mail" />
+            <Textarea label="Observações" />
+          </FormLayout>
+        </Stack>
+      </StoryFrame>
+      <StoryFrame width={400} maxWidth="100%">
+        <Stack as="section" aria-label="Estreito" gap="sm">
+          <Typography variant="caption">400px (um Dialog): uma coluna</Typography>
+          <FormLayout aria-label="Formulário estreito">
+            <Input label="Cidade" />
+            <Input label="UF" />
+          </FormLayout>
+        </Stack>
+      </StoryFrame>
+    </Stack>
   ),
   parameters: {
     docs: {

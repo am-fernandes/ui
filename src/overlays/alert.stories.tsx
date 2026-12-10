@@ -2,7 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, within } from "@storybook/test"
 import { RocketIcon } from "lucide-react"
 
+import { frame } from "../../.storybook/frame"
 import { Button } from "../primitives/button"
+import { Stack } from "../primitives/stack"
 import { Alert } from "./alert"
 
 const meta: Meta<typeof Alert> = {
@@ -54,13 +56,7 @@ const meta: Meta<typeof Alert> = {
       description: "Body alternativo, renderiza abaixo de `description`.",
     },
   },
-  decorators: [
-    (Story) => (
-      <div className="w-[28rem]">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 448 })],
 }
 export default meta
 type Story = StoryObj<typeof Alert>
@@ -154,7 +150,7 @@ export const RichBody: Story = {
     title: "Migração pendente",
     description: "Alguns campos legados ainda existem no seu workspace.",
     children: (
-      <ul className="mt-2 list-inside list-disc">
+      <ul>
         <li>3 documentos sem categoria</li>
         <li>12 contatos sem telefone</li>
       </ul>
@@ -172,13 +168,13 @@ export const RichBody: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
+    <Stack>
       <Alert variant="default" title="default" description="Aviso neutro." />
       <Alert variant="info" title="info" description="Informação." />
       <Alert variant="success" title="success" description="Operação concluída." />
       <Alert variant="warning" title="warning" description="Atenção." />
       <Alert variant="destructive" title="destructive" description="Algo deu errado." />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: { description: { story: "Todas as 5 variantes empilhadas." } },

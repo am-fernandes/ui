@@ -3,10 +3,14 @@ import type { ColumnDef } from "@tanstack/react-table"
 import { FileText, Inbox, Plus, SearchX } from "lucide-react"
 import * as React from "react"
 
+import { frame } from "../../.storybook/frame"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
+import { Stack } from "../primitives/stack"
+import { Card } from "./card"
 import { DataTable } from "./data-table"
 import { EmptyState } from "./empty-state"
+import { List } from "./list"
 
 const meta = {
   title: "Data/EmptyState",
@@ -58,10 +62,11 @@ export const Compact: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="w-72 rounded-md border">
+      <Card padding="none">
         <Story />
-      </div>
+      </Card>
     ),
+    frame({ width: 288 }),
   ],
 }
 
@@ -70,7 +75,7 @@ function SearchExample() {
   const [query, setQuery] = React.useState("zz")
   const results = leads.filter((lead) => lead.toLowerCase().includes(query.toLowerCase()))
   return (
-    <div className="flex w-[28rem] max-w-full flex-col gap-3">
+    <Stack>
       <Input
         label="Buscar lead"
         labelPosition="hidden"
@@ -79,13 +84,7 @@ function SearchExample() {
         onChange={(event) => setQuery(event.target.value)}
       />
       {results.length > 0 ? (
-        <ul className="flex flex-col gap-2">
-          {results.map((lead) => (
-            <li key={lead} className="rounded-md border px-3 py-2 text-sm">
-              {lead}
-            </li>
-          ))}
-        </ul>
+        <List aria-label="Leads" items={results.map((lead) => ({ id: lead, title: lead }))} />
       ) : (
         <EmptyState
           announce
@@ -99,11 +98,12 @@ function SearchExample() {
           }
         />
       )}
-    </div>
+    </Stack>
   )
 }
 
 export const SearchWithoutResults: Story = {
+  decorators: [frame({ width: 448, maxWidth: "100%" })],
   render: () => <SearchExample />,
   parameters: {
     docs: {
@@ -126,21 +126,20 @@ const columns: ColumnDef<Lead>[] = [
 ]
 
 export const InsideDataTable: Story = {
+  decorators: [frame({ width: 576, maxWidth: "100%" })],
   render: () => (
-    <div className="w-[36rem] max-w-full">
-      <DataTable
-        columns={columns}
-        data={[]}
-        emptyMessage={
-          <EmptyState
-            density="compact"
-            icon={<Inbox />}
-            title="Nenhum lead"
-            description="Os leads do site e das campanhas aparecem aqui."
-          />
-        }
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      data={[]}
+      emptyMessage={
+        <EmptyState
+          density="compact"
+          icon={<Inbox />}
+          title="Nenhum lead"
+          description="Os leads do site e das campanhas aparecem aqui."
+        />
+      }
+    />
   ),
   parameters: {
     docs: {

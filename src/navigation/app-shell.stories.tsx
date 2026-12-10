@@ -13,24 +13,34 @@ import {
   Users,
 } from "lucide-react"
 
+import { StoryFrame } from "../../.storybook/frame"
+import { MapPlaceholder, WindowTitleBar } from "../../.storybook/stand-ins"
+import { Card } from "../data/card"
+import { Table } from "../data/table"
+import { Badge } from "../primitives/badge"
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
 import { IconButton } from "../primitives/icon-button"
 import { Input } from "../primitives/input"
 import { Skeleton, SkeletonGroup } from "../primitives/skeleton"
+import { Typography } from "../primitives/typography"
 import { AppShell, type AppShellItem, useAppShell } from "./app-shell"
+import { PageLayout } from "./page-layout"
 
 const STORAGE_KEY = "amf-ui:sidebar:collapsed"
 
-function CountBadge({ value }: { value: number }) {
-  return (
-    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-medium text-destructive-foreground">
-      {value}
-    </span>
-  )
-}
-
 const items: AppShellItem[] = [
-  { id: "leads", label: "Leads", icon: Users, href: "#leads", badge: <CountBadge value={3} /> },
+  {
+    id: "leads",
+    label: "Leads",
+    icon: Users,
+    href: "#leads",
+    badge: (
+      <Badge variant="destructive" shape="counter">
+        3
+      </Badge>
+    ),
+  },
   { id: "calculadora", label: "Calculadora", icon: Calculator, href: "#calculadora" },
   {
     id: "propostas",
@@ -42,7 +52,11 @@ const items: AppShellItem[] = [
         id: "pendentes",
         label: "Pendentes",
         href: "#pendentes",
-        badge: <CountBadge value={2} />,
+        badge: (
+          <Badge variant="destructive" shape="counter">
+            2
+          </Badge>
+        ),
       },
       { id: "aprovadas", label: "Aprovadas", href: "#aprovadas" },
       { id: "vendidas", label: "Vendidas", href: "#vendidas" },
@@ -54,92 +68,99 @@ const items: AppShellItem[] = [
   { id: "cronograma", label: "Cronograma de Obra", icon: CalendarRange, href: "#cronograma" },
 ]
 
+// The app's logo: an `<img>` or `<svg>` with no class, sized by the shell.
 const brand = (
-  <div
-    aria-hidden
-    className="grid size-full place-items-center bg-primary font-mono text-sm font-semibold text-primary-foreground"
-  >
-    D
-  </div>
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" fill="var(--primary)" />
+    <text
+      x="16"
+      y="16"
+      dominantBaseline="central"
+      textAnchor="middle"
+      fill="var(--primary-foreground)"
+      fontFamily="var(--font-mono)"
+      fontSize="14"
+      fontWeight="600"
+    >
+      D
+    </text>
+  </svg>
 )
 
 function NavbarContent() {
   const { isMobile } = useAppShell()
+  const notifications = (
+    <IconButton
+      variant="ghost"
+      size={isMobile ? "lg" : "md"}
+      icon={<Bell />}
+      label="Notificações"
+    />
+  )
+  if (isMobile) {
+    return (
+      <ButtonGroup align="end">
+        <IconButton variant="ghost" size="lg" icon={<Search />} label="Buscar no sistema" />
+        {notifications}
+      </ButtonGroup>
+    )
+  }
   return (
     <>
-      {isMobile ? (
-        <span className="ml-auto">
-          <IconButton
-            variant="ghost"
-            size="lg"
-            icon={<Search className="size-5" />}
-            label="Buscar no sistema"
-          />
-        </span>
-      ) : (
-        <div className="w-80 max-w-full">
-          <Input
-            label="Buscar no sistema"
-            labelPosition="hidden"
-            placeholder="Buscar no sistema"
-            leadingIcon={<Search className="size-4" />}
-          />
-        </div>
-      )}
-      <span className={isMobile ? undefined : "ml-auto"}>
-        <IconButton
-          variant="ghost"
-          size={isMobile ? "lg" : "md"}
-          icon={<Bell className="size-5" />}
-          label="Notificações"
-        />
-      </span>
+      <Input
+        label="Buscar no sistema"
+        labelPosition="hidden"
+        placeholder="Buscar no sistema"
+        leadingIcon={<Search />}
+      />
+      <ButtonGroup align="end">{notifications}</ButtonGroup>
     </>
   )
 }
 
 const account = { name: "Usuário", onSignOut: () => {} }
 
-function LeadsPage({ rows = 24 }: { rows?: number }) {
+interface Lead {
+  id: string
+  nome: string
+  telefone: string
+  origem: string
+  status: string
+}
+
+// More rows than the 640px frame holds: the content scrolls, the shell stays.
+const leads: Lead[] = Array.from({ length: 24 }, (_, i) => ({
+  id: String(i + 1),
+  nome: `Lead ${i + 1}`,
+  telefone: `(11) 9${String(i).padStart(4, "0")}-0000`,
+  origem: "Site",
+  status: "Novo",
+}))
+
+function LeadsPage() {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Leads</h1>
-        <Button>Novo lead</Button>
-      </div>
-      {/* On narrow screens the table scrolls sideways: the scroll region must
-          be reachable by keyboard (axe scrollable-region-focusable). */}
-      <section
-        aria-label="Tabela de leads"
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard access to a scrollable region
-        tabIndex={0}
-        className="overflow-x-auto rounded-md border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <table className="w-full min-w-[560px] text-left text-sm">
-          <thead className="bg-muted text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2.5 font-medium">Nome</th>
-              <th className="px-3 py-2.5 font-medium">Telefone</th>
-              <th className="px-3 py-2.5 font-medium">Origem</th>
-              <th className="px-3 py-2.5 font-medium">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Array.from({ length: rows }, (_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: static demo rows
-              <tr key={i} className="border-t">
-                <td className="px-3 py-2.5">Lead {i + 1}</td>
-                <td className="px-3 py-2.5 font-mono tabular-nums">
-                  (11) 9{String(i).padStart(4, "0")}-0000
-                </td>
-                <td className="px-3 py-2.5">Site</td>
-                <td className="px-3 py-2.5">Novo</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-    </div>
+    <PageLayout title="Leads" actions={<Button>Novo lead</Button>}>
+      <Card padding="none">
+        <Table
+          aria-label="Tabela de leads"
+          columns={[
+            { header: "Nome", cell: (lead: Lead) => lead.nome },
+            {
+              header: "Telefone",
+              cell: (lead: Lead) => (
+                <Typography as="span" mono tabular>
+                  {lead.telefone}
+                </Typography>
+              ),
+            },
+            { header: "Origem", cell: (lead: Lead) => lead.origem },
+            { header: "Status", cell: (lead: Lead) => lead.status },
+          ]}
+          rows={leads}
+          getRowId={(lead) => lead.id}
+        />
+      </Card>
+    </PageLayout>
   )
 }
 
@@ -181,8 +202,10 @@ const meta: Meta<typeof AppShell> = {
         // Storage blocked: nothing to reset.
       }
       return (
-        <div data-testid="app-shell-frame" className="h-[640px] overflow-hidden border">
-          <Story />
+        <div data-testid="app-shell-frame">
+          <StoryFrame height={640}>
+            <Story />
+          </StoryFrame>
         </div>
       )
     },
@@ -403,7 +426,11 @@ export const WithSections: Story = {
             label: "Leads",
             icon: Users,
             href: "#leads",
-            badge: <CountBadge value={3} />,
+            badge: (
+              <Badge variant="destructive" shape="counter">
+                3
+              </Badge>
+            ),
           },
           { id: "calculadora", label: "Calculadora", icon: Calculator, href: "#calculadora" },
         ],
@@ -447,7 +474,16 @@ export const RailWithoutIcons: Story = {
   args: {
     defaultCollapsed: true,
     items: [
-      { id: "leads", label: "Leads", href: "#leads", badge: <CountBadge value={3} /> },
+      {
+        id: "leads",
+        label: "Leads",
+        href: "#leads",
+        badge: (
+          <Badge variant="destructive" shape="counter">
+            3
+          </Badge>
+        ),
+      },
       { id: "propostas", label: "Propostas", href: "#propostas" },
       { id: "obras", label: "Obras", href: "#obras" },
     ],
@@ -506,11 +542,7 @@ export const WithoutContentPadding: Story = {
     brandText: "Dash",
     defaultCollapsed: true,
     contentPadding: false,
-    children: (
-      <div className="grid h-full min-h-[480px] place-items-center bg-muted text-sm text-muted-foreground">
-        Mapa / quadro de borda a borda
-      </div>
-    ),
+    children: <MapPlaceholder />,
   },
 }
 
@@ -521,16 +553,18 @@ export const UnderTitleBar: Story = {
     defaultCollapsed: false,
     navbar: <NavbarContent />,
   },
-  render: (args) => (
-    <div className="flex h-full flex-col overflow-hidden">
-      <div className="flex h-8 shrink-0 items-center border-b px-2.5 text-xs font-medium">
-        Nexus Tickets
-      </div>
-      <div className="min-h-0 flex-1 overflow-hidden">
-        <AppShell {...args} />
-      </div>
-    </div>
-  ),
+  // The window around the shell: a 32px title bar over the 640px frame, and
+  // the shell (`height="container"`) in the 608px left under it.
+  decorators: [
+    (Story) => (
+      <>
+        <WindowTitleBar title="Nexus Tickets" />
+        <StoryFrame height={608}>
+          <Story />
+        </StoryFrame>
+      </>
+    ),
+  ],
   parameters: {
     docs: {
       description: {

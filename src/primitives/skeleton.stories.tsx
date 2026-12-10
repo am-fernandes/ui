@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { frame } from "../../.storybook/frame"
 import { Card as LibraryCard } from "../data/card"
+import { Table } from "../data/table"
 import { skeletonSizes } from "./_internal/skeleton-sizes"
 import { Avatar } from "./avatar"
 import { Badge } from "./badge"
+import { Inline } from "./inline"
 import { Skeleton, SkeletonGroup, SkeletonText } from "./skeleton"
+import { Stack } from "./stack"
 import { Typography } from "./typography"
 
 const meta: Meta<typeof Skeleton> = {
@@ -139,10 +143,10 @@ export const AvatarRow: Story = {
   render: () => (
     <SkeletonGroup>
       <Skeleton width="12" height="12" />
-      <div className="flex flex-col gap-2">
+      <Stack gap="sm">
         <Skeleton height="4" width="48" />
         <Skeleton height="4" width="32" />
-      </div>
+      </Stack>
     </SkeletonGroup>
   ),
   parameters: {
@@ -158,16 +162,16 @@ export const AvatarRow: Story = {
 export const Card: Story = {
   render: () => (
     <SkeletonGroup>
-      <Skeleton height="32" width="full" />
-      <div className="flex flex-col gap-3 p-4">
+      <Stack>
+        <Skeleton height="32" width="full" />
         <Skeleton height="5" width="3/4" />
         <Skeleton height="4" width="full" />
         <Skeleton height="4" width="3/4" />
-        <div className="mt-2 flex items-center gap-3">
+        <Inline>
           <Skeleton width="8" height="8" />
           <Skeleton height="3" width="24" />
-        </div>
-      </div>
+        </Inline>
+      </Stack>
     </SkeletonGroup>
   ),
   parameters: {
@@ -182,25 +186,24 @@ export const Card: Story = {
 export const TableRows: Story = {
   render: () => (
     <SkeletonGroup labels={{ loading: "Carregando usuários…" }}>
-      <div className="grid grid-cols-[1fr_1fr_80px] gap-4 border-b bg-muted/30 px-4 py-2 text-xs font-medium text-muted-foreground">
-        <span>Nome</span>
-        <span>E-mail</span>
-        <span>Plano</span>
-      </div>
-      {Array.from({ length: 4 }).map((_, i) => (
-        <div
-          // biome-ignore lint/suspicious/noArrayIndexKey: skeleton rows have no stable id
-          key={i}
-          className="grid grid-cols-[1fr_1fr_80px] items-center gap-4 border-b px-4 py-3 last:border-b-0"
-        >
-          <div className="flex items-center gap-2">
-            <Skeleton width="6" height="6" />
-            <Skeleton height="4" width="24" />
-          </div>
-          <Skeleton height="4" width="40" />
-          <Skeleton height="5" width="12" />
-        </div>
-      ))}
+      <Table
+        aria-label="Usuários"
+        columns={[
+          {
+            header: "Nome",
+            cell: () => (
+              <Inline>
+                <Skeleton width="6" height="6" />
+                <Skeleton height="4" width="24" />
+              </Inline>
+            ),
+          },
+          { header: "E-mail", cell: () => <Skeleton height="4" width="40" /> },
+          { header: "Plano", cell: () => <Skeleton height="5" width="12" /> },
+        ]}
+        rows={["1", "2", "3", "4"]}
+        getRowId={(row) => row}
+      />
     </SkeletonGroup>
   ),
   parameters: {
@@ -216,20 +219,23 @@ export const TableRows: Story = {
 export const ListItems: Story = {
   render: () => (
     <SkeletonGroup>
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div
+      <Stack gap="sm">
+        {Array.from({ length: 3 }).map((_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: skeleton rows have no stable id
-          key={i}
-          className="flex items-center gap-3 rounded-md border p-3"
-        >
-          <Skeleton width="10" height="10" />
-          <div className="flex flex-1 flex-col gap-2">
-            <Skeleton height="4" width="3/4" />
-            <Skeleton height="3" width="1/2" />
-          </div>
-          <Skeleton width="6" height="6" />
-        </div>
-      ))}
+          <LibraryCard key={i} padding="compact">
+            <Inline align="between">
+              <Inline>
+                <Skeleton width="10" height="10" />
+                <Stack gap="sm">
+                  <Skeleton height="4" width="48" />
+                  <Skeleton height="3" width="32" />
+                </Stack>
+              </Inline>
+              <Skeleton width="6" height="6" />
+            </Inline>
+          </LibraryCard>
+        ))}
+      </Stack>
     </SkeletonGroup>
   ),
   parameters: {
@@ -243,18 +249,17 @@ export const ListItems: Story = {
 }
 
 export const Variants: Story = {
+  decorators: [frame({ width: 384 })],
   render: () => (
     <SkeletonGroup>
-      <div className="flex w-96 flex-col gap-4">
+      <Stack>
         <Skeleton variant="title" />
         <Skeleton variant="text" lines={3} />
-        <div className="flex items-center gap-3">
-          <Skeleton variant="avatar" />
-          <Skeleton variant="control" />
-        </div>
+        <Skeleton variant="avatar" />
+        <Skeleton variant="control" />
         <Skeleton variant="button" />
         <Skeleton variant="block" />
-      </div>
+      </Stack>
     </SkeletonGroup>
   ),
   parameters: {
@@ -268,26 +273,27 @@ export const Variants: Story = {
 }
 
 export const ComponentsLoading: Story = {
+  decorators: [frame({ width: 384 })],
   render: () => (
-    <div className="flex w-96 flex-col gap-4">
+    <Stack>
       <SkeletonGroup>
-        <div className="flex items-center gap-3">
+        <Inline>
           <Avatar alt="Cliente" fallback="AS" loading />
-          <div className="flex min-w-0 flex-col">
+          <Stack gap="xs">
             <Typography weight="semibold" loading>
               Ana Souza
             </Typography>
             <Typography variant="caption" loading>
               Cliente desde 2024
             </Typography>
-          </div>
+          </Stack>
           <Badge loading>Aprovado</Badge>
-        </div>
+        </Inline>
       </SkeletonGroup>
       <LibraryCard title="Leads do mês" loading>
-        <p>42</p>
+        <Typography>42</Typography>
       </LibraryCard>
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {

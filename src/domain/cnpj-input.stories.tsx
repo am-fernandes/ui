@@ -3,12 +3,16 @@ import { expect, userEvent, within } from "@storybook/test"
 import * as React from "react"
 
 import { isValidCNPJ } from "@/lib/brazil"
+import { frame } from "../../.storybook/frame"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { CNPJInput } from "./cnpj-input"
 
 const meta = {
   title: "Domain/CNPJInput",
   component: CNPJInput,
   tags: ["autodocs"],
+  decorators: [frame({ width: 320 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -83,11 +87,7 @@ export const Default: Story = {
   args: { value: "", onValueChange: () => {} },
   render: () => {
     const [value, setValue] = React.useState("")
-    return (
-      <div className="w-80">
-        <CNPJInput id="cnpj" label="CNPJ" value={value} onValueChange={setValue} />
-      </div>
-    )
+    return <CNPJInput id="cnpj" label="CNPJ" value={value} onValueChange={setValue} />
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -101,11 +101,7 @@ export const Filled: Story = {
   args: { value: "11222333000181", onValueChange: () => {} },
   render: () => {
     const [value, setValue] = React.useState("11222333000181")
-    return (
-      <div className="w-80">
-        <CNPJInput id="cnpj" label="CNPJ" value={value} onValueChange={setValue} />
-      </div>
-    )
+    return <CNPJInput id="cnpj" label="CNPJ" value={value} onValueChange={setValue} />
   },
 }
 
@@ -114,12 +110,12 @@ export const Alphanumeric: Story = {
   render: () => {
     const [value, setValue] = React.useState("12ABC34501DE35")
     return (
-      <div className="w-80">
+      <Stack gap="xs">
         <CNPJInput id="cnpj" label="CNPJ" value={value} onValueChange={setValue} />
-        <p className="text-xs text-muted-foreground mt-1">
+        <Typography variant="caption" as="p">
           Valor: {value || "(vazio)"} — válido: {String(isValidCNPJ(value))}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -137,15 +133,13 @@ export const ErrorState: Story = {
   render: () => {
     const [value, setValue] = React.useState("11222333000180")
     return (
-      <div className="w-80">
-        <CNPJInput
-          id="cnpj"
-          label="CNPJ"
-          value={value}
-          onValueChange={setValue}
-          error="CNPJ inválido"
-        />
-      </div>
+      <CNPJInput
+        id="cnpj"
+        label="CNPJ"
+        value={value}
+        onValueChange={setValue}
+        error="CNPJ inválido"
+      />
     )
   },
 }
@@ -153,9 +147,7 @@ export const ErrorState: Story = {
 export const Disabled: Story = {
   args: { value: "11222333000181", onValueChange: () => {}, disabled: true },
   render: () => (
-    <div className="w-80">
-      <CNPJInput id="cnpj" label="CNPJ" value="11222333000181" onValueChange={() => {}} disabled />
-    </div>
+    <CNPJInput id="cnpj" label="CNPJ" value="11222333000181" onValueChange={() => {}} disabled />
   ),
 }
 
@@ -163,11 +155,7 @@ export const Required: Story = {
   args: { value: "", onValueChange: () => {} },
   render: () => {
     const [value, setValue] = React.useState("")
-    return (
-      <div className="w-80">
-        <CNPJInput id="cnpj" label="CNPJ" value={value} onValueChange={setValue} required />
-      </div>
-    )
+    return <CNPJInput id="cnpj" label="CNPJ" value={value} onValueChange={setValue} required />
   },
 }
 
@@ -176,15 +164,13 @@ export const Description: Story = {
   render: () => {
     const [value, setValue] = React.useState("")
     return (
-      <div className="w-80">
-        <CNPJInput
-          id="cnpj"
-          label="CNPJ"
-          description="Inscrição da empresa na Receita Federal."
-          value={value}
-          onValueChange={setValue}
-        />
-      </div>
+      <CNPJInput
+        id="cnpj"
+        label="CNPJ"
+        description="Inscrição da empresa na Receita Federal."
+        value={value}
+        onValueChange={setValue}
+      />
     )
   },
 }
@@ -195,7 +181,7 @@ export const WithValidationFeedback: Story = {
     const [value, setValue] = React.useState("")
     const showError = value.length === 14 && !isValidCNPJ(value)
     return (
-      <div className="w-80">
+      <Stack gap="xs">
         <CNPJInput
           id="cnpj"
           label="CNPJ"
@@ -203,10 +189,10 @@ export const WithValidationFeedback: Story = {
           onValueChange={setValue}
           error={showError ? "CNPJ inválido (DV incorreto)" : undefined}
         />
-        <p className="text-xs text-muted-foreground mt-1">
+        <Typography variant="caption" as="p">
           Dígitos: {value || "(vazio)"} — válido: {String(isValidCNPJ(value))}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -214,7 +200,7 @@ export const WithValidationFeedback: Story = {
 export const ReadOnly: Story = {
   args: {},
   render: () => (
-    <div className="flex w-80 flex-col gap-4">
+    <Stack>
       <CNPJInput id="cnpj-editable" label="CNPJ (editável)" defaultValue={"12ABC34501DE35"} />
       <CNPJInput
         id="cnpj-readonly"
@@ -222,7 +208,7 @@ export const ReadOnly: Story = {
         defaultValue={"12ABC34501DE35"}
         readOnly
       />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -237,11 +223,11 @@ export const ReadOnly: Story = {
 export const Sizes: Story = {
   args: {},
   render: () => (
-    <div className="flex w-80 flex-col gap-4">
+    <Stack>
       <CNPJInput id="cnpj-sm" label="CNPJ (sm)" size="sm" defaultValue={"11222333000181"} />
       <CNPJInput id="cnpj-md" label="CNPJ (md)" size="md" defaultValue={"11222333000181"} />
       <CNPJInput id="cnpj-lg" label="CNPJ (lg)" size="lg" defaultValue={"11222333000181"} />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {

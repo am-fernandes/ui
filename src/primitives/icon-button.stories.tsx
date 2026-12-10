@@ -15,8 +15,14 @@ import {
 
 import * as React from "react"
 
+import { frame } from "../../.storybook/frame"
+import { List } from "../data/list"
 import { Button } from "./button"
+import { ButtonGroup } from "./button-group"
 import { IconButton } from "./icon-button"
+import { Inline } from "./inline"
+import { Stack } from "./stack"
+import { Typography } from "./typography"
 
 const meta = {
   title: "Primitives/IconButton",
@@ -121,23 +127,23 @@ export const Default: Story = {
 
 export const Variants: Story = {
   render: () => (
-    <div className="flex items-center gap-2">
+    <Inline>
       <IconButton icon={<Plus />} label="Novo" variant="default" />
       <IconButton icon={<Copy />} label="Duplicar" variant="secondary" />
       <IconButton icon={<Download />} label="Baixar" variant="outline" />
       <IconButton icon={<Settings />} label="Configurações" variant="ghost" />
       <IconButton icon={<Trash2 />} label="Excluir" variant="destructive" />
-    </div>
+    </Inline>
   ),
 }
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex items-center gap-2">
+    <Inline>
       <IconButton icon={<Bell />} label="Notificações (sm)" size="sm" variant="outline" />
       <IconButton icon={<Bell />} label="Notificações (md)" size="md" variant="outline" />
       <IconButton icon={<Bell />} label="Notificações (lg)" size="lg" variant="outline" />
-    </div>
+    </Inline>
   ),
 }
 
@@ -168,31 +174,43 @@ export const Disabled: Story = {
 function RowActionsExample() {
   const [last, setLast] = React.useState("nenhuma")
   return (
-    <div className="flex w-96 flex-col gap-2">
-      <div className="flex items-center gap-1 rounded-element border border-border-strong bg-card py-1.5 pr-1.5 pl-3">
-        <span className="min-w-0 flex-1 truncate text-sm">Proposta nº 1042 · aprovada</span>
-        <IconButton
-          icon={<Pencil />}
-          label="Editar proposta"
-          size="sm"
-          onClick={() => setLast("editar")}
-        />
-        <IconButton
-          icon={<Trash2 />}
-          label="Excluir proposta"
-          size="sm"
-          disabled
-          onClick={() => setLast("excluir")}
-        />
-      </div>
-      <output className="text-sm" data-testid="last-action">
-        Última ação: {last}
+    <Stack gap="sm">
+      <List
+        aria-label="Propostas"
+        density="compact"
+        items={[
+          {
+            id: "1042",
+            title: "Proposta nº 1042 · aprovada",
+            meta: (
+              <ButtonGroup width="fit" aria-label="Ações da proposta">
+                <IconButton
+                  icon={<Pencil />}
+                  label="Editar proposta"
+                  size="sm"
+                  onClick={() => setLast("editar")}
+                />
+                <IconButton
+                  icon={<Trash2 />}
+                  label="Excluir proposta"
+                  size="sm"
+                  disabled
+                  onClick={() => setLast("excluir")}
+                />
+              </ButtonGroup>
+            ),
+          },
+        ]}
+      />
+      <output data-testid="last-action">
+        <Typography as="span">Última ação: {last}</Typography>
       </output>
-    </div>
+    </Stack>
   )
 }
 
 export const RowActions: Story = {
+  decorators: [frame({ width: 384 })],
   render: () => <RowActionsExample />,
   parameters: {
     docs: {
@@ -218,23 +236,33 @@ export const WithoutTooltip: Story = {
 
 export const Toolbar: Story = {
   render: () => (
-    <div role="toolbar" aria-label="Formatação" className="inline-flex gap-1 rounded-md border p-1">
+    <ButtonGroup width="fit" aria-label="Formatação">
       <IconButton icon={<Bold />} label="Negrito" size="sm" />
       <IconButton icon={<Italic />} label="Itálico" size="sm" />
       <IconButton icon={<Underline />} label="Sublinhado" size="sm" />
-    </div>
+    </ButtonGroup>
   ),
 }
 
 export const TightRow: Story = {
+  decorators: [frame({ width: 224 })],
   render: () => (
-    <div className="flex w-56 items-center gap-2 rounded-element border border-border-strong bg-card p-2">
-      <span className="min-w-0 truncate text-sm">
-        Proposta comercial nº 1042 — Torre B, unidade 1204
-      </span>
-      <IconButton icon={<Pencil />} label="Editar proposta" variant="outline" />
-      <IconButton icon={<Trash2 />} label="Excluir proposta" />
-    </div>
+    <List
+      aria-label="Propostas"
+      density="compact"
+      items={[
+        {
+          id: "1042",
+          title: "Proposta comercial nº 1042 — Torre B, unidade 1204",
+          meta: (
+            <ButtonGroup width="fit" aria-label="Ações da proposta">
+              <IconButton icon={<Pencil />} label="Editar proposta" variant="outline" />
+              <IconButton icon={<Trash2 />} label="Excluir proposta" />
+            </ButtonGroup>
+          ),
+        },
+      ]}
+    />
   ),
   parameters: {
     docs: {
@@ -248,10 +276,10 @@ export const TightRow: Story = {
 
 export const NextToButton: Story = {
   render: () => (
-    <div className="flex items-center gap-2">
+    <Inline>
       <Button>Salvar proposta</Button>
       <IconButton icon={<Copy />} label="Duplicar proposta" variant="outline" />
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {

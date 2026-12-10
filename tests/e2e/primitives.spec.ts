@@ -871,7 +871,7 @@ test.describe("Typography", () => {
 })
 
 test.describe("Badge", () => {
-  test("a counter over an icon is at least 12px, and stays on one line", async ({ page }) => {
+  test("a counter is at least 12px, and stays on one line", async ({ page }) => {
     await open(page, "primitives-badge--as-counter")
     const counters = await page.locator('[data-slot="badge"]').evaluateAll((badges) =>
       badges.map((badge) => ({

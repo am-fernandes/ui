@@ -1,9 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { addDays, subDays } from "date-fns"
 import { useState } from "react"
-import type { DateRange } from "react-day-picker"
 
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { Calendar } from "./calendar"
+
+/** What `mode="range"` selects: the first day, then the last once it is chosen. */
+type DateRange = { from: Date | undefined; to?: Date | undefined }
 
 const meta = {
   title: "Forms/Calendar",
@@ -69,12 +73,12 @@ export const Single: Story = {
   render: () => {
     const [date, setDate] = useState<Date | undefined>(FIXED_MONTH)
     return (
-      <div className="flex flex-col gap-3">
+      <Stack>
         <Calendar mode="single" selected={date} onSelect={setDate} defaultMonth={FIXED_MONTH} />
-        <p className="text-xs text-muted-foreground">
+        <Typography variant="caption" as="p" tabular>
           Selecionado: {date ? date.toLocaleDateString("pt-BR") : "(nenhum)"}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -88,7 +92,7 @@ export const Range: Story = {
       to: addDays(FIXED_MONTH, 7),
     })
     return (
-      <div className="flex flex-col gap-3">
+      <Stack>
         <Calendar
           mode="range"
           selected={range}
@@ -96,11 +100,11 @@ export const Range: Story = {
           numberOfMonths={2}
           defaultMonth={FIXED_MONTH}
         />
-        <p className="text-xs text-muted-foreground">
+        <Typography variant="caption" as="p" tabular>
           De {range?.from?.toLocaleDateString("pt-BR") ?? "(?)"} até{" "}
           {range?.to?.toLocaleDateString("pt-BR") ?? "(?)"}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -115,10 +119,12 @@ export const Multiple: Story = {
       addDays(FIXED_MONTH, 5),
     ])
     return (
-      <div className="flex flex-col gap-3">
+      <Stack>
         <Calendar mode="multiple" selected={days} onSelect={setDays} defaultMonth={FIXED_MONTH} />
-        <p className="text-xs text-muted-foreground">{days?.length ?? 0} dia(s) selecionado(s).</p>
-      </div>
+        <Typography variant="caption" as="p" tabular>
+          {days?.length ?? 0} dia(s) selecionado(s).
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -209,13 +215,13 @@ export const DisabledMixed: Story = {
     const holiday2 = addDays(today, 9)
     const mixedDisabled = ["past", holiday1, holiday2] as unknown as Date[]
     return (
-      <div className="flex flex-col gap-3">
+      <Stack>
         <Calendar mode="single" selected={date} onSelect={setDate} disabledDays={mixedDisabled} />
-        <p className="text-xs text-muted-foreground">
+        <Typography variant="caption" as="p" tabular>
           Bloqueado: dias passados + {holiday1.toLocaleDateString("pt-BR")} +{" "}
           {holiday2.toLocaleDateString("pt-BR")}.
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
 }

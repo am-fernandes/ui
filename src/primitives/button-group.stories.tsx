@@ -2,38 +2,36 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { BellIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
 import type { ReactNode } from "react"
 
+import { type FrameSize, StoryFrame, frame } from "../../.storybook/frame"
+import { Card } from "../data/card"
+import { FormLayout } from "../forms/form-layout"
 import { Button } from "./button"
 import { ButtonGroup } from "./button-group"
 import { IconButton } from "./icon-button"
+import { Inline } from "./inline"
 import { Input } from "./input"
+import { Stack } from "./stack"
 import { Typography } from "./typography"
 
 /**
- * Frame that shows the container edges so `align` is visible: the group is
- * always `w-full` (or `h-full` when vertical) inside this box.
+ * Frame that shows the container edges (a `Card`) so `align` is visible: the
+ * group always fills the card's width.
  */
 function Frame({
   children,
-  className = "w-full max-w-md",
   label,
-}: {
+  ...size
+}: FrameSize & {
   children: ReactNode
-  className?: string
   label?: string
 }) {
   return (
-    <div className="flex w-full flex-col gap-2">
-      {label ? (
-        <Typography variant="caption" tone="muted">
-          {label}
-        </Typography>
-      ) : null}
-      <div
-        className={`rounded-element border border-dashed border-border-strong bg-card/40 p-3 ${className}`}
-      >
-        {children}
-      </div>
-    </div>
+    <StoryFrame {...size}>
+      <Stack gap="sm">
+        {label ? <Typography variant="caption">{label}</Typography> : null}
+        <Card padding="compact">{children}</Card>
+      </Stack>
+    </StoryFrame>
   )
 }
 
@@ -190,7 +188,7 @@ export const Playground: Story = {
     "aria-label": "Ações do formulário",
   },
   render: (args) => (
-    <Frame label="Container (borda tracejada) — o grupo preenche a largura">
+    <Frame label="Container (a borda do Card) — o grupo preenche a largura" maxWidth={448}>
       <ButtonGroup {...args}>
         <Button variant="outline">Cancelar</Button>
         <Button type="submit">Salvar</Button>
@@ -201,24 +199,25 @@ export const Playground: Story = {
     docs: {
       description: {
         story:
-          "Brinque com `align` e `orientation`. A borda tracejada é só o container da story — no app, o pai é a célula de grid, o rodapé do dialog, a toolbar, etc.",
+          "Brinque com `align` e `orientation`. O `Card` em volta é só o container da story: no app, o pai é a célula do `Grid`, o rodapé do `Dialog`, a barra de ações.",
       },
     },
   },
 }
 
 export const AlignMatrix: Story = {
+  decorators: [frame({ maxWidth: 512 })],
   render: () => (
-    <div className="flex w-full max-w-lg flex-col gap-6">
+    <Stack gap="lg">
       {(["start", "center", "end", "between"] as const).map((align) => (
-        <Frame key={align} label={`align="${align}"`} className="w-full">
+        <Frame key={align} label={`align="${align}"`}>
           <ButtonGroup align={align} aria-label={`Exemplo ${align}`}>
             <Button variant="outline">Secundária</Button>
             <Button>Primária</Button>
           </ButtonGroup>
         </Frame>
       ))}
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -239,21 +238,20 @@ export const AlignMatrix: Story = {
 }
 
 export const ReplacesJustifySelfStart: Story = {
+  decorators: [frame({ maxWidth: 512 })],
   render: () => (
-    <div className="flex w-full max-w-lg flex-col gap-3">
-      <div className="grid grid-cols-[1fr_auto] gap-4 rounded-element border border-dashed border-border-strong p-3">
+    <Stack>
+      <FormLayout columns={2}>
         <Input label="Cliente" defaultValue="Ana Souza" />
-        <div className="flex flex-col justify-end">
-          <ButtonGroup align="start" aria-label="Ação do campo">
-            <Button>Salvar</Button>
-          </ButtonGroup>
-        </div>
-      </div>
-      <Typography variant="caption" tone="muted">
+        <ButtonGroup align="start" aria-label="Ação do campo">
+          <Button>Salvar</Button>
+        </ButtonGroup>
+      </FormLayout>
+      <Typography variant="caption">
         Grid de 2 colunas: o ButtonGroup com align=&quot;start&quot; na célula da direita ocupa a
         largura da célula e ancora o botão no início — sem a utility justify-self-start.
       </Typography>
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -275,7 +273,7 @@ export const ReplacesJustifySelfStart: Story = {
 
 export const ReplacesMlAuto: Story = {
   render: () => (
-    <Frame label='align="between" — Voltar | ações' className="w-full max-w-lg">
+    <Frame label='align="between" — Voltar | ações' maxWidth={512}>
       <ButtonGroup align="between" aria-label="Barra da página">
         <Button variant="outline">Voltar</Button>
         <ButtonGroup aria-label="Ações">
@@ -315,14 +313,14 @@ export const ReplacesMlAuto: Story = {
 
 export const DialogFooter: Story = {
   render: () => (
-    <Frame label="Rodapé de dialog / form" className="w-full max-w-md">
-      <div className="flex flex-col gap-4">
+    <Frame label="Rodapé de dialog / form" maxWidth={448}>
+      <Stack>
         <Input label="Nome da proposta" defaultValue="Torre B · 1204" />
         <ButtonGroup align="end" aria-label="Ações do formulário">
           <Button variant="outline">Cancelar</Button>
           <Button type="submit">Salvar</Button>
         </ButtonGroup>
-      </div>
+      </Stack>
     </Frame>
   ),
   parameters: {
@@ -352,7 +350,7 @@ export const DialogFooter: Story = {
 
 export const DestructiveCluster: Story = {
   render: () => (
-    <Frame label="Cluster destrutivo + cancelar" className="w-full max-w-md">
+    <Frame label="Cluster destrutivo + cancelar" maxWidth={448}>
       <ButtonGroup align="end" aria-label="Confirmar exclusão">
         <Button variant="outline">Manter</Button>
         <Button variant="destructive" icon={<Trash2Icon />}>
@@ -373,7 +371,7 @@ export const DestructiveCluster: Story = {
 
 export const SingleAction: Story = {
   render: () => (
-    <Frame label="Um único filho — ainda assim use ButtonGroup se precisar alinhar">
+    <Frame label="Um único filho — ainda assim use ButtonGroup se precisar alinhar" maxWidth={448}>
       <ButtonGroup align="end">
         <Button>Continuar</Button>
       </ButtonGroup>
@@ -394,27 +392,33 @@ export const SingleAction: Story = {
 
 export const Vertical: Story = {
   render: () => (
-    <div className="flex gap-6">
-      <Frame label='vertical + align="start"' className="flex h-52 w-40 flex-col">
-        <ButtonGroup orientation="vertical" align="start" aria-label="Menu start">
-          <Button width="full">Abrir</Button>
-          <Button width="full" variant="outline">
-            Renomear
-          </Button>
-          <Button width="full" variant="destructive">
-            Excluir
-          </Button>
-        </ButtonGroup>
-      </Frame>
-      <Frame label='vertical + align="between"' className="flex h-52 w-40 flex-col">
-        <ButtonGroup orientation="vertical" align="between" aria-label="Menu between">
-          <Button width="full">Topo</Button>
-          <Button width="full" variant="outline">
-            Base
-          </Button>
-        </ButtonGroup>
-      </Frame>
-    </div>
+    <Inline gap="lg" alignY="start">
+      <Stack gap="sm">
+        <Typography variant="caption">vertical + align=&quot;start&quot;</Typography>
+        <StoryFrame width={160} height={208}>
+          <ButtonGroup orientation="vertical" align="start" aria-label="Menu start">
+            <Button width="full">Abrir</Button>
+            <Button width="full" variant="outline">
+              Renomear
+            </Button>
+            <Button width="full" variant="destructive">
+              Excluir
+            </Button>
+          </ButtonGroup>
+        </StoryFrame>
+      </Stack>
+      <Stack gap="sm">
+        <Typography variant="caption">vertical + align=&quot;between&quot;</Typography>
+        <StoryFrame width={160} height={208}>
+          <ButtonGroup orientation="vertical" align="between" aria-label="Menu between">
+            <Button width="full">Topo</Button>
+            <Button width="full" variant="outline">
+              Base
+            </Button>
+          </ButtonGroup>
+        </StoryFrame>
+      </Stack>
+    </Inline>
   ),
   parameters: {
     docs: {
@@ -433,8 +437,9 @@ export const Vertical: Story = {
 }
 
 export const NotSegmentedControl: Story = {
+  decorators: [frame({ maxWidth: 512 })],
   render: () => (
-    <div className="flex w-full max-w-lg flex-col gap-4">
+    <Stack>
       <Frame label="ButtonGroup — ações independentes (vários cliques, vários efeitos)">
         <ButtonGroup align="start" aria-label="Ações">
           <Button variant="outline">Exportar</Button>
@@ -442,12 +447,14 @@ export const NotSegmentedControl: Story = {
           <Button>Novo lead</Button>
         </ButtonGroup>
       </Frame>
-      <Typography variant="caption" tone="muted">
+      <Typography variant="caption">
         Para escolher <strong>uma</strong> opção entre poucas (visão lista/kanban, período), use{" "}
-        <code className="font-mono text-xs">SegmentedControl</code> — não force estado pressed à mão
-        dentro de um ButtonGroup.
+        <Typography variant="caption" mono>
+          SegmentedControl
+        </Typography>{" "}
+        — não force estado pressed à mão dentro de um ButtonGroup.
       </Typography>
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -468,8 +475,9 @@ export const NotSegmentedControl: Story = {
 
 export const PhilosophyPolaris: Story = {
   name: "Philosophy · Polaris / Braid",
+  decorators: [frame({ maxWidth: 576 })],
   render: () => (
-    <div className="flex w-full max-w-xl flex-col gap-4">
+    <Stack>
       <Typography variant="subtitle">O que fechamos com ButtonGroup</Typography>
       <Typography variant="body" tone="muted">
         Controles sem escape hatch + padrões de ação fechados. Ainda <em>não</em> é um sistema
@@ -485,14 +493,18 @@ export const PhilosophyPolaris: Story = {
           </ButtonGroup>
         </ButtonGroup>
       </Frame>
-      <Typography variant="caption" tone="muted">
+      <Typography variant="caption">
         Se um dia a lib adotar primitivos estilo Polaris/Braid (`Stack`, `Inline`), o{" "}
-        <code className="font-mono text-xs">ButtonGroup</code> continua fazendo sentido: ele é
-        semântica de <em>ações</em>, não de layout genérico. Um{" "}
-        <code className="font-mono text-xs">Inline</code> não sabe que são botões; o grupo sabe gap,
-        wrap e o contrato de alinhamento das toolbars.
+        <Typography variant="caption" mono>
+          ButtonGroup
+        </Typography>{" "}
+        continua fazendo sentido: ele é semântica de <em>ações</em>, não de layout genérico. Um{" "}
+        <Typography variant="caption" mono>
+          Inline
+        </Typography>{" "}
+        não sabe que são botões; o grupo sabe gap, wrap e o contrato de alinhamento das toolbars.
       </Typography>
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -512,8 +524,9 @@ export const PhilosophyPolaris: Story = {
 }
 
 export const StacksOnPhone: Story = {
+  decorators: [frame({ maxWidth: 512 })],
   render: () => (
-    <div className="flex w-full max-w-lg flex-col gap-6">
+    <Stack gap="lg">
       <Frame label="Duas ações de texto: coluna no celular">
         <ButtonGroup align="end" aria-label="Ações do formulário">
           <Button variant="outline">Cancelar</Button>
@@ -546,7 +559,7 @@ export const StacksOnPhone: Story = {
           </Button>
         </ButtonGroup>
       </Frame>
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {

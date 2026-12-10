@@ -1,9 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, within } from "@storybook/test"
-import { BellIcon, CheckCircle2Icon, ClockIcon, XCircleIcon } from "lucide-react"
+import { CheckCircle2Icon, ClockIcon, XCircleIcon } from "lucide-react"
 
+import { frame } from "../../.storybook/frame"
+import { Card } from "../data/card"
+import { Table } from "../data/table"
 import { formatCount } from "../lib/format-count"
 import { Badge } from "./badge"
+import { Inline } from "./inline"
+import { Typography } from "./typography"
 
 const meta: Meta<typeof Badge> = {
   title: "Primitives/Badge",
@@ -114,7 +119,7 @@ export const Warning: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <Inline>
       <Badge variant="default">default</Badge>
       <Badge variant="secondary">secondary</Badge>
       <Badge variant="destructive">destructive</Badge>
@@ -122,7 +127,7 @@ export const AllVariants: Story = {
       <Badge variant="success">success</Badge>
       <Badge variant="warning">warning</Badge>
       <Badge variant="outline">outline</Badge>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
@@ -145,28 +150,41 @@ export const Dot: Story = {
   },
 }
 
+const LEADS = [
+  { name: "Ana Souza", variant: "success", label: "Aprovado" },
+  { name: "Bruno Lima", variant: "warning", label: "Pendente" },
+  { name: "Carla Dias", variant: "info", label: "Novo" },
+  { name: "Diego Rocha", variant: "destructive", label: "Perdido" },
+] as const
+
 export const DotInTable: Story = {
+  decorators: [frame({ width: 384 })],
   render: () => (
-    <div className="w-96 overflow-hidden rounded-container border border-border-strong bg-card text-sm">
-      {(
-        [
-          ["Ana Souza", "success", "Aprovado"],
-          ["Bruno Lima", "warning", "Pendente"],
-          ["Carla Dias", "info", "Novo"],
-          ["Diego Rocha", "destructive", "Perdido"],
-        ] as const
-      ).map(([name, variant, label], index) => (
-        <div
-          key={name}
-          className={`grid grid-cols-2 items-center px-4 py-2.5 ${index ? "border-t" : ""}`}
-        >
-          <span className="font-medium">{name}</span>
-          <Badge variant={variant} dot>
-            {label}
-          </Badge>
-        </div>
-      ))}
-    </div>
+    <Card padding="none">
+      <Table
+        aria-label="Status dos leads"
+        columns={[
+          {
+            header: "Cliente",
+            cell: (lead) => (
+              <Typography as="span" weight="medium">
+                {lead.name}
+              </Typography>
+            ),
+          },
+          {
+            header: "Status",
+            cell: (lead) => (
+              <Badge variant={lead.variant} dot>
+                {lead.label}
+              </Badge>
+            ),
+          },
+        ]}
+        rows={[...LEADS]}
+        getRowId={(lead) => lead.name}
+      />
+    </Card>
   ),
   parameters: {
     docs: {
@@ -180,25 +198,21 @@ export const DotInTable: Story = {
 
 export const WithIcon: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
-      <Badge>
-        <CheckCircle2Icon className="mr-1 size-3" />
-        Aprovado
-      </Badge>
-      <Badge variant="secondary">
-        <ClockIcon className="mr-1 size-3" />
+    <Inline>
+      <Badge icon={CheckCircle2Icon}>Aprovado</Badge>
+      <Badge variant="secondary" icon={ClockIcon}>
         Pendente
       </Badge>
-      <Badge variant="destructive">
-        <XCircleIcon className="mr-1 size-3" />
+      <Badge variant="destructive" icon={XCircleIcon}>
         Rejeitado
       </Badge>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
       description: {
-        story: "Badges com ícone do `lucide-react` para reforçar a semântica visual de status.",
+        story:
+          "`icon` recebe o componente do `lucide-react` (`icon={CheckCircle2Icon}`): a lib dá 12px e o esconde do leitor de tela, que lê o rótulo.",
       },
     },
   },
@@ -206,24 +220,19 @@ export const WithIcon: Story = {
 
 export const AsCounter: Story = {
   render: () => (
-    <div className="flex items-center gap-4">
+    <Inline gap="md">
       {[3, 42, 999, 9999, 12345].map((n) => (
-        <div key={n} className="relative inline-flex">
-          <BellIcon className="size-6 text-muted-foreground" />
-          <span className="absolute -right-2 -top-2">
-            <Badge shape="counter" variant="destructive">
-              {formatCount(n)}
-            </Badge>
-          </span>
-        </div>
+        <Badge key={n} shape="counter" variant="destructive">
+          {formatCount(n)}
+        </Badge>
       ))}
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
       description: {
         story: [
-          '`shape="counter"` — pílula 20px para contagem sobre ícone (notificações, mensagens).',
+          '`shape="counter"` — pílula 20px para contagem (notificações, mensagens), no `badge` de um item do `AppShell` ou de uma aba (`Tabs`). A lib não põe contador sobre um ícone.',
           "",
           "Use `formatCount(count, max?)` para limitar o número — default **9999+**.",
           "",
@@ -239,11 +248,12 @@ export const AsCounter: Story = {
 }
 
 export const InText: Story = {
+  decorators: [frame({ maxWidth: 448 })],
   render: () => (
-    <p className="max-w-md text-sm">
+    <Typography>
       A versão atual é <Badge variant="outline">v10.0.0</Badge> e ainda está em{" "}
       <Badge variant="secondary">beta</Badge>. Reporte bugs no canal <Badge>#design-system</Badge>.
-    </p>
+    </Typography>
   ),
   parameters: {
     docs: {
@@ -256,14 +266,14 @@ export const InText: Story = {
 
 export const AsLink: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <Inline>
       <Badge href="/tags/beta" variant="outline">
         Beta
       </Badge>
       <Badge href="/status/aprovado" variant="success" target="_blank">
         Aprovado
       </Badge>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {

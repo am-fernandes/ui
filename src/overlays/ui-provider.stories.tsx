@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { frame } from "../../.storybook/frame"
 import { createTheme } from "../hooks/use-theme"
 import { Button } from "../primitives/button"
+import { Stack } from "../primitives/stack"
 import { Typography } from "../primitives/typography"
 import { toast } from "./sonner"
 import { UIProvider } from "./ui-provider"
@@ -10,6 +12,7 @@ const meta: Meta<typeof UIProvider> = {
   title: "Overlays/UIProvider",
   component: UIProvider,
   tags: ["autodocs"],
+  decorators: [frame({ maxWidth: 448 })],
   parameters: {
     layout: "padded",
     docs: {
@@ -79,7 +82,7 @@ type Story = StoryObj<typeof UIProvider>
 export const Default: Story = {
   render: () => (
     <UIProvider>
-      <div className="flex max-w-md flex-col gap-3">
+      <Stack>
         <Typography variant="subtitle">Raiz com UIProvider</Typography>
         <Typography variant="body" tone="muted">
           Tema instalado, toaster e title tooltips ativos. Dispare um toast:
@@ -90,7 +93,7 @@ export const Default: Story = {
         <Typography variant="caption" tone="muted" title="Tooltip via TitleTooltips">
           Passe o mouse neste caption (title nativo vira Tooltip da lib).
         </Typography>
-      </div>
+      </Stack>
     </UIProvider>
   ),
   parameters: {
@@ -105,15 +108,21 @@ export const Default: Story = {
 export const WithoutTheme: Story = {
   render: () => (
     <UIProvider theme={false}>
-      <div className="flex max-w-md flex-col gap-3">
+      <Stack>
         <Typography variant="subtitle">theme=false</Typography>
         <Typography variant="body" tone="muted">
           Use quando `next-themes` (ou outro) já alterna a classe `dark` no{" "}
-          <code className="font-mono text-xs">&lt;html&gt;</code>. O AppShell deve receber{" "}
-          <code className="font-mono text-xs">themeToggle=false</code>.
+          <Typography variant="caption" mono>
+            &lt;html&gt;
+          </Typography>
+          . O AppShell deve receber{" "}
+          <Typography variant="caption" mono>
+            themeToggle=false
+          </Typography>
+          .
         </Typography>
         <Button onClick={() => toast("Toaster continua ativo")}>Toast</Button>
-      </div>
+      </Stack>
     </UIProvider>
   ),
 }
@@ -126,14 +135,17 @@ export const CustomThemeKey: Story = {
     const theme = demoTheme
     return (
       <UIProvider theme={theme} toaster={{ richColors: true, closeButton: true }}>
-        <div className="flex max-w-md flex-col gap-3">
+        <Stack>
           <Typography variant="subtitle">createTheme + toaster config</Typography>
           <Typography variant="body" tone="muted">
             Storage key customizada e toaster com{" "}
-            <code className="font-mono text-xs">richColors</code> + botão de fechar.
+            <Typography variant="caption" mono>
+              richColors
+            </Typography>{" "}
+            + botão de fechar.
           </Typography>
           <Button onClick={() => toast.success("Toast rico")}>Toast success</Button>
-        </div>
+        </Stack>
       </UIProvider>
     )
   },
@@ -142,16 +154,27 @@ export const CustomThemeKey: Story = {
 export const PiecesOff: Story = {
   render: () => (
     <UIProvider toaster={false} titleTooltips={false}>
-      <div className="flex max-w-md flex-col gap-3">
+      <Stack>
         <Typography variant="subtitle">Peças desligadas</Typography>
         <Typography variant="body" tone="muted">
-          <code className="font-mono text-xs">toaster=false</code> e{" "}
-          <code className="font-mono text-xs">titleTooltips=false</code>: monte{" "}
-          <code className="font-mono text-xs">&lt;Toaster /&gt;</code> /{" "}
-          <code className="font-mono text-xs">&lt;TitleTooltips /&gt;</code> à mão se precisar, ou
-          omita de propósito.
+          <Typography variant="caption" mono>
+            toaster=false
+          </Typography>{" "}
+          e{" "}
+          <Typography variant="caption" mono>
+            titleTooltips=false
+          </Typography>
+          : monte{" "}
+          <Typography variant="caption" mono>
+            &lt;Toaster /&gt;
+          </Typography>{" "}
+          /{" "}
+          <Typography variant="caption" mono>
+            &lt;TitleTooltips /&gt;
+          </Typography>{" "}
+          à mão se precisar, ou omita de propósito.
         </Typography>
-      </div>
+      </Stack>
     </UIProvider>
   ),
 }

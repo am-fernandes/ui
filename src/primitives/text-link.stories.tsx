@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { frame } from "../../.storybook/frame"
+import { Stack } from "./stack"
 import { TextLink } from "./text-link"
 import { Typography } from "./typography"
 
@@ -36,8 +38,9 @@ export const Playground: Story = {
 }
 
 export const InText: Story = {
+  decorators: [frame({ maxWidth: "65ch" })],
   render: () => (
-    <div className="flex max-w-prose flex-col gap-4">
+    <Stack>
       <Typography>
         O contrato segue o modelo da{" "}
         <TextLink href="/modelos/compra-e-venda">compra e venda</TextLink>, com as cláusulas da{" "}
@@ -47,7 +50,7 @@ export const InText: Story = {
         Dúvidas: <TextLink href="mailto:juridico@exemplo.com">juridico@exemplo.com</TextLink> ou{" "}
         <TextLink href="tel:+551133334444">(11) 3333-4444</TextLink>.
       </Typography>
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {

@@ -2,7 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react"
 import { useState } from "react"
 
 import { Button } from "../primitives/button"
+import { Inline } from "../primitives/inline"
 import { Input } from "../primitives/input"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { Dialog } from "./dialog"
 import { Toaster, toast } from "./sonner"
 
@@ -194,7 +197,7 @@ export const WithDescription: Story = {
   render: () => (
     <>
       <Toaster />
-      <div className="flex gap-2">
+      <Inline>
         <Button
           onClick={() =>
             toast.success("Proposta salva", {
@@ -214,7 +217,7 @@ export const WithDescription: Story = {
         >
           Disparar erro
         </Button>
-      </div>
+      </Inline>
     </>
   ),
   parameters: {
@@ -233,7 +236,7 @@ export const WithAction: Story = {
     return (
       <>
         <Toaster />
-        <div className="flex flex-col items-start gap-3">
+        <Stack align="start">
           <Button
             onClick={() =>
               toast("Proposta arquivada", {
@@ -244,10 +247,10 @@ export const WithAction: Story = {
           >
             Arquivar proposta
           </Button>
-          <p className="text-sm text-muted-foreground" data-testid="undo-count">
+          <Typography tone="muted" data-testid="undo-count">
             Desfeitas: {undone}
-          </p>
-        </div>
+          </Typography>
+        </Stack>
       </>
     )
   },
@@ -287,7 +290,7 @@ export const OverDialog: Story = {
     return (
       <>
         <Toaster />
-        <div className="flex flex-col items-start gap-3">
+        <Stack align="start">
           <Dialog
             trigger={<Button>Editar proposta</Button>}
             title="Editar proposta"
@@ -296,10 +299,10 @@ export const OverDialog: Story = {
           >
             <Input label="Cliente" defaultValue="Ana Souza" />
           </Dialog>
-          <p className="text-sm text-muted-foreground" data-testid="retry-count">
+          <Typography tone="muted" data-testid="retry-count">
             Tentativas: {retries}
-          </p>
-        </div>
+          </Typography>
+        </Stack>
       </>
     )
   },

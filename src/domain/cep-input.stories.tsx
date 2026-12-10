@@ -3,12 +3,16 @@ import { expect, userEvent, within } from "@storybook/test"
 import * as React from "react"
 
 import { isValidCEP } from "@/lib/brazil"
+import { frame } from "../../.storybook/frame"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { CEPInput } from "./cep-input"
 
 const meta = {
   title: "Domain/CEPInput",
   component: CEPInput,
   tags: ["autodocs"],
+  decorators: [frame({ width: 320 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -83,11 +87,7 @@ export const Default: Story = {
   args: { value: "", onValueChange: () => {} },
   render: () => {
     const [value, setValue] = React.useState("")
-    return (
-      <div className="w-80">
-        <CEPInput id="cep" label="CEP" value={value} onValueChange={setValue} />
-      </div>
-    )
+    return <CEPInput id="cep" label="CEP" value={value} onValueChange={setValue} />
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -101,11 +101,7 @@ export const Filled: Story = {
   args: { value: "01310100", onValueChange: () => {} },
   render: () => {
     const [value, setValue] = React.useState("01310100")
-    return (
-      <div className="w-80">
-        <CEPInput id="cep" label="CEP" value={value} onValueChange={setValue} />
-      </div>
-    )
+    return <CEPInput id="cep" label="CEP" value={value} onValueChange={setValue} />
   },
 }
 
@@ -114,15 +110,13 @@ export const ErrorState: Story = {
   render: () => {
     const [value, setValue] = React.useState("0131")
     return (
-      <div className="w-80">
-        <CEPInput
-          id="cep"
-          label="CEP"
-          value={value}
-          onValueChange={setValue}
-          error="CEP incompleto"
-        />
-      </div>
+      <CEPInput
+        id="cep"
+        label="CEP"
+        value={value}
+        onValueChange={setValue}
+        error="CEP incompleto"
+      />
     )
   },
 }
@@ -130,9 +124,7 @@ export const ErrorState: Story = {
 export const Disabled: Story = {
   args: { value: "01310100", onValueChange: () => {}, disabled: true },
   render: () => (
-    <div className="w-80">
-      <CEPInput id="cep" label="CEP" value="01310100" onValueChange={() => {}} disabled />
-    </div>
+    <CEPInput id="cep" label="CEP" value="01310100" onValueChange={() => {}} disabled />
   ),
 }
 
@@ -140,11 +132,7 @@ export const Required: Story = {
   args: { value: "", onValueChange: () => {} },
   render: () => {
     const [value, setValue] = React.useState("")
-    return (
-      <div className="w-80">
-        <CEPInput id="cep" label="CEP" value={value} onValueChange={setValue} required />
-      </div>
-    )
+    return <CEPInput id="cep" label="CEP" value={value} onValueChange={setValue} required />
   },
 }
 
@@ -153,15 +141,13 @@ export const Description: Story = {
   render: () => {
     const [value, setValue] = React.useState("")
     return (
-      <div className="w-80">
-        <CEPInput
-          id="cep"
-          label="CEP"
-          description="Código de Endereçamento Postal — 8 dígitos."
-          value={value}
-          onValueChange={setValue}
-        />
-      </div>
+      <CEPInput
+        id="cep"
+        label="CEP"
+        description="Código de Endereçamento Postal — 8 dígitos."
+        value={value}
+        onValueChange={setValue}
+      />
     )
   },
 }
@@ -172,7 +158,7 @@ export const WithValidationFeedback: Story = {
     const [value, setValue] = React.useState("")
     const showError = value.length > 0 && value.length < 8 && !isValidCEP(value)
     return (
-      <div className="w-80">
+      <Stack gap="xs">
         <CEPInput
           id="cep"
           label="CEP"
@@ -180,10 +166,10 @@ export const WithValidationFeedback: Story = {
           onValueChange={setValue}
           error={showError ? "CEP incompleto (precisa de 8 dígitos)" : undefined}
         />
-        <p className="text-xs text-muted-foreground mt-1">
+        <Typography variant="caption" as="p">
           Dígitos: {value || "(vazio)"} — válido: {String(isValidCEP(value))}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -212,7 +198,7 @@ export const AddressLookup: Story = {
     }
 
     return (
-      <div className="flex w-80 flex-col gap-2">
+      <Stack gap="sm">
         <CEPInput
           id="cep-lookup"
           label="CEP"
@@ -225,10 +211,8 @@ export const AddressLookup: Story = {
           onComplete={lookup}
           loading={loading}
         />
-        <p className="text-sm" data-testid="address">
-          {address ?? "Endereço: (informe o CEP)"}
-        </p>
-      </div>
+        <Typography data-testid="address">{address ?? "Endereço: (informe o CEP)"}</Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -244,7 +228,7 @@ export const AddressLookup: Story = {
 export const ReadOnly: Story = {
   args: {},
   render: () => (
-    <div className="flex w-80 flex-col gap-4">
+    <Stack>
       <CEPInput id="cep-editable" label="CEP (editável)" defaultValue={"01310100"} />
       <CEPInput
         id="cep-readonly"
@@ -252,7 +236,7 @@ export const ReadOnly: Story = {
         defaultValue={"01310100"}
         readOnly
       />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -267,11 +251,11 @@ export const ReadOnly: Story = {
 export const Sizes: Story = {
   args: {},
   render: () => (
-    <div className="flex w-80 flex-col gap-4">
+    <Stack>
       <CEPInput id="cep-sm" label="CEP (sm)" size="sm" defaultValue={"01310100"} />
       <CEPInput id="cep-md" label="CEP (md)" size="md" defaultValue={"01310100"} />
       <CEPInput id="cep-lg" label="CEP (lg)" size="lg" defaultValue={"01310100"} />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {

@@ -1,15 +1,19 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, userEvent, waitFor, within } from "@storybook/test"
-import { CopyIcon, PencilIcon, TrashIcon } from "lucide-react"
 import type * as React from "react"
 
+import { frame } from "../../.storybook/frame"
+import { OtherLibraryToolbar } from "../../.storybook/stand-ins"
 import { Input } from "../primitives/input"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { TitleTooltips } from "./title-tooltips"
 
 const meta: Meta<typeof TitleTooltips> = {
   title: "Overlays/TitleTooltips",
   component: TitleTooltips,
   tags: ["autodocs"],
+  decorators: [frame({ width: 320 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -45,44 +49,23 @@ const meta: Meta<typeof TitleTooltips> = {
 export default meta
 type Story = StoryObj<typeof TitleTooltips>
 
+const empreendimento = "Residencial Bosque das Araucárias — Torre Norte"
+
 function Exemplos() {
   return (
-    <div className="flex w-80 flex-col gap-6 text-sm">
+    <Stack gap="lg">
       <TitleTooltips />
-      <div className="flex gap-1">
-        <button
-          type="button"
-          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-element"
-          title="Editar"
-        >
-          <PencilIcon aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-element"
-          title="Copiar link"
-        >
-          <CopyIcon aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="inline-flex size-9 cursor-pointer items-center justify-center rounded-element"
-          title="Excluir"
-        >
-          <TrashIcon aria-hidden />
-        </button>
-      </div>
-      <span className="block w-48 truncate" title="Residencial Bosque das Araucárias — Torre Norte">
-        Residencial Bosque das Araucárias — Torre Norte
-      </span>
-      <p>
+      {/* Botões de um widget de outra biblioteca, só de ícone, com `title`. */}
+      <OtherLibraryToolbar />
+      <Typography title={empreendimento}>Torre Norte</Typography>
+      <Typography>
         Aprovar a <abbr title="Solicitação de Compra">SC</abbr> antes da cotação.
-      </p>
+      </Typography>
       <Input label="CEP" title="Só os 8 números" placeholder="00000000" />
-      <span data-native-title="" title="Este fica com o tooltip do navegador">
+      <Typography as="span" data-native-title="" title="Este fica com o tooltip do navegador">
         Com data-native-title
-      </span>
-    </div>
+      </Typography>
+    </Stack>
   )
 }
 

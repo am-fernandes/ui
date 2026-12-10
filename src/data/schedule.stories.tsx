@@ -4,6 +4,8 @@ import * as React from "react"
 
 import { TZDate } from "@date-fns/tz"
 
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { Schedule, type ScheduleEvent } from "./schedule"
 
 /**
@@ -171,7 +173,7 @@ export const NewEventOnSlot: Story = {
     const [slot, setSlot] = React.useState<Date | null>(null)
     const [range, setRange] = React.useState("")
     return (
-      <div className="flex flex-col gap-3">
+      <Stack>
         <Schedule
           {...args}
           defaultView="week"
@@ -182,16 +184,16 @@ export const NewEventOnSlot: Story = {
             )
           }
         />
-        <p data-testid="slot" className="text-sm">
+        <Typography data-testid="slot">
           Agendar visita em:{" "}
           {slot
             ? slot.toLocaleString("pt-BR", { dateStyle: "full", timeStyle: "short", timeZone: SP })
             : "clique num horário vazio"}
-        </p>
-        <p data-testid="range" className="text-sm text-muted-foreground">
+        </Typography>
+        <Typography data-testid="range" tone="muted">
           Buscando eventos de {range}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -245,15 +247,15 @@ export const WithEventDetails: Story = {
         : event,
     ),
     renderEventDetails: (event) => (
-      <div className="flex flex-col gap-1">
-        <p className="font-semibold">{event.title}</p>
-        <p className="text-xs text-muted-foreground">
+      <Stack gap="xs">
+        <Typography weight="semibold">{event.title}</Typography>
+        <Typography variant="caption" as="p">
           {event.allDay
             ? "Dia inteiro"
             : `${event.start.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: SP })} – ${event.end.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: SP })}`}
-        </p>
-        {event.description ? <p className="text-sm">{event.description}</p> : null}
-      </div>
+        </Typography>
+        {event.description ? <Typography>{event.description}</Typography> : null}
+      </Stack>
     ),
   },
   parameters: {
@@ -294,10 +296,10 @@ function ControlledSchedule() {
   const [date, setDate] = React.useState(TODAY)
   const [view, setView] = React.useState<"month" | "week" | "day" | "list">("week")
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-xs text-muted-foreground">
+    <Stack gap="sm">
+      <Typography variant="caption" as="p">
         Estado no app: {view} · {date.toLocaleDateString("pt-BR", { timeZone: SP })}
-      </p>
+      </Typography>
       <Schedule
         events={events}
         today={TODAY}
@@ -306,7 +308,7 @@ function ControlledSchedule() {
         view={view}
         onViewChange={setView}
       />
-    </div>
+    </Stack>
   )
 }
 

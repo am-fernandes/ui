@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { StoryFrame, frame } from "../../.storybook/frame"
+import { Inline } from "../primitives/inline"
 import { Video } from "./video"
 
 const meta = {
@@ -115,11 +117,7 @@ const POSTER = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=8
 
 export const Default: Story = {
   args: { src: SAMPLE, "aria-label": "Vídeo de exemplo Big Buck Bunny" },
-  render: (args) => (
-    <div className="w-[560px]">
-      <Video {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 560 })],
 }
 
 export const WithPoster: Story = {
@@ -128,11 +126,7 @@ export const WithPoster: Story = {
     "aria-label": "Vídeo de exemplo com poster",
     poster: POSTER,
   },
-  render: (args) => (
-    <div className="w-[560px]">
-      <Video {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 560 })],
 }
 
 export const AutoPlayMuted: Story = {
@@ -143,25 +137,21 @@ export const AutoPlayMuted: Story = {
     loop: true,
     playsInline: true,
   },
-  render: (args) => (
-    <div className="w-[560px]">
-      <Video {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 560 })],
 }
 
 export const VerticalVideo: Story = {
   name: "Vertical video (contain × cover)",
   args: { src: SAMPLE, "aria-label": "Tour do imóvel", aspectRatio: "9:16" },
   render: (args) => (
-    <div className="flex gap-4">
-      <div className="w-[200px]">
+    <Inline gap="md" alignY="start">
+      <StoryFrame width={200}>
         <Video {...args} />
-      </div>
-      <div className="w-[200px]">
+      </StoryFrame>
+      <StoryFrame width={200}>
         <Video {...args} aria-label="Tour do imóvel, cortado" objectFit="cover" />
-      </div>
-    </div>
+      </StoryFrame>
+    </Inline>
   ),
   parameters: {
     docs: {
@@ -178,11 +168,7 @@ export const ErrorState: Story = {
     src: "https://example.com/does-not-exist.mp4",
     "aria-label": "Tour do imóvel",
   },
-  render: (args) => (
-    <div className="w-[560px]">
-      <Video {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 560 })],
   parameters: {
     docs: {
       description: {

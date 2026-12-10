@@ -1,4 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { frame } from "../../.storybook/frame"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { ScrollArea } from "./scroll-area"
 
 const meta = {
@@ -70,17 +73,14 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
+  decorators: [frame({ width: 260, height: 200 })],
   render: () => (
-    <div className="h-[200px] w-[260px] overflow-hidden rounded-md border">
-      <ScrollArea fill>
-        <div className="flex flex-col gap-2 p-4">
-          {Array.from({ length: 30 }, (_, i) => `item-${i + 1}`).map((id, i) => (
-            <p key={id} className="text-sm">
-              Item {i + 1} — linha de exemplo para rolagem.
-            </p>
-          ))}
-        </div>
-      </ScrollArea>
-    </div>
+    <ScrollArea fill>
+      <Stack gap="sm">
+        {Array.from({ length: 30 }, (_, i) => `item-${i + 1}`).map((id, i) => (
+          <Typography key={id}>Item {i + 1} — linha de exemplo para rolagem.</Typography>
+        ))}
+      </Stack>
+    </ScrollArea>
   ),
 }

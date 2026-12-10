@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { frame } from "../../.storybook/frame"
 import { LineChart } from "./line-chart"
 
 const meses2026 = Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, "0")}`)
@@ -69,13 +70,7 @@ const meta = {
     x: "mes",
     series: [{ key: "unidades", label: "Unidades" }],
   },
-  decorators: [
-    (Story) => (
-      <div className="max-w-3xl">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ maxWidth: 768 })],
 } satisfies Meta<typeof LineChart>
 export default meta
 type Story = StoryObj<typeof meta>

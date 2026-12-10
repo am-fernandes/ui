@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, within } from "@storybook/test"
 
 import { LinkProvider } from "@/lib/render-link"
+import { RouterLink as Link } from "../../.storybook/stand-ins"
 import { Breadcrumb } from "./breadcrumb"
 
 const meta: Meta<typeof Breadcrumb> = {
@@ -133,10 +134,8 @@ export const WithRouterLink: Story = {
   decorators: [
     (Story) => (
       <LinkProvider
-        renderLink={({ href, ...props }) => (
-          // Num app real: <UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}>.
-          <a data-router-link="" href={`#${href}`} {...props} />
-        )}
+        // Num app real: <UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}>.
+        renderLink={({ href, ...props }) => <Link {...props} href={`#${href}`} />}
       >
         <Story />
       </LinkProvider>

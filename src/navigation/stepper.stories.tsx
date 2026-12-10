@@ -2,8 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, userEvent, within } from "@storybook/test"
 import * as React from "react"
 
+import { frame } from "../../.storybook/frame"
+import { Card } from "../data/card"
+import { FormLayout } from "../forms/form-layout"
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
 import { Input } from "../primitives/input"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { Stepper, type StepperStep } from "./stepper"
 
 const steps: StepperStep[] = [
@@ -91,19 +97,19 @@ export const Clickable: Story = {
 function BackOnlyStepper() {
   const [active, setActive] = React.useState(2)
   return (
-    <div className="flex flex-col gap-4">
+    <Stack>
       <Stepper
         steps={steps}
         activeStep={active}
         onStepClick={setActive}
         isStepClickable={(index) => index < active}
       />
-      <div className="flex gap-2">
+      <ButtonGroup>
         <Button onClick={() => setActive((a) => Math.min(a + 1, steps.length - 1))}>
           Continuar
         </Button>
-      </div>
-    </div>
+      </ButtonGroup>
+    </Stack>
   )
 }
 
@@ -150,39 +156,43 @@ function Wizard() {
     {
       label: "Dados pessoais",
       content: (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <FormLayout>
           <Input label="Nome completo" />
           <Input label="CPF" />
-        </div>
+        </FormLayout>
       ),
     },
     {
       label: "Endereço",
       content: (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <FormLayout>
           <Input label="CEP" />
           <Input label="Número" />
-        </div>
+        </FormLayout>
       ),
     },
-    { label: "Revisão", content: <p className="text-sm">Confira os dados antes de enviar.</p> },
+    {
+      label: "Revisão",
+      content: <Typography>Confira os dados antes de enviar.</Typography>,
+    },
   ]
   return (
-    <div className="flex max-w-xl flex-col gap-4">
+    <Stack>
       <Stepper steps={wizardSteps} activeStep={active} orientation="vertical" keepMounted />
-      <div className="flex gap-2 pl-11">
+      <ButtonGroup>
         <Button variant="outline" disabled={active === 0} onClick={() => setActive((a) => a - 1)}>
           Voltar
         </Button>
         <Button onClick={() => setActive((a) => Math.min(a + 1, wizardSteps.length))}>
           {active >= wizardSteps.length - 1 ? "Enviar" : "Continuar"}
         </Button>
-      </div>
-    </div>
+      </ButtonGroup>
+    </Stack>
   )
 }
 
 export const Vertical: Story = {
+  decorators: [frame({ maxWidth: 576 })],
   render: () => <Wizard />,
   parameters: {
     docs: {
@@ -195,10 +205,11 @@ export const Vertical: Story = {
 }
 
 export const NarrowContainer: Story = {
+  decorators: [frame({ width: 288 })],
   render: (args) => (
-    <div className="w-72 rounded-md border p-3">
+    <Card padding="compact">
       <Stepper {...args} onStepClick={() => {}} />
-    </div>
+    </Card>
   ),
   parameters: {
     docs: {

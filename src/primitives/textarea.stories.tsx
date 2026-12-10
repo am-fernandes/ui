@@ -2,7 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fn, userEvent, within } from "@storybook/test"
 import { useRef, useState } from "react"
 
+import { StoryFrame, frame } from "../../.storybook/frame"
 import { Button } from "./button"
+import { ButtonGroup } from "./button-group"
+import { Inline } from "./inline"
+import { Stack } from "./stack"
 import { Textarea } from "./textarea"
 
 const meta: Meta<typeof Textarea> = {
@@ -195,22 +199,25 @@ export const AutoResize: Story = {
 }
 
 export const Sizes: Story = {
+  decorators: [frame({ width: 384 })],
   render: () => (
-    <div className="flex w-96 flex-col gap-4">
+    <Stack>
       <Textarea label="sm" size="sm" placeholder="Duas linhas, padding menor" />
       <Textarea label="md" size="md" placeholder="Duas linhas (padrão)" />
       <Textarea label="lg" size="lg" placeholder="Duas linhas, padding maior" />
-      <div className="flex items-end gap-2">
-        <Textarea
-          label="Mensagem"
-          labelPosition="hidden"
-          rows={1}
-          autoResize
-          placeholder="Escreva uma mensagem"
-        />
+      <Inline alignY="end">
+        <StoryFrame width={288}>
+          <Textarea
+            label="Mensagem"
+            labelPosition="hidden"
+            rows={1}
+            autoResize
+            placeholder="Escreva uma mensagem"
+          />
+        </StoryFrame>
         <Button>Enviar</Button>
-      </div>
-    </div>
+      </Inline>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -228,12 +235,13 @@ const SERVER_NOTE = Array.from(
 ).join("\n")
 
 export const ValueSetByCode: Story = {
+  decorators: [frame({ width: 384 })],
   render: () => {
     const ref = useRef<HTMLTextAreaElement>(null)
     const [narrow, setNarrow] = useState(false)
     return (
-      <div className="flex w-96 flex-col gap-3">
-        <div className="flex gap-2">
+      <Stack>
+        <ButtonGroup>
           <Button
             variant="outline"
             onClick={() => {
@@ -245,11 +253,11 @@ export const ValueSetByCode: Story = {
           <Button variant="outline" onClick={() => setNarrow((current) => !current)}>
             {narrow ? "Alargar" : "Estreitar"}
           </Button>
-        </div>
-        <div data-testid="box" style={{ width: narrow ? 180 : 360 }}>
+        </ButtonGroup>
+        <StoryFrame width={narrow ? 180 : 360}>
           <Textarea ref={ref} label="Observações" autoResize maxLength={2000} />
-        </div>
-      </div>
+        </StoryFrame>
+      </Stack>
     )
   },
   parameters: {

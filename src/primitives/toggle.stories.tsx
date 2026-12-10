@@ -3,7 +3,10 @@ import { expect, userEvent, within } from "@storybook/test"
 import { AlertTriangle, CheckCircle, Eye, Info as InfoIcon, Star } from "lucide-react"
 import { useState } from "react"
 
+import { Inline } from "./inline"
+import { Stack } from "./stack"
 import { Toggle } from "./toggle"
+import { Typography } from "./typography"
 
 const meta: Meta<typeof Toggle> = {
   title: "Primitives/Toggle",
@@ -144,15 +147,15 @@ export const Controlled: Story = {
   render: () => {
     const [pressed, setPressed] = useState(false)
     return (
-      <div className="flex flex-col items-center gap-2">
+      <Stack gap="sm" align="center">
         <Toggle variant="warning" pressed={pressed} onPressedChange={setPressed}>
           <AlertTriangle />
           Lista de atenção
         </Toggle>
-        <p className="text-xs text-muted-foreground">
+        <Typography variant="caption" as="p">
           {pressed ? "Este cliente está na lista de atenção." : "Fora da lista de atenção."}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -177,8 +180,8 @@ export const Controlled: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+    <Stack>
+      <Inline>
         <Toggle>
           <Eye />
           default off
@@ -202,8 +205,8 @@ export const AllVariants: Story = {
         <Toggle variant="destructive" defaultPressed>
           destructive on
         </Toggle>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
+      </Inline>
+      <Inline>
         <Toggle size="sm">
           <Star />
           sm
@@ -216,8 +219,8 @@ export const AllVariants: Story = {
           <Star />
           lg
         </Toggle>
-      </div>
-    </div>
+      </Inline>
+    </Stack>
   ),
   parameters: {
     docs: {

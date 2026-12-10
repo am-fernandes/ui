@@ -2,9 +2,13 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { fn } from "@storybook/test"
 import { useState } from "react"
 
+import { StoryFrame, frame } from "../../.storybook/frame"
 import { Button } from "./button"
+import { Inline } from "./inline"
 import { Input } from "./input"
 import { NumberInput } from "./number-input"
+import { Stack } from "./stack"
+import { Typography } from "./typography"
 
 const meta: Meta<typeof NumberInput> = {
   title: "Primitives/NumberInput",
@@ -51,13 +55,7 @@ const meta: Meta<typeof NumberInput> = {
     onValueChange: { control: false, table: { category: "Eventos" } },
   },
   args: { label: "Quartos", onValueChange: fn() },
-  decorators: [
-    (Story) => (
-      <div className="w-[280px] max-w-full">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 280, maxWidth: "100%" })],
 }
 export default meta
 type Story = StoryObj<typeof NumberInput>
@@ -135,34 +133,31 @@ export const WithPrefix: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
+    <Stack>
       {(["sm", "md", "lg"] as const).map((size) => (
-        <div key={size} className="flex items-end gap-2">
-          <NumberInput size={size} label={`Number ${size}`} steppers defaultValue={2} />
-          <Input size={size} label={`Input ${size}`} placeholder="Texto" />
-        </div>
+        <Inline key={size} alignY="end">
+          <StoryFrame width={136}>
+            <NumberInput size={size} label={`Number ${size}`} steppers defaultValue={2} />
+          </StoryFrame>
+          <StoryFrame width={136}>
+            <Input size={size} label={`Input ${size}`} placeholder="Texto" />
+          </StoryFrame>
+        </Inline>
       ))}
-    </div>
+    </Stack>
   ),
-  decorators: [
-    (Story) => (
-      <div className="w-[480px] max-w-full">
-        <Story />
-      </div>
-    ),
-  ],
 }
 
 export const Controlled: Story = {
   render: () => {
     const [value, setValue] = useState<number | null>(72.5)
     return (
-      <div className="flex flex-col gap-2">
+      <Stack gap="sm">
         <NumberInput label="Área" suffix="m²" decimals={2} value={value} onValueChange={setValue} />
-        <p data-testid="value" className="text-xs text-muted-foreground">
+        <Typography variant="caption" as="p" data-testid="value">
           Valor: {value === null ? "null" : value}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -173,21 +168,22 @@ export const InForm: Story = {
     const [sent, setSent] = useState<string | null>(null)
     return (
       <form
-        className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault()
           const data = new FormData(event.currentTarget)
           setSent(`area=${data.get("area")}; vagas=${data.get("vagas")}`)
         }}
       >
-        <NumberInput name="area" label="Área" suffix="m²" decimals={2} defaultValue={1250.5} />
-        <NumberInput name="vagas" label="Vagas" steppers min={0} max={6} />
-        <Button type="submit">Enviar</Button>
-        {sent ? (
-          <p data-testid="sent" className="text-xs text-muted-foreground">
-            Enviado: {sent}
-          </p>
-        ) : null}
+        <Stack>
+          <NumberInput name="area" label="Área" suffix="m²" decimals={2} defaultValue={1250.5} />
+          <NumberInput name="vagas" label="Vagas" steppers min={0} max={6} />
+          <Button type="submit">Enviar</Button>
+          {sent ? (
+            <Typography variant="caption" as="p" data-testid="sent">
+              Enviado: {sent}
+            </Typography>
+          ) : null}
+        </Stack>
       </form>
     )
   },

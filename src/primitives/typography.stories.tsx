@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { frame } from "../../.storybook/frame"
+import { FilledSurface } from "../../.storybook/stand-ins"
+import { Stack } from "./stack"
 import { Typography } from "./typography"
 
 const meta: Meta<typeof Typography> = {
@@ -180,39 +183,38 @@ export const Caption: Story = {
 }
 
 export const AllVariants: Story = {
+  decorators: [frame({ width: 480 })],
   render: () => (
-    <div className="flex w-120 flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">heading → h1</span>
+    <Stack gap="lg">
+      <Stack gap="xs">
+        <Typography variant="caption">heading → h1</Typography>
         <Typography variant="heading">{COPY}</Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">title → h2</span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">title → h2</Typography>
         <Typography variant="title">{COPY}</Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">subtitle → h3</span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">subtitle → h3</Typography>
         <Typography variant="subtitle">{COPY}</Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">
-          section → h3 (título de Card e Dialog)
-        </span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">section → h3 (título de Card e Dialog)</Typography>
         <Typography variant="section">{COPY}</Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">lead → p</span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">lead → p</Typography>
         <Typography variant="lead">{COPY}</Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">body → p</span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">body → p</Typography>
         <Typography variant="body">{COPY}</Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">caption → span</span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">caption → span</Typography>
         <Typography variant="caption">{COPY}</Typography>
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -224,47 +226,40 @@ export const AllVariants: Story = {
 }
 
 export const PolymorphicAs: Story = {
+  decorators: [frame({ width: 480 })],
   render: () => (
-    <div className="flex w-120 flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">
-          variant=&quot;title&quot; (default: &lt;h2&gt;)
-        </span>
+    <Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">variant=&quot;title&quot; (default: &lt;h2&gt;)</Typography>
         <Typography variant="title">Aparece como h2</Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">
-          variant=&quot;title&quot; as=&quot;h1&quot;
-        </span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">variant=&quot;title&quot; as=&quot;h1&quot;</Typography>
         <Typography variant="title" as="h1">
           Mesmo estilo, mas como h1
         </Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">
-          variant=&quot;title&quot; as=&quot;h6&quot;
-        </span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">variant=&quot;title&quot; as=&quot;h6&quot;</Typography>
         <Typography variant="title" as="h6">
           Mesmo estilo, mas como h6
         </Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">
           variant=&quot;body&quot; as=&quot;blockquote&quot;
-        </span>
+        </Typography>
         <Typography variant="body" as="blockquote">
           “Design is not just what it looks like and feels like. Design is how it works.”
         </Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">
-          variant=&quot;caption&quot; as=&quot;small&quot;
-        </span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">variant=&quot;caption&quot; as=&quot;small&quot;</Typography>
         <Typography variant="caption" as="small">
           Renderizado como &lt;small&gt; (semântica de texto auxiliar/legenda).
         </Typography>
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -277,14 +272,19 @@ export const PolymorphicAs: Story = {
 }
 
 export const OnFilledSurface: Story = {
+  // The surface is a lib component's in an app (a selected row, a banner).
+  decorators: [
+    (Story) => (
+      <FilledSurface>
+        <Story />
+      </FilledSurface>
+    ),
+  ],
   render: () => (
-    <div
-      data-testid="surface"
-      className="flex flex-col gap-1 rounded-container bg-primary p-4 text-primary-foreground"
-    >
+    <Stack gap="xs">
       <Typography variant="subtitle">Proposta aprovada</Typography>
       <Typography variant="body">O texto acompanha a cor da superfície em volta.</Typography>
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -297,8 +297,9 @@ export const OnFilledSurface: Story = {
 }
 
 export const ToneAndAlign: Story = {
+  decorators: [frame({ width: 480 })],
   render: () => (
-    <div className="flex w-120 flex-col gap-3">
+    <Stack>
       <Typography variant="body" tone="muted">
         Texto secundário
       </Typography>
@@ -308,7 +309,7 @@ export const ToneAndAlign: Story = {
       <Typography variant="body" align="center">
         Centralizado
       </Typography>
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -321,8 +322,9 @@ export const ToneAndAlign: Story = {
 }
 
 export const WeightTabularTruncate: Story = {
+  decorators: [frame({ width: 224 })],
   render: () => (
-    <div className="flex w-56 flex-col gap-3">
+    <Stack>
       <Typography variant="body" weight="semibold">
         Semibold
       </Typography>
@@ -332,7 +334,7 @@ export const WeightTabularTruncate: Story = {
       <Typography variant="body" truncate>
         Residencial Bosque das Araucárias — Torre Norte · Unidade 1204
       </Typography>
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {

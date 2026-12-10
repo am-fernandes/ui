@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
-import { Card } from "./card"
+import { frame } from "../../.storybook/frame"
+import { KpiCard } from "./kpi-card"
 import { Sparkline } from "./sparkline"
+import { Table } from "./table"
 
 const vendas = [14, 11, 18, 16, 21, 19, 23, 20, 25, 22, 27, 22]
 
@@ -34,18 +36,14 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 export const InMetricCard: Story = {
+  decorators: [frame({ width: 280 })],
   render: (args) => (
-    <div className="w-[280px]">
-      <Card title="Unidades vendidas" headingLevel={3}>
-        <div className="flex items-end justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <span className="text-3xl font-semibold">22</span>
-            <span className="text-xs text-muted-foreground">em dezembro</span>
-          </div>
-          <Sparkline {...args} />
-        </div>
-      </Card>
-    </div>
+    <KpiCard
+      label="Unidades vendidas"
+      value="22"
+      description="em dezembro"
+      trend={{ data: args.data, label: args.label }}
+    />
   ),
 }
 
@@ -57,31 +55,23 @@ export const InTableCell: Story = {
       { nome: "Vila Jardim", dados: [5, 6, 4, 4, 3, 4, 3, 3, 2, 3, 2, 2] },
     ]
     return (
-      <table className="text-sm">
-        <thead>
-          <tr className="border-b text-left text-muted-foreground">
-            <th scope="col" className="px-3 py-2 font-medium">
-              Empreendimento
-            </th>
-            <th scope="col" className="px-3 py-2 font-medium">
-              Vendas em 12 meses
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {linhas.map((linha) => (
-            <tr key={linha.nome} className="border-b">
-              <td className="px-3 py-2">{linha.nome}</td>
-              <td className="px-3 py-2">
-                <Sparkline
-                  data={linha.dados}
-                  label={`Vendas de ${linha.nome} nos últimos 12 meses, de ${linha.dados[0]} para ${linha.dados[11]}`}
-                />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <Table
+        aria-label="Vendas por empreendimento"
+        rows={linhas}
+        getRowId={(linha) => linha.nome}
+        columns={[
+          { header: "Empreendimento", cell: (linha) => linha.nome },
+          {
+            header: "Vendas em 12 meses",
+            cell: (linha) => (
+              <Sparkline
+                data={linha.dados}
+                label={`Vendas de ${linha.nome} nos últimos 12 meses, de ${linha.dados[0]} para ${linha.dados[11]}`}
+              />
+            ),
+          },
+        ]}
+      />
     )
   },
 }

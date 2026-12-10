@@ -2,7 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fn, userEvent, within } from "@storybook/test"
 import { useState } from "react"
 
+import { frame } from "../../.storybook/frame"
 import { Checkbox } from "./checkbox"
+import { Separator } from "./separator"
+import { Stack } from "./stack"
+import { TextLink } from "./text-link"
+import { Typography } from "./typography"
 
 const meta: Meta<typeof Checkbox> = {
   title: "Primitives/Checkbox",
@@ -117,13 +122,7 @@ export const LongLabel: Story = {
     label:
       "Declaro que li a proposta, conferi os dados do comprador e autorizo o envio para análise de crédito.",
   },
-  decorators: [
-    (Story) => (
-      <div className="w-56">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 224 })],
   parameters: {
     docs: {
       description: {
@@ -139,13 +138,13 @@ export const RichLabel: Story = {
     label: (
       <>
         Li e aceito os{" "}
-        <a className="underline" href="/termos" target="_blank" rel="noreferrer">
+        <TextLink href="/termos" external>
           termos de uso
-        </a>{" "}
+        </TextLink>{" "}
         e a{" "}
-        <a className="underline" href="/privacidade" target="_blank" rel="noreferrer">
+        <TextLink href="/privacidade" external>
           política de privacidade
-        </a>
+        </TextLink>
         .
       </>
     ),
@@ -164,17 +163,17 @@ export const Controlled: Story = {
   render: () => {
     const [checked, setChecked] = useState(false)
     return (
-      <div className="flex flex-col gap-3">
+      <Stack>
         <Checkbox
           label="Notificações por e-mail"
           description="Você pode alterar a qualquer momento."
           checked={checked}
           onCheckedChange={setChecked}
         />
-        <p className="text-xs text-muted-foreground">
+        <Typography variant="caption" as="p">
           Estado: <strong>{checked ? "ativado" : "desativado"}</strong>
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -190,27 +189,26 @@ export const Indeterminate: Story = {
     const todas = selecionadas.length === UNIDADES.length
     const nenhuma = selecionadas.length === 0
     return (
-      <div className="flex flex-col gap-2">
+      <Stack gap="sm">
         <Checkbox
           label="Selecionar todas as unidades"
           checked={todas ? true : nenhuma ? false : "indeterminate"}
           onCheckedChange={(marcar) => setSelecionadas(marcar ? UNIDADES : [])}
         />
-        <div className="flex flex-col gap-2 pl-6">
-          {UNIDADES.map((unidade) => (
-            <Checkbox
-              key={unidade}
-              label={unidade}
-              checked={selecionadas.includes(unidade)}
-              onCheckedChange={(marcar) =>
-                setSelecionadas((atual) =>
-                  marcar ? [...atual, unidade] : atual.filter((u) => u !== unidade),
-                )
-              }
-            />
-          ))}
-        </div>
-      </div>
+        <Separator />
+        {UNIDADES.map((unidade) => (
+          <Checkbox
+            key={unidade}
+            label={unidade}
+            checked={selecionadas.includes(unidade)}
+            onCheckedChange={(marcar) =>
+              setSelecionadas((atual) =>
+                marcar ? [...atual, unidade] : atual.filter((u) => u !== unidade),
+              )
+            }
+          />
+        ))}
+      </Stack>
     )
   },
   parameters: {

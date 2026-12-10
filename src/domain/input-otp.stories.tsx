@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 
+import { frame } from "../../.storybook/frame"
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { InputOTP, REGEXP_ONLY_DIGITS } from "./input-otp"
 
 const meta = {
@@ -99,10 +103,12 @@ export const Default: Story = {
   render: (args) => {
     const [value, setValue] = useState<string>(args.value ?? "")
     return (
-      <div className="flex flex-col items-start gap-2">
+      <Stack gap="sm" align="start">
         <InputOTP {...args} value={value} onValueChange={setValue} />
-        <p className="text-xs text-muted-foreground">Valor: {value || "(vazio)"}</p>
-      </div>
+        <Typography variant="caption" as="p">
+          Valor: {value || "(vazio)"}
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -210,11 +216,12 @@ export const ReadOnly: Story = {
 }
 
 export const OnComplete: Story = {
+  decorators: [frame({ width: 320 })],
   render: () => {
     const [value, setValue] = useState<string>("")
     const [status, setStatus] = useState<"idle" | "completed">("idle")
     return (
-      <div className="flex w-[320px] flex-col items-start gap-3">
+      <Stack align="start">
         <InputOTP
           length={6}
           label="Código (preencha os 6 dígitos)"
@@ -229,8 +236,10 @@ export const OnComplete: Story = {
           }}
           pattern={REGEXP_ONLY_DIGITS}
         />
-        <p className="text-xs text-muted-foreground">Status: {status}</p>
-      </div>
+        <Typography variant="caption" as="p">
+          Status: {status}
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -244,33 +253,36 @@ export const OnComplete: Story = {
 }
 
 export const Controlled: Story = {
+  decorators: [frame({ width: 320 })],
   render: () => {
     const [value, setValue] = useState<string>("")
     return (
-      <div className="flex w-[320px] flex-col items-start gap-3">
+      <Stack align="start">
         <InputOTP length={6} label="Código" value={value} onValueChange={setValue} />
-        <div className="flex gap-2">
+        <ButtonGroup>
           <Button variant="outline" onClick={() => setValue("123456")}>
             Preencher
           </Button>
           <Button variant="outline" onClick={() => setValue("")}>
             Limpar
           </Button>
-        </div>
-        <p className="text-xs text-muted-foreground">Valor: {value || "(vazio)"}</p>
-      </div>
+        </ButtonGroup>
+        <Typography variant="caption" as="p">
+          Valor: {value || "(vazio)"}
+        </Typography>
+      </Stack>
     )
   },
 }
 
 export const FormExample: Story = {
+  decorators: [frame({ width: 360 })],
   render: () => {
     const [code, setCode] = useState<string>("")
     const [error, setError] = useState<string | undefined>(undefined)
     const [submitted, setSubmitted] = useState<string | null>(null)
     return (
       <form
-        className="flex w-[360px] flex-col items-start gap-4"
         onSubmit={(e) => {
           e.preventDefault()
           if (code.length < 6) {
@@ -281,28 +293,32 @@ export const FormExample: Story = {
           setSubmitted(code)
         }}
       >
-        <InputOTP
-          length={6}
-          required
-          label="Código SMS"
-          description="Enviamos um código de 6 dígitos para (11) 99999-9999."
-          error={error}
-          value={code}
-          onValueChange={(v) => {
-            setCode(v)
-            if (error) setError(undefined)
-          }}
-          onComplete={() => setError(undefined)}
-        />
-        <div className="flex gap-2">
-          <Button type="submit">Verificar</Button>
-          <Button type="button" variant="ghost" onClick={() => setCode("")}>
-            Reenviar
-          </Button>
-        </div>
-        {submitted ? (
-          <p className="text-xs text-muted-foreground">Verificado: {submitted}</p>
-        ) : null}
+        <Stack align="start">
+          <InputOTP
+            length={6}
+            required
+            label="Código SMS"
+            description="Enviamos um código de 6 dígitos para (11) 99999-9999."
+            error={error}
+            value={code}
+            onValueChange={(v) => {
+              setCode(v)
+              if (error) setError(undefined)
+            }}
+            onComplete={() => setError(undefined)}
+          />
+          <ButtonGroup>
+            <Button type="submit">Verificar</Button>
+            <Button type="button" variant="ghost" onClick={() => setCode("")}>
+              Reenviar
+            </Button>
+          </ButtonGroup>
+          {submitted ? (
+            <Typography variant="caption" as="p">
+              Verificado: {submitted}
+            </Typography>
+          ) : null}
+        </Stack>
       </form>
     )
   },

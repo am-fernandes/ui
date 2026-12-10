@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, userEvent, within } from "@storybook/test"
 
+import { frame } from "../../.storybook/frame"
 import { SegmentedControl } from "../primitives/segmented-control"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { type ThemePreference, createTheme } from "./use-theme"
 
 const theme = createTheme({ storageKey: "storybook-tema" })
@@ -17,20 +20,21 @@ function ThemePicker() {
   const preference = theme.usePreference()
   const isDark = theme.useIsDark()
   return (
-    <div className="flex w-[320px] flex-col gap-3">
+    <Stack>
       <SegmentedControl
         label="Tema"
         options={options}
         value={preference}
         onValueChange={(value) => theme.setPreference(value as ThemePreference)}
       />
-      <p className="text-sm text-muted-foreground">Tema aplicado: {isDark ? "escuro" : "claro"}</p>
-    </div>
+      <Typography tone="muted">Tema aplicado: {isDark ? "escuro" : "claro"}</Typography>
+    </Stack>
   )
 }
 
 const meta = {
   title: "Hooks/createTheme",
+  decorators: [frame({ width: 320 })],
   parameters: {
     layout: "centered",
     themes: { disable: true },

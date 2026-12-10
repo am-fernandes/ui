@@ -831,7 +831,7 @@ test.describe("TitleTooltips", () => {
   test("fits a 360px screen", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 })
     await gotoStory(page, STORY, "Editar")
-    await page.getByText("Residencial Bosque das Araucárias — Torre Norte").hover()
+    await page.getByText("Torre Norte", { exact: true }).hover()
     const tooltip = page.locator('[data-slot="tooltip-content"]')
     await expect(tooltip).toBeVisible()
     const box = await tooltip.boundingBox()
@@ -959,7 +959,7 @@ test.describe("Floating layers inside a modal", () => {
     expect(Math.abs(box.x - triggerBox.x)).toBeLessThanOrEqual(1)
     expect(Math.abs(box.y - (triggerBox.y + triggerBox.height + 4))).toBeLessThanOrEqual(1)
 
-    const list = page.getByTestId("city-list")
+    const list = page.getByTestId("city-list").locator('[data-slot="scroll-area-viewport"]')
     await list.hover()
     await page.mouse.wheel(0, 200)
     await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
@@ -1017,7 +1017,7 @@ test.describe("Floating layers inside a modal", () => {
     expect(Math.abs(box.x - triggerBox.x)).toBeLessThanOrEqual(1)
     expect(Math.abs(box.y - (triggerBox.y + triggerBox.height + 4))).toBeLessThanOrEqual(1)
 
-    const list = page.getByTestId("city-list")
+    const list = page.getByTestId("city-list").locator('[data-slot="scroll-area-viewport"]')
     await list.hover()
     await page.mouse.wheel(0, 200)
     await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
@@ -1068,7 +1068,7 @@ test.describe("Floating layers inside a modal", () => {
       const sheet = page.getByRole("dialog", { name: "Filtrar leads" })
       await settledBox(sheet)
       await sheet.getByRole("button", { name: "Escolher cidade" }).tap()
-      const list = page.getByTestId("city-list")
+      const list = page.getByTestId("city-list").locator('[data-slot="scroll-area-viewport"]')
       await expect(list).toBeVisible()
       await settledBox(list)
       await touchScroll(page, list, 150)

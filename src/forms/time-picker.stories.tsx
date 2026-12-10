@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { TimePicker } from "./time-picker"
 
 const meta = {
@@ -110,15 +112,17 @@ export const Playground: Story = {
   render: (args) => {
     const [value, setValue] = useState(args.value ?? "")
     return (
-      <div className="flex flex-col gap-2">
+      <Stack gap="sm">
         <TimePicker
           {...args}
           label={args.label ?? "Horário"}
           value={value}
           onValueChange={setValue}
         />
-        <span className="text-xs text-muted-foreground">Valor: {value || "(vazio)"}</span>
-      </div>
+        <Typography variant="caption" tabular>
+          Valor: {value || "(vazio)"}
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -127,15 +131,17 @@ export const Default: Story = {
   render: () => {
     const [value, setValue] = useState("09:30")
     return (
-      <div className="flex flex-col gap-2">
+      <Stack gap="sm">
         <TimePicker
           id="start-time"
           label="Horário de início"
           value={value}
           onValueChange={setValue}
         />
-        <span className="text-xs text-muted-foreground">Valor: {value || "(vazio)"}</span>
-      </div>
+        <Typography variant="caption" tabular>
+          Valor: {value || "(vazio)"}
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -150,11 +156,11 @@ export const Sizes: Story = {
     },
   },
   render: () => (
-    <div className="flex flex-col gap-4">
+    <Stack>
       {(["sm", "md", "lg"] as const).map((size) => (
         <TimePicker key={size} size={size} label={`Tamanho ${size}`} value="09:30" />
       ))}
-    </div>
+    </Stack>
   ),
 }
 
@@ -179,10 +185,12 @@ export const Empty: Story = {
   render: () => {
     const [value, setValue] = useState("")
     return (
-      <div className="flex flex-col gap-2">
+      <Stack gap="sm">
         <TimePicker id="empty-time" label="Horário" value={value} onValueChange={setValue} />
-        <span className="text-xs text-muted-foreground">Valor: {value || "(vazio)"}</span>
-      </div>
+        <Typography variant="caption" tabular>
+          Valor: {value || "(vazio)"}
+        </Typography>
+      </Stack>
     )
   },
 }

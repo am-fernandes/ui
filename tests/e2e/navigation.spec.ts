@@ -314,6 +314,17 @@ test.describe("AppShell loading", () => {
 })
 
 test.describe("AppShell", () => {
+  // The search went the whole free width of the bar, with no class to stop it.
+  test("a field right in the navbar stops at 320px", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await gotoShell(page, "navigation-appshell--default")
+    const search = page.locator(
+      '[data-slot="app-shell-navbar-content"] > [data-slot="field-shell"]',
+    )
+    const box = await search.boundingBox()
+    expect(box?.width).toBe(320)
+  })
+
   test("prints the whole page, not the first screen, and leaves the menu out", async ({ page }) => {
     await gotoShell(page, "navigation-appshell--default")
     const main = page.locator('[data-slot="app-shell-main"]')

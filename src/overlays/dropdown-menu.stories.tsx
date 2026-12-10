@@ -13,8 +13,12 @@ import {
 } from "lucide-react"
 import * as React from "react"
 
+import { frame } from "../../.storybook/frame"
+import { List } from "../data/list"
 import { Button } from "../primitives/button"
 import { IconButton } from "../primitives/icon-button"
+import { Inline } from "../primitives/inline"
+import { Typography } from "../primitives/typography"
 import { Dialog } from "./dialog"
 import { DropdownMenu, type DropdownMenuEntry } from "./dropdown-menu"
 
@@ -64,19 +68,21 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 export const RowActions: Story = {
-  render: (args) => (
-    <div className="flex w-96 max-w-full flex-col divide-y rounded-md border">
-      {[
+  decorators: [frame({ width: 384, maxWidth: "100%" })],
+  render: () => (
+    <List
+      aria-label="Propostas"
+      density="compact"
+      items={[
         { id: "1042", buyer: "Ana Souza · R$ 412.000,00" },
         { id: "1043", buyer: "Bruno Lima · R$ 389.500,00" },
-      ].map((row) => (
-        <div key={row.id} className="flex items-center justify-between gap-3 px-3 py-2">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium">Proposta #{row.id}</p>
-            <p className="truncate text-xs text-muted-foreground">{row.buyer}</p>
-          </div>
+      ].map((row) => ({
+        id: row.id,
+        title: `Proposta #${row.id}`,
+        description: row.buyer,
+        meta: (
           <DropdownMenu
-            {...args}
+            items={actions}
             trigger={
               <IconButton
                 icon={<MoreHorizontal />}
@@ -87,9 +93,9 @@ export const RowActions: Story = {
             align="end"
             modal={false}
           />
-        </div>
-      ))}
-    </div>
+        ),
+      }))}
+    />
   ),
   parameters: {
     docs: {
@@ -235,14 +241,14 @@ export const Links: Story = {
 export const InsideDialog: Story = {
   render: () => (
     <Dialog trigger={<Button>Abrir proposta</Button>} title="Proposta #1042">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm">Cliente: Ana Souza</p>
+      <Inline align="between">
+        <Typography>Cliente: Ana Souza</Typography>
         <DropdownMenu
           trigger={<IconButton icon={<MoreHorizontal />} label="Ações da proposta" />}
           items={actions}
           align="end"
         />
-      </div>
+      </Inline>
     </Dialog>
   ),
   parameters: {

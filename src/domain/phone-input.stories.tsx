@@ -3,12 +3,16 @@ import { expect, userEvent, within } from "@storybook/test"
 import * as React from "react"
 
 import { isValidPhone } from "@/lib/brazil"
+import { frame } from "../../.storybook/frame"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { PhoneInput } from "./phone-input"
 
 const meta = {
   title: "Domain/PhoneInput",
   component: PhoneInput,
   tags: ["autodocs"],
+  decorators: [frame({ width: 320 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -84,11 +88,7 @@ export const Default: Story = {
   args: { value: "", onValueChange: () => {} },
   render: () => {
     const [value, setValue] = React.useState("")
-    return (
-      <div className="w-80">
-        <PhoneInput id="phone" label="Telefone" value={value} onValueChange={setValue} />
-      </div>
-    )
+    return <PhoneInput id="phone" label="Telefone" value={value} onValueChange={setValue} />
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -102,11 +102,7 @@ export const Filled: Story = {
   args: { value: "11987654321", onValueChange: () => {} },
   render: () => {
     const [value, setValue] = React.useState("11987654321")
-    return (
-      <div className="w-80">
-        <PhoneInput id="phone" label="Telefone" value={value} onValueChange={setValue} />
-      </div>
-    )
+    return <PhoneInput id="phone" label="Telefone" value={value} onValueChange={setValue} />
   },
 }
 
@@ -115,15 +111,13 @@ export const ErrorState: Story = {
   render: () => {
     const [value, setValue] = React.useState("1098765432")
     return (
-      <div className="w-80">
-        <PhoneInput
-          id="phone"
-          label="Telefone"
-          value={value}
-          onValueChange={setValue}
-          error="DDD inválido"
-        />
-      </div>
+      <PhoneInput
+        id="phone"
+        label="Telefone"
+        value={value}
+        onValueChange={setValue}
+        error="DDD inválido"
+      />
     )
   },
 }
@@ -131,15 +125,7 @@ export const ErrorState: Story = {
 export const Disabled: Story = {
   args: { value: "11987654321", onValueChange: () => {}, disabled: true },
   render: () => (
-    <div className="w-80">
-      <PhoneInput
-        id="phone"
-        label="Telefone"
-        value="11987654321"
-        onValueChange={() => {}}
-        disabled
-      />
-    </div>
+    <PhoneInput id="phone" label="Telefone" value="11987654321" onValueChange={() => {}} disabled />
   ),
 }
 
@@ -148,9 +134,7 @@ export const Required: Story = {
   render: () => {
     const [value, setValue] = React.useState("")
     return (
-      <div className="w-80">
-        <PhoneInput id="phone" label="Telefone" value={value} onValueChange={setValue} required />
-      </div>
+      <PhoneInput id="phone" label="Telefone" value={value} onValueChange={setValue} required />
     )
   },
 }
@@ -160,15 +144,13 @@ export const Description: Story = {
   render: () => {
     const [value, setValue] = React.useState("")
     return (
-      <div className="w-80">
-        <PhoneInput
-          id="phone"
-          label="Telefone"
-          description="Inclua DDD. Aceita fixo (10 dígitos) ou celular (11 dígitos)."
-          value={value}
-          onValueChange={setValue}
-        />
-      </div>
+      <PhoneInput
+        id="phone"
+        label="Telefone"
+        description="Inclua DDD. Aceita fixo (10 dígitos) ou celular (11 dígitos)."
+        value={value}
+        onValueChange={setValue}
+      />
     )
   },
 }
@@ -179,7 +161,7 @@ export const WithValidationFeedback: Story = {
     const [value, setValue] = React.useState("")
     const showError = value.length >= 10 && !isValidPhone(value)
     return (
-      <div className="w-80">
+      <Stack gap="xs">
         <PhoneInput
           id="phone"
           label="Telefone"
@@ -187,10 +169,10 @@ export const WithValidationFeedback: Story = {
           onValueChange={setValue}
           error={showError ? "Telefone inválido (verifique o DDD)" : undefined}
         />
-        <p className="text-xs text-muted-foreground mt-1">
+        <Typography variant="caption" as="p">
           Dígitos: {value || "(vazio)"} — válido: {String(isValidPhone(value))}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -198,7 +180,7 @@ export const WithValidationFeedback: Story = {
 export const ReadOnly: Story = {
   args: {},
   render: () => (
-    <div className="flex w-80 flex-col gap-4">
+    <Stack>
       <PhoneInput id="phone-editable" label="Telefone (editável)" defaultValue={"11987654321"} />
       <PhoneInput
         id="phone-readonly"
@@ -206,7 +188,7 @@ export const ReadOnly: Story = {
         defaultValue={"11987654321"}
         readOnly
       />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -221,11 +203,11 @@ export const ReadOnly: Story = {
 export const Sizes: Story = {
   args: {},
   render: () => (
-    <div className="flex w-80 flex-col gap-4">
+    <Stack>
       <PhoneInput id="phone-sm" label="Telefone (sm)" size="sm" defaultValue={"11987654321"} />
       <PhoneInput id="phone-md" label="Telefone (md)" size="md" defaultValue={"11987654321"} />
       <PhoneInput id="phone-lg" label="Telefone (lg)" size="lg" defaultValue={"11987654321"} />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {

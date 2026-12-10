@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { StoryFrame, frame } from "../../.storybook/frame"
+import { Avatar } from "../primitives/avatar"
+import { Inline } from "../primitives/inline"
 import { Image } from "./image"
 
 const meta = {
@@ -111,31 +114,23 @@ const SAMPLE_BLUR =
 
 export const Default: Story = {
   args: { src: SAMPLE, alt: "Workspace com laptop e caderno" },
-  render: (args) => (
-    <div className="w-[320px]">
-      <Image {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 320 })],
 }
 
 export const WithAspectRatio: Story = {
   args: { src: SAMPLE, alt: "Workspace com laptop e caderno", aspectRatio: "16:9" },
-  render: (args) => (
-    <div className="w-[480px]">
-      <Image {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 480 })],
 }
 
 export const Rounded: Story = {
   args: { src: AVATAR, alt: "Avatar do usuário", rounded: "full" },
   render: () => (
-    <div className="flex items-center gap-4">
+    <Inline gap="md">
       <Image src={AVATAR} alt="Avatar do usuário" rounded="full" />
-      <div className="w-[200px]">
+      <StoryFrame width={200}>
         <Image src={SAMPLE} alt="Workspace" aspectRatio="1:1" rounded="lg" />
-      </div>
-    </div>
+      </StoryFrame>
+    </Inline>
   ),
 }
 
@@ -146,11 +141,7 @@ export const Skeleton: Story = {
     aspectRatio: "4:3",
     placeholder: "skeleton",
   },
-  render: (args) => (
-    <div className="w-[400px]">
-      <Image {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 400 })],
 }
 
 export const Blur: Story = {
@@ -160,11 +151,7 @@ export const Blur: Story = {
     aspectRatio: "4:3",
     placeholder: "blur",
   },
-  render: (args) => (
-    <div className="w-[400px]">
-      <Image {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 400 })],
 }
 
 export const BlurPreview: Story = {
@@ -176,11 +163,7 @@ export const BlurPreview: Story = {
     placeholder: "blur",
     blurDataURL: SAMPLE_BLUR,
   },
-  render: (args) => (
-    <div className="w-[400px]">
-      <Image {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 400 })],
   parameters: {
     docs: {
       description: {
@@ -194,14 +177,14 @@ export const BlurPreview: Story = {
 export const NoImage: Story = {
   args: { src: null, alt: "Fachada do imóvel", aspectRatio: "4:3" },
   render: (args) => (
-    <div className="flex items-start gap-4">
-      <div className="w-[240px]">
+    <Inline gap="md" alignY="start">
+      <StoryFrame width={240}>
         <Image {...args} rounded="md" />
-      </div>
-      <div className="w-[64px]">
+      </StoryFrame>
+      <StoryFrame width={64}>
         <Image {...args} aspectRatio="1:1" rounded="full" />
-      </div>
-    </div>
+      </StoryFrame>
+    </Inline>
   ),
   parameters: {
     docs: {
@@ -219,17 +202,9 @@ export const CustomFallback: Story = {
     alt: "Ana Souza",
     aspectRatio: "1:1",
     rounded: "full",
-    fallback: (
-      <span className="flex size-full items-center justify-center bg-primary text-sm font-semibold text-primary-foreground">
-        AS
-      </span>
-    ),
+    fallback: <Avatar aria-hidden="true" alt="Ana Souza" fallback="AS" size="xl" />,
   },
-  render: (args) => (
-    <div className="w-[64px]">
-      <Image {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 64 })],
   parameters: {
     docs: {
       description: {
@@ -241,9 +216,5 @@ export const CustomFallback: Story = {
 
 export const ErrorState: Story = {
   args: { src: BROKEN, alt: "Imagem inválida", aspectRatio: "4:3" },
-  render: (args) => (
-    <div className="w-[400px]">
-      <Image {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 400 })],
 }

@@ -2,8 +2,11 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, userEvent, waitFor, within } from "@storybook/test"
 import { HelpCircleIcon, InfoIcon, TrashIcon } from "lucide-react"
 
+import { frame } from "../../.storybook/frame"
 import { Button } from "../primitives/button"
 import { IconButton } from "../primitives/icon-button"
+import { Inline } from "../primitives/inline"
+import { Stack } from "../primitives/stack"
 import { Tooltip } from "./tooltip"
 
 const meta: Meta<typeof Tooltip> = {
@@ -44,13 +47,8 @@ const meta: Meta<typeof Tooltip> = {
     align: { control: "inline-radio", options: ["start", "center", "end"] },
     open: { control: "boolean" },
   },
-  decorators: [
-    (Story) => (
-      <div className="flex h-32 items-center justify-center">
-        <Story />
-      </div>
-    ),
-  ],
+  // Room above and below the trigger for the tooltip (128px around a 40px button).
+  decorators: [frame({ padding: "44px 0" })],
 }
 export default meta
 type Story = StoryObj<typeof Tooltip>
@@ -85,10 +83,7 @@ export const RichContent: Story = {
   args: {
     content: (
       <span>
-        <strong>Atalho:</strong> ⌘K —{" "}
-        <a href="/" className="underline">
-          ver mais
-        </a>
+        <strong>Atalho:</strong> ⌘K — abre a busca
       </span>
     ),
     children: <Button variant="outline">Tooltip rico</Button>,
@@ -105,20 +100,24 @@ export const RichContent: Story = {
 
 export const Sides: Story = {
   render: () => (
-    <div className="grid grid-cols-2 gap-8">
-      <Tooltip content="side=top" side="top">
-        <Button variant="outline">top</Button>
-      </Tooltip>
-      <Tooltip content="side=right" side="right">
-        <Button variant="outline">right</Button>
-      </Tooltip>
-      <Tooltip content="side=bottom" side="bottom">
-        <Button variant="outline">bottom</Button>
-      </Tooltip>
-      <Tooltip content="side=left" side="left">
-        <Button variant="outline">left</Button>
-      </Tooltip>
-    </div>
+    <Stack gap="xl">
+      <Inline gap="xl">
+        <Tooltip content="side=top" side="top">
+          <Button variant="outline">top</Button>
+        </Tooltip>
+        <Tooltip content="side=right" side="right">
+          <Button variant="outline">right</Button>
+        </Tooltip>
+      </Inline>
+      <Inline gap="xl">
+        <Tooltip content="side=bottom" side="bottom">
+          <Button variant="outline">bottom</Button>
+        </Tooltip>
+        <Tooltip content="side=left" side="left">
+          <Button variant="outline">left</Button>
+        </Tooltip>
+      </Inline>
+    </Stack>
   ),
   parameters: {
     docs: { description: { story: "Os 4 lados disponíveis para posicionamento." } },
@@ -127,7 +126,7 @@ export const Sides: Story = {
 
 export const OnIconButton: Story = {
   render: () => (
-    <div className="flex gap-2">
+    <Inline>
       <Tooltip content="Ajuda">
         <IconButton variant="ghost" tooltip={false} icon={<HelpCircleIcon />} label="Ajuda" />
       </Tooltip>
@@ -137,7 +136,7 @@ export const OnIconButton: Story = {
       <Tooltip content="Excluir item permanentemente">
         <IconButton variant="ghost" tooltip={false} icon={<TrashIcon />} label="Excluir" />
       </Tooltip>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {

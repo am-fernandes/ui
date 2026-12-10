@@ -2,9 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fn, userEvent, waitFor, within } from "@storybook/test"
 import { useState } from "react"
 
+import { frame } from "../../.storybook/frame"
 import { Dialog } from "../overlays/dialog"
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
 import { Input } from "../primitives/input"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
+import { FormLayout } from "./form-layout"
 import { Select, type SelectGroup, type SelectOption } from "./select"
 
 const respostas: SelectOption[] = [
@@ -82,13 +87,7 @@ const meta: Meta<typeof Select> = {
     onValueChange: { control: false, table: { category: "Eventos" } },
   },
   args: { options: estagios, label: "Estágio", onValueChange: fn() },
-  decorators: [
-    (Story) => (
-      <div className="w-[320px] max-w-full">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 320, maxWidth: "100%" })],
 }
 export default meta
 type Story = StoryObj<typeof Select>
@@ -144,22 +143,17 @@ export const Groups: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
-      {(["sm", "md", "lg"] as const).map((size) => (
-        <div key={size} className="flex items-end gap-2">
-          <Select size={size} options={respostas} label={`Select ${size}`} />
-          <Input size={size} label={`Input ${size}`} placeholder="Texto" />
-        </div>
-      ))}
-    </div>
+    <FormLayout>
+      <Select size="sm" options={respostas} label="Select sm" />
+      <Input size="sm" label="Input sm" placeholder="Texto" />
+      <Select size="md" options={respostas} label="Select md" />
+      <Input size="md" label="Input md" placeholder="Texto" />
+      <Select size="lg" options={respostas} label="Select lg" />
+      <Input size="lg" label="Input lg" placeholder="Texto" />
+    </FormLayout>
   ),
-  decorators: [
-    (Story) => (
-      <div className="w-[480px]">
-        <Story />
-      </div>
-    ),
-  ],
+  // The narrowest room where FormLayout puts two fields side by side.
+  decorators: [frame({ width: 512 })],
   parameters: {
     docs: {
       description: { story: "Lado a lado com um `Input` do mesmo tamanho: a mesma altura." },
@@ -171,15 +165,17 @@ export const Controlled: Story = {
   render: () => {
     const [value, setValue] = useState("10")
     return (
-      <div className="flex flex-col gap-2">
+      <Stack gap="sm">
         <Select
           label="Linhas por página"
           options={["10", "20", "50"].map((n) => ({ value: n, label: n }))}
           value={value}
           onValueChange={setValue}
         />
-        <p className="text-xs text-muted-foreground">Valor: {value}</p>
-      </div>
+        <Typography variant="caption" as="p" tabular>
+          Valor: {value}
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -190,7 +186,6 @@ export const InForm: Story = {
     const [sent, setSent] = useState<string | null>(null)
     return (
       <form
-        className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault()
           const data = new FormData(event.currentTarget)
@@ -199,19 +194,21 @@ export const InForm: Story = {
           )
         }}
       >
-        <Select name="estagio" options={estagios} label="Estágio" defaultValue="contato" />
-        <Select name="tipo" options={imoveis} label="Tipo de imóvel" />
-        <div className="flex gap-2">
-          <Button type="submit">Enviar</Button>
-          <Button type="reset" variant="outline">
-            Restaurar
-          </Button>
-        </div>
-        {sent ? (
-          <p data-testid="sent" className="text-xs text-muted-foreground">
-            Enviado: {sent}
-          </p>
-        ) : null}
+        <Stack>
+          <Select name="estagio" options={estagios} label="Estágio" defaultValue="contato" />
+          <Select name="tipo" options={imoveis} label="Tipo de imóvel" />
+          <ButtonGroup>
+            <Button type="submit">Enviar</Button>
+            <Button type="reset" variant="outline">
+              Restaurar
+            </Button>
+          </ButtonGroup>
+          {sent ? (
+            <Typography data-testid="sent" variant="caption" as="p">
+              Enviado: {sent}
+            </Typography>
+          ) : null}
+        </Stack>
       </form>
     )
   },

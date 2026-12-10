@@ -2,7 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react"
 import { expect, within } from "@storybook/test"
 import { useState } from "react"
 
+import { frame } from "../../.storybook/frame"
 import { Button } from "../primitives/button"
+import { Stack } from "../primitives/stack"
 import { Progress } from "./progress"
 
 const meta: Meta<typeof Progress> = {
@@ -55,13 +57,7 @@ const meta: Meta<typeof Progress> = {
       table: { type: { summary: "number" }, defaultValue: { summary: "100" } },
     },
   },
-  decorators: [
-    (Story) => (
-      <div className="w-80">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 320 })],
 }
 
 export default meta
@@ -112,10 +108,10 @@ export const Indeterminate: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-col gap-4">
+    <Stack>
       <Progress value={60} size="sm" aria-label="Envio fino" />
       <Progress value={60} size="md" aria-label="Envio padrão" />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -128,12 +124,12 @@ export const Steps: Story = {
   render: () => {
     const [step, setStep] = useState(1)
     return (
-      <div className="flex flex-col gap-3">
+      <Stack>
         <Progress value={step} max={5} aria-label={`Etapa ${step} de 5`} />
         <Button variant="outline" onClick={() => setStep((n) => (n % 5) + 1)}>
           Avançar
         </Button>
-      </div>
+      </Stack>
     )
   },
   parameters: {

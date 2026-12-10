@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { StoryFrame } from "../../.storybook/frame"
 import { BarChart } from "../data/bar-chart"
 import { Card } from "../data/card"
 import { KpiCard } from "../data/kpi-card"
 import { Grid } from "./grid"
+import { Stack } from "./stack"
 import { Typography } from "./typography"
 
 const meta: Meta<typeof Grid> = {
@@ -55,20 +57,20 @@ export const Kpi: Story = {
 
 export const FollowsItsOwnWidth: Story = {
   render: () => (
-    <div className="flex flex-col gap-8">
-      <div className="w-[1000px] max-w-full">
+    <Stack gap="xl">
+      <StoryFrame width={1000} maxWidth="100%">
         <Typography variant="caption">1000px: quatro colunas</Typography>
         <Kpis name="Largo" />
-      </div>
-      <div className="w-[700px] max-w-full">
+      </StoryFrame>
+      <StoryFrame width={700} maxWidth="100%">
         <Typography variant="caption">700px: duas colunas, duas linhas</Typography>
         <Kpis name="Médio" />
-      </div>
-      <div className="w-[400px] max-w-full">
+      </StoryFrame>
+      <StoryFrame width={400} maxWidth="100%">
         <Typography variant="caption">400px: uma coluna</Typography>
         <Kpis name="Estreito" />
-      </div>
-    </div>
+      </StoryFrame>
+    </Stack>
   ),
   parameters: {
     docs: {

@@ -2,11 +2,15 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, userEvent, within } from "@storybook/test"
 import { useState } from "react"
 
+import { frame } from "../../../.storybook/frame"
 import { Combobox } from "../../forms/combobox"
+import { FormLayout } from "../../forms/form-layout"
 import { Select } from "../../forms/select"
 import { Button } from "../../primitives/button"
 import { Checkbox } from "../../primitives/checkbox"
 import { Input } from "../../primitives/input"
+import { Stack } from "../../primitives/stack"
+import { Typography } from "../../primitives/typography"
 
 const estados = [
   { value: "BA", label: "Bahia" },
@@ -16,6 +20,7 @@ const estados = [
 
 const meta: Meta = {
   title: "Form Integration/Native Form",
+  decorators: [frame({ width: 420 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -33,36 +38,36 @@ type Story = StoryObj
 function NativeForm() {
   const [sent, setSent] = useState<string | null>(null)
   return (
-    <div className="flex w-[420px] flex-col gap-6">
+    <Stack gap="lg">
       <form
-        className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault()
           const data = new FormData(event.currentTarget)
           setSent(`Enviado: ${data.get("nome")}, ${data.get("email")}, ${data.get("uf")}`)
         }}
       >
-        <Input label="Nome" name="nome" required />
-        <Input label="E-mail" name="email" type="email" required />
-        <Input
-          label="CEP"
-          name="cep"
-          inputMode="numeric"
-          pattern="\d{8}"
-          description="Só os 8 números."
-        />
-        <Select label="UF" name="uf" required options={estados} />
-        <Combobox
-          label="Cidade"
-          name="cidade"
-          required
-          options={[{ value: "salvador", label: "Salvador" }]}
-        />
-        <Checkbox label="Li e aceito os termos" name="termos" required />
-        <Button type="submit">Enviar</Button>
+        <FormLayout columns={1} actions={<Button type="submit">Enviar</Button>}>
+          <Input label="Nome" name="nome" required />
+          <Input label="E-mail" name="email" type="email" required />
+          <Input
+            label="CEP"
+            name="cep"
+            inputMode="numeric"
+            pattern="\d{8}"
+            description="Só os 8 números."
+          />
+          <Select label="UF" name="uf" required options={estados} />
+          <Combobox
+            label="Cidade"
+            name="cidade"
+            required
+            options={[{ value: "salvador", label: "Salvador" }]}
+          />
+          <Checkbox label="Li e aceito os termos" name="termos" required />
+        </FormLayout>
       </form>
-      {sent ? <p className="text-sm">{sent}</p> : null}
-    </div>
+      {sent ? <Typography>{sent}</Typography> : null}
+    </Stack>
   )
 }
 
@@ -85,10 +90,9 @@ export const EnvioVazio: Story = {
 function SubmitByCode() {
   const [sent, setSent] = useState(false)
   return (
-    <div className="flex w-[420px] flex-col gap-6">
+    <Stack gap="lg">
       <form
         id="pedido"
-        className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault()
           setSent(true)
@@ -106,8 +110,8 @@ function SubmitByCode() {
       <Button onClick={() => document.querySelector<HTMLFormElement>("#pedido")?.requestSubmit()}>
         Salvar pelo atalho
       </Button>
-      {sent ? <p className="text-sm">Enviado</p> : null}
-    </div>
+      {sent ? <Typography>Enviado</Typography> : null}
+    </Stack>
   )
 }
 

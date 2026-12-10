@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { frame } from "../../.storybook/frame"
 import { BarChart } from "./bar-chart"
 
 const brl = (value: number) =>
@@ -102,13 +103,7 @@ const meta = {
     category: "mes",
     series: [{ key: "unidades", label: "Unidades" }],
   },
-  decorators: [
-    (Story) => (
-      <div className="max-w-3xl">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ maxWidth: 768 })],
 } satisfies Meta<typeof BarChart>
 export default meta
 type Story = StoryObj<typeof meta>

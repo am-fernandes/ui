@@ -2,7 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fn, userEvent, within } from "@storybook/test"
 import { useState } from "react"
 
+import { frame } from "../../.storybook/frame"
+import { Stack } from "./stack"
 import { Switch } from "./switch"
+import { Typography } from "./typography"
 
 const meta: Meta<typeof Switch> = {
   title: "Primitives/Switch",
@@ -115,10 +118,11 @@ export const LongLabel: Story = {
   },
   decorators: [
     (Story) => (
-      <div data-testid="narrow" className="w-56">
+      <Stack data-testid="narrow">
         <Story />
-      </div>
+      </Stack>
     ),
+    frame({ width: 224 }),
   ],
   parameters: {
     docs: {
@@ -134,17 +138,17 @@ export const Controlled: Story = {
   render: () => {
     const [on, setOn] = useState(false)
     return (
-      <div className="flex flex-col gap-3">
+      <Stack>
         <Switch
           label="Receber e-mails"
           description="Atualizações de produto e novidades."
           checked={on}
           onCheckedChange={setOn}
         />
-        <p className="text-xs text-muted-foreground">
+        <Typography variant="caption" as="p">
           Estado atual: <strong>{on ? "ativado" : "desativado"}</strong>
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
   parameters: {

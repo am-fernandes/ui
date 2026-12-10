@@ -1,10 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { ArrowUpRightIcon, MoreHorizontalIcon, TrendingUpIcon } from "lucide-react"
+import { ArrowUpRightIcon, BoxIcon, MoreHorizontalIcon } from "lucide-react"
 
+import { frame } from "../../.storybook/frame"
+import { Avatar } from "../primitives/avatar"
 import { Badge } from "../primitives/badge"
 import { Button } from "../primitives/button"
+import { Grid } from "../primitives/grid"
 import { IconButton } from "../primitives/icon-button"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { Card } from "./card"
+import { KpiCard } from "./kpi-card"
+import { Table } from "./table"
 
 const meta: Meta<typeof Card> = {
   title: "Data/Card",
@@ -84,13 +91,7 @@ export const Simple: Story = {
   args: {
     children: "Conteúdo simples sem header ou footer.",
   },
-  decorators: [
-    (Story) => (
-      <div className="w-[420px]">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 420 })],
   parameters: {
     docs: {
       description: {
@@ -105,19 +106,13 @@ export const Default: Story = {
     title: "Renovação de contrato",
     description: "Vencimento em 12 dias",
     children: (
-      <p className="text-sm text-muted-foreground">
+      <Typography tone="muted">
         O contrato com a Empresa A vence em 12 dias. Revise os termos antes de prorrogar
         automaticamente.
-      </p>
+      </Typography>
     ),
   },
-  decorators: [
-    (Story) => (
-      <div className="w-[420px]">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 420 })],
 }
 
 export const WithFooter: Story = {
@@ -125,9 +120,9 @@ export const WithFooter: Story = {
     title: "Confirmar publicação",
     description: "Após publicar, o conteúdo ficará visível para todos os times.",
     children: (
-      <p className="text-sm text-muted-foreground">
+      <Typography tone="muted">
         Você pode reverter essa ação a qualquer momento na aba de auditoria.
-      </p>
+      </Typography>
     ),
     footer: (
       <>
@@ -136,13 +131,7 @@ export const WithFooter: Story = {
       </>
     ),
   },
-  decorators: [
-    (Story) => (
-      <div className="w-[480px]">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 480 })],
   parameters: {
     docs: {
       description: {
@@ -157,17 +146,9 @@ export const WithAction: Story = {
     title: "Status do contrato",
     description: "C-2026-001 · Empresa A",
     headerAction: <Badge>Aprovado</Badge>,
-    children: (
-      <p className="text-sm text-muted-foreground">Próxima revisão programada para 15/06/2026.</p>
-    ),
+    children: <Typography tone="muted">Próxima revisão programada para 15/06/2026.</Typography>,
   },
-  decorators: [
-    (Story) => (
-      <div className="w-[420px]">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 420 })],
   parameters: {
     docs: {
       description: {
@@ -179,20 +160,19 @@ export const WithAction: Story = {
 }
 
 export const ContentOnly: Story = {
+  decorators: [frame({ width: 420 })],
   render: () => (
-    <div className="w-[420px]">
-      <Card>
-        <div className="flex items-center gap-4">
-          <div className="size-12 rounded-full bg-primary/10" />
-          <div>
-            <p className="font-medium">Container puro</p>
-            <p className="text-sm text-muted-foreground">
-              Sem header nem footer — Card vira só uma área com padding.
-            </p>
-          </div>
-        </div>
-      </Card>
-    </div>
+    <Card>
+      <Stack>
+        <Avatar aria-hidden="true" alt="Container puro" fallback={<BoxIcon />} size="lg" />
+        <Stack gap="xs">
+          <Typography weight="medium">Container puro</Typography>
+          <Typography tone="muted">
+            Sem header nem footer — Card vira só uma área com padding.
+          </Typography>
+        </Stack>
+      </Stack>
+    </Card>
   ),
   parameters: {
     docs: {
@@ -204,36 +184,27 @@ export const ContentOnly: Story = {
   },
 }
 
+type Proposta = { lead: string; valor: string }
+const propostas: Proposta[] = [
+  { lead: "Ana Souza", valor: "R$ 1.284.930,00" },
+  { lead: "Bruno Lima", valor: "R$ 947.500,00" },
+]
+
 export const WithTable: Story = {
   name: "With Table (padding none)",
+  decorators: [frame({ width: 480 })],
   render: () => (
-    <div className="w-[480px]">
-      <Card title="Propostas em análise" padding="none">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-t bg-muted text-left text-xs text-muted-foreground">
-              <th scope="col" className="px-6 py-2 font-medium">
-                Lead
-              </th>
-              <th scope="col" className="px-6 py-2 text-right font-medium">
-                Valor
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              ["Ana Souza", "R$ 1.284.930,00"],
-              ["Bruno Lima", "R$ 947.500,00"],
-            ].map(([lead, valor]) => (
-              <tr key={lead} className="border-t">
-                <td className="px-6 py-2.5">{lead}</td>
-                <td className="px-6 py-2.5 text-right tabular-nums">{valor}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Card>
-    </div>
+    <Card title="Propostas em análise" padding="none">
+      <Table
+        aria-label="Propostas em análise"
+        columns={[
+          { header: "Lead", cell: (proposta: Proposta) => proposta.lead },
+          { header: "Valor", cell: (proposta: Proposta) => proposta.valor, numeric: true },
+        ]}
+        rows={propostas}
+        getRowId={(proposta) => proposta.lead}
+      />
+    </Card>
   ),
   parameters: {
     docs: {
@@ -246,24 +217,23 @@ export const WithTable: Story = {
 }
 
 export const MetricCard: Story = {
+  decorators: [frame({ width: 280 })],
   render: () => (
-    <div className="w-[280px]">
-      <Card
-        title={<span className="text-sm font-medium text-muted-foreground">Receita do mês</span>}
-        headerAction={<TrendingUpIcon className="size-4 text-success" aria-hidden />}
-      >
-        <div className="flex flex-col gap-1">
-          <span className="font-bold text-3xl tabular-nums">R$ 248.320</span>
-          <span className="text-muted-foreground text-xs">+12,4% vs. mês anterior</span>
-        </div>
-      </Card>
-    </div>
+    <KpiCard
+      label="Receita do mês"
+      value="R$ 248.320"
+      description="+12,4% vs. mês anterior"
+      trend={{
+        data: [182, 196, 205, 214, 221, 248],
+        label: "Receita nos últimos 6 meses, de R$ 182 mil para R$ 248 mil",
+      }}
+    />
   ),
   parameters: {
     docs: {
       description: {
         story:
-          "Pattern de dashboard: título pequeno + número grande no body + ícone como `headerAction`.",
+          "Um indicador de dashboard não se monta num `Card`: o `KpiCard` já traz o rótulo, o número, a comparação e a tendência.",
       },
     },
   },
@@ -271,7 +241,7 @@ export const MetricCard: Story = {
 
 export const CardGrid: Story = {
   render: () => (
-    <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-3">
+    <Grid columns={3}>
       <Card
         title="Contratos ativos"
         headerAction={<Badge variant="secondary">147</Badge>}
@@ -281,9 +251,9 @@ export const CardGrid: Story = {
           </Button>
         }
       >
-        <p className="text-muted-foreground text-sm">
+        <Typography tone="muted">
           Soma de R$ 4,2M em obrigações vigentes neste trimestre.
-        </p>
+        </Typography>
       </Card>
       <Card
         title="Pendentes de revisão"
@@ -294,9 +264,7 @@ export const CardGrid: Story = {
           </Button>
         }
       >
-        <p className="text-muted-foreground text-sm">
-          Documentos aguardando assinatura há mais de 7 dias.
-        </p>
+        <Typography tone="muted">Documentos aguardando assinatura há mais de 7 dias.</Typography>
       </Card>
       <Card
         title="Equipe"
@@ -309,11 +277,9 @@ export const CardGrid: Story = {
           </Button>
         }
       >
-        <p className="text-muted-foreground text-sm">
-          12 advogados, 4 estagiários, 3 administrativos.
-        </p>
+        <Typography tone="muted">12 advogados, 4 estagiários, 3 administrativos.</Typography>
       </Card>
-    </div>
+    </Grid>
   ),
   parameters: {
     docs: {
