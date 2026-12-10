@@ -49,6 +49,15 @@ Não é obrigatório, mas é o que tira o Tailwind que sobrou nas telas:
 | `footer={<>…<Button>…</>}` em `Dialog`/`Sheet`/`Card`, `actions` no `EmptyState` | `primaryAction` e `secondaryAction` |
 | `<a className="text-link underline">` numa frase | `TextLink` |
 | `<Skeleton width="32" height="4" />` | `loading` no componente, ou `Skeleton variant` |
+| `grid sm:grid-cols-2 xl:grid-cols-4` para KPIs, cards e gráficos | `Grid` (`columns` 4/3/2, pela largura da própria grade) e `KpiCard` |
+| `flex flex-wrap items-end gap-3` com `w-56` em cada filtro | `FilterBar` |
+| `<dl>` com `grid` e `text-muted-foreground` | `DescriptionList` |
+| `<ul className="divide-y">`, um `<button>` seu como linha clicável | `List` (`href` ou `onSelect`) |
+| `<table>` com `px-3 py-2.5` | `Table` (ou `DataTable`) |
+| `header: () => <span className="sr-only">Ações</span>` | `actionsColumn` |
+| Cabeçalho com avatar montado à mão | `PageLayout avatar` |
+| `<p id className="text-sm">` + `Progress aria-labelledby` | `Progress label` |
+| Um contêiner com `h-64` em volta da `ScrollArea` | `ScrollArea maxHeight` |
 
 ## Como conferir um app
 

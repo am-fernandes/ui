@@ -131,9 +131,11 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Código de verificação | `InputOTP` (`length`) |
 | Arquivos (com câmera, preview, anexos do servidor) | `FileUpload` (`File[]`; `maxSize={mb(10)}`) |
 | Ação | `Button` (texto nos `children`; `icon`/`iconPosition`, `variant`, `size`, `loading`, `width`, `truncate`, `href`) |
-| Página dentro do `AppShell` | `PageLayout` (`title` vira o `h1`; `description`, `actions`, `breadcrumb` ou `back`, `width="narrow"` para formulário) — no lugar de `header` com `flex justify-between` e `space-y-6` |
+| Página dentro do `AppShell` | `PageLayout` (`title` vira o `h1`; `description`, `actions`, `breadcrumb` ou `back`, `avatar` do registro, `width="narrow"` para formulário) — no lugar de `header` com `flex justify-between` e `space-y-6` |
 | Grade de formulário | `FormLayout` dentro do `<form>` (`columns` 1/2/3 pela largura do formulário; `actions`; `Textarea`/`FileUpload` ocupam a linha; `FormRow` para outro campo largo) — no lugar de `grid sm:grid-cols-2` e `sm:col-span-2` |
 | Blocos empilhados / lado a lado | `Stack` / `Inline` (`gap`: `xs` 4 · `sm` 8 · `md` 16 · `lg` 24 · `xl` 32px) — no lugar de `space-y-*`, `flex flex-col gap-*`, `flex flex-wrap gap-*` |
+| Blocos em colunas (KPIs, cards, gráficos) | `Grid` (`columns` 4/3/2, pela largura da própria grade) — no lugar de `grid sm:grid-cols-2 xl:grid-cols-4` |
+| Linha de filtros acima de uma lista | `FilterBar` (campos `size="sm"` lado a lado, 224px cada; no celular, um por linha) — no lugar de `flex flex-wrap items-end gap-3` e `w-56` |
 | Grupo de ações | `ButtonGroup` (`align`: `start`/`center`/`end`/`between`; `orientation`; `width`: `full`/`fit`) — no lugar de `ml-auto` / `justify-self-start` / `flex gap-2`. No celular, duas ou mais ações de texto viram coluna sozinhas (`orientation="auto"`, o padrão); não escreva `flex-col sm:flex-row` |
 | Ação só com ícone | `IconButton` (`icon`, `label` obrigatórios) |
 | Link dentro de texto | `TextLink` (`href`; caminho passa pelo roteador, `http(s)://` abre em nova aba com ↗; `external`) — não `<a className="text-link underline">` |
@@ -151,16 +153,20 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Dica curta ao passar o mouse | `Tooltip` (nunca informação essencial); `title` nativo vira tooltip da lib via `UIProvider`/`TitleTooltips` |
 | Tour guiado | `Tour` (`steps` com `target`) |
 | Seção que abre/fecha | `Collapsible` (uma) / `Accordion` (lista) |
-| Progresso | `Progress` (`value` 0–100; `null` = indeterminado; `size`) |
+| Progresso | `Progress` (`value` 0–100; `null` = indeterminado; `label`; `size`) |
 | Carregando | `loading` no próprio componente: `DataTable`, `Card`, `Typography`, `Avatar`, `Badge`, gráficos, `Schedule`, `AppShell` (conta: `accountLoading`). Fora deles, `Skeleton variant` (`title`, `text` + `lines`, `avatar`, `control`, `button`, `block`) dentro de um `SkeletonGroup`; `SkeletonText` para texto fixo |
-| Bloco com título e ações | `Card` (`padding`, `headingLevel`) |
+| Bloco com título e ações | `Card` (`padding`, `headingLevel`, `primaryAction`) |
+| Indicador de painel | `KpiCard` (`label`, `value` formatado, `trend`, `description`, `loading`) numa `Grid columns={4}` |
+| Os dados de um registro (rótulo e valor) | `DescriptionList` (`items` com `label`, `value`, `wide`; vazio vira "—") — no lugar de `<dl>` com classes |
+| Registros um sob o outro, linha clicável | `List` (`title`, `description`, `meta`; `href` ou `onSelect`) — no lugar de `<ul className="divide-y">` e de um `<button>` seu |
+| Tabela pequena, só para ler | `Table` (`columns` com `header`, `cell`, `numeric`) — no lugar de `<table>` com classes |
 | Nada para mostrar | `EmptyState` (`title`, `description`, `actions`) |
-| Tabela com busca, ordenação, paginação, seleção, export | `DataTable` (+ `dateColumn`, `formattedColumn`) |
+| Tabela com busca, ordenação, paginação, seleção, export | `DataTable` (+ `dateColumn`, `formattedColumn`, `actionsColumn`; `maxHeight` `sm`/`md`/`lg`) |
 | Árvore (pastas, estrutura) | `Tree` (`onLoadChildren` para carregar sob demanda) |
 | Agenda/calendário de eventos | `Schedule` (mês, semana, dia, lista) |
 | Gráfico de barras / linhas / tendência | `BarChart` / `LineChart` / `Sparkline` |
 | Imagem, vídeo | `Image` (`alt` obrigatório, `fallback`), `Video` |
-| Área com rolagem | `ScrollArea` (`fill`; dê `aria-label` se o conteúdo for importante) |
+| Área com rolagem | `ScrollArea` (`maxHeight` `sm`/`md`/`lg` ou `fill`; dê `aria-label` se o conteúdo for importante) |
 | Separador | `Separator` |
 | Layout do app (menu lateral, topo) | `AppShell` (`height`, `account`, `accountLoading`; + `useAppShell`) |
 | Setup raiz | `UIProvider` (tema + Toaster + TitleTooltips) |
@@ -187,7 +193,7 @@ A lib **não valida**: quem decide o erro é o app. Com react-hook-form, campos 
 
 ```tsx
 import { Controller, useForm } from "react-hook-form"
-import { Button, ButtonGroup, CurrencyInput, Input, Select } from "@amfernandesinc/ui"
+import { Button, CurrencyInput, FormLayout, Input, Select } from "@amfernandesinc/ui"
 
 type Proposta = { cliente: string; valor: number; etapa: string }
 
@@ -196,7 +202,15 @@ export function PropostaForm({ onSave }: { onSave: (p: Proposta) => void }) {
     defaultValues: { cliente: "", valor: 0, etapa: "" },
   })
   return (
-    <form noValidate onSubmit={handleSubmit(onSave)} className="grid max-w-md gap-4">
+    <form noValidate onSubmit={handleSubmit(onSave)}>
+      <FormLayout
+        columns={1}
+        actions={
+          <Button type="submit" loading={formState.isSubmitting}>
+            Salvar proposta
+          </Button>
+        }
+      >
       <Input
         label="Cliente"
         required
@@ -237,17 +251,13 @@ export function PropostaForm({ onSave }: { onSave: (p: Proposta) => void }) {
           />
         )}
       />
-      <ButtonGroup>
-        <Button type="submit" loading={formState.isSubmitting}>
-          Salvar proposta
-        </Button>
-      </ButtonGroup>
+      </FormLayout>
     </form>
   )
 }
 ```
 
-`Button` é `type="button"` por padrão: o de envio precisa de `type="submit"`.
+`Button` é `type="button"` por padrão: o de envio precisa de `type="submit"`. O `FormLayout` dá a grade, o espaço e o lugar dos botões; numa página, ele vai num `PageLayout width="narrow"`.
 
 ## Dinheiro, números e datas
 

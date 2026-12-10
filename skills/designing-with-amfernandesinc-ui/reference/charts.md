@@ -31,7 +31,7 @@ O que cada um já faz por você:
 
 ## BarChart
 
-`data` (um registro por categoria), `category` (a chave do nome da categoria), `series`, `orientation`, `stacked`, `formatValue` (tooltip e tabela; os eixos ficam compactos: "12 mil"), `height`, `title` (obrigatório), `description`, `showTable`.
+`data` (um registro por categoria), `category` (a chave do nome da categoria), `series`, `orientation`, `stacked`, `formatValue` (tooltip e tabela; os eixos ficam compactos: "12 mil"), `height` (`"sm"` 200 · `"md"` 280 · `"lg"` 360px; deitada, sem `height`, 36px por categoria), `title` (obrigatório), `description`, `showTable`.
 
 ```tsx
 import { BarChart, formatBRL } from "@amfernandesinc/ui"
@@ -115,26 +115,23 @@ export function LeadsPorMes({ carregando }: { carregando: boolean }) {
 
 ## Sparkline e KPI
 
-`Sparkline` é a linha de tendência sem eixos nem tooltip. O `label` é obrigatório e é a única coisa que o leitor de tela recebe: escreva a tendência em palavras.
+`Sparkline` é a linha de tendência sem eixos nem tooltip (`size` `"sm"` numa célula, `"md"` num card). O `label` é obrigatório e é a única coisa que o leitor de tela recebe: escreva a tendência em palavras. Num painel, o indicador inteiro é o `KpiCard` (`label`, `value` formatado, `trend`, `description`, `loading`), e vários vão numa `Grid columns={4}`, que segue a largura da própria grade (4 → 2 → 1).
 
 ```tsx
-import { Card, Sparkline, Typography, formatBRL } from "@amfernandesinc/ui"
+import { KpiCard, formatBRL } from "@amfernandesinc/ui"
 
 export function KpiVendas({ historico }: { historico: number[] }) {
   const atual = historico[historico.length - 1] ?? 0
   const inicial = historico[0] ?? 0
   return (
-    <Card title="Vendas do mês" padding="compact">
-      <div className="flex items-end justify-between gap-4">
-        <Typography variant="title" as="p">
-          {formatBRL(atual)}
-        </Typography>
-        <Sparkline
-          data={historico}
-          label={`Vendas dos últimos ${historico.length} meses, de ${formatBRL(inicial)} para ${formatBRL(atual)}`}
-        />
-      </div>
-    </Card>
+    <KpiCard
+      label="Vendas do mês"
+      value={formatBRL(atual)}
+      trend={{
+        data: historico,
+        label: `Vendas dos últimos ${historico.length} meses, de ${formatBRL(inicial)} para ${formatBRL(atual)}`,
+      }}
+    />
   )
 }
 ```

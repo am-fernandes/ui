@@ -134,7 +134,7 @@ export function ExcluirLead({ nome, excluir }: { nome: string; excluir: () => Pr
 
 ```tsx
 import { Columns3 } from "lucide-react"
-import { Button, Checkbox, Popover } from "@amfernandesinc/ui"
+import { Button, Checkbox, Popover, Stack } from "@amfernandesinc/ui"
 
 export function ColunasVisiveis({
   colunas,
@@ -155,7 +155,7 @@ export function ColunasVisiveis({
         </Button>
       }
     >
-      <div className="grid gap-2">
+      <Stack gap="sm">
         {colunas.map((c) => (
           <Checkbox
             key={c.id}
@@ -164,7 +164,7 @@ export function ColunasVisiveis({
             onCheckedChange={(v) => alternar(c.id, v === true)}
           />
         ))}
-      </div>
+      </Stack>
     </Popover>
   )
 }
@@ -249,19 +249,25 @@ O `<UIProvider>` já monta (desligue com `titleTooltips={false}`). Mostra o `tit
 - Não aparece no toque, como o do navegador. Para um controle seu, prefira o `Tooltip` (ou o `label` do `IconButton`), que diz o que o tooltip é no código.
 
 ```tsx
-import { UIProvider } from "@amfernandesinc/ui"
+import { Typography, UIProvider } from "@amfernandesinc/ui"
 
 // O UIProvider monta o TitleTooltips (e o toaster e o tema) uma vez.
 export function Raiz({ children }: { children: React.ReactNode }) {
   return <UIProvider>{children}</UIProvider>
 }
 
+// Um nome cortado mostra o texto inteiro no tooltip da lib, sem `title` nem classe.
 export function NomeDoCard({ nome }: { nome: string }) {
   return (
-    <span className="block truncate" title={nome}>
+    <Typography as="span" truncate>
       {nome}
-    </span>
+    </Typography>
   )
+}
+
+// O `title` de um elemento qualquer, escrito pelo app ou por outra lib, também vai para o tooltip.
+export function SiglaDoBanco({ sigla, nome }: { sigla: string; nome: string }) {
+  return <abbr title={nome}>{sigla}</abbr>
 }
 ```
 
@@ -315,15 +321,15 @@ export function ErroAoCarregar({ tentarDeNovo }: { tentarDeNovo: () => void }) {
 Uma seção que abre e fecha: `title` (gatilho padrão) ou `trigger` (o seu), `children`, `defaultOpen`/`open`, `keepMounted` (mantém campos não controlados de uma seção fechada), `triggerSide`, `triggerLabel`.
 
 ```tsx
-import { Collapsible, Input } from "@amfernandesinc/ui"
+import { Collapsible, FormLayout, Input } from "@amfernandesinc/ui"
 
 export function DadosDoConjuge() {
   return (
     <Collapsible title="Dados do cônjuge" keepMounted>
-      <div className="grid gap-4 pt-3 sm:grid-cols-2">
+      <FormLayout>
         <Input label="Nome do cônjuge" name="conjugeNome" />
         <Input label="E-mail do cônjuge" name="conjugeEmail" type="email" />
-      </div>
+      </FormLayout>
     </Collapsible>
   )
 }
@@ -331,19 +337,14 @@ export function DadosDoConjuge() {
 
 ## Progress
 
-`value` 0–100 (`max` muda a escala); `null` = indeterminado. Dê nome com `aria-label` (ou um rótulo visível ligado por `aria-labelledby`).
+`value` 0–100 (`max` muda a escala); `null` = indeterminado. `label` mostra o que está rodando acima da barra e dá nome a ela; sem rótulo visível, `aria-label`.
 
 ```tsx
 import { Progress } from "@amfernandesinc/ui"
 
 export function EnvioDeArquivos({ porcentagem }: { porcentagem: number | null }) {
   return (
-    <div className="space-y-1">
-      <p id="envio-rotulo" className="text-sm">
-        Enviando documentos
-      </p>
-      <Progress aria-labelledby="envio-rotulo" value={porcentagem} />
-    </div>
+    <Progress label="Enviando documentos" value={porcentagem} />
   )
 }
 ```

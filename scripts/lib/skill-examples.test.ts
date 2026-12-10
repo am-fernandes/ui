@@ -47,6 +47,22 @@ describe("extractBlocks", () => {
 })
 
 describe("skill examples", () => {
+  it("build screens without a class or a style (the layout and the look come from the lib)", () => {
+    const blocks = guides(skillDir).flatMap((file) =>
+      extractBlocks(readFileSync(file, "utf8"), relative(root, file)),
+    )
+    const found = blocks.flatMap((block) =>
+      block.code
+        .split("\n")
+        .flatMap((line, index) =>
+          /\b(?:className|style)=|\bcn\(/.test(line)
+            ? [`${block.file}:${block.line + index + 1}: ${line.trim()}`]
+            : [],
+        ),
+    )
+    expect(found).toEqual([])
+  })
+
   it("compile against the library (a wrong example is a wrong instruction)", () => {
     const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
     const blocks = guides(skillDir).flatMap((file) =>

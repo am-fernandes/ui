@@ -300,7 +300,7 @@ Todos os campos funcionam não controlados com `name` e `defaultValue`. O `FormD
 
 ```tsx
 import * as React from "react"
-import { Button, CurrencyInput, DateInput, Input, Select } from "@amfernandesinc/ui"
+import { Button, CurrencyInput, DateInput, FilterBar, Input, Select } from "@amfernandesinc/ui"
 
 export function FiltroNativo({ onFilter }: { onFilter: (dados: Record<string, string>) => void }) {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -309,7 +309,8 @@ export function FiltroNativo({ onFilter }: { onFilter: (dados: Record<string, st
     onFilter(Object.fromEntries([...data.entries()].map(([k, v]) => [k, String(v)])))
   }
   return (
-    <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
+    <form onSubmit={handleSubmit}>
+      <FilterBar aria-label="Filtros">
       <Input name="busca" label="Buscar" size="sm" />
       <Select
         name="status"
@@ -329,6 +330,7 @@ export function FiltroNativo({ onFilter }: { onFilter: (dados: Record<string, st
       <Button type="submit" size="sm">
         Filtrar
       </Button>
+      </FilterBar>
     </form>
   )
 }
@@ -340,7 +342,7 @@ export function FiltroNativo({ onFilter }: { onFilter: (dados: Record<string, st
 
 - `type` nativo (`email`, `password`, `search`, `tel`, `url`). Use `autoComplete` e `inputMode` certos.
 - `leadingIcon`/`trailingIcon` recebem o **elemento** (`<Search />`).
-- Campos ocupam a largura do container. Não há `width` no `Input`, nem `className`, `wrapperClassName` ou `fieldClassName`: a largura no grid fica num `<div>` em volta.
+- Campos ocupam a largura do lugar onde estão. Não há `width` no `Input`, nem `className`, `wrapperClassName` ou `fieldClassName`: a largura vem do `FormLayout` (colunas) ou da `FilterBar` (224px por filtro).
 - `Textarea`: `maxLength` limita e mostra contador ("27/500", anunciado sem incomodar), `autoResize` cresce com o texto.
 
 ### NumberInput, CurrencyInput, PercentageInput

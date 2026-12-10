@@ -78,7 +78,7 @@ export function Layout({
     <AppShell
       items={items}
       isActive={(item) => (item.href === "/" ? pathname === "/" : !!item.href && pathname.startsWith(item.href))}
-      brand={<img src="/logo.svg" alt="" className="size-full" />}
+      brand={<img src="/logo.svg" alt="" />}
       brandText="AMF Vendas"
       storageKey="amf-vendas:menu"
       navbar={<ButtonGroup align="end"><Button size="sm">Novo lead</Button></ButtonGroup>}
