@@ -45,6 +45,7 @@ import type { TokenLabels } from "../primitives/token"
 import type { ToasterLabels } from "./sonner"
 import type { TourLabels } from "./tour"
 
+import { warnOverriddenTokens } from "./_internal/token-guard"
 import { Toaster, type ToasterProps } from "./sonner"
 import { TitleTooltips, type TitleTooltipsProps } from "./title-tooltips"
 
@@ -186,6 +187,24 @@ function RootUIProvider({
     theme.installTheme()
     return () => theme.uninstallTheme()
   }, [theme])
+
+  // Fora de produção: um token da lib redefinido pelo app (`:root { --primary }`)
+  // vira aviso, ao montar e a cada troca de tema, em vez de passar calado.
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === "production") return
+    let timer = setTimeout(() => warnOverriddenTokens(), 0)
+    const observer = new MutationObserver(() => {
+      clearTimeout(timer)
+      timer = setTimeout(() => warnOverriddenTokens(), 0)
+    })
+    for (const element of [document.documentElement, document.body]) {
+      observer.observe(element, { attributes: true, attributeFilter: ["class", "style"] })
+    }
+    return () => {
+      clearTimeout(timer)
+      observer.disconnect()
+    }
+  }, [])
 
   const validation = labels?.validation
   const validationLabels = React.useMemo(

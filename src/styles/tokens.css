@@ -156,7 +156,11 @@
   --default-transition-timing-function: var(--ease-standard);
 }
 
-:root {
+/* `[data-amf-token-probe]`: the dev check of UIProvider compares <html> and
+   <body> with an element only these rules reach, to tell an app that
+   redefines a token (src/overlays/_internal/token-guard.ts). */
+:root,
+[data-amf-token-probe] {
   color-scheme: light;
   /** @deprecated Use --radius-element (or the level that fits). */
   --radius: var(--radius-element);
@@ -336,7 +340,8 @@
 /* Dark theme. Same roles. A higher layer is lighter: page grafite-950, surfaces
    grafite-900, floating layers grafite-850. Status fills are the light ones,
    except info, which is lighter to stay 3:1 from the card and the popover. */
-.dark {
+.dark,
+.dark [data-amf-token-probe] {
   color-scheme: dark;
 
   --background: oklch(0.175 0.009 240.5); /* grafite-950 */

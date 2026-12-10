@@ -59,16 +59,20 @@ const declarations = (body: string) =>
     ]),
   )
 
+// `:root, [data-amf-token-probe]` and `.dark, .dark [data-amf-token-probe]`:
+// the probe of the dev token check shares the declarations.
+const head = (selector: string) => selector.split(",")[0]?.trim() ?? ""
+
 const all = blocks(css)
 const rootDecls = declarations(
   all
-    .filter((b) => b.selector === ":root")
+    .filter((b) => head(b.selector) === ":root")
     .map((b) => b.body)
     .join("\n"),
 )
 const darkDecls = declarations(
   all
-    .filter((b) => b.selector === ".dark")
+    .filter((b) => head(b.selector) === ".dark")
     .map((b) => b.body)
     .join("\n"),
 )

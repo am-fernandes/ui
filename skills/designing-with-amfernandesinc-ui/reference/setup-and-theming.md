@@ -257,7 +257,7 @@ Uma área que a lib ainda não cobre (um mapa, um editor de texto rico, um tipo 
 
 - `{/* biome-ignore lint/plugin: mapa de unidades, sem componente na lib */}` antes do elemento.
 - Só os tokens da lib, nunca uma cor do Tailwind (`text-gray-500`) ou um valor solto (`#1a73e8`, `13px`). Pares de cor: `bg-background`/`text-foreground` (página), `bg-card`/`text-card-foreground` com `border-border-strong` (painel), `text-muted-foreground` (apoio), `bg-primary`/`text-primary-foreground`, `bg-destructive`/`text-destructive-foreground`, `success`/`warning`/`info` com `-foreground`, `border-border` (divisória). Raio: `rounded-inner` 4px (peça dentro de um controle), `rounded-element` 6px (controle), `rounded-container` 10px (painel). Altura de controle: `h-control-sm`/`md`/`lg`. Clicável: `state-layer` e `focus-visible:focus-outline`. Camadas: abaixo de `z-(--z-overlay)` (40). Movimento: `duration-(--duration-fast) ease-(--ease-standard)`, com `motion-safe:`.
-- Nunca redefina um token (`--primary`, `--radius-*`, `@theme { --color-* }`): o plugin de CSS recusa.
+- Nunca redefina um token (`--primary`, `--radius-*`, `@theme { --color-* }`): o plugin de CSS recusa, e, fora de produção, o `UIProvider` avisa no console com o nome de cada token que o app mudou em `:root`, `.dark` ou `body`.
 
 ### Lint do app (Biome 2)
 
