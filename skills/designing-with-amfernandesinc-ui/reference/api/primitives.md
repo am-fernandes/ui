@@ -79,10 +79,9 @@ A short status label ("Aprovado", "Pendente", a count). It is a `<span>`, so it 
 |---|---|---|---|
 | `dot` | `boolean` | `false` | Dot + label instead of a filled chip. Use it in dense tables, where a column of filled badges would outweigh the content. |
 | `shape` | `BadgeShape` | `"default"` | Visual shape of the badge: `"default"` is the standard rounded-inner status chip; `"counter"` is a compact 20px pill for notification counts. |
-| `href` | `string` | — | Turns the badge into a real link (`<a>`, or through `renderLink`). Unsafe protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the badge renders as a plain `<span>`. |
+| `href` | `string` | — | Turns the badge into a real link (`<a>`, or the `UIProvider`'s `renderLink`). Unsafe protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the badge renders as a plain `<span>`. |
 | `target` | `React.HTMLAttributeAnchorTarget` | — | Link target (only with `href`). `"_blank"` also sets `rel="noopener noreferrer"`. |
 | `rel` | `string` | — | Link `rel` (only with `href`). |
-| `renderLink` | `RenderLink` | — | With `href`, renders the link with your router's `<Link>`: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. |
 | `ref` | `React.Ref<HTMLSpanElement>` | — | — |
 | `variant` | `"default" \| "secondary" \| "destructive" \| "info" \| "success" \| "warning" \| "outline"` | — | — |
 
@@ -108,7 +107,7 @@ export interface BadgeProps
    */
   shape?: BadgeShape
   /**
-   * Turns the badge into a real link (`<a>`, or through `renderLink`). Unsafe
+   * Turns the badge into a real link (`<a>`, or the `UIProvider`'s `renderLink`). Unsafe
    * protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the badge
    * renders as a plain `<span>`.
    */
@@ -117,11 +116,6 @@ export interface BadgeProps
   target?: React.HTMLAttributeAnchorTarget
   /** Link `rel` (only with `href`). */
   rel?: string
-  /**
-   * With `href`, renders the link with your router's `<Link>`:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   */
-  renderLink?: RenderLink
   ref?: React.Ref<HTMLSpanElement>
 }
 ```
@@ -145,10 +139,9 @@ export type BadgeShape = "default" | "counter"
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as an `Input`, an `IconButton` or a `Toggle` of that size. |
 | `width` | `ButtonWidth` | `"fit"` | `fit` hugs the label. `full` spans its container (`w-full min-w-0`), without altering flex height in a column. |
 | `truncate` | `boolean` | `false` | Truncate long text with an ellipsis on a single line instead of overflowing its container, and show the full label in the library's `Tooltip` when truncated. Buttons never wrap to multiple lines. |
-| `href` | `string` | — | Renders the button as a link (`<a>`, or through `renderLink`). Unsafe protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the control falls back to a `<button>`. |
+| `href` | `string` | — | Renders the button as a link (`<a>`, or the `UIProvider`'s `renderLink`). Unsafe protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the control falls back to a `<button>`. |
 | `target` | `React.HTMLAttributeAnchorTarget` | — | Link target (only with `href`). `"_blank"` also sets `rel="noopener noreferrer"`. |
 | `rel` | `string` | — | Link `rel` (only with `href`). |
-| `renderLink` | `RenderLink` | — | With `href`, renders the link with your router's `<Link>`, so a click navigates without reloading the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. |
 | `onClick` | `React.MouseEventHandler<HTMLElement>` | — | — |
 | `loading` | `boolean` | — | The action is running. A spinner takes the place of the label, which keeps its space (the width does not change), and the button ignores clicks and the keyboard. It is not natively disabled: it stays focused and is announced as busy and unavailable (`aria-busy`, `aria-disabled`). |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | `"button"` by default, so a button inside a `<form>` (Cancelar, Voltar, Adicionar item) never submits it by accident. Pass `"submit"` on the button that sends the form. Ignored when `href` renders a link. |
@@ -212,7 +205,7 @@ export interface ButtonProps
    */
   truncate?: boolean
   /**
-   * Renders the button as a link (`<a>`, or through `renderLink`). Unsafe
+   * Renders the button as a link (`<a>`, or the `UIProvider`'s `renderLink`). Unsafe
    * protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the
    * control falls back to a `<button>`.
    */
@@ -221,12 +214,6 @@ export interface ButtonProps
   target?: React.HTMLAttributeAnchorTarget
   /** Link `rel` (only with `href`). */
   rel?: string
-  /**
-   * With `href`, renders the link with your router's `<Link>`, so a click
-   * navigates without reloading the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   */
-  renderLink?: RenderLink
   onClick?: React.MouseEventHandler<HTMLElement>
   /**
    * The action is running. A spinner takes the place of the label, which
@@ -1267,7 +1254,6 @@ Compact tinted chip for inline metadata, filters and selections — removable, c
 | `onRemove` | `() => void` | — | Renders an × button ("Remover {label}"). |
 | `onClick` | `(event: React.MouseEvent<HTMLElement>) => void` | — | Makes the whole token a button; with `href`, runs on the link's click. Receives the event: `event.preventDefault()` stops the link. |
 | `href` | `string` | — | Makes the whole token a link. Unsafe protocols (`javascript:`…) are dropped and the token renders as plain text (or a button with `onClick`). |
-| `renderLink` | `RenderLink` | — | Renders the link with your router's `<Link>`, so it navigates without reloading the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Pass every prop on: they carry the classes and the click handler. |
 | `target` | `React.HTMLAttributeAnchorTarget` | — | Link target. `"_blank"` also sets `rel="noopener noreferrer"`. |
 | `disabled` | `boolean` | `false` | — |
 | `labels` | `Partial<TokenLabels>` | — | — |
@@ -1338,12 +1324,6 @@ export interface TokenProps
    * dropped and the token renders as plain text (or a button with `onClick`).
    */
   href?: string
-  /**
-   * Renders the link with your router's `<Link>`, so it navigates without
-   * reloading the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes and the click handler.
-   */
-  renderLink?: RenderLink
   /** Link target. `"_blank"` also sets `rel="noopener noreferrer"`. */
   target?: React.HTMLAttributeAnchorTarget
   disabled?: boolean

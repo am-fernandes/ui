@@ -25,7 +25,7 @@ const meta = {
           '- `variant="pages"` (padrão) mostra números com reticências, sempre com o mesmo número de posições (o controle não muda de largura ao paginar). `variant="compact"` mostra “Página 3 de 10”.',
           "- `siblingCount` — quantas páginas vizinhas à atual aparecem antes das reticências.",
           "- `pageSizeOptions` + `onPageSizeChange` mostram o seletor de itens por página (o mesmo da `DataTable`); trocar o tamanho volta para a página 1.",
-          "- `getPageHref` gera links de verdade (`?page=3`), que dá para abrir em nova aba; `onPageChange` continua sendo chamado. Com `renderLink`, os links usam o `<Link>` do seu roteador.",
+          "- `getPageHref` gera links de verdade (`?page=3`), que dá para abrir em nova aba; `onPageChange` continua sendo chamado. Com o `renderLink` do `UIProvider`, os links usam o `<Link>` do seu roteador.",
           "- `labels` — textos trocáveis (anterior/próxima, resumo, etc.); padrão em pt-BR (`defaultPaginationLabels`).",
           "- Não há `className` / `style`.",
           "",
@@ -103,11 +103,6 @@ const meta = {
       control: false,
       description: "Gera href por página; links reais com fallback seguro.",
       table: { type: { summary: "(page: number) => string" } },
-    },
-    renderLink: {
-      control: false,
-      description: "Link do roteador para os hrefs.",
-      table: { type: { summary: "RenderLink" } },
     },
     labels: {
       control: false,

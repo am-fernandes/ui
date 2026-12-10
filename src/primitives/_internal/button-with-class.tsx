@@ -4,7 +4,7 @@ import { type VariantProps, cva } from "class-variance-authority"
 import { Loader2 } from "lucide-react"
 import * as React from "react"
 
-import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
+import { type RenderLinkProps, renderLinkElement, useRenderLink } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useHoverOrKeyboardTooltip } from "../../overlays/_internal/tooltip-open"
@@ -102,7 +102,7 @@ export interface ButtonProps
    */
   truncate?: boolean
   /**
-   * Renders the button as a link (`<a>`, or through `renderLink`). Unsafe
+   * Renders the button as a link (`<a>`, or the `UIProvider`'s `renderLink`). Unsafe
    * protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the
    * control falls back to a `<button>`.
    */
@@ -111,12 +111,6 @@ export interface ButtonProps
   target?: React.HTMLAttributeAnchorTarget
   /** Link `rel` (only with `href`). */
   rel?: string
-  /**
-   * With `href`, renders the link with your router's `<Link>`, so a click
-   * navigates without reloading the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   */
-  renderLink?: RenderLink
   onClick?: React.MouseEventHandler<HTMLElement>
   /**
    * The action is running. A spinner takes the place of the label, which
@@ -181,7 +175,6 @@ function ButtonWithClass({
   href,
   target,
   rel,
-  renderLink,
   loading = false,
   disabled,
   type,
@@ -195,6 +188,7 @@ function ButtonWithClass({
   ref,
   ...rawProps
 }: ButtonWithClassProps) {
+  const renderLink = useRenderLink()
   const props = omitStyleProps(rawProps)
   const hrefIsSafe =
     href != null && href !== "" && isAllowedUrl(href, DEFAULT_ALLOWED_LINK_PROTOCOLS)

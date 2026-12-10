@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 
+import { LinkProvider } from "@/lib/render-link"
 import { Badge } from "./badge"
 
 describe("Badge", () => {
@@ -65,13 +66,13 @@ describe("Badge", () => {
 
   it("renders as a link when href is provided and supports renderLink", () => {
     render(
-      <Badge
-        href="/tag"
-        target="_blank"
+      <LinkProvider
         renderLink={({ href, ...props }) => <a data-router="" href={href} {...props} />}
       >
-        Tag
-      </Badge>,
+        <Badge href="/tag" target="_blank">
+          Tag
+        </Badge>
+      </LinkProvider>,
     )
     const link = screen.getByRole("link", { name: "Tag" })
     expect(link.tagName).toBe("A")

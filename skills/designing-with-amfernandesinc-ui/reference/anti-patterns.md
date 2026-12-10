@@ -187,6 +187,7 @@ Mudanças que quebram:
 | `toast` só com texto e opções fechadas (`ToastAction`) | Mensagem, `description` e `label` da ação são texto. Sem `position`, `icon`, `richColors`, `invert`, `*ButtonStyle`, `toasterId` nem JSX. |
 | `Input` só tipos de texto (`InputType`) | `type="date"` → `DateInput`; `"number"` → `NumberInput`; `"file"` → `FileUpload`; `"range"` → `Slider`; `list` → `Combobox`. |
 | `Button` só com texto (`ButtonText`) | Ícone sai dos `children` e vai em `icon` (`iconPosition="end"` para "Continuar →" e menus). Só ícone: `IconButton` com `label`. |
+| `renderLink` só no `UIProvider` (`LinkProvider` com as peças soltas) | Tire `renderLink` de `Button`/`Badge`/`Token`/`Breadcrumb`/`Pagination`/`AppShell` e passe uma vez em `<UIProvider renderLink={…}>`, dentro do roteador. |
 | Atributos HTML numa lista fechada | Sobram `id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, `data-*`, eventos e os de formulário. Saem `hidden` (não renderize), `contentEditable`, `dangerouslySetInnerHTML`, `rows` fora do `Textarea`, `width`/`height` fora da `Image`. |
 
 O passo a passo completo fica na página **Migração 0.10** do Storybook.

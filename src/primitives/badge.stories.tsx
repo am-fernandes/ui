@@ -20,7 +20,7 @@ const meta: Meta<typeof Badge> = {
           "- `variant` — cor: `default` (primary), `secondary`, `destructive`, `info`, `success`, `warning`, `outline`.",
           "- `dot` — ponto colorido + rótulo, sem fundo. Para tabelas densas.",
           "- `shape` — `default` (chip) ou `counter` (pílula 20px para contagem sobre ícone).",
-          "- `href` / `renderLink` / `target` / `rel` — vira link real (`<a>` ou o `Link` do roteador). Não há `asChild` nem `className`.",
+          "- `href` / `target` / `rel` — vira link real (`<a>`, ou o `Link` do roteador com o `renderLink` do `UIProvider`). Não há `asChild` nem `className`.",
           "- `children` — texto, número ou JSX (incluindo ícones).",
           "- A cor é a `variant`. Categoria usa `Token`.",
           "",
@@ -269,7 +269,7 @@ export const AsLink: Story = {
     docs: {
       description: {
         story: [
-          "`href` torna o badge um link real. Para o `Link` do roteador, passe `renderLink`.",
+          "`href` torna o badge um link real. Para o `Link` do roteador, use o `renderLink` do `UIProvider`.",
           "",
           "Não existe `asChild` — o elemento é sempre `<span>` ou `<a>` controlado pela lib.",
         ].join("\n"),

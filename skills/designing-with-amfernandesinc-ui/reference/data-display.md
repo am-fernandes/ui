@@ -446,7 +446,7 @@ export function CardCarregando() {
 ## Badge, Token e Avatar
 
 - `Badge`: status curto, `variant` `default`, `info`, `success`, `warning`, `destructive`, `secondary`, `outline`; `dot` para um ponto antes do texto. Contagens: `formatCount(n)` ("9999+").
-- `Token`: etiqueta de categoria (`color` da paleta: `gray`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`), removível (`onRemove`) ou link (`href` + `renderLink`). `icon` recebe o componente.
+- `Token`: etiqueta de categoria (`color` da paleta: `gray`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`), removível (`onRemove`) ou link (`href`; o roteador vem do `renderLink` do `UIProvider`). `icon` recebe o componente.
 - `Avatar`: `alt` (quem é) e `fallback` (iniciais) obrigatórios; `src` opcional.
 
 ```tsx

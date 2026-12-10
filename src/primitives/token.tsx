@@ -3,7 +3,7 @@
 import { X } from "lucide-react"
 import * as React from "react"
 
-import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
+import { type RenderLinkProps, renderLinkElement, useRenderLink } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useHoverOrKeyboardTooltip } from "../overlays/_internal/tooltip-open"
@@ -111,12 +111,6 @@ export interface TokenProps
    * dropped and the token renders as plain text (or a button with `onClick`).
    */
   href?: string
-  /**
-   * Renders the link with your router's `<Link>`, so it navigates without
-   * reloading the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes and the click handler.
-   */
-  renderLink?: RenderLink
   /** Link target. `"_blank"` also sets `rel="noopener noreferrer"`. */
   target?: React.HTMLAttributeAnchorTarget
   disabled?: boolean
@@ -141,13 +135,13 @@ function Token({
   onClick,
   href,
   target,
-  renderLink,
   disabled = false,
   labels,
   ref,
   onPointerEnter,
   ...rawProps
 }: TokenProps) {
+  const renderLink = useRenderLink()
   const props = omitStyleProps(rawProps)
   const l: TokenLabels = { ...defaultTokenLabels, ...labels }
   const palette = colorClasses[color]

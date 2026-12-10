@@ -75,7 +75,6 @@ export type AccordionProps = AccordionSingleProps | AccordionMultipleProps
 |---|---|---|---|
 | `items` | `AppShellItem[]` | **obrigatória** | Menu entries. The only required prop. |
 | `isActive` | `(item: AppShellItem) => boolean` | — | Mark the matching item as active (background accent + `aria-current="page"`). |
-| `renderLink` | `RenderLink` | — | Renders the items that have `href` with your router's `<Link>`, so a click navigates without reloading the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Pass every prop on: they carry the classes, `aria-current` and the click handler that closes the mobile menu. |
 | `brand` | `React.ReactNode` | — | Logo shown in the menu header (32px box) and in the mobile bar (28px box). When `brandText` is present, give images an empty `alt` so the name is not read twice. |
 | `brandText` | `React.ReactNode` | — | Product name shown next to `brand` while the menu is expanded. |
 | `onBrandClick` | `() => void` | — | Turns `brand` into a button that calls this callback (e.g. "back to the list" on a detail page). Without it the brand is not interactive. |
@@ -258,14 +257,6 @@ export interface AppShellProps {
   /** Mark the matching item as active (background accent + `aria-current="page"`). */
   isActive?: (item: AppShellItem) => boolean
   /**
-   * Renders the items that have `href` with your router's `<Link>`, so a
-   * click navigates without reloading the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes, `aria-current` and the click
-   * handler that closes the mobile menu.
-   */
-  renderLink?: RenderLink
-  /**
    * Logo shown in the menu header (32px box) and in the mobile bar (28px box).
    * When `brandText` is present, give images an empty `alt` so the name is
    * not read twice.
@@ -405,7 +396,6 @@ export type SidebarItem = AppShellItem
 | `maxItems` | `number` | — | Show at most this many entries: the first one, a "…" button and the last `maxItems - 1`. The "…" opens a menu with the hidden entries, as plain links. No limit by default. |
 | `labels` | `Partial<BreadcrumbLabels>` | — | — |
 | `ariaLabel` | `string` | — | — |
-| `renderLink` | `RenderLink` | — | Renders the links with your router's `<Link>`, so a click navigates without reloading the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Pass every prop on: they carry the classes and the click handler. |
 | `ref` | `React.Ref<HTMLElement>` | — | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
@@ -474,13 +464,6 @@ export interface BreadcrumbProps extends ClosedDomProps<React.ComponentPropsWith
   labels?: Partial<BreadcrumbLabels>
   /** @deprecated Use `labels={{ navigation }}`. */
   ariaLabel?: string
-  /**
-   * Renders the links with your router's `<Link>`, so a click navigates
-   * without reloading the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes and the click handler.
-   */
-  renderLink?: RenderLink
   ref?: React.Ref<HTMLElement>
 }
 ```
@@ -650,7 +633,6 @@ Standalone pagination for lists, cards and server-side tables. Works with a know
 | `siblingCount` | `number` | `1` | Pages shown on each side of the current one. |
 | `showFirstLast` | `boolean` | `false` | Also show first/last page buttons. In a container narrower than 320px they give way, and previous/next remain. |
 | `getPageHref` | `(page: number) => string` | — | Render real links instead of buttons (`?page=3` URLs, crawlable, open in a new tab). `onPageChange` still fires, right after the browser follows the link, except for a click that opens it elsewhere (Ctrl/⌘, Shift or the middle button): this page then stays where it is. Unsafe protocols fall back to buttons. |
-| `renderLink` | `RenderLink` | — | With `getPageHref`, renders the links with your router's `<Link>`, so a page change does not reload the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Pass every prop on: they carry the classes, `aria-current` and the click handler that reports the page. |
 | `disabled` | `boolean` | `false` | — |
 | `size` | `"sm" \| "md"` | `"md"` | `md` = 40px controls (the `Button` height), `sm` = 32px. |
 | `labels` | `Partial<PaginationLabels>` | — | — |
@@ -754,14 +736,6 @@ export interface PaginationProps {
    * fall back to buttons.
    */
   getPageHref?: (page: number) => string
-  /**
-   * With `getPageHref`, renders the links with your router's `<Link>`, so a
-   * page change does not reload the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes, `aria-current` and the click
-   * handler that reports the page.
-   */
-  renderLink?: RenderLink
   disabled?: boolean
   /** `md` = 40px controls (the `Button` height), `sm` = 32px. @default "md" */
   size?: "sm" | "md"

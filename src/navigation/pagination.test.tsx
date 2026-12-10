@@ -4,6 +4,7 @@ import * as React from "react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
 import type { RenderLinkProps } from "@/lib/render-link"
+import { LinkProvider } from "@/lib/render-link"
 import {
   Pagination,
   type PaginationProps,
@@ -524,13 +525,14 @@ describe("Pagination", () => {
         <a data-router-link={href} href={href} {...props} />
       ))
       render(
-        <Pagination
-          page={1}
-          totalPages={5}
-          getPageHref={(p) => `#rl-${p}`}
-          renderLink={renderLink}
-          onPageChange={onPageChange}
-        />,
+        <LinkProvider renderLink={renderLink}>
+          <Pagination
+            page={1}
+            totalPages={5}
+            getPageHref={(p) => `#rl-${p}`}
+            onPageChange={onPageChange}
+          />
+        </LinkProvider>,
       )
       expect(screen.getByRole("link", { name: "Página 1" })).toHaveAttribute(
         "data-router-link",
@@ -551,13 +553,14 @@ describe("Pagination", () => {
       function RouterPager() {
         const [page, setPage] = React.useState(2)
         return (
-          <Pagination
-            page={page}
-            onPageChange={setPage}
-            totalPages={3}
-            getPageHref={(p) => `#fk-${p}`}
-            renderLink={(props) => <RouterLink {...props} />}
-          />
+          <LinkProvider renderLink={(props) => <RouterLink {...props} />}>
+            <Pagination
+              page={page}
+              onPageChange={setPage}
+              totalPages={3}
+              getPageHref={(p) => `#fk-${p}`}
+            />
+          </LinkProvider>
         )
       }
       // A router's Link is a component of its own: swapping it for the plain

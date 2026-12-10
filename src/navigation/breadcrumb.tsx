@@ -1,7 +1,7 @@
 import { ChevronRight, Ellipsis } from "lucide-react"
 import type * as React from "react"
 
-import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
+import { type RenderLinkProps, renderLinkElement, useRenderLink } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { DropdownMenu } from "../overlays/dropdown-menu"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
@@ -48,13 +48,6 @@ export interface BreadcrumbProps extends ClosedDomProps<React.ComponentPropsWith
   labels?: Partial<BreadcrumbLabels>
   /** @deprecated Use `labels={{ navigation }}`. */
   ariaLabel?: string
-  /**
-   * Renders the links with your router's `<Link>`, so a click navigates
-   * without reloading the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes and the click handler.
-   */
-  renderLink?: RenderLink
   ref?: React.Ref<HTMLElement>
 }
 
@@ -65,10 +58,10 @@ function Breadcrumb({
   maxItems,
   labels: labelsProp,
   ariaLabel,
-  renderLink,
   ref,
   ...props
 }: BreadcrumbProps) {
+  const renderLink = useRenderLink()
   const labels = { ...defaultBreadcrumbLabels, ...labelsProp }
   const navigationLabel = labelsProp?.navigation ?? ariaLabel ?? labels.navigation
 

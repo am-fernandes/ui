@@ -6,7 +6,7 @@ import * as React from "react"
 
 import { useIsMobile } from "@/hooks/use-is-mobile"
 import { type Theme, useProvidedTheme } from "@/hooks/use-theme"
-import type { RenderLink } from "@/lib/render-link"
+import { useRenderLink } from "@/lib/render-link"
 import { cn } from "@/lib/utils"
 import { motionSheet, overlayBase } from "../overlays/_internal/animations"
 import { useLayerTheme } from "../overlays/_internal/layer-theme"
@@ -116,14 +116,6 @@ export interface AppShellProps {
   items: AppShellItem[]
   /** Mark the matching item as active (background accent + `aria-current="page"`). */
   isActive?: (item: AppShellItem) => boolean
-  /**
-   * Renders the items that have `href` with your router's `<Link>`, so a
-   * click navigates without reloading the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes, `aria-current` and the click
-   * handler that closes the mobile menu.
-   */
-  renderLink?: RenderLink
   /**
    * Logo shown in the menu header (32px box) and in the mobile bar (28px box).
    * When `brandText` is present, give images an empty `alt` so the name is
@@ -496,7 +488,6 @@ function AppShellAccountBand({
 function AppShell({
   items,
   isActive,
-  renderLink,
   brand,
   brandText,
   onBrandClick,
@@ -517,6 +508,7 @@ function AppShell({
   mainRef,
   children,
 }: AppShellProps) {
+  const renderLink = useRenderLink()
   const providedTheme = useProvidedTheme()
   const theme = themeProp ?? providedTheme
   const l: AppShellLabels = { ...defaultAppShellLabels, ...labels }

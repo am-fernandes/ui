@@ -31,7 +31,7 @@ A lib entrega componentes WCAG 2.1 AA: contraste nos dois temas, foco visível, 
 ### Interação
 
 - Clicável é `Button`, `IconButton`, link ou `onRowClick` da `DataTable`. Nunca `div`/`span` com `onClick`.
-- Link navega (`href`), botão age. Um "Ver detalhes" que abre outra página é link (`<Button asChild><a href…/></Button>` ou `renderLink`).
+- Link navega (`href`), botão age. Um "Ver detalhes" que abre outra página é link: `<Button href="…">` (com roteador, o `renderLink` do `UIProvider` vale para ele).
 - Não tire o foco visível; num elemento clicável seu, `focus-visible:focus-outline`.
 - Depois de uma ação, o foco vai para um lugar que faça sentido: os overlays já devolvem o foco ao gatilho; depois de excluir uma linha, foque a lista ou o próximo item.
 - Atalhos de teclado (⌘K) são extras: tudo precisa funcionar sem eles.

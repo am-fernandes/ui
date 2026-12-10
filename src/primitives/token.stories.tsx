@@ -4,6 +4,7 @@ import { Building2, CalendarDays, MapPin, Tag } from "lucide-react"
 import * as React from "react"
 
 import type { RenderLinkProps } from "@/lib/render-link"
+import { LinkProvider } from "@/lib/render-link"
 import { Badge } from "./badge"
 import { Token, type TokenColor } from "./token"
 
@@ -31,7 +32,7 @@ const meta = {
           "",
           "- **Token × Badge** — o `Badge` é um rótulo de **status** em cor sólida (“Aprovado”, “Pendente”). O `Token` é um chip **claro** de categoria, filtro ou seleção, que dá para clicar e remover.",
           "- `onRemove` mostra o × (nome acessível “Remover {label}”). `onClick` torna o chip inteiro um botão; `href` / `target` / `rel`, um link.",
-          "- **Roteador:** `renderLink` troca o `<a>` pelo `<Link>` do seu roteador, sem recarregar a página: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. O `onClick` recebe o evento, então `event.preventDefault()` também segura o link.",
+          "- **Roteador:** o `renderLink` do `UIProvider` troca o `<a>` pelo `<Link>` do seu roteador, sem recarregar a página: `<UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}>`. O `onClick` recebe o evento, então `event.preventDefault()` também segura o link.",
           "- O clique e o × são irmãos, nunca aninhados: a área clicável cobre o chip todo e o × fica por cima.",
           "- Cores: `gray` (padrão), `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`. Texto ≥ 7,3:1 sobre o fundo.",
           "- `labels` — nome acessível do × (`remove(label)`); padrão `Remover {label}` (`defaultTokenLabels`).",
@@ -216,8 +217,12 @@ function RouterLinkDemo() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
-        <Token label="Proposta #1042" href="/propostas/1042" color="blue" renderLink={renderLink} />
-        <Token label="Proposta #1043" href="/propostas/1043" color="blue" renderLink={renderLink} />
+        <LinkProvider renderLink={renderLink}>
+          <Token label="Proposta #1042" href="/propostas/1042" color="blue" />
+        </LinkProvider>
+        <LinkProvider renderLink={renderLink}>
+          <Token label="Proposta #1043" href="/propostas/1043" color="blue" />
+        </LinkProvider>
       </div>
       <p className="text-sm" data-testid="router-path">
         Rota atual: {path}
@@ -232,7 +237,7 @@ export const RouterLink: Story = {
     docs: {
       description: {
         story:
-          "Com `renderLink`, o link é o do roteador: navega dentro da aplicação, sem recarregar a página e sem perder um formulário aberto.",
+          "Com o `renderLink` do `UIProvider`, o link é o do roteador: navega dentro da aplicação, sem recarregar a página e sem perder um formulário aberto.",
       },
     },
   },

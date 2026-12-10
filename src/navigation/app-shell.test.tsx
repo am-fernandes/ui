@@ -5,7 +5,7 @@ import * as React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { createTheme } from "@/hooks/use-theme"
-import type { RenderLinkProps } from "@/lib/render-link"
+import { LinkProvider, type RenderLink, type RenderLinkProps } from "@/lib/render-link"
 import {
   AppShell,
   type AppShellItem,
@@ -57,11 +57,18 @@ const originalMatchMedia = window.matchMedia
 
 // --- helpers ---------------------------------------------------------------
 
-function renderShell(props: Partial<AppShellProps> = {}) {
+function renderShell({
+  renderLink,
+  ...props
+}: Partial<AppShellProps> & { renderLink?: RenderLink } = {}) {
+  // As `wrapper`, so a `rerender` keeps the provider (and the shell mounted).
   const utils = render(
     <AppShell items={items} {...props}>
       {props.children ?? <p>Conteúdo da página</p>}
     </AppShell>,
+    {
+      wrapper: ({ children }) => <LinkProvider renderLink={renderLink}>{children}</LinkProvider>,
+    },
   )
   const root = utils.container.querySelector('[data-slot="app-shell"]') as HTMLElement
   const aside = utils.container.querySelector('[data-slot="app-shell-sidebar"]') as HTMLElement
@@ -1560,14 +1567,15 @@ describe("AppShell: the footer and the navigation mount once", () => {
     )
   }
   const shell = () => (
-    <AppShell
-      items={[{ id: "a", label: "Leads", href: "/leads" }]}
-      footer={<Footer />}
-      renderLink={(props) => <Link {...props} />}
-      storageKey={false}
-    >
-      conteúdo
-    </AppShell>
+    <LinkProvider renderLink={(props) => <Link {...props} />}>
+      <AppShell
+        items={[{ id: "a", label: "Leads", href: "/leads" }]}
+        footer={<Footer />}
+        storageKey={false}
+      >
+        conteúdo
+      </AppShell>
+    </LinkProvider>
   )
 
   beforeEach(() => {

@@ -386,11 +386,34 @@ formatCount(count: number, max = 9999): string
 
 ## `lib/render-link` — `@amfernandesinc/ui/lib/render-link`
 
+### LinkProvider
+
+`import { LinkProvider } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/render-link"`
+
+Dá o link do roteador a todos os links da lib dentro dele. O `UIProvider` já o monta com a sua prop `renderLink`; use este sozinho só se você monta as peças do provider soltas.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `renderLink` | `RenderLink` | — | O link do roteador, para todos os links da lib dentro dele. |
+| `children` | `React.ReactNode` | — | — |
+
+### LinkProviderProps
+
+`import type { LinkProviderProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface LinkProviderProps {
+  /** O link do roteador, para todos os links da lib dentro dele. */
+  renderLink?: RenderLink
+  children?: React.ReactNode
+}
+```
+
 ### RenderLink
 
 `import type { RenderLink } from "@amfernandesinc/ui"`
 
-Troca o `<a>` da lib pelo link do seu roteador, sem recarregar a página: ```tsx // React Router renderLink={({ href, ...props }) => <Link to={href} {...props} />} // Next.js renderLink={(props) => <Link {...props} />} ```
+Troca o `<a>` da lib pelo link do seu roteador, sem recarregar a página. Dado uma vez, no `UIProvider` (ou no `LinkProvider`), vale para todo link da lib: `Button`/`Badge`/`Token` com `href`, `Breadcrumb`, `Pagination` e os itens do `AppShell`. ```tsx // React Router <UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}> // Next.js <UIProvider renderLink={(props) => <Link {...props} />}> ```
 
 ```ts
 export type RenderLink = (props: RenderLinkProps) => React.ReactElement

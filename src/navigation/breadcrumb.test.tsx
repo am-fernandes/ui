@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { RenderLinkProps } from "@/lib/render-link"
+import { LinkProvider } from "@/lib/render-link"
 import { Breadcrumb } from "./breadcrumb"
 
 describe("Breadcrumb", () => {
@@ -151,14 +152,15 @@ describe("Breadcrumb", () => {
       <a data-router-link={href} href={href} {...props} />
     ))
     render(
-      <Breadcrumb
-        renderLink={renderLink}
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Contratos", href: "/contratos" },
-          { label: "C-2026-001" },
-        ]}
-      />,
+      <LinkProvider renderLink={renderLink}>
+        <Breadcrumb
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Contratos", href: "/contratos" },
+            { label: "C-2026-001" },
+          ]}
+        />
+      </LinkProvider>,
     )
     expect(screen.getByRole("link", { name: "Contratos" })).toHaveAttribute(
       "data-router-link",

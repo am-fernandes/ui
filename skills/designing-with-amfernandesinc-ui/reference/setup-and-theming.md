@@ -73,6 +73,8 @@ createRoot(document.getElementById("root") as HTMLElement).render(
 )
 ```
 
+Com roteador, o `<Link>` dele entra aqui, uma vez, para todos os links da lib: `<UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}>` (React Router; com Next, `renderLink={(props) => <Link {...props} />}`). O provider precisa estar dentro do roteador.
+
 ## Next.js (App Router)
 
 Os componentes da lib já trazem `"use client"`, então dá para importá-los de Server Components. Eventos e estado ficam num componente seu marcado com `"use client"`.
@@ -297,4 +299,4 @@ export function LinkComoBotao({ href, children }: { href: string; children: Butt
 }
 ```
 
-(Para o `Link` do roteador: `<Button href={…} renderLink={({ href, …props }) => <Link to={href} {…props} />} />`.)
+(Para o `Link` do roteador: `<UIProvider renderLink={({ href, …props }) => <Link to={href} {…props} />}>` na raiz, uma vez, para todos os links da lib.)

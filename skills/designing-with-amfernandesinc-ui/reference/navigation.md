@@ -1,22 +1,29 @@
 # Navegação
 
-Todos os componentes de navegação são dirigidos por dados (`items`, `steps`, `groups`) e aceitam `renderLink` para usar o `<Link>` do seu roteador. `href` com protocolo inseguro (`javascript:`) é descartado: o item vira botão.
+Todos os componentes de navegação são dirigidos por dados (`items`, `steps`, `groups`). O `<Link>` do seu roteador entra uma vez, no `renderLink` do `UIProvider`, e vale para todo link da lib. `href` com protocolo inseguro (`javascript:`) é descartado: o item vira botão.
 
-## Roteadores: `renderLink`
+## Roteadores: `renderLink` no `UIProvider`
 
-A lib entrega ao link tudo que um `<a>` recebe (`href`, `className`, `aria-current`, `onClick` da lib, `children`, `ref`). Repasse **todas** as props.
+Um lugar só: `<UIProvider renderLink={…}>` na raiz. Vale para `Button`, `Badge` e `Token` com `href`, `Breadcrumb`, `Pagination` e os itens do `AppShell`; nenhum componente aceita `renderLink` como prop. A lib entrega ao link tudo que um `<a>` recebe (`href`, `className`, `aria-current`, `onClick` da lib, `children`, `ref`). Repasse **todas** as props.
 
 ```tsx
 // fora da verificação: depende de react-router e next
 import { Link as RouterLink } from "react-router"
 import NextLink from "next/link"
-import type { RenderLink } from "@amfernandesinc/ui"
+import { UIProvider } from "@amfernandesinc/ui"
 
-export const reactRouterLink: RenderLink = ({ href, ...props }) => <RouterLink to={href} {...props} />
-export const nextLink: RenderLink = (props) => <NextLink {...props} />
+// React Router
+export function RaizReactRouter({ children }: { children: React.ReactNode }) {
+  return <UIProvider renderLink={({ href, ...props }) => <RouterLink to={href} {...props} />}>{children}</UIProvider>
+}
+
+// Next.js
+export function RaizNext({ children }: { children: React.ReactNode }) {
+  return <UIProvider renderLink={(props) => <NextLink {...props} />}>{children}</UIProvider>
+}
 ```
 
-Sem roteador, não passe nada: a lib usa `<a href>`.
+Sem roteador, não passe nada: a lib usa `<a href>`. Montando as peças do provider soltas, use `<LinkProvider renderLink={…}>`.
 
 ## AppShell
 
@@ -28,7 +35,7 @@ A conta e o tema ficam numa linha fixa no pé do menu, debaixo de "Recolher menu
 
 ```tsx
 import { Building2, ChartColumn, FileText, LayoutDashboard, Settings, Users } from "lucide-react"
-import { AppShell, type AppShellItem, Button, type RenderLink } from "@amfernandesinc/ui"
+import { AppShell, type AppShellItem, Button } from "@amfernandesinc/ui"
 
 const items: AppShellItem[] = [
   { id: "painel", label: "Painel", icon: LayoutDashboard, href: "/" },
@@ -56,13 +63,11 @@ const items: AppShellItem[] = [
 
 export function Layout({
   pathname,
-  renderLink,
   usuario,
   sair,
   children,
 }: {
   pathname: string
-  renderLink?: RenderLink
   usuario: string
   sair: () => void
   children: React.ReactNode
@@ -71,7 +76,6 @@ export function Layout({
     <AppShell
       items={items}
       isActive={(item) => (item.href === "/" ? pathname === "/" : !!item.href && pathname.startsWith(item.href))}
-      renderLink={renderLink}
       brand={<img src="/logo.svg" alt="" className="size-full" />}
       brandText="AMF Vendas"
       storageKey="amf-vendas:menu"

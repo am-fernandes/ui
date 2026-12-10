@@ -42,6 +42,7 @@ const SKILL_TERMS: Record<string, string> = {
   "closed-dom-attributes": "Atributos HTML numa lista fechada",
   "calendar-closed-props": "`Calendar` com props fechadas",
   "button-text-children": "ButtonText",
+  "render-link-provider": "`renderLink` só no `UIProvider`",
 }
 
 const SUMMARY = "0-migracao-0-10"

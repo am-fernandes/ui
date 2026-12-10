@@ -342,7 +342,7 @@ function Card({ isActive, className }: { isActive?: boolean; className?: string 
 }
 ```
 
-**Notas:** use `cn` só no layout do app. Os componentes da lib **não** aceitam `className` — factories CVA (`buttonVariants`, `badgeVariants`, …) e `tableStyles` saíram da API pública. Para um botão-link, use `<Button href>` (ou `renderLink`); para tabela rica, use `DataTable`.
+**Notas:** use `cn` só no layout do app. Os componentes da lib **não** aceitam `className` — factories CVA (`buttonVariants`, `badgeVariants`, …) e `tableStyles` saíram da API pública. Para um botão-link, use `<Button href>` (com o roteador do `renderLink` do `UIProvider`); para tabela rica, use `DataTable`.
 
 ---
 

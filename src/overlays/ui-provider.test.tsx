@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { createTheme } from "@/hooks/use-theme"
 import { AppShell } from "../navigation/app-shell"
+import { Breadcrumb } from "../navigation/breadcrumb"
+import { Badge } from "../primitives/badge"
+import { Button } from "../primitives/button"
 import { toast } from "./sonner"
 import { UIProvider } from "./ui-provider"
 
@@ -109,5 +112,24 @@ describe("UIProvider", () => {
     })
     await screen.findByText("aninhado")
     expect(screen.getAllByText("aninhado")).toHaveLength(1)
+  })
+
+  it("renderLink reaches every link of the library, given once at the root", () => {
+    render(
+      <UIProvider
+        renderLink={({ href, ...props }) => <a data-router-link={href} href={href} {...props} />}
+      >
+        <Button href="/propostas">Propostas</Button>
+        <Badge href="/tag">Tag</Badge>
+        <Breadcrumb items={[{ label: "Início", href: "/" }, { label: "Lead" }]} />
+      </UIProvider>,
+    )
+    for (const [name, href] of [
+      ["Propostas", "/propostas"],
+      ["Tag", "/tag"],
+      ["Início", "/"],
+    ]) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("data-router-link", href)
+    }
   })
 })

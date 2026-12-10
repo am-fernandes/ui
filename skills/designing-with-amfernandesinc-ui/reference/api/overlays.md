@@ -1106,6 +1106,7 @@ Single root setup for `@amfernandesinc/ui`. Mount once at the root of the app to
 | `theme` | `Theme \| false` | `defaultTheme` | Theme store installed on mount (`installTheme()`) and shared with `<AppShell>` so the shell uses the same key automatically. Defaults to `defaultTheme` (`amf-ui:theme`). Pass `false` when another manager (`next-themes`) owns the `dark` class on `<html>`. |
 | `toaster` | `boolean \| ToasterProps` | `true` | Mount `<Toaster />` at the root. Pass an object to configure it (`richColors`, `closeButton`, `labels`), or `false` to disable. |
 | `titleTooltips` | `boolean \| TitleTooltipsProps` | `true` | Mount `<TitleTooltips />` at the root so every native `title="…"` renders in the library's `Tooltip`. Pass an object to configure `delayDuration`, or `false` to disable. |
+| `renderLink` | `RenderLink` | — | Your router's link, for every link of the library: `Button`, `Badge` and `Token` with `href`, `Breadcrumb`, `Pagination` and the `AppShell` items. A click then navigates without reloading the page. Pass every prop on: they carry the classes, `aria-current` and the click handler. React Router: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Next.js: `renderLink={(props) => <Link {...props} />}`. Without it, links are plain `<a>`. |
 
 ### UIProviderProps
 
@@ -1135,5 +1136,16 @@ export interface UIProviderProps {
    * @default true
    */
   titleTooltips?: boolean | TitleTooltipsProps
+  /**
+   * Your router's link, for every link of the library: `Button`, `Badge` and
+   * `Token` with `href`, `Breadcrumb`, `Pagination` and the `AppShell` items.
+   * A click then navigates without reloading the page. Pass every prop on:
+   * they carry the classes, `aria-current` and the click handler.
+   *
+   * React Router: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
+   * Next.js: `renderLink={(props) => <Link {...props} />}`.
+   * Without it, links are plain `<a>`.
+   */
+  renderLink?: RenderLink
 }
 ```

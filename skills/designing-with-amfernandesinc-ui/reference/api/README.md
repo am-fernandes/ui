@@ -4,7 +4,7 @@
 
 Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está documentado. Procure o nome aqui e abra só o arquivo da categoria.
 
-## Componentes (68)
+## Componentes (69)
 
 - `Accordion` → [navigation.md](./navigation.md)
 - `Alert` → [overlays.md](./overlays.md)
@@ -38,6 +38,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `Input` → [primitives.md](./primitives.md)
 - `InputOTP` → [domain.md](./domain.md)
 - `LineChart` → [data.md](./data.md)
+- `LinkProvider` → [helpers.md](./helpers.md)
 - `MultiInput` → [domain.md](./domain.md)
 - `NumberInput` → [primitives.md](./primitives.md)
 - `Pagination` → [navigation.md](./navigation.md)
@@ -178,7 +179,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (189)
+## Tipos (190)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -273,6 +274,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `InputProps` → [primitives.md](./primitives.md)
 - `InputType` → [primitives.md](./primitives.md)
 - `LineChartProps` → [data.md](./data.md)
+- `LinkProviderProps` → [helpers.md](./helpers.md)
 - `MultiInputLabels` → [domain.md](./domain.md)
 - `MultiInputProps` → [domain.md](./domain.md)
 - `NumberInputLabels` → [primitives.md](./primitives.md)

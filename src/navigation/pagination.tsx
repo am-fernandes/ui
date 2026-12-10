@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 import * as React from "react"
 
-import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
+import { type RenderLinkProps, renderLinkElement, useRenderLink } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { Select } from "../forms/select"
@@ -86,14 +86,6 @@ export interface PaginationProps {
    * fall back to buttons.
    */
   getPageHref?: (page: number) => string
-  /**
-   * With `getPageHref`, renders the links with your router's `<Link>`, so a
-   * page change does not reload the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes, `aria-current` and the click
-   * handler that reports the page.
-   */
-  renderLink?: RenderLink
   disabled?: boolean
   /** `md` = 40px controls (the `Button` height), `sm` = 32px. @default "md" */
   size?: "sm" | "md"
@@ -176,11 +168,11 @@ function Pagination({
   siblingCount = 1,
   showFirstLast = false,
   getPageHref,
-  renderLink,
   disabled = false,
   size = "md",
   labels,
 }: PaginationProps) {
+  const renderLink = useRenderLink()
   const l: PaginationLabels = { ...defaultPaginationLabels, ...labels }
   const safePageSize = pageSize > 0 ? pageSize : 10
   const total = totalPageCount(totalItems, totalPages, safePageSize)

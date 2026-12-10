@@ -28,7 +28,7 @@ const meta: Meta<typeof Button> = {
           "- `loading` — spinner no lugar do rótulo, sem mudar a largura; o botão mantém o foco, ignora cliques e é anunciado como ocupado.",
           '- `labels` — textos para o leitor de tela (`loading`: "Carregando…").',
           "- `disabled` — desabilita o botão.",
-          "- `href` / `renderLink` — o botão vira link (`<a>` ou o `Link` do roteador). Não existe `asChild` nem `className`.",
+          "- `href` — o botão vira link (`<a>`, ou o `Link` do roteador com o `renderLink` do `UIProvider`). Não existe `asChild` nem `className`.",
           '- `type` — `"button"` por padrão: dentro de um `<form>` o botão não envia nada. Use `type="submit"` no botão que envia.',
           "- Repassa os demais atributos HTML de `<button>` (`onClick`, `aria-*`, etc).",
           "",
@@ -393,7 +393,7 @@ export const Href: Story = {
     docs: {
       description: {
         story:
-          "`href` faz o botão renderizar como `<a>`. Para o `Link` do roteador, passe `renderLink`. Com `disabled` ou `loading`, o link perde o `href`, recebe `aria-disabled` e `data-disabled`, fica esmaecido, continua alcançável pelo teclado e o clique não navega nem chama os handlers.",
+          "`href` faz o botão renderizar como `<a>`. Para o `Link` do roteador, use o `renderLink` do `UIProvider`. Com `disabled` ou `loading`, o link perde o `href`, recebe `aria-disabled` e `data-disabled`, fica esmaecido, continua alcançável pelo teclado e o clique não navega nem chama os handlers.",
       },
     },
   },

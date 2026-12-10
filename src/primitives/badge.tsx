@@ -3,7 +3,7 @@
 import type { VariantProps } from "class-variance-authority"
 import * as React from "react"
 
-import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
+import { type RenderLinkProps, renderLinkElement, useRenderLink } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { badgeVariants } from "./_internal/badge-variants"
@@ -48,7 +48,7 @@ export interface BadgeProps
    */
   shape?: BadgeShape
   /**
-   * Turns the badge into a real link (`<a>`, or through `renderLink`). Unsafe
+   * Turns the badge into a real link (`<a>`, or the `UIProvider`'s `renderLink`). Unsafe
    * protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the badge
    * renders as a plain `<span>`.
    */
@@ -57,11 +57,6 @@ export interface BadgeProps
   target?: React.HTMLAttributeAnchorTarget
   /** Link `rel` (only with `href`). */
   rel?: string
-  /**
-   * With `href`, renders the link with your router's `<Link>`:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   */
-  renderLink?: RenderLink
   ref?: React.Ref<HTMLSpanElement>
 }
 
@@ -76,11 +71,11 @@ function Badge({
   href,
   target,
   rel,
-  renderLink,
   ref,
   children,
   ...rawProps
 }: BadgeProps) {
+  const renderLink = useRenderLink()
   const props = omitStyleProps(rawProps)
   const hrefIsSafe =
     href != null && href !== "" && isAllowedUrl(href, DEFAULT_ALLOWED_LINK_PROTOCOLS)

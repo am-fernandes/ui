@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { type Theme, ThemeStoreProvider, defaultTheme } from "@/hooks/use-theme"
+import { LinkProvider, type RenderLink } from "@/lib/render-link"
 import { Toaster, type ToasterProps } from "./sonner"
 import { TitleTooltips, type TitleTooltipsProps } from "./title-tooltips"
 
@@ -29,6 +30,17 @@ export interface UIProviderProps {
    * @default true
    */
   titleTooltips?: boolean | TitleTooltipsProps
+  /**
+   * Your router's link, for every link of the library: `Button`, `Badge` and
+   * `Token` with `href`, `Breadcrumb`, `Pagination` and the `AppShell` items.
+   * A click then navigates without reloading the page. Pass every prop on:
+   * they carry the classes, `aria-current` and the click handler.
+   *
+   * React Router: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
+   * Next.js: `renderLink={(props) => <Link {...props} />}`.
+   * Without it, links are plain `<a>`.
+   */
+  renderLink?: RenderLink
 }
 
 /** Set inside a `UIProvider`: a nested one adds nothing. */
@@ -59,6 +71,7 @@ function RootUIProvider({
   theme = defaultTheme,
   toaster = true,
   titleTooltips = true,
+  renderLink,
 }: UIProviderProps) {
   React.useEffect(() => {
     if (theme === false) return
@@ -72,9 +85,11 @@ function RootUIProvider({
   return (
     <InsideUIProvider.Provider value={true}>
       <ThemeStoreProvider theme={theme === false ? null : theme}>
-        {children}
-        {toaster !== false ? <Toaster {...toasterProps} /> : null}
-        {titleTooltips !== false ? <TitleTooltips {...titleTooltipsProps} /> : null}
+        <LinkProvider renderLink={renderLink}>
+          {children}
+          {toaster !== false ? <Toaster {...toasterProps} /> : null}
+          {titleTooltips !== false ? <TitleTooltips {...titleTooltipsProps} /> : null}
+        </LinkProvider>
       </ThemeStoreProvider>
     </InsideUIProvider.Provider>
   )

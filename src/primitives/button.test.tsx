@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import type * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { LinkProvider } from "@/lib/render-link"
 import { buttonVariants } from "./_internal/button-with-class"
 import { Button, defaultButtonLabels } from "./button"
 
@@ -267,9 +268,11 @@ describe("Button", () => {
       ),
     )
     render(
-      <Button href="/x" target="_blank" renderLink={renderLink}>
-        link
-      </Button>,
+      <LinkProvider renderLink={renderLink}>
+        <Button href="/x" target="_blank">
+          link
+        </Button>
+      </LinkProvider>,
     )
     const link = screen.getByRole("link", { name: "link" })
     expect(link).toBeInTheDocument()

@@ -164,7 +164,7 @@ const meta: Meta<typeof AppShell> = {
           "",
           'Altura: `height="viewport"` (padrão, `h-dvh`) ou `height="container"` (`h-full`) sob outra barra fixa. Não há `className`.',
           "- **Loading** — `loading` skeletoniza o shell (menu, brand). A conta é separada: use `accountLoading` quando só o usuário ainda não chegou.",
-          "- **Roteador** — `renderLink` nos itens do menu (mesmo contrato de `Button`/`Breadcrumb`).",
+          "- **Roteador** — o `renderLink` do `UIProvider` vale para os itens do menu (e para `Button`, `Breadcrumb` e todo link da lib).",
           "- **Tema** — com `UIProvider theme={false}` (ou `next-themes`), passe `themeToggle={false}` para não desenhar o seletor no pé do menu.",
           "Preferível montar `<UIProvider>` na raiz: o shell herda o tema automaticamente.",
         ].join("\n"),
@@ -247,11 +247,6 @@ const meta: Meta<typeof AppShell> = {
       control: false,
       description: "Marca o item da página atual.",
       table: { type: { summary: "(item) => boolean" } },
-    },
-    renderLink: {
-      control: false,
-      description: "Link do roteador para itens com `href`.",
-      table: { type: { summary: "RenderLink" } },
     },
     brand: {
       control: false,

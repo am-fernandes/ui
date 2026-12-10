@@ -5,6 +5,7 @@ import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import type { RenderLinkProps } from "@/lib/render-link"
+import { LinkProvider } from "@/lib/render-link"
 import { Token, type TokenColor, defaultTokenLabels } from "./token"
 
 const COLORS: TokenColor[] = [
@@ -188,12 +189,9 @@ describe("Token", () => {
         <a data-router-link="" data-to={href} href={href} {...props} />
       ))
       render(
-        <Token
-          label="Proposta 1042"
-          href="/propostas/1042"
-          target="_blank"
-          renderLink={renderLink}
-        />,
+        <LinkProvider renderLink={renderLink}>
+          <Token label="Proposta 1042" href="/propostas/1042" target="_blank" />
+        </LinkProvider>,
       )
       const link = screen.getByRole("link", { name: "Proposta 1042" })
       expect(link).toHaveAttribute("data-router-link")
@@ -206,7 +204,11 @@ describe("Token", () => {
 
     it("does not render a disabled link through renderLink: there is nowhere to go", () => {
       const renderLink = vi.fn((props: RenderLinkProps) => <a {...props} />)
-      render(<Token label="Proposta" href="/propostas/1" disabled renderLink={renderLink} />)
+      render(
+        <LinkProvider renderLink={renderLink}>
+          <Token label="Proposta" href="/propostas/1" disabled />
+        </LinkProvider>,
+      )
       expect(renderLink).not.toHaveBeenCalled()
       expect(screen.getByRole("link", { name: "Proposta" })).not.toHaveAttribute("href")
     })
