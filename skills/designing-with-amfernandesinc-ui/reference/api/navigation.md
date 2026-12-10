@@ -83,7 +83,7 @@ export type AccordionProps = AccordionSingleProps | AccordionMultipleProps
 | `account` | `AppShellAccount` | — | Who is signed in, in a fixed row at the bottom of the menu: avatar (unless `avatar: false`), name, the theme control and sign-out. Omit it and that band keeps only the theme control. There is no prop to reorder or restyle it. |
 | `accountLoading` | `boolean` | `false` | The session/account is still loading (before `account` has arrived): draws the account band as skeletons (circle avatar, name bar, theme and sign-out blocks) so the footer never shifts when the user arrives. |
 | `theme` | `Theme` | — | Theme store the shell's control reads and writes. Inherits from `<UIProvider>` when mounted inside one, else defaults to `defaultTheme` (`amf-ui:theme`). Pass an explicit `createTheme` instance when overriding. |
-| `themeToggle` | `boolean` | `true` | The light/dark control in the account band. There is no prop to move it. `false` hides only that control, for a shell that does not own the page theme. |
+| `themeToggle` | `boolean` | `true, or false under '<UIProvider theme={false}>'` | The light/dark control in the account band. There is no prop to move it. `false` hides only that control, for a shell that does not own the page theme. Under `<UIProvider theme={false}>` (another manager, like `next-themes`, owns the theme) it is hidden unless `true` or a `theme` is passed here. |
 | `height` | `AppShellHeight` | `"viewport"` | `"viewport"` (`h-dvh`, default) fills the screen. `"container"` (`h-full`) fills the parent box — use it below an Electron title bar or global banner. |
 | `contentPadding` | `boolean` | `true` | Standard content padding: 24px on desktop and 16px below 768px. Pass `false` for edge-to-edge screens (maps, boards, full-bleed tables). |
 | `collapsed` | `boolean` | — | The desktop menu is the 64px icon rail (controlled). Pair it with `onCollapsedChange`; you then own the persistence (per user, in your backend…) and `storageKey` is not used. |
@@ -304,7 +304,9 @@ export interface AppShellProps {
   /**
    * The light/dark control in the account band. There is no prop to move it.
    * `false` hides only that control, for a shell that does not own the page theme.
-   * @default true
+   * Under `<UIProvider theme={false}>` (another manager, like `next-themes`,
+   * owns the theme) it is hidden unless `true` or a `theme` is passed here.
+   * @default true, or false under `<UIProvider theme={false}>`
    */
   themeToggle?: boolean
   /**

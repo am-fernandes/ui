@@ -5,7 +5,7 @@ import { LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, XIcon } from "l
 import * as React from "react"
 
 import { useIsMobile } from "@/hooks/use-is-mobile"
-import { type Theme, useProvidedTheme } from "@/hooks/use-theme"
+import { type Theme, useProvidedTheme, useThemeOwnedElsewhere } from "@/hooks/use-theme"
 import { useRenderLink } from "@/lib/render-link"
 import { cn } from "@/lib/utils"
 import { motionSheet, overlayBase } from "../overlays/_internal/animations"
@@ -164,7 +164,9 @@ export interface AppShellProps {
   /**
    * The light/dark control in the account band. There is no prop to move it.
    * `false` hides only that control, for a shell that does not own the page theme.
-   * @default true
+   * Under `<UIProvider theme={false}>` (another manager, like `next-themes`,
+   * owns the theme) it is hidden unless `true` or a `theme` is passed here.
+   * @default true, or false under `<UIProvider theme={false}>`
    */
   themeToggle?: boolean
   /**
@@ -496,7 +498,7 @@ function AppShell({
   account,
   accountLoading = false,
   theme: themeProp,
-  themeToggle = true,
+  themeToggle: themeToggleProp,
   height = "viewport",
   contentPadding = true,
   collapsed: collapsedProp,
@@ -510,7 +512,9 @@ function AppShell({
 }: AppShellProps) {
   const renderLink = useRenderLink()
   const providedTheme = useProvidedTheme()
+  const themeOwnedElsewhere = useThemeOwnedElsewhere()
   const theme = themeProp ?? providedTheme
+  const themeToggle = themeToggleProp ?? (themeProp != null || !themeOwnedElsewhere)
   const l: AppShellLabels = { ...defaultAppShellLabels, ...labels }
   const isMobile = useIsMobile()
   // The saved choice comes through an external store: the server and the

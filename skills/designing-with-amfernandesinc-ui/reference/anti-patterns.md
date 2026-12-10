@@ -180,7 +180,7 @@ Mudanças que quebram:
 |---|---|
 | Sem `className`/`style`/`asChild`/`toastOptions` e sem as factories CVA/`tableStyles` públicas | Tire os escape hatches do app. Layout no wrapper; aparência nas props semânticas. O runtime também descarta `internalClassName` e os `*ClassName` antigos. |
 | `UIProvider` na raiz | Monte um `UIProvider` (tema + toaster + title tooltips) ou as três peças soltas. |
-| Conta e tema no `AppShell` | Mova usuário/perfil/sair do `footer` para `account`; `themeToggle={false}` esconde só o tema. `next-themes`: `theme={false}` no provider e `themeToggle={false}` no shell. |
+| Conta e tema no `AppShell` | Mova usuário/perfil/sair do `footer` para `account`; `themeToggle={false}` esconde só o tema. `next-themes`: `theme={false}` no provider (o shell esconde o sol/lua sozinho). |
 | `ButtonGroup` | Use `align` e `width="fit"` no lugar de wrappers `ml-auto`/`justify-self-*`; grupo interno de `between` usa `width="fit"`. |
 | `Calendar` com props fechadas | Setas fixas; sem `components`, `classNames`, `locale`, `weekStartsOn`, `formatters`, `footer`. Fica seleção, meses, `disabledDays`, `modifiers` (só para `labels.labelDayButton`/`onSelect`), `today`, `labels`. Legenda e detalhe do dia vão fora do calendário. |
 | `toast`/`toast.promise` sem estilo | `className`/`style`/`classNames`/`unstyled` são descartados também nos resultados da Promise. |

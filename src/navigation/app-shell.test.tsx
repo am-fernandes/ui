@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { createTheme } from "@/hooks/use-theme"
 import { LinkProvider, type RenderLink, type RenderLinkProps } from "@/lib/render-link"
+import { UIProvider } from "../overlays/ui-provider"
 import {
   AppShell,
   type AppShellItem,
@@ -461,6 +462,33 @@ describe("AppShell", () => {
         within(aside).queryByRole("button", { name: "Usar tema escuro" }),
       ).not.toBeInTheDocument()
       expect(within(aside).getByRole("button", { name: "Sair" })).toBeInTheDocument()
+    })
+
+    it("under UIProvider theme={false} hides the theme control by itself", () => {
+      render(
+        <UIProvider theme={false} toaster={false} titleTooltips={false}>
+          <AppShell items={items} account={account}>
+            <p>Conteúdo</p>
+          </AppShell>
+        </UIProvider>,
+      )
+      const aside = document.querySelector('[data-slot="app-shell-sidebar"]') as HTMLElement
+      expect(
+        within(aside).queryByRole("button", { name: "Usar tema escuro" }),
+      ).not.toBeInTheDocument()
+      expect(within(aside).getByRole("button", { name: "Sair" })).toBeInTheDocument()
+    })
+
+    it("under UIProvider theme={false}, themeToggle brings the control back", () => {
+      render(
+        <UIProvider theme={false} toaster={false} titleTooltips={false}>
+          <AppShell items={items} account={account} themeToggle>
+            <p>Conteúdo</p>
+          </AppShell>
+        </UIProvider>,
+      )
+      const aside = document.querySelector('[data-slot="app-shell-sidebar"]') as HTMLElement
+      expect(within(aside).getByRole("button", { name: "Usar tema escuro" })).toBeInTheDocument()
     })
 
     it("puts the same row in the mobile menu, not in the top bar", async () => {

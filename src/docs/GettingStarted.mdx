@@ -60,7 +60,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 }
 ```
 
-Com `next-themes` (ou outro) dono da classe `dark`: `<UIProvider theme={false}>` e `themeToggle={false}` no `AppShell`.
+Com `next-themes` (ou outro) dono da classe `dark`: `<UIProvider theme={false}>`. O `AppShell` dentro dele esconde o próprio seletor de tema sozinho.
 
 > **Na 0.5.x**, acrescente `@source "../node_modules/@amfernandesinc/ui/dist";` no CSS de entrada (caminho relativo a ele). Sem essa linha, o Tailwind v4 não lê `node_modules` e Dialog, Popover e Select aparecem sem estilo.
 
