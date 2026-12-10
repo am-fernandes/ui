@@ -32,6 +32,21 @@ Esta página reúne o que muda para um app que já está na 0.9. As mudanças ab
 | **Mensagens da validação em pt-BR, da lib** <br/>`native-validation-labels` | O texto sob o campo barrado deixa de ser o do navegador: "Preencha este campo.", "Escolha uma opção.", "Marque esta opção para continuar."… Troque na raiz com `<UIProvider labels={{ validation: { … } }}>`; `setCustomValidity` continua valendo para um campo. |
 | **Conta do shell com loading separado** <br/>`skeleton-text-app-shell-loading`, `ui-provider-account-loading` | `loading` skeletoniza o shell; `accountLoading` skeletoniza só a faixa da conta. |
 | **UIProvider desinstala o tema** <br/>`theme-uninstall` | O provider remove os listeners do tema ao desmontar; `createTheme` pode ser compartilhado por mais de um provider. |
+| **`ButtonGroup` empilha no celular** <br/>`button-group-stacks-on-phone` | O padrão de `orientation` passa a ser `"auto"`: abaixo de 640px, duas ou mais ações de texto viram coluna, na largura toda. Uma toolbar que precisa ficar em linha leva `orientation="horizontal"`. |
+| **Textos e tema pelo `UIProvider`** <br/>`ui-provider-labels-theme-key` | `labels` aceita uma chave por componente (`dataTable`, `pagination`…) para o app inteiro; `themeStorageKey` mantém a chave antiga do tema sem `createTheme`. |
+
+## O que a 0.10 traz no lugar de classes
+
+Não é obrigatório, mas é o que tira o Tailwind que sobrou nas telas:
+
+| No lugar de | Use |
+|---|---|
+| `<div className="space-y-6"><header className="flex justify-between">…<h1>` | `PageLayout` (`title`, `description`, `actions`, `breadcrumb` ou `back`, `width="narrow"`) |
+| `<form className="grid gap-4 sm:grid-cols-2">` e `sm:col-span-2` | `FormLayout` (`columns`, `actions`) e `FormRow` |
+| `space-y-*`, `flex flex-col gap-*`, `flex flex-wrap gap-*` | `Stack` e `Inline` (`gap` de `xs` a `xl`) |
+| `footer={<>…<Button>…</>}` em `Dialog`/`Sheet`/`Card`, `actions` no `EmptyState` | `primaryAction` e `secondaryAction` |
+| `<a className="text-link underline">` numa frase | `TextLink` |
+| `<Skeleton width="32" height="4" />` | `loading` no componente, ou `Skeleton variant` |
 
 ## Como conferir um app
 
