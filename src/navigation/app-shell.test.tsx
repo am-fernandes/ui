@@ -474,6 +474,34 @@ describe("AppShell", () => {
       expect(await screen.findByRole("tooltip")).toHaveTextContent(long)
     })
 
+    it("outside UIProvider, with a theme nobody installed, warns in development", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      try {
+        shell({ account, theme: createTheme({ storageKey: "nao-instalado" }) })
+        await waitFor(() =>
+          expect(warn).toHaveBeenCalledWith(
+            expect.stringContaining("[AppShell] is outside <UIProvider>"),
+          ),
+        )
+      } finally {
+        warn.mockRestore()
+      }
+    })
+
+    it("outside UIProvider, with an installed theme, says nothing", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      const theme = createTheme({ storageKey: "instalado" })
+      theme.installTheme()
+      try {
+        shell({ account, theme })
+        await new Promise((resolve) => setTimeout(resolve, 10))
+        expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("[AppShell]"))
+      } finally {
+        theme.uninstallTheme()
+        warn.mockRestore()
+      }
+    })
+
     it("under UIProvider theme={false} hides the theme control by itself", () => {
       render(
         <UIProvider theme={false} toaster={false} titleTooltips={false}>

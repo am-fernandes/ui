@@ -31,3 +31,8 @@ export function useProvidedTheme(): Theme {
 export function useThemeOwnedElsewhere(): boolean {
   return React.useContext(ThemeContext) === null
 }
+
+/** Whether a `<UIProvider>` is above (whatever its `theme`). */
+export function useInUIProvider(): boolean {
+  return React.useContext(ThemeContext) !== undefined
+}

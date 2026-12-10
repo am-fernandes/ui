@@ -410,10 +410,29 @@ export interface ToastFn {
   dismiss: (id?: string | number) => string | number | undefined
 }
 
+let warnedNoToaster = false
+
+/**
+ * A toast with no `Toaster` mounted shows nothing, silently. Checked a tick
+ * later: a child's mount effect runs before the root's `Toaster` registers.
+ */
+function warnIfNoToaster() {
+  if (process.env.NODE_ENV === "production" || warnedNoToaster) return
+  setTimeout(() => {
+    if (warnedNoToaster || toasterInstances.length > 0) return
+    warnedNoToaster = true
+    devWarn(
+      "no <Toaster /> is mounted, so the toast does not show. Mount <UIProvider> (or <Toaster />) once, at the root.",
+    )
+  }, 0)
+}
+
 const show =
   (fire: (message: string, data?: ExternalToast) => string | number, defaults?: ExternalToast) =>
-  (message: string, data?: ToastOptions) =>
-    fire(textOf(message, "message") ?? "", { ...defaults, ...sanitizeOptions(data) })
+  (message: string, data?: ToastOptions) => {
+    warnIfNoToaster()
+    return fire(textOf(message, "message") ?? "", { ...defaults, ...sanitizeOptions(data) })
+  }
 
 /**
  * Sonner's `toast`, closed: a text message and the options of `ToastOptions`.
@@ -428,11 +447,13 @@ const toast: ToastFn = Object.assign(show(sonnerToast), {
   error: show(sonnerToast.error, errorDefaults),
   loading: show(sonnerToast.loading),
   message: show(sonnerToast.message),
-  promise: ((promise, data) =>
-    sonnerToast.promise(
+  promise: ((promise, data) => {
+    warnIfNoToaster()
+    return sonnerToast.promise(
       promise as Parameters<typeof sonnerToast.promise>[0],
       sanitizePromiseData(data as ToastPromiseOptions<unknown>),
-    )) as ToastFn["promise"],
+    )
+  }) as ToastFn["promise"],
   dismiss: (id?: string | number) => sonnerToast.dismiss(id),
 })
 

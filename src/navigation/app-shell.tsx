@@ -4,7 +4,12 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, XIcon } from "lucide-react"
 import * as React from "react"
 
-import { useProvidedTheme, useThemeOwnedElsewhere } from "@/hooks/_internal/theme-context"
+import {
+  useInUIProvider,
+  useProvidedTheme,
+  useThemeOwnedElsewhere,
+} from "@/hooks/_internal/theme-context"
+import { isThemeInstalled } from "@/hooks/_internal/theme-installs"
 import { useIsMobile } from "@/hooks/use-is-mobile"
 import type { Theme } from "@/hooks/use-theme"
 import { useRenderLink } from "@/lib/_internal/link-context"
@@ -521,6 +526,18 @@ function AppShell({
   const themeOwnedElsewhere = useThemeOwnedElsewhere()
   const theme = themeProp ?? providedTheme
   const themeToggle = themeToggleProp ?? (themeProp != null || !themeOwnedElsewhere)
+  const inUIProvider = useInUIProvider()
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === "production" || inUIProvider || !themeToggle) return
+    // After the app's own root effects (an `installTheme()` up the tree).
+    const id = window.setTimeout(() => {
+      if (isThemeInstalled(theme)) return
+      console.warn(
+        "[AppShell] is outside <UIProvider> and its theme is not installed: the theme control does nothing. Mount <UIProvider> once, at the root (theme, toasts and title tooltips), or call installTheme() on the `theme` you pass.",
+      )
+    }, 0)
+    return () => window.clearTimeout(id)
+  }, [inUIProvider, themeToggle, theme])
   const l: AppShellLabels = { ...defaultAppShellLabels, ...labels }
   const isMobile = useIsMobile()
   // The saved choice comes through an external store: the server and the

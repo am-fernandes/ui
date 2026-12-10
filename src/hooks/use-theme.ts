@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { DEFAULT_THEME_STORAGE_KEY } from "@/lib/theme-init-script"
+import { themeInstalls } from "./_internal/theme-installs"
 
 export { DEFAULT_THEME_STORAGE_KEY }
 
@@ -75,7 +76,7 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
     }
   }
 
-  return {
+  const theme: Theme = {
     installTheme() {
       installs += 1
       if (installs > 1) return
@@ -108,6 +109,8 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
       return React.useSyncExternalStore(subscribe, isDarkApplied, () => false)
     },
   }
+  themeInstalls.set(theme, () => installs > 0)
+  return theme
 }
 
 /** The theme `<AppShell>` and `<UIProvider>` use when the app does not pass its own. */

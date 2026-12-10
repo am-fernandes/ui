@@ -94,7 +94,7 @@ export function JeitoCerto({ excluir }: { excluir: () => Promise<void> }) {
 |---|---|---|
 | Na 0.5.x, CSS sem `@source "…/@amfernandesinc/ui/dist"` | O Tailwind v4 não lê `node_modules`: classes da lib não existem e overlays saem sem estilo | Adicione o `@source` com o caminho relativo ao CSS (na 0.6 o `styles` já traz) |
 | `@import "tailwindcss"` junto com `@amfernandesinc/ui/styles` | Carrega o Tailwind duas vezes | Só `fonts` + `styles` + `@source` |
-| `toast()` sem `<UIProvider>` (nem `<Toaster />`) | Não aparece nada | Monte `<UIProvider>` uma vez na raiz; ele traz o toaster |
+| `toast()` sem `<UIProvider>` (nem `<Toaster />`) | Não aparece nada (fora de produção, o console avisa) | Monte `<UIProvider>` uma vez na raiz; ele traz o toaster |
 | `title="…"` sem `<UIProvider>` (nem `<TitleTooltips />`) | Abre o tooltip do navegador, fora do visual da lib e só no mouse | `<UIProvider>` uma vez na raiz (traz o `TitleTooltips`), ou `Tooltip` no controle |
 | `:root { --primary: … }` / `@theme { --color-primary }` no app | Briga com os tokens, quebra o tema escuro e o contraste validado | Use os tokens como estão |
 | `shadow-md`, `rounded-xl`, `rounded-[10px]` num componente | O sistema é flat e tem três raios por papel | Borda + superfície; `rounded-inner/element/container` |
