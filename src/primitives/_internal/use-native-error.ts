@@ -14,8 +14,16 @@ interface DocSubmitState {
   focusTaken: boolean
   watchers: number
   endTimer: ReturnType<typeof setTimeout> | undefined
+  /**
+   * One per field showing a browser error: drops it if the field is now
+   * valid. A value written by code (react-hook-form's `setValue`, a CEP
+   * lookup filling the street) fires no event and re-renders nothing, so
+   * the fields are checked again on every submit and every focus change.
+   */
+  rechecks: Set<() => void>
   onClick: (event: MouseEvent) => void
   onKeyDown: (event: KeyboardEvent) => void
+  onFocusIn: () => void
 }
 
 const docStates = new WeakMap<Document, DocSubmitState>()
@@ -38,6 +46,7 @@ function getDocState(doc: Document): DocSubmitState {
       focusTaken: false,
       watchers: 0,
       endTimer: undefined,
+      rechecks: new Set(),
       onClick(event: MouseEvent) {
         if (isSubmitControl(event.target)) startSubmit(doc)
       },
@@ -50,6 +59,9 @@ function getDocState(doc: Document): DocSubmitState {
         ) {
           startSubmit(doc)
         }
+      },
+      onFocusIn() {
+        recheckFields(doc)
       },
     }
     docStates.set(doc, state)
@@ -64,6 +76,9 @@ function getDocState(doc: Document): DocSubmitState {
  */
 export function startSubmit(doc: Document) {
   const state = getDocState(doc)
+  // Before the browser validates: a field made valid by code loses its old
+  // error now, and the ones still invalid get a fresh one from `invalid`.
+  recheckFields(doc)
   state.submitting = true
   state.focusTaken = false
   clearTimeout(state.endTimer)
@@ -97,16 +112,24 @@ export function claimSubmitFocus(doc?: Document): boolean {
   return true
 }
 
+function recheckFields(doc: Document) {
+  const state = docStates.get(doc)
+  if (!state) return
+  for (const recheck of state.rechecks) recheck()
+}
+
 function watchSubmits(doc: Document) {
   const state = getDocState(doc)
   if (state.watchers++ === 0) {
     doc.addEventListener("click", state.onClick, true)
     doc.addEventListener("keydown", state.onKeyDown, true)
+    doc.addEventListener("focusin", state.onFocusIn, true)
   }
   return () => {
     if (--state.watchers === 0) {
       doc.removeEventListener("click", state.onClick, true)
       doc.removeEventListener("keydown", state.onKeyDown, true)
+      doc.removeEventListener("focusin", state.onFocusIn, true)
     }
   }
 }
@@ -221,12 +244,19 @@ export function useNativeError(
 ): [string | undefined, React.RefObject<HTMLDivElement | null>] {
   const rootRef = React.useRef<HTMLDivElement | null>(null)
   const [nativeError, setNativeError] = React.useState<string | undefined>(undefined)
+  const shownRef = React.useRef(false)
+  shownRef.current = nativeError !== undefined
 
   React.useEffect(() => {
     const root = rootRef.current
     if (!root) return
     const doc = root.ownerDocument
     const stopWatching = watchSubmits(doc)
+    const dropIfValid = () => {
+      if (shownRef.current && !firstInvalid(root)) setNativeError(undefined)
+    }
+    const { rechecks } = getDocState(doc)
+    rechecks.add(dropIfValid)
 
     const onInvalid = (event: Event) => {
       const control = event.target
@@ -265,6 +295,7 @@ export function useNativeError(
     root.addEventListener("focusout", onLeave)
     doc.addEventListener("reset", onReset, true)
     return () => {
+      rechecks.delete(dropIfValid)
       stopWatching()
       clearTimeout(recheck)
       root.removeEventListener("invalid", onInvalid, true)

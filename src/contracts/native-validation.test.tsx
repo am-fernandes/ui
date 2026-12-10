@@ -162,6 +162,43 @@ describe("a native submit stopped on a field", () => {
     expect(errors()).toHaveLength(0)
   })
 
+  it("goes when code fills the field (setValue, a CEP lookup) and focus moves on", async () => {
+    const { user } = setup(
+      <>
+        <Input label="CEP" />
+        <Input label="Rua" required />
+        <Input label="Número" />
+      </>,
+    )
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    const street = screen.getByRole("textbox", { name: "Rua" })
+    expect(street).toHaveAttribute("aria-invalid", "true")
+    // The person goes to the CEP while the street is still empty.
+    await user.click(screen.getByRole("textbox", { name: "CEP" }))
+    expect(street).toHaveAttribute("aria-invalid", "true")
+    // What react-hook-form's setValue does on a registered input: no event.
+    act(() => {
+      ;(street as HTMLInputElement).value = "Rua das Flores"
+    })
+    await user.click(screen.getByRole("textbox", { name: "Número" }))
+    expect(errors()).toHaveLength(0)
+    expect(street).not.toHaveAttribute("aria-invalid")
+  })
+
+  it("goes on the next submit when code filled the field, and the form is sent", async () => {
+    const { onSubmit, user } = setup(<Input label="Rua" required />)
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(errors()).toHaveLength(1)
+    act(() => {
+      ;(screen.getByRole("textbox", { name: "Rua" }) as HTMLInputElement).value = "Rua A"
+    })
+    act(() => {
+      submitForm(document.querySelector("form"))
+    })
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(errors()).toHaveLength(0)
+  })
+
   it("on Enter in a field too (implicit submission)", async () => {
     const { onSubmit, user } = setup(<Input label="Nome" required pattern="[a-z]+" />)
     const name = screen.getByRole("textbox", { name: "Nome" })
