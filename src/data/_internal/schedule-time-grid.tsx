@@ -304,7 +304,6 @@ function ColumnMore({
         </button>
       }
       align="start"
-      collisionPadding={8}
       aria-label={dayLabel}
       width="sm"
       padding="compact"

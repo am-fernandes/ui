@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react"
 import type * as React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { TitleTooltips, type TitleTooltipsProps } from "./title-tooltips"
+import { TitleTooltips } from "./title-tooltips"
 
 // jsdom has no PointerEvent: a MouseEvent carries the pointer type instead.
 function pointer(
@@ -30,10 +30,10 @@ const hover = (target: EventTarget) => {
 const flush = () => act(async () => {})
 const tooltip = () => document.querySelector('[data-slot="tooltip-content"]')
 
-function setup(ui: React.ReactNode, props?: TitleTooltipsProps) {
+function setup(ui: React.ReactNode) {
   return render(
     <>
-      <TitleTooltips {...props} />
+      <TitleTooltips />
       {ui}
     </>,
   )
@@ -182,13 +182,15 @@ describe("TitleTooltips", () => {
       expect(button).toHaveAttribute("aria-label", "Excluir item")
     })
 
-    it("follows the delayDuration prop", () => {
-      setup(<span title="Dica">Termo</span>, { delayDuration: 500 })
+    it("waits the library's 200ms, the same as Tooltip (no prop changes it)", () => {
+      setup(<span title="Dica">Termo</span>)
       hover(screen.getByText("Termo"))
-      wait(400)
+      wait(150)
       expect(tooltip()).toBeNull()
-      wait(100)
+      wait(60)
       expect(tooltip()).toHaveTextContent("Dica")
+      // @ts-expect-error the wait is the library's
+      void (<TitleTooltips delayDuration={500} />)
     })
 
     it("opens the next one at once right after one closes, and waits again later", () => {

@@ -641,7 +641,7 @@ export function AgendaDeVisitas({
 
 ## Image e Video
 
-- `Image`: `alt` obrigatório (ou `decorative`); `src` vazio/`null` mostra "Sem imagem" como estado normal; `fallback` troca o que aparece sem foto ou em erro (iniciais, ícone); `aspectRatio` reserva o espaço; `objectFit` (`cover` padrão, `contain`, `fill`, `none`, `scale-down`); `rounded` (`none`, `sm`, `md`, `lg`, `full`); `placeholder` (`skeleton`, `blur` com `blurDataURL`, `none`); `loading="lazy"` padrão; `srcSet`/`sizes`.
+- `Image`: `alt` obrigatório (ou `decorative`); `src` vazio/`null` mostra "Sem imagem" como estado normal; `fallback` troca o que aparece sem foto ou em erro (iniciais, ícone); `aspectRatio` (`"1:1"`, `"4:3"`, `"3:2"`, `"16:9"`, `"3:4"`, `"9:16"`) reserva o espaço; `objectFit` (`cover` padrão, `contain`, `fill`, `none`, `scale-down`); `rounded` (`none`, `sm`, `md`, `lg`, `full`); `placeholder` (`skeleton`, `blur` com `blurDataURL`, `none`); `loading="lazy"` padrão; `srcSet`/`sizes`.
 - `Video`: `aria-label` obrigatório (ou `aria-labelledby`); `poster`; `captions` (`{ src, srcLang, label, default }`); `objectFit` `contain` padrão (mostra o quadro inteiro, inclusive vídeo vertical); `preload`. Mostra carregando e erro com "Tentar de novo".
 - Os dois só aceitam `http:`, `https:` e caminhos relativos. `allowedProtocols` **substitui** essa lista; para acrescentar (um `blob:` de prévia), espalhe o padrão: `allowedProtocols={[...DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, "blob:"]}`.
 
@@ -651,7 +651,7 @@ import { Grid, Image, Video } from "@amfernandesinc/ui"
 export function MidiaDoImovel({ foto, tour }: { foto?: string | null; tour?: string }) {
   return (
     <Grid columns={2}>
-      <Image src={foto} alt="Fachada do Residencial Bosque" aspectRatio={4 / 3} rounded="lg" />
+      <Image src={foto} alt="Fachada do Residencial Bosque" aspectRatio="4:3" rounded="lg" />
       {tour ? <Video src={tour} aria-label="Tour virtual do apartamento decorado" poster={foto ?? undefined} /> : null}
     </Grid>
   )

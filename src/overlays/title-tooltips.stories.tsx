@@ -41,17 +41,14 @@ const meta: Meta<typeof TitleTooltips> = {
       },
     },
   },
-  argTypes: {
-    delayDuration: { control: { type: "number", min: 0, max: 2000, step: 50 } },
-  },
 }
 export default meta
 type Story = StoryObj<typeof TitleTooltips>
 
-function Exemplos(args: React.ComponentProps<typeof TitleTooltips>) {
+function Exemplos() {
   return (
     <div className="flex w-80 flex-col gap-6 text-sm">
-      <TitleTooltips {...args} />
+      <TitleTooltips />
       <div className="flex gap-1">
         <button
           type="button"
@@ -91,12 +88,12 @@ function Exemplos(args: React.ComponentProps<typeof TitleTooltips>) {
 
 /** Passe o mouse ou use Tab: cada `title` abre no tooltip da lib. */
 export const Default: Story = {
-  render: (args) => <Exemplos {...args} />,
+  render: () => <Exemplos />,
 }
 
 /** O teste de interação: sob o ponteiro o `title` fica vazio e volta ao sair. */
 export const OnHover: Story = {
-  render: (args) => <Exemplos {...args} />,
+  render: () => <Exemplos />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const edit = canvas.getByRole("button", { name: "Editar" })

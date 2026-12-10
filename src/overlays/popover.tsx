@@ -47,8 +47,11 @@ export interface PopoverProps {
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
   align?: "start" | "center" | "end"
+  /**
+   * Where the panel opens. The gap to the trigger (4px) and the room kept
+   * from the edges of the screen (8px) are the library's.
+   */
   side?: "top" | "right" | "bottom" | "left"
-  sideOffset?: number
   /**
    * Panel width on the closed scale: `sm` 224px, `md` 288px, `lg` 384px,
    * `auto` hugs content, `trigger` matches the trigger width.
@@ -61,8 +64,6 @@ export interface PopoverProps {
    * @default "default"
    */
   padding?: PopoverPadding
-  /** Minimum distance in px kept between the content and the viewport edges when it flips or shifts on collision. Uses the Radix default (`0`) when omitted. */
-  collisionPadding?: PopoverContentProps["collisionPadding"]
   modal?: boolean
   /**
    * Name of the popover, which is a `role="dialog"`: "Filtros", "Cidades".
@@ -94,10 +95,8 @@ function Popover({
   onOpenChange,
   align = "center",
   side,
-  sideOffset = 4,
   width = "md",
   padding = "default",
-  collisionPadding,
   modal,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
@@ -176,8 +175,8 @@ function Popover({
             data-slot="popover-content"
             align={align}
             side={side}
-            sideOffset={sideOffset}
-            collisionPadding={collisionPadding}
+            sideOffset={4}
+            collisionPadding={8}
             aria-label={ariaLabel}
             aria-labelledby={labelledBy}
             onInteractOutside={onInteractOutside}
@@ -189,7 +188,7 @@ function Popover({
               widthClasses[width],
               paddingClasses[padding],
               // Never taller than the room Radix measures between the trigger
-              // and the edge of the screen (less `collisionPadding`): the rest
+              // and the edge of the screen (less the 8px kept clear): the rest
               // scrolls.
               "max-h-(--radix-popover-content-available-height) overflow-y-auto overscroll-contain",
               motionPopover,

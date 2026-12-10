@@ -330,7 +330,6 @@ function DateRangePicker({
             aria-labelledby={label != null && label !== "" ? ids.labelId : undefined}
             // Never taller than the room the popover has on its side of the
             // trigger: the calendar scrolls inside it, the actions stay in view.
-            collisionPadding={8}
             {...{
               [libraryClass]:
                 "flex max-h-(--radix-popover-content-available-height) w-auto max-w-(--radix-popover-content-available-width) flex-col p-0",

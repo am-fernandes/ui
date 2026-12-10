@@ -48,6 +48,7 @@ const SKILL_TERMS: Record<string, string> = {
   "closed-sizes": "Tamanhos em escalas fechadas",
   "cn-private": "Sem `cn` na lib",
   "app-lint-sem-classe": "Lint do app sem classe",
+  "closed-overlay-placement": "Proporção, distância e espera fechadas",
 }
 
 const SUMMARY = "0-migracao-0-10"

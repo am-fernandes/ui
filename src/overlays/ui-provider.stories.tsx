@@ -27,7 +27,7 @@ const meta: Meta<typeof UIProvider> = {
           "",
           "- **`theme`** — store (`defaultTheme` / `createTheme({ storageKey })`) ou `false` para não instalar tema.",
           "- **`toaster`** — `true` (padrão), objeto de props do `Toaster` (`richColors`, `closeButton`, `labels`), ou `false`.",
-          "- **`titleTooltips`** — `true` (padrão), `{ delayDuration }`, ou `false` (volta o `title` nativo).",
+          "- **`titleTooltips`** — `true` (padrão) ou `false` (volta o `title` nativo).",
           "- **`children`** — a árvore do app.",
           "",
           "Não há `className` / `style`.",
@@ -65,9 +65,9 @@ const meta: Meta<typeof UIProvider> = {
     },
     titleTooltips: {
       control: false,
-      description: "`true`, `{ delayDuration }`, ou `false`.",
+      description: "`true` ou `false`.",
       table: {
-        type: { summary: "boolean | TitleTooltipsProps" },
+        type: { summary: "boolean" },
         defaultValue: { summary: "true" },
       },
     },

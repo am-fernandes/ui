@@ -26,7 +26,6 @@ const meta: Meta<typeof Popover> = {
           "- `children?: ReactNode` — conteúdo do popover.",
           "- `align?: 'start' | 'center' | 'end'` — alinhamento relativo ao trigger. Default `'center'`.",
           "- `side?: 'top' | 'right' | 'bottom' | 'left'` — lado de aparição. Default `'bottom'`.",
-          "- `sideOffset?: number` — distância do trigger em px. Default `4`.",
           "- `width?: 'sm' | 'md' | 'lg' | 'auto' | 'trigger'` — largura fechada do painel.",
           "- `padding?: 'default' | 'compact' | 'none'` — padding interno.",
           "- `modal?: boolean` — quando `true`, bloqueia interação com o resto da página.",
@@ -49,7 +48,6 @@ const meta: Meta<typeof Popover> = {
   argTypes: {
     align: { control: "inline-radio", options: ["start", "center", "end"] },
     side: { control: "inline-radio", options: ["top", "right", "bottom", "left"] },
-    sideOffset: { control: { type: "number", min: 0, max: 40, step: 1 } },
     width: {
       control: "inline-radio",
       options: ["sm", "md", "lg", "auto", "trigger"],
@@ -260,7 +258,6 @@ export const TallContent: Story = {
       trigger={<Button variant="outline">Colunas visíveis</Button>}
       aria-label="Colunas visíveis"
       align="start"
-      collisionPadding={8}
     >
       <ul className="flex flex-col gap-2 text-sm">
         {Array.from({ length: 40 }, (_, i) => (
@@ -274,7 +271,7 @@ export const TallContent: Story = {
     docs: {
       description: {
         story:
-          "Conteúdo mais alto que o espaço até a borda da tela: o popover para no espaço disponível (menos `collisionPadding`) e rola.",
+          "Conteúdo mais alto que o espaço até a borda da tela: o popover para no espaço disponível (menos os 8px que a lib deixa livres) e rola.",
       },
     },
   },

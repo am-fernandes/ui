@@ -864,7 +864,7 @@ test.describe("Popover", () => {
     const popover = page.getByRole("dialog", { name: "Colunas visíveis" })
     const box = await settledBox(popover)
     expect(box.y).toBeGreaterThanOrEqual(0)
-    // collisionPadding={8}
+    // the 8px the library keeps clear of the edges
     expect(box.y + box.height).toBeLessThanOrEqual(600 - 8 + 0.5)
     await expect(popover.getByText("Coluna 40")).not.toBeInViewport()
 

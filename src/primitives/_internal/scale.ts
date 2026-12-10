@@ -23,3 +23,20 @@ export type Space = "xs" | "sm" | "md" | "lg" | "xl"
  * calendar), on a closed scale: `sm` 320px, `md` 576px, `lg` 768px.
  */
 export type ScrollHeight = "sm" | "md" | "lg"
+
+/**
+ * Proportion of a picture or a video, width to height, on a closed set:
+ * `"1:1"` (avatar, logo), `"4:3"` and `"3:2"` (photo), `"16:9"` (video,
+ * banner), `"3:4"` and `"9:16"` (portrait, phone video).
+ */
+export type AspectRatio = "1:1" | "4:3" | "3:2" | "16:9" | "3:4" | "9:16"
+
+/** The CSS `aspect-ratio` of each step of `AspectRatio`. */
+export const aspectRatioValue: Record<AspectRatio, string> = {
+  "1:1": "1 / 1",
+  "4:3": "4 / 3",
+  "3:2": "3 / 2",
+  "16:9": "16 / 9",
+  "3:4": "3 / 4",
+  "9:16": "9 / 16",
+}

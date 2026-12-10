@@ -116,12 +116,13 @@ export interface DropdownMenuProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** @default "bottom" */
+  /**
+   * Where the menu opens. The gap to the trigger (4px) is the library's.
+   * @default "bottom"
+   */
   side?: "top" | "right" | "bottom" | "left"
   /** @default "start" */
   align?: "start" | "center" | "end"
-  /** @default 4 */
-  sideOffset?: number
   /**
    * When `true` (default) the rest of the page is inert while the menu is
    * open: a click outside only closes it.
@@ -442,7 +443,6 @@ function DropdownMenu({
   onOpenChange,
   side = "bottom",
   align = "start",
-  sideOffset = 4,
   modal = true,
   ref,
   contentProps,
@@ -484,7 +484,6 @@ function DropdownMenu({
             <MenuContent
               side={side}
               align={align}
-              sideOffset={sideOffset}
               className={theme.className}
               items={items}
               contentRef={contentRef}
@@ -500,12 +499,11 @@ function DropdownMenu({
 function MenuContent({
   side,
   align,
-  sideOffset,
   className,
   items,
   contentRef,
   contentProps,
-}: Pick<DropdownMenuProps, "side" | "align" | "sideOffset" | "items" | "contentProps"> & {
+}: Pick<DropdownMenuProps, "side" | "align" | "items" | "contentProps"> & {
   className?: string
   contentRef?: React.Ref<HTMLDivElement>
 }) {
@@ -518,7 +516,7 @@ function MenuContent({
       data-slot="dropdown-menu-content"
       side={side}
       align={align}
-      sideOffset={sideOffset}
+      sideOffset={4}
       collisionPadding={8}
       loop
       className={cn(

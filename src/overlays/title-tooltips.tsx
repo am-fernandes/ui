@@ -13,17 +13,6 @@ import {
 } from "./_internal/tooltip-content"
 import { matchesSafely } from "./_internal/tooltip-open"
 
-export interface TitleTooltipsProps {
-  /**
-   * Wait, in milliseconds, between the pointer resting on an element and its
-   * tooltip opening: the same as `Tooltip`. Right after a tooltip closes, the
-   * next element's opens at once, as the browser does. Keyboard focus opens
-   * it at once.
-   * @default 200
-   */
-  delayDuration?: number
-}
-
 /**
  * Where the browser uses `title` for something else, it stays native: a
  * field's title goes into its validation message; an iframe's, object's or
@@ -413,7 +402,9 @@ function releaseInstance(instance: Instance) {
  * Shows the `title` of any element in the lib's tooltip instead of the
  * browser's: the same look, wait and placement as `Tooltip`. Mount it once,
  * at the root, next to `<Toaster />` (or use `<UIProvider>`). The app keeps
- * writing `title="…"`.
+ * writing `title="…"`. The wait before opening is the library's (200ms, as
+ * `Tooltip`); right after a tooltip closes, the next one opens at once, and
+ * keyboard focus opens it at once.
  *
  * - Under the pointer the title is blank (`title=""`), so the browser shows
  *   nothing; its text stays on `aria-label` (when it was the element's only
@@ -426,17 +417,12 @@ function releaseInstance(instance: Instance) {
  * - Touch shows nothing, as in the browser: what matters cannot live only in
  *   a tooltip.
  */
-function TitleTooltips({ delayDuration = TOOLTIP_DELAY }: TitleTooltipsProps) {
+function TitleTooltips() {
   const [tip, setTip] = React.useState<Tip | null>(null)
   const [open, setOpen] = React.useState(false)
   const contentRef = React.useRef<HTMLDivElement | null>(null)
-  const delayRef = React.useRef(delayDuration)
   const watcherRef = React.useRef<ReturnType<typeof watchTitles> | null>(null)
   const cleanupTimerRef = React.useRef<number | undefined>(undefined)
-
-  React.useEffect(() => {
-    delayRef.current = delayDuration
-  }, [delayDuration])
 
   React.useEffect(() => {
     const start = () => {
@@ -470,7 +456,7 @@ function TitleTooltips({ delayDuration = TOOLTIP_DELAY }: TitleTooltipsProps) {
           }, CLEANUP_DELAY)
         },
         contains: (node) => contentRef.current?.contains(node) ?? false,
-        delay: () => delayRef.current,
+        delay: () => TOOLTIP_DELAY,
       })
       watcherRef.current = watcher
       return () => {

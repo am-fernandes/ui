@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { type AspectRatio, aspectRatioValue } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 
@@ -55,7 +56,12 @@ export interface VideoProps
   "aria-labelledby"?: string
   poster?: string
   captions?: VideoCaptionTrack[]
-  aspectRatio?: number
+  /**
+   * Proportion of the box, on a closed set: `"16:9"` (default), `"9:16"` for
+   * a phone video, `"4:3"`, `"3:2"`, `"1:1"`, `"3:4"`.
+   * @default "16:9"
+   */
+  aspectRatio?: AspectRatio
   /**
    * How the video fills the box. `"contain"` shows the whole frame, so a
    * vertical phone video in a 16:9 box is not cropped.
@@ -97,7 +103,7 @@ function Video({
   src,
   poster,
   captions,
-  aspectRatio = 16 / 9,
+  aspectRatio = "16:9",
   objectFit = "contain",
   controls = true,
   autoPlay,
@@ -202,7 +208,7 @@ function Video({
       <div
         ref={wrapperRef}
         className="relative overflow-hidden rounded-container bg-muted"
-        style={{ aspectRatio: String(aspectRatio) }}
+        style={{ aspectRatio: aspectRatioValue[aspectRatio] }}
         data-slot="video"
         data-state="invalid"
       >
@@ -230,7 +236,7 @@ function Video({
     <div
       ref={wrapperRef}
       className="relative overflow-hidden rounded-container bg-muted"
-      style={{ aspectRatio: String(aspectRatio) }}
+      style={{ aspectRatio: aspectRatioValue[aspectRatio] }}
       data-slot="video"
       data-state={status}
       aria-busy={status === "loading" || undefined}

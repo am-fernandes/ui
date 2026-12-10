@@ -33,10 +33,12 @@ export interface TooltipProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  delayDuration?: number
+  /**
+   * Where the tooltip opens. The gap to the trigger (4px) and the wait on
+   * hover (200ms; keyboard focus opens at once) are the library's.
+   */
   side?: "top" | "right" | "bottom" | "left"
   align?: "start" | "center" | "end"
-  sideOffset?: number
   /** The content panel (`[data-slot="tooltip-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -56,10 +58,8 @@ function Tooltip({
   open,
   defaultOpen,
   onOpenChange,
-  delayDuration = TOOLTIP_DELAY,
   side,
   align,
-  sideOffset = TOOLTIP_SIDE_OFFSET,
   ref,
   contentProps,
 }: TooltipProps) {
@@ -73,7 +73,7 @@ function Tooltip({
   const contentRef = useComposedRefs(theme.contentRef, ref)
 
   return (
-    <TooltipPrimitive.Provider delayDuration={delayDuration}>
+    <TooltipPrimitive.Provider delayDuration={TOOLTIP_DELAY}>
       <TooltipPrimitive.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
         <TooltipPrimitive.Trigger asChild data-slot="tooltip-trigger" ref={theme.anchorRef}>
           {isDisabledElement(target) ? (
@@ -98,7 +98,7 @@ function Tooltip({
               data-slot="tooltip-content"
               side={side}
               align={align}
-              sideOffset={sideOffset}
+              sideOffset={TOOLTIP_SIDE_OFFSET}
               className={cn(tooltipContentClass, theme.className)}
             >
               {content}

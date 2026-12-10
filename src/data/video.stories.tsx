@@ -17,14 +17,14 @@ const meta = {
           "- `src` — URL do vídeo (obrigatório).",
           "- `aria-label` ou `aria-labelledby` — rótulo acessível (obrigatório).",
           "- `poster` — imagem exibida antes do play.",
-          "- `aspectRatio` — razão `width / height`. Default `16/9`. O wrapper aplica `aspect-ratio` CSS para reservar espaço.",
+          "- `aspectRatio` — proporção numa escala fechada (`'16:9'` padrão, `'9:16'` para vídeo de celular, `'4:3'`, `'3:2'`, `'1:1'`, `'3:4'`). Reserva o espaço.",
           "- `autoPlay` — quando `true`, força `muted` (política dos browsers) e dispara o play assim que o vídeo carrega.",
           "- `muted` — silencia o áudio.",
           "- `controls` — exibe os controles nativos. Default `true`.",
           "- `loop` — repete em loop.",
           '- `captions: VideoCaptionTrack[]` — legendas com `{ src, srcLang, label, default? }`. Renderiza um `<track kind="captions">` por entrada.',
           "- `preload` — `'none'`, `'metadata'` (default) ou `'auto'`. Aplicado apenas quando o vídeo entra no viewport.",
-          "- `objectFit` — `'contain'` (default: quadro inteiro), `'cover'` ou `'fill'`. Limite o tamanho com um wrapper do app — não há `className` no `Video`.",
+          "- `objectFit` — `'contain'` (default: quadro inteiro), `'cover'` ou `'fill'`. O tamanho vem do lugar (uma coluna da `Grid`, um `Card`) e da `aspectRatio` — não há `className` no `Video`.",
           '- `crossOrigin` — não é definido por padrão, então um vídeo em servidor sem cabeçalhos CORS toca. Legendas de outra origem precisam de `crossOrigin="anonymous"` e CORS no servidor delas (há um aviso em desenvolvimento).',
           "- Estados: um indicador de carregamento até os metadados chegarem; em erro de rede ou codec, a mensagem de `labels.error` e o botão `labels.retry`. Com `src` recusado, `labels.invalid`. Os dois estados levam o nome do vídeo.",
           '- `allowedProtocols` **substitui** a lista padrão (`http:`, `https:`). Para uma prévia `blob:`, use `[...DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, "blob:"]`.',
@@ -38,7 +38,7 @@ const meta = {
           '  src="https://example.com/video.mp4"',
           '  aria-label="Vídeo de apresentação"',
           '  poster="https://example.com/poster.jpg"',
-          "  aspectRatio={16 / 9}",
+          '  aspectRatio="16:9"',
           "  controls",
           "/>",
           "```",
@@ -58,9 +58,10 @@ const meta = {
       table: { type: { summary: "string" } },
     },
     aspectRatio: {
-      control: { type: "number", min: 0, step: 0.1 },
-      description: "Razão `width / height` aplicada via CSS `aspect-ratio`.",
-      table: { type: { summary: "number" }, defaultValue: { summary: "16/9" } },
+      control: "select",
+      options: ["1:1", "4:3", "3:2", "16:9", "3:4", "9:16"],
+      description: "Proporção, numa escala fechada.",
+      table: { type: { summary: "AspectRatio" }, defaultValue: { summary: '"16:9"' } },
     },
     autoPlay: {
       control: "boolean",
@@ -151,7 +152,7 @@ export const AutoPlayMuted: Story = {
 
 export const VerticalVideo: Story = {
   name: "Vertical video (contain × cover)",
-  args: { src: SAMPLE, "aria-label": "Tour do imóvel", aspectRatio: 9 / 16 },
+  args: { src: SAMPLE, "aria-label": "Tour do imóvel", aspectRatio: "9:16" },
   render: (args) => (
     <div className="flex gap-4">
       <div className="w-[200px]">

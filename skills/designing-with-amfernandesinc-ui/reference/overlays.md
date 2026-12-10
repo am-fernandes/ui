@@ -130,7 +130,7 @@ export function ExcluirLead({ nome, excluir }: { nome: string; excluir: () => Pr
 
 ## Popover
 
-`trigger` (abre e fecha) ou `anchor` (só aponta; você abre com `open`). Nomeie com `aria-label` ou `aria-labelledby` (é um `role="dialog"`). `side`, `align`, `sideOffset`, `collisionPadding`, `modal`.
+`trigger` (abre e fecha) ou `anchor` (só aponta; você abre com `open`). Nomeie com `aria-label` ou `aria-labelledby` (é um `role="dialog"`). `side`, `align`, `collisionPadding`, `modal`; a distância do gatilho (4px) é da lib.
 
 ```tsx
 import { Columns3 } from "lucide-react"

@@ -45,11 +45,11 @@ describe("skill API reference", () => {
   })
 
   it("shows the value of a default that names a constant, not the constant", () => {
-    const overlays = files.get("overlays.md") ?? ""
-    const tooltip = overlays.slice(overlays.indexOf("### Tooltip\n"))
-    // `delayDuration = TOOLTIP_DELAY`, a constant shared with TitleTooltips.
-    expect(tooltip).toMatch(/\| `delayDuration` \| `number` \| `200` \|/)
-    expect(overlays).not.toContain("TOOLTIP_DELAY")
+    const data = files.get("data.md") ?? ""
+    const tree = data.slice(data.indexOf("### Tree\n"))
+    // `maxDepth = DEFAULT_MAX_DEPTH`, a constant of the module.
+    expect(tree).toMatch(/\| `maxDepth` \| `number` \| `64` \|/)
+    expect(data).not.toContain("DEFAULT_MAX_DEPTH")
   })
 
   it("prints the default labels and never a path of this machine", () => {

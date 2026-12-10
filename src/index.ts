@@ -335,7 +335,7 @@ export {
   type ToasterLabels,
   type ToasterProps,
 } from "./overlays/sonner"
-export { TitleTooltips, type TitleTooltipsProps } from "./overlays/title-tooltips"
+export { TitleTooltips } from "./overlays/title-tooltips"
 export { Tooltip, type TooltipProps } from "./overlays/tooltip"
 export {
   Tour,
@@ -352,7 +352,13 @@ export {
   type ValidationLabels,
 } from "./primitives/_internal/validation-labels"
 export type { ActionSpec, PrimaryActionSpec } from "./primitives/_internal/actions"
-export type { Density, HeadingLevel, ScrollHeight, Space } from "./primitives/_internal/scale"
+export type {
+  AspectRatio,
+  Density,
+  HeadingLevel,
+  ScrollHeight,
+  Space,
+} from "./primitives/_internal/scale"
 
 // Primitives
 export { Avatar, type AvatarProps, type AvatarSize } from "./primitives/avatar"

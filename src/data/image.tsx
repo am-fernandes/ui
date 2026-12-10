@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { type AspectRatio, aspectRatioValue } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Skeleton } from "../primitives/skeleton"
 
@@ -56,7 +57,12 @@ export interface ImageProps
    * is refused or is missing: the fallback takes it as its name.
    */
   alt: string
-  aspectRatio?: number
+  /**
+   * Proportion of the box, on a closed set: `"1:1"`, `"4:3"`, `"3:2"`,
+   * `"16:9"`, `"3:4"`, `"9:16"`. The box takes the width of its place and the
+   * height follows. Without it, the image keeps its own size.
+   */
+  aspectRatio?: AspectRatio
   /**
    * What shows while the image loads. `"blur"` shows `blurDataURL` blurred;
    * without it, a plain muted block.
@@ -184,7 +190,7 @@ function Image({
     roundedMap[rounded],
     aspectRatio ? "" : "inline-block",
   )
-  const wrapperStyle = aspectRatio ? { aspectRatio: String(aspectRatio) } : undefined
+  const wrapperStyle = aspectRatio ? { aspectRatio: aspectRatioValue[aspectRatio] } : undefined
 
   if (kind) {
     return (

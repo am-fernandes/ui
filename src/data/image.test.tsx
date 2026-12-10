@@ -37,10 +37,12 @@ describe("Image", () => {
     expect(screen.getByText(/Falha ao carregar imagem/i)).toBeInTheDocument()
   })
 
-  it("forwards aspectRatio as an inline style", () => {
-    const { container } = render(<Image src="/foo.png" alt="Foo" aspectRatio={16 / 9} />)
+  it("sizes the box by a step of the closed ratio scale", () => {
+    const { container } = render(<Image src="/foo.png" alt="Foo" aspectRatio="16:9" />)
     const wrapper = container.querySelector('[data-slot="image"]') as HTMLElement
-    expect(wrapper.style.aspectRatio).toBe(String(16 / 9))
+    expect(wrapper.style.aspectRatio).toBe("16 / 9")
+    // @ts-expect-error a free number is not a step of the scale
+    void (<Image src="/foo.png" alt="Foo" aspectRatio={1.5} />)
   })
 
   it("rejects javascript: protocol and renders the error fallback", () => {

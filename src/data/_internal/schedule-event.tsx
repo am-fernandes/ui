@@ -250,7 +250,7 @@ export function ScheduleEventButton({
 
   if (!renderEventDetails) return button
   return (
-    <Popover trigger={button} align="start" collisionPadding={8} aria-label={event.title}>
+    <Popover trigger={button} align="start" aria-label={event.title}>
       {renderEventDetails(event)}
     </Popover>
   )

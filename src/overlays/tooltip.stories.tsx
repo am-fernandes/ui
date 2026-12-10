@@ -23,8 +23,7 @@ const meta: Meta<typeof Tooltip> = {
           "- `children: ReactNode` — elemento âncora (1 filho).",
           "- `side?: 'top' | 'right' | 'bottom' | 'left'` — lado de aparição. Default `'top'` (radix).",
           "- `align?: 'start' | 'center' | 'end'` — alinhamento. Default `'center'`.",
-          "- `sideOffset?: number` — distância do trigger. Default `4`.",
-          "- `delayDuration?: number` — delay até abrir em ms. Default `200`.",
+          "- A distância do trigger (4px) e a espera no hover (200ms; o foco pelo teclado abre na hora) são da lib.",
           "- `open` / `onOpenChange` — controlled mode.",
           "",
           "**Exemplo:**",
@@ -43,8 +42,6 @@ const meta: Meta<typeof Tooltip> = {
   argTypes: {
     side: { control: "inline-radio", options: ["top", "right", "bottom", "left"] },
     align: { control: "inline-radio", options: ["start", "center", "end"] },
-    sideOffset: { control: { type: "number", min: 0, max: 40, step: 1 } },
-    delayDuration: { control: { type: "number", min: 0, max: 2000, step: 50 } },
     open: { control: "boolean" },
   },
   decorators: [
@@ -101,21 +98,6 @@ export const RichContent: Story = {
       description: {
         story:
           "`content` aceita qualquer `ReactNode` — útil para destacar atalhos, formatar texto, etc. Links dentro do tooltip podem ser problemáticos para a11y (o tooltip não é interativo).",
-      },
-    },
-  },
-}
-
-export const DelayLong: Story = {
-  args: {
-    content: "Apareci depois de 1s",
-    delayDuration: 1000,
-    children: <Button variant="outline">Hover 1s+</Button>,
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: "Aumente `delayDuration` para reduzir acionamento acidental em listas densas.",
       },
     },
   },

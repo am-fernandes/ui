@@ -47,7 +47,7 @@ import type { TourLabels } from "./tour"
 
 import { warnOverriddenTokens } from "./_internal/token-guard"
 import { Toaster, type ToasterProps } from "./sonner"
-import { TitleTooltips, type TitleTooltipsProps } from "./title-tooltips"
+import { TitleTooltips } from "./title-tooltips"
 
 /**
  * Texts the whole app shares, swapped once at the root, one key per
@@ -122,11 +122,10 @@ export interface UIProviderProps {
   toaster?: boolean | ToasterProps
   /**
    * Mount `<TitleTooltips />` at the root so every native `title="…"` renders
-   * in the library's `Tooltip`. Pass an object to configure `delayDuration`,
-   * or `false` to disable.
+   * in the library's `Tooltip`, or `false` to disable.
    * @default true
    */
-  titleTooltips?: boolean | TitleTooltipsProps
+  titleTooltips?: boolean
   /**
    * Your router's link, for every link of the library: `TextLink`, `Button`,
    * `Badge` and `Token` with `href`, `Breadcrumb`, `Pagination` and the
@@ -213,7 +212,6 @@ function RootUIProvider({
   )
   const libraryLabels = React.useMemo(() => labels ?? {}, [labels])
   const toasterProps = typeof toaster === "object" ? toaster : undefined
-  const titleTooltipsProps = typeof titleTooltips === "object" ? titleTooltips : undefined
 
   return (
     <InsideUIProvider.Provider value={true}>
@@ -223,7 +221,7 @@ function RootUIProvider({
             <LibraryLabelsContext.Provider value={libraryLabels}>
               {children}
               {toaster !== false ? <Toaster {...toasterProps} /> : null}
-              {titleTooltips !== false ? <TitleTooltips {...titleTooltipsProps} /> : null}
+              {titleTooltips ? <TitleTooltips /> : null}
             </LibraryLabelsContext.Provider>
           </ValidationLabelsContext.Provider>
         </LinkProvider>
