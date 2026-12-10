@@ -558,6 +558,62 @@ export interface CheckboxProps
 }
 ```
 
+## `primitives/grid` — `@amfernandesinc/ui/grid`
+
+### Grid
+
+`import { Grid } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/grid"`
+
+Blocks in columns with a fixed space, in place of `grid gap-4 sm:grid-cols-2 xl:grid-cols-4`: KPIs, cards, charts side by side. The columns follow the grid's own width. For fields, `FormLayout`; for blocks one under the other, `Stack`.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `children` | `React.ReactNode` | **obrigatória** | The blocks, one per cell: `Card`, `KpiCard`, a chart. |
+| `columns` | `GridColumns` | `2` | How many blocks side by side when there is room: `4` for KPIs, `3` for cards of a list, `2` for charts. The lib picks when to wrap from the grid's own width, not the screen's: under that, 2 per row, then 1. |
+| `gap` | `Space` | `"md"` | Space between the blocks, across and down: `md` 16px, `lg` 24px. |
+| `as` | `"div" \| "section"` | `"div"` | `section` for a named part of the page ("Indicadores"): give it `aria-label` or `aria-labelledby`. |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### GridColumns
+
+`import type { GridColumns } from "@amfernandesinc/ui"`
+
+```ts
+export type GridColumns = 2 | 3 | 4
+```
+
+### GridProps
+
+`import type { GridProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface GridProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivElement>> {
+  /** The blocks, one per cell: `Card`, `KpiCard`, a chart. */
+  children: React.ReactNode
+  /**
+   * How many blocks side by side when there is room: `4` for KPIs, `3` for
+   * cards of a list, `2` for charts. The lib picks when to wrap from the
+   * grid's own width, not the screen's: under that, 2 per row, then 1.
+   * @default 2
+   */
+  columns?: GridColumns
+  /**
+   * Space between the blocks, across and down: `md` 16px, `lg` 24px.
+   * @default "md"
+   */
+  gap?: Space
+  /**
+   * `section` for a named part of the page ("Indicadores"): give it
+   * `aria-label` or `aria-labelledby`.
+   * @default "div"
+   */
+  as?: "div" | "section"
+  ref?: React.Ref<HTMLDivElement>
+}
+```
+
 ## `primitives/icon-button` — `@amfernandesinc/ui/icon-button`
 
 ### IconButton

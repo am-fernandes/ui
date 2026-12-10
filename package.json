@@ -75,6 +75,10 @@
       "types": "./dist/primitives/stack.d.ts",
       "import": "./dist/primitives/stack.js"
     },
+    "./grid": {
+      "types": "./dist/primitives/grid.d.ts",
+      "import": "./dist/primitives/grid.js"
+    },
     "./switch": {
       "types": "./dist/primitives/switch.d.ts",
       "import": "./dist/primitives/switch.js"
@@ -102,6 +106,10 @@
     "./form-layout": {
       "types": "./dist/forms/form-layout.d.ts",
       "import": "./dist/forms/form-layout.js"
+    },
+    "./filter-bar": {
+      "types": "./dist/forms/filter-bar.d.ts",
+      "import": "./dist/forms/filter-bar.js"
     },
     "./calendar": {
       "types": "./dist/forms/calendar.d.ts",
@@ -214,6 +222,22 @@
     "./card": {
       "types": "./dist/data/card.d.ts",
       "import": "./dist/data/card.js"
+    },
+    "./description-list": {
+      "types": "./dist/data/description-list.d.ts",
+      "import": "./dist/data/description-list.js"
+    },
+    "./kpi-card": {
+      "types": "./dist/data/kpi-card.d.ts",
+      "import": "./dist/data/kpi-card.js"
+    },
+    "./list": {
+      "types": "./dist/data/list.d.ts",
+      "import": "./dist/data/list.js"
+    },
+    "./table": {
+      "types": "./dist/data/table.d.ts",
+      "import": "./dist/data/table.js"
     },
     "./columns": {
       "types": "./dist/data/columns.d.ts",

@@ -9,6 +9,7 @@ import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
+import { Avatar } from "../primitives/avatar"
 import { ButtonGroup } from "../primitives/button-group"
 import { Typography } from "../primitives/typography"
 import { Breadcrumb, type BreadcrumbItemData } from "./breadcrumb"
@@ -22,12 +23,26 @@ export interface PageLayoutBack {
   label: string
 }
 
+export interface PageLayoutAvatar {
+  /** The photo. Without it (or while it loads, or if it fails), `fallback`. */
+  src?: string
+  /** Who it is: the person's name. */
+  alt: string
+  /** The initials shown without a photo: "AS". */
+  fallback: string
+}
+
 export interface PageLayoutProps
   extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
   /** The name of the page: its one `h1`. */
   title: React.ReactNode
   /** One line under the title: what the page is for. */
   description?: React.ReactNode
+  /**
+   * The face of the record the page is about (a client, a broker), at the
+   * left of the title.
+   */
+  avatar?: PageLayoutAvatar
   /** Where the page sits ("Início › Leads › Ana"), above the title. */
   breadcrumb?: BreadcrumbItemData[]
   /**
@@ -60,6 +75,7 @@ export interface PageLayoutProps
 function PageLayout({
   title,
   description,
+  avatar,
   breadcrumb,
   back,
   actions,
@@ -109,11 +125,16 @@ function PageLayout({
         {breadcrumb ? <Breadcrumb items={breadcrumb} /> : null}
         {backLink}
         <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div className="flex min-w-0 flex-col gap-1">
-            <Typography variant="heading" as="h1">
-              {title}
-            </Typography>
-            {description != null ? <Typography tone="muted">{description}</Typography> : null}
+          <div className="flex min-w-0 items-center gap-4">
+            {avatar != null ? (
+              <Avatar src={avatar.src} alt={avatar.alt} fallback={avatar.fallback} size="lg" />
+            ) : null}
+            <div className="flex min-w-0 flex-col gap-1">
+              <Typography variant="heading" as="h1">
+                {title}
+              </Typography>
+              {description != null ? <Typography tone="muted">{description}</Typography> : null}
+            </div>
           </div>
           {actions != null ? (
             <ButtonGroup width="fit" align="end">

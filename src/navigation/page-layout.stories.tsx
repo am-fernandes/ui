@@ -85,3 +85,26 @@ export const NarrowForm: Story = {
     </PageLayout>
   ),
 }
+
+export const WithAvatar: Story = {
+  render: () => (
+    <PageLayout
+      title="Ana Souza"
+      description="Cliente desde 12/03/2024"
+      avatar={{ alt: "Ana Souza", fallback: "AS" }}
+      breadcrumb={[{ label: "Clientes", href: "/clientes" }, { label: "Ana Souza" }]}
+      actions={<Button variant="outline">Editar</Button>}
+    >
+      <Card title="Dados pessoais" headingLevel={2}>
+        <Typography>CPF 123.456.789-09</Typography>
+      </Card>
+    </PageLayout>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story: "`avatar` põe o rosto do registro à esquerda do título: um cliente, um corretor.",
+      },
+    },
+  },
+}

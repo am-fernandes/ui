@@ -32,6 +32,18 @@ describe("PageLayout", () => {
     expect(header).not.toContainElement(screen.getByText("Tabela"))
   })
 
+  it("puts the record's face at the left of the title, with its initials without a photo", () => {
+    render(
+      <PageLayout title="Ana Souza" avatar={{ alt: "Ana Souza", fallback: "AS" }}>
+        <p>Dados</p>
+      </PageLayout>,
+    )
+    const header = screen.getByRole("banner")
+    expect(header).toHaveTextContent("AS")
+    expect(header.querySelector('[data-slot="avatar"]')).toHaveAttribute("data-size", "lg")
+    expect(screen.getByRole("heading", { level: 1, name: "Ana Souza" })).toBeInTheDocument()
+  })
+
   it("narrow keeps forms and settings to 768px", () => {
     const { container, rerender } = render(
       <PageLayout title="Configurações" width="narrow">

@@ -5,6 +5,15 @@
 // Data
 export { Card, type CardProps } from "./data/card"
 export {
+  DescriptionList,
+  type DescriptionListColumns,
+  type DescriptionListItem,
+  type DescriptionListProps,
+} from "./data/description-list"
+export { KpiCard, type KpiCardProps, type KpiCardTrend } from "./data/kpi-card"
+export { List, type ListItemData, type ListProps } from "./data/list"
+export { Table, type TableColumn, type TableProps } from "./data/table"
+export {
   BarChart,
   type BarChartProps,
   type ChartLabels,
@@ -179,6 +188,7 @@ export {
 } from "./navigation/pagination"
 export {
   PageLayout,
+  type PageLayoutAvatar,
   type PageLayoutBack,
   type PageLayoutProps,
   type PageLayoutWidth,
@@ -278,6 +288,7 @@ export {
   FormRow,
   type FormRowProps,
 } from "./forms/form-layout"
+export { FilterBar, type FilterBarProps } from "./forms/filter-bar"
 export {
   TimePicker,
   defaultTimePickerLabels,
@@ -389,6 +400,7 @@ export {
   type SliderSingleProps,
 } from "./primitives/slider"
 export { Stack, type StackAlign, type StackProps } from "./primitives/stack"
+export { Grid, type GridColumns, type GridProps } from "./primitives/grid"
 export {
   RadioGroup,
   type RadioGroupItemData,

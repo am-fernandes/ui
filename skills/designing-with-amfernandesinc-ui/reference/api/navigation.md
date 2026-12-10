@@ -627,6 +627,7 @@ The frame of a page inside `AppShell`: breadcrumb or link back, the title as the
 |---|---|---|---|
 | `title` | `React.ReactNode` | **obrigatória** | The name of the page: its one `h1`. |
 | `description` | `React.ReactNode` | — | One line under the title: what the page is for. |
+| `avatar` | `PageLayoutAvatar` | — | The face of the record the page is about (a client, a broker), at the left of the title. |
 | `breadcrumb` | `BreadcrumbItemData[]` | — | Where the page sits ("Início › Leads › Ana"), above the title. |
 | `back` | `PageLayoutBack` | — | A link back, above the title, for a page reached from a list (a lead, a proposal). Give either this or `breadcrumb`. |
 | `actions` | `React.ReactNode` | — | The page's actions ("Novo lead"), at the right of the title; under it on a narrow screen. |
@@ -635,6 +636,21 @@ The frame of a page inside `AppShell`: breadcrumb or link back, the title as the
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### PageLayoutAvatar
+
+`import type { PageLayoutAvatar } from "@amfernandesinc/ui"`
+
+```ts
+export interface PageLayoutAvatar {
+  /** The photo. Without it (or while it loads, or if it fails), `fallback`. */
+  src?: string
+  /** Who it is: the person's name. */
+  alt: string
+  /** The initials shown without a photo: "AS". */
+  fallback: string
+}
+```
 
 ### PageLayoutBack
 
@@ -660,6 +676,11 @@ export interface PageLayoutProps
   title: React.ReactNode
   /** One line under the title: what the page is for. */
   description?: React.ReactNode
+  /**
+   * The face of the record the page is about (a client, a broker), at the
+   * left of the title.
+   */
+  avatar?: PageLayoutAvatar
   /** Where the page sits ("Início › Leads › Ana"), above the title. */
   breadcrumb?: BreadcrumbItemData[]
   /**

@@ -624,6 +624,41 @@ export interface DateRangeValue {
 }
 ```
 
+## `forms/filter-bar` — `@amfernandesinc/ui/filter-bar`
+
+### FilterBar
+
+`import { FilterBar } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/filter-bar"`
+
+The row of filters above a list or table: a panel with the fields side by side at a width the lib picks (224px; a period picker keeps its two boxes), their boxes lined up at the bottom, wrapping when there is no room. When the bar is narrow (a phone), each field takes the whole width. In place of `flex flex-wrap items-end gap-3` and `w-56` wrappers. Goes inside your `<form>` when the filters are sent.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `children` | `React.ReactNode` | **obrigatória** | The filters (`Input`, `Select`, `Combobox`, `DateRangePicker`, all with `size="sm"`) and, at the end, their buttons ("Limpar", "Filtrar"). |
+| `aria-label` | `string` | — | Names the bar for a screen reader: "Filtros". |
+| `aria-labelledby` | `string` | — | Identifies the element (or elements) that labels the current element. |
+| `ref` | `React.Ref<HTMLElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### FilterBarProps
+
+`import type { FilterBarProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface FilterBarProps extends ClosedDomProps<React.HTMLAttributes<HTMLElement>> {
+  /**
+   * The filters (`Input`, `Select`, `Combobox`, `DateRangePicker`, all with
+   * `size="sm"`) and, at the end, their buttons ("Limpar", "Filtrar").
+   */
+  children: React.ReactNode
+  /** Names the bar for a screen reader: "Filtros". */
+  "aria-label"?: string
+  "aria-labelledby"?: string
+  ref?: React.Ref<HTMLElement>
+}
+```
+
 ## `forms/form-layout` — `@amfernandesinc/ui/form-layout`
 
 ### FormLayout

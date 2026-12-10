@@ -836,6 +836,66 @@ Reexportado de `@tanstack/table-core` (mesmo tipo do pacote original).
 
 Reexportado de `@tanstack/table-core` (mesmo tipo do pacote original).
 
+## `data/description-list` — `@amfernandesinc/ui/description-list`
+
+### DescriptionList
+
+`import { DescriptionList } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/description-list"`
+
+Facts of a record, each label over its value ("CPF", "Telefone", "Renda"), in place of a hand-written `<dl>` with `grid` and `text-muted-foreground`: the details of a lead in a `Sheet`, the data of a client in a `Card`. Numbers line up (`tabular-nums`), and an empty value reads "—".
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `items` | `DescriptionListItem[]` | **obrigatória** | The facts, in reading order. |
+| `columns` | `DescriptionListColumns` | `2` | How many columns when the list has room. They follow its own width, not the screen's: 2 from 512px, 3 from 768px; under that, one. |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### DescriptionListColumns
+
+`import type { DescriptionListColumns } from "@amfernandesinc/ui"`
+
+```ts
+export type DescriptionListColumns = 1 | 2 | 3
+```
+
+### DescriptionListItem
+
+`import type { DescriptionListItem } from "@amfernandesinc/ui"`
+
+```ts
+export interface DescriptionListItem {
+  /** What the value is: "CPF", "Renda familiar". */
+  label: string
+  /**
+   * The value, already formatted (`formatCPF`, `formatBRL`). Empty (`null`,
+   * `undefined`, `""`) shows "—", so a missing field reads as missing.
+   */
+  value: React.ReactNode
+  /** Takes a whole row: an e-mail, an address, a note. */
+  wide?: boolean
+}
+```
+
+### DescriptionListProps
+
+`import type { DescriptionListProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface DescriptionListProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivElement>> {
+  /** The facts, in reading order. */
+  items: DescriptionListItem[]
+  /**
+   * How many columns when the list has room. They follow its own width, not
+   * the screen's: 2 from 512px, 3 from 768px; under that, one.
+   * @default 2
+   */
+  columns?: DescriptionListColumns
+  ref?: React.Ref<HTMLDivElement>
+}
+```
+
 ## `data/empty-state` — `@amfernandesinc/ui/empty-state`
 
 ### EmptyState
@@ -1020,6 +1080,65 @@ export interface ImageProps
 }
 ```
 
+## `data/kpi-card` — `@amfernandesinc/ui/kpi-card`
+
+### KpiCard
+
+`import { KpiCard } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/kpi-card"`
+
+One indicator of a dashboard: what it measures, the number in the title size, an optional line of history and a note. Put several in a `Grid columns={4}`. In place of a `Card` with a hand-made row of a `Typography` and a `Sparkline`.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `label` | `string` | **obrigatória** | What is measured: "Vendas do mês", the card's heading. |
+| `value` | `string` | **obrigatória** | The number, already formatted (`formatBRL`, `formatCount`, `formatPercent`). |
+| `description` | `string` | — | A line under the number: the period, the comparison ("+12% sobre março"). |
+| `trend` | `KpiCardTrend` | — | A small line of the history at the right of the number. |
+| `headingLevel` | `HeadingLevel` | `3` | The heading level of `label`; match it to the page (2 right under the `h1`). |
+| `loading` | `boolean` | `false` | Shows the shape of the card while the number loads. |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### KpiCardProps
+
+`import type { KpiCardProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface KpiCardProps
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title" | "children"> {
+  /** What is measured: "Vendas do mês", the card's heading. */
+  label: string
+  /** The number, already formatted (`formatBRL`, `formatCount`, `formatPercent`). */
+  value: string
+  /** A line under the number: the period, the comparison ("+12% sobre março"). */
+  description?: string
+  /** A small line of the history at the right of the number. */
+  trend?: KpiCardTrend
+  /** The heading level of `label`; match it to the page (2 right under the `h1`). @default 3 */
+  headingLevel?: HeadingLevel
+  /** Shows the shape of the card while the number loads. */
+  loading?: boolean
+  ref?: React.Ref<HTMLDivElement>
+}
+```
+
+### KpiCardTrend
+
+`import type { KpiCardTrend } from "@amfernandesinc/ui"`
+
+```ts
+export interface KpiCardTrend {
+  /** The values over time, oldest first; the last one is the current value. */
+  data: number[]
+  /**
+   * The trend in words, the only thing a screen reader gets from the line:
+   * "Vendas nos últimos 6 meses, de R$ 80 mil para R$ 120 mil".
+   */
+  label: string
+}
+```
+
 ## `data/line-chart` — `@amfernandesinc/ui/line-chart`
 
 ### LineChart
@@ -1073,6 +1192,65 @@ export interface LineChartProps<T extends Record<string, unknown> = Record<strin
   emptyMessage?: React.ReactNode
   loading?: boolean
   id?: string
+}
+```
+
+## `data/list` — `@amfernandesinc/ui/list`
+
+### List
+
+`import { List } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/list"`
+
+Records one under the other, with a line between them: the contracts of a client, a short history, recent items. A row can be a link (`href`) or a button (`onSelect`), with the chevron and the focus of the system. In place of a hand-written `<ul>` with `divide-y` and a clickable `<button>` of your own. For columns to compare, `Table` or `DataTable`.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `items` | `ListItemData[]` | **obrigatória** | The rows, top to bottom. |
+| `aria-label` | `string` | — | Names the list ("Contratos"), when no heading right above it does. |
+| `aria-labelledby` | `string` | — | Identifies the element (or elements) that labels the current element. |
+| `density` | `Density` | `"default"` | `compact` for a long or dense list: rows of about 40px. |
+| `ref` | `React.Ref<HTMLUListElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### ListItemData
+
+`import type { ListItemData } from "@amfernandesinc/ui"`
+
+```ts
+export interface ListItemData {
+  /** A stable id (the record's id). */
+  id: string
+  /** The main line: "Unidade 101", "Ana Souza". */
+  title: string
+  /** A second line under the title, in the muted colour. */
+  description?: string
+  /**
+   * At the right edge: a value (`formatBRL`), a date, a `Badge`. Numbers line
+   * up from row to row.
+   */
+  meta?: React.ReactNode
+  /** Makes the whole row a link (a path goes through the router of `UIProvider`). */
+  href?: string
+  /** Makes the whole row a button (opens a `Sheet`, selects the record). */
+  onSelect?: () => void
+}
+```
+
+### ListProps
+
+`import type { ListProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface ListProps extends ClosedDomProps<React.HTMLAttributes<HTMLUListElement>> {
+  /** The rows, top to bottom. */
+  items: ListItemData[]
+  /** Names the list ("Contratos"), when no heading right above it does. */
+  "aria-label"?: string
+  "aria-labelledby"?: string
+  /** `compact` for a long or dense list: rows of about 40px. @default "default" */
+  density?: Density
+  ref?: React.Ref<HTMLUListElement>
 }
 ```
 
@@ -1448,6 +1626,69 @@ export interface SparklineProps
   width?: number
   /** @default 28 */
   height?: number
+}
+```
+
+## `data/table` — `@amfernandesinc/ui/table`
+
+### Table
+
+`import { Table } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/table"`
+
+A small table with nothing to do but read: the installments of a proposal, a summary in a `Card`. The same look as `DataTable` (rows, header, numbers on the right), in place of a hand-written `<table>` with classes. For search, sorting, pages or export, `DataTable`.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `aria-label` | `string` | — | Names the table for a screen reader ("Parcelas da proposta"). |
+| `aria-labelledby` | `string` | — | Identifies the element (or elements) that labels the current element. |
+| `columns` | `TableColumn<Row>[]` | **obrigatória** | The columns, left to right. |
+| `rows` | `Row[]` | **obrigatória** | The rows, top to bottom. |
+| `getRowId` | `(row: Row) => string` | **obrigatória** | A stable id per row (the record's id), for React to keep each row. |
+| `caption` | `React.ReactNode` | — | A note shown under the rows, that also names the table ("Valores em reais"). |
+| `density` | `Density` | `"default"` | `compact` for a table in a dense panel: rows of about 36px. |
+| `ref` | `React.Ref<HTMLTableElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### TableColumn
+
+`import type { TableColumn } from "@amfernandesinc/ui"`
+
+```ts
+export interface TableColumn<Row> {
+  /** The column's header: "Parcela", "Vencimento", "Valor". */
+  header: string
+  /** What the cell shows, already formatted (`formatBRL`, `formatDate`). */
+  cell: (row: Row) => React.ReactNode
+  /**
+   * A column of numbers (money, quantities, percentages): on the right edge,
+   * with the digits lined up from row to row.
+   */
+  numeric?: boolean
+}
+```
+
+### TableProps
+
+`import type { TableProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface TableProps<Row>
+  extends Omit<ClosedDomProps<React.TableHTMLAttributes<HTMLTableElement>>, "children"> {
+  /** Names the table for a screen reader ("Parcelas da proposta"). */
+  "aria-label"?: string
+  "aria-labelledby"?: string
+  /** The columns, left to right. */
+  columns: TableColumn<Row>[]
+  /** The rows, top to bottom. */
+  rows: Row[]
+  /** A stable id per row (the record's id), for React to keep each row. */
+  getRowId: (row: Row) => string
+  /** A note shown under the rows, that also names the table ("Valores em reais"). */
+  caption?: React.ReactNode
+  /** `compact` for a table in a dense panel: rows of about 36px. @default "default" */
+  density?: Density
+  ref?: React.Ref<HTMLTableElement>
 }
 ```
 
