@@ -382,4 +382,53 @@ describe("Button", () => {
     )
     expect(captured).toBeInstanceOf(HTMLButtonElement)
   })
+
+  describe("text label and icon prop", () => {
+    it("puts the icon before the label, hidden from screen readers", () => {
+      render(<Button icon={<svg data-testid="icone" />}>Adicionar</Button>)
+      const button = screen.getByRole("button", { name: "Adicionar" })
+      const slot = button.querySelector('[data-slot="button-icon"]')
+      expect(slot).toHaveAttribute("aria-hidden", "true")
+      expect(slot).toContainElement(screen.getByTestId("icone"))
+      expect(button.firstElementChild).toBe(slot)
+    })
+
+    it('puts the icon after the label with iconPosition="end"', () => {
+      render(
+        <Button icon={<svg />} iconPosition="end">
+          Continuar
+        </Button>,
+      )
+      const button = screen.getByRole("button", { name: "Continuar" })
+      expect(button.lastElementChild).toHaveAttribute("data-slot", "button-icon")
+    })
+
+    it("keeps text built from pieces (`Cliques: {n}`, `{cond && …}`)", () => {
+      const count = 3
+      render(
+        <Button>
+          Cliques: {count}
+          {false && " escondido"}
+        </Button>,
+      )
+      expect(screen.getByRole("button", { name: "Cliques: 3" })).toBeInTheDocument()
+    })
+
+    it("drops elements given as children, with a warning", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      const children = [<b key="b">negrito</b>, "Salvar"] as unknown as string
+      render(<Button>{children}</Button>)
+      expect(screen.queryByText("negrito")).toBeNull()
+      expect(screen.getByRole("button", { name: "Salvar" })).toBeInTheDocument()
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("[Button] children must be text"))
+      warn.mockRestore()
+    })
+
+    it("warns that a button with only an icon is an IconButton", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      render(<Button icon={<svg />} aria-label="Excluir" />)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("IconButton"))
+      warn.mockRestore()
+    })
+  })
 })

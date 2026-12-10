@@ -178,7 +178,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (188)
+## Tipos (189)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -204,6 +204,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `ButtonGroupWidth` → [primitives.md](./primitives.md)
 - `ButtonLabels` → [primitives.md](./primitives.md)
 - `ButtonProps` → [primitives.md](./primitives.md)
+- `ButtonText` → [primitives.md](./primitives.md)
 - `ButtonWidth` → [primitives.md](./primitives.md)
 - `CalendarLabels` → [forms.md](./forms.md)
 - `CalendarProps` → [forms.md](./forms.md)

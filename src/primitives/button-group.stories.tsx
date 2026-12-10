@@ -278,10 +278,7 @@ export const ReplacesMlAuto: Story = {
         <ButtonGroup aria-label="Ações">
           <IconButton icon={<SearchIcon />} label="Buscar" />
           <IconButton icon={<BellIcon />} label="Notificações" />
-          <Button>
-            <PlusIcon />
-            Novo
-          </Button>
+          <Button icon={<PlusIcon />}>Novo</Button>
         </ButtonGroup>
       </ButtonGroup>
     </Frame>
@@ -355,8 +352,7 @@ export const DestructiveCluster: Story = {
     <Frame label="Cluster destrutivo + cancelar" className="w-full max-w-md">
       <ButtonGroup align="end" aria-label="Confirmar exclusão">
         <Button variant="outline">Manter</Button>
-        <Button variant="destructive">
-          <Trash2Icon />
+        <Button variant="destructive" icon={<Trash2Icon />}>
           Excluir proposta
         </Button>
       </ButtonGroup>

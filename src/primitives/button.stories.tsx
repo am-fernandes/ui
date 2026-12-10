@@ -222,20 +222,14 @@ export const LongLabel: Story = {
 export const WithIcons: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-3">
-      <Button>
-        <PlusIcon />
-        Adicionar
-      </Button>
-      <Button variant="outline">
-        <DownloadIcon />
+      <Button icon={<PlusIcon />}>Adicionar</Button>
+      <Button variant="outline" icon={<DownloadIcon />}>
         Baixar
       </Button>
-      <Button>
+      <Button icon={<ArrowRightIcon />} iconPosition="end">
         Continuar
-        <ArrowRightIcon />
       </Button>
-      <Button variant="destructive">
-        <Trash2Icon />
+      <Button variant="destructive" icon={<Trash2Icon />}>
         Excluir
       </Button>
       <IconButton icon={<SearchIcon />} label="Buscar" variant="default" />
@@ -453,8 +447,7 @@ export const Controlled: Story = {
     const [count, setCount] = useState(0)
     return (
       <div className="flex flex-col items-center gap-3">
-        <Button onClick={() => setCount((n) => n + 1)}>
-          <PlusIcon />
+        <Button onClick={() => setCount((n) => n + 1)} icon={<PlusIcon />}>
           Cliques: {count}
         </Button>
         <Button variant="ghost" onClick={() => setCount(0)}>

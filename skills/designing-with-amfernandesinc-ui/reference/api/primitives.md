@@ -153,6 +153,9 @@ export type BadgeShape = "default" | "counter"
 | `loading` | `boolean` | — | The action is running. A spinner takes the place of the label, which keeps its space (the width does not change), and the button ignores clicks and the keyboard. It is not natively disabled: it stays focused and is announced as busy and unavailable (`aria-busy`, `aria-disabled`). |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | `"button"` by default, so a button inside a `<form>` (Cancelar, Voltar, Adicionar item) never submits it by accident. Pass `"submit"` on the button that sends the form. Ignored when `href` renders a link. |
 | `labels` | `Partial<ButtonLabels>` | — | Text for screen readers. Defaults in `defaultButtonLabels`. |
+| `children` | `ButtonText` | — | The label: text only. An icon goes in `icon`, sized and spaced by the library; a button with only an icon is an `IconButton`. |
+| `icon` | `React.ReactNode` | — | An icon beside the label (e.g. a lucide-react element). Decorative: the label names the button. |
+| `iconPosition` | `"start" \| "end"` | `"start"` | Which side of the label the icon goes. `"end"` for "next" and menus ("Continuar →", "Ações ▾"). |
 | `ref` | `React.Ref<HTMLButtonElement>` | — | — |
 | `variant` | `"link" \| "default" \| "secondary" \| "destructive" \| "outline" \| "ghost"` | `"default"` | — |
 
@@ -241,8 +244,31 @@ export interface ButtonProps
   type?: "button" | "submit" | "reset"
   /** Text for screen readers. Defaults in `defaultButtonLabels`. */
   labels?: Partial<ButtonLabels>
+  /**
+   * The label: text only. An icon goes in `icon`, sized and spaced by the
+   * library; a button with only an icon is an `IconButton`.
+   */
+  children?: ButtonText
+  /** An icon beside the label (e.g. a lucide-react element). Decorative: the label names the button. */
+  icon?: React.ReactNode
+  /**
+   * Which side of the label the icon goes. `"end"` for "next" and menus
+   * ("Continuar →", "Ações ▾").
+   * @default "start"
+   */
+  iconPosition?: "start" | "end"
   ref?: React.Ref<HTMLButtonElement>
 }
+```
+
+### ButtonText
+
+`import type { ButtonText } from "@amfernandesinc/ui"`
+
+What a button says: text, a number, or a list of them (`Salvar {n}`). `false`, `null` and `undefined` render nothing, for `{cond && "x"}`.
+
+```ts
+export type ButtonText = string | number | boolean | null | undefined | readonly ButtonText[]
 ```
 
 ### ButtonWidth

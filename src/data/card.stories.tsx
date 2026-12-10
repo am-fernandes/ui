@@ -3,6 +3,7 @@ import { ArrowUpRightIcon, MoreHorizontalIcon, TrendingUpIcon } from "lucide-rea
 
 import { Badge } from "../primitives/badge"
 import { Button } from "../primitives/button"
+import { IconButton } from "../primitives/icon-button"
 import { Card } from "./card"
 
 const meta: Meta<typeof Card> = {
@@ -275,9 +276,8 @@ export const CardGrid: Story = {
         title="Contratos ativos"
         headerAction={<Badge variant="secondary">147</Badge>}
         footer={
-          <Button variant="ghost">
+          <Button variant="ghost" icon={<ArrowUpRightIcon />} iconPosition="end">
             Ver todos
-            <ArrowUpRightIcon />
           </Button>
         }
       >
@@ -289,9 +289,8 @@ export const CardGrid: Story = {
         title="Pendentes de revisão"
         headerAction={<Badge variant="destructive">5</Badge>}
         footer={
-          <Button variant="ghost">
+          <Button variant="ghost" icon={<ArrowUpRightIcon />} iconPosition="end">
             Revisar
-            <ArrowUpRightIcon />
           </Button>
         }
       >
@@ -302,14 +301,11 @@ export const CardGrid: Story = {
       <Card
         title="Equipe"
         headerAction={
-          <Button variant="ghost" aria-label="Mais ações">
-            <MoreHorizontalIcon />
-          </Button>
+          <IconButton variant="ghost" icon={<MoreHorizontalIcon />} label="Mais ações" />
         }
         footer={
-          <Button variant="ghost">
+          <Button variant="ghost" icon={<ArrowUpRightIcon />} iconPosition="end">
             Gerenciar
-            <ArrowUpRightIcon />
           </Button>
         }
       >

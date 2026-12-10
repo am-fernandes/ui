@@ -93,6 +93,7 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | `<Breadcrumb><BreadcrumbList><BreadcrumbItem/>` | `<Breadcrumb items={[{ label, href }]} renderLink={…} />` |
 | `<Command><CommandInput/><CommandItem/>` | `<CommandPalette open onOpenChange title="…" groups={[…]} />` |
 | `<Button size="icon"><Trash/></Button>` | `<IconButton icon={<Trash2 />} label="Excluir" />` (nome acessível e tooltip inclusos) |
+| `<Button><Plus /> Novo</Button>` | `<Button icon={<Plus />}>Novo</Button>` (`children` do `Button` é só texto) |
 | `Button size="sm"` | Existe: `size="sm" \| "md" \| "lg"`. `variant`: `default`, `destructive`, `secondary`, `outline`, `ghost`, `link`. |
 | Badge com X para remover | `<Token label="…" onRemove={…} />` |
 | `const { toast } = useToast()` | `import { toast } from "@amfernandesinc/ui"` + `<UIProvider>` (ou `<Toaster />`) |
@@ -129,7 +130,7 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Calendário inline | `Calendar` (props do react-day-picker) |
 | Código de verificação | `InputOTP` (`length`) |
 | Arquivos (com câmera, preview, anexos do servidor) | `FileUpload` (`File[]`; `maxSize={mb(10)}`) |
-| Ação | `Button` (`variant`, `size`, `loading`, `width`, `truncate`, `href`/`renderLink`) |
+| Ação | `Button` (texto nos `children`; `icon`/`iconPosition`, `variant`, `size`, `loading`, `width`, `truncate`, `href`/`renderLink`) |
 | Grupo de ações | `ButtonGroup` (`align`: `start`/`center`/`end`/`between`; `orientation`; `width`: `full`/`fit`) — no lugar de `ml-auto` / `justify-self-start` / `flex gap-2` |
 | Ação só com ícone | `IconButton` (`icon`, `label` obrigatórios) |
 | Status curto | `Badge` (`variant`, `dot`, `shape`) |
@@ -272,7 +273,7 @@ Todo texto embutido vem de um objeto `labels` com padrão pt-BR (`defaultDataTab
 
 - Barrel (`import { Button } from "@amfernandesinc/ui"`) ou subpath (`"@amfernandesinc/ui/button"`, `"@amfernandesinc/ui/lib/date"`): mesmo código, os dois são tree-shakeable.
 - Componentes já têm `"use client"`: em Next.js App Router podem ser importados de Server Components; handlers e estado ficam num componente seu com `"use client"`. Os helpers de `lib/*` funcionam no servidor.
-- Ícones: `lucide-react`, tamanho padrão `size-4`. Props de componente pedem o **elemento** (`<IconButton icon={<Trash2 />} />`, `leadingIcon={<Search />}`, `Alert`/`EmptyState` `icon`); `Token` e os dados (`items` do `AppShell`, `DropdownMenu`, `CommandPalette`, nós da `Tree`, eventos da `Timeline`, opções de `RadioGroup`/`SegmentedControl`) pedem o **componente** (`icon: Trash2`).
+- Ícones: `lucide-react`, tamanho padrão `size-4`. Props de componente pedem o **elemento** (`<Button icon={<Plus />}>Novo</Button>`, `<IconButton icon={<Trash2 />} />`, `leadingIcon={<Search />}`, `Alert`/`EmptyState` `icon`); `Token` e os dados (`items` do `AppShell`, `DropdownMenu`, `CommandPalette`, nós da `Tree`, eventos da `Timeline`, opções de `RadioGroup`/`SegmentedControl`) pedem o **componente** (`icon: Trash2`).
 - Links de navegação (`AppShell`, `Breadcrumb`, `Pagination`, `Token`): passe `renderLink` para usar o `<Link>` do seu roteador.
 
 ## Acessibilidade que é sua

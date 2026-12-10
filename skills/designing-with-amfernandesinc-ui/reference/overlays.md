@@ -168,8 +168,7 @@ export function ColunasVisiveis({
       aria-label="Colunas visíveis"
       align="end"
       trigger={
-        <Button variant="outline" size="sm">
-          <Columns3 aria-hidden="true" />
+        <Button variant="outline" size="sm" icon={<Columns3 />}>
           Colunas
         </Button>
       }

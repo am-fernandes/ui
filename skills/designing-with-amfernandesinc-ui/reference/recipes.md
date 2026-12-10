@@ -125,8 +125,7 @@ export function LeadsPage({
           </Typography>
           <Typography tone="muted">Contatos dos portais, do site e do plantão.</Typography>
         </div>
-        <Button onClick={novo}>
-          <Plus aria-hidden="true" />
+        <Button onClick={novo} icon={<Plus />}>
           Novo lead
         </Button>
       </header>
@@ -403,8 +402,7 @@ export function ClientePage({ cliente, editar }: { cliente: Cliente; editar: () 
             Cliente desde {formatDate(cliente.clienteDesde)}
           </Typography>
         </div>
-        <Button variant="outline" onClick={editar}>
-          <Pencil aria-hidden="true" />
+        <Button variant="outline" onClick={editar} icon={<Pencil />}>
           Editar
         </Button>
       </header>

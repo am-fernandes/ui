@@ -354,8 +354,7 @@ export function VisitasCard({ visitas, agendar }: { visitas: Visita[]; agendar: 
       headingLevel={2}
       padding="none"
       headerAction={
-        <Button size="sm" variant="outline" onClick={agendar}>
-          <Plus aria-hidden="true" />
+        <Button size="sm" variant="outline" onClick={agendar} icon={<Plus />}>
           Agendar
         </Button>
       }

@@ -271,11 +271,11 @@ export function Cabecalho() {
 
 ## Ícones
 
-`lucide-react`, tamanho padrão `size-4` (16px), `aria-hidden="true"` quando decorativos. Duas formas, conforme a prop:
+`lucide-react`, tamanho padrão `size-4` (16px), `aria-hidden="true"` quando decorativos. Ícone nunca vai nos `children` de um `Button` (que é só texto): vai em `icon`, com `iconPosition="end"` para "Continuar →" e menus. Duas formas, conforme a prop:
 
 | Pede o **elemento** (`<Trash2 />`) | Pede o **componente** (`Trash2`) |
 |---|---|
-| `IconButton icon`, `Input leadingIcon`/`trailingIcon`, `Alert icon`, `EmptyState icon` | `Token icon`, `icon` dos itens de `AppShell`, `DropdownMenu`, `CommandPalette`, dos nós da `Tree` e das opções de `RadioGroup` e `SegmentedControl` |
+| `Button icon`, `IconButton icon`, `Input leadingIcon`/`trailingIcon`, `Alert icon`, `EmptyState icon` | `Token icon`, `icon` dos itens de `AppShell`, `DropdownMenu`, `CommandPalette`, dos nós da `Tree` e das opções de `RadioGroup` e `SegmentedControl` |
 
 Os de componente recebem `className` da lib (tamanho e cor certos para o lugar). Na dúvida, o tipo está em `reference/api/`.
 
@@ -286,9 +286,9 @@ Os de componente recebem `className` da lib (tamanho e cor certos para o lugar).
 - Para um componente seu com a cara do sistema, use os tokens e utilitários (`cn`, `bg-card`, `rounded-element`, `h-control-md`). Factories CVA e `tableStyles` saíram da API pública.
 
 ```tsx
-import { Button } from "@amfernandesinc/ui"
+import { Button, type ButtonText } from "@amfernandesinc/ui"
 
-export function LinkComoBotao({ href, children }: { href: string; children: React.ReactNode }) {
+export function LinkComoBotao({ href, children }: { href: string; children: ButtonText }) {
   return (
     <Button href={href} variant="outline">
       {children}

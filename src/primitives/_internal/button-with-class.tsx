@@ -71,6 +71,12 @@ export const defaultButtonLabels: ButtonLabels = {
 
 export type ButtonWidth = "fit" | "full"
 
+/**
+ * What a button says: text, a number, or a list of them (`Salvar {n}`).
+ * `false`, `null` and `undefined` render nothing, for `{cond && "x"}`.
+ */
+export type ButtonText = string | number | boolean | null | undefined | readonly ButtonText[]
+
 export interface ButtonProps
   extends Omit<
       ClosedDomProps<React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonDomProp>,
@@ -128,7 +134,26 @@ export interface ButtonProps
   type?: "button" | "submit" | "reset"
   /** Text for screen readers. Defaults in `defaultButtonLabels`. */
   labels?: Partial<ButtonLabels>
+  /**
+   * The label: text only. An icon goes in `icon`, sized and spaced by the
+   * library; a button with only an icon is an `IconButton`.
+   */
+  children?: ButtonText
+  /** An icon beside the label (e.g. a lucide-react element). Decorative: the label names the button. */
+  icon?: React.ReactNode
+  /**
+   * Which side of the label the icon goes. `"end"` for "next" and menus
+   * ("Continuar →", "Ações ▾").
+   * @default "start"
+   */
+  iconPosition?: "start" | "end"
   ref?: React.Ref<HTMLButtonElement>
+}
+
+/** The props of the internal `ButtonWithClass`: any children, and its own classes. */
+type ButtonWithClassProps = Omit<ButtonProps, "children"> & {
+  children?: React.ReactNode
+  internalClassName?: string
 }
 
 /** Collects plain text from button children for the truncated-label tooltip. */
@@ -165,9 +190,11 @@ function ButtonWithClass({
   onPointerEnter,
   onFocus,
   children,
+  icon,
+  iconPosition = "start",
   ref,
   ...rawProps
-}: ButtonProps & { internalClassName?: string }) {
+}: ButtonWithClassProps) {
   const props = omitStyleProps(rawProps)
   const hrefIsSafe =
     href != null && href !== "" && isAllowedUrl(href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
@@ -224,6 +251,25 @@ function ButtonWithClass({
       }
       return child
     })
+  }
+  if (icon != null && icon !== false) {
+    const iconSlot = (
+      <span data-slot="button-icon" aria-hidden="true" className="inline-flex shrink-0">
+        {icon}
+      </span>
+    )
+    labelContent =
+      iconPosition === "end" ? (
+        <>
+          {labelContent}
+          {iconSlot}
+        </>
+      ) : (
+        <>
+          {iconSlot}
+          {labelContent}
+        </>
+      )
   }
 
   const content = loading ? (
@@ -352,8 +398,35 @@ function ButtonWithClass({
   return element
 }
 
-function Button(props: ButtonProps) {
-  return <ButtonWithClass {...omitStyleProps(props)} />
+function isText(node: React.ReactNode): boolean {
+  if (node == null || typeof node === "boolean") return true
+  if (typeof node === "string" || typeof node === "number") return true
+  if (Array.isArray(node)) return node.every(isText)
+  return false
+}
+
+/** The text of `children`; an element (an icon, a `<b>`) is dropped. */
+function textChildren(children: React.ReactNode): React.ReactNode {
+  if (isText(children)) return children
+  return React.Children.toArray(children).filter(
+    (child) => typeof child === "string" || typeof child === "number",
+  )
+}
+
+function Button({ children, ...props }: ButtonProps) {
+  const text = isText(children)
+  const hasLabel = textOfChildren(children) !== ""
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === "production") return
+    if (!text) {
+      console.warn(
+        "[Button] children must be text; elements were dropped. Put an icon in `icon`, or use IconButton for a button with only an icon.",
+      )
+    } else if (!hasLabel && props.icon != null) {
+      console.warn("[Button] a button with only an icon is an IconButton, which takes its label.")
+    }
+  }, [text, hasLabel, props.icon])
+  return <ButtonWithClass {...omitStyleProps(props)}>{textChildren(children)}</ButtonWithClass>
 }
 
 Button.displayName = "Button"

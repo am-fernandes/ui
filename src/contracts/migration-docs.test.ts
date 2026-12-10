@@ -41,6 +41,7 @@ const SKILL_TERMS: Record<string, string> = {
   "input-text-types-only": "InputType",
   "closed-dom-attributes": "Atributos HTML numa lista fechada",
   "calendar-closed-props": "`Calendar` com props fechadas",
+  "button-text-children": "ButtonText",
 }
 
 const SUMMARY = "0-migracao-0-10"

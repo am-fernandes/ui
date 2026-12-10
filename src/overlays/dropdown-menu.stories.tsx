@@ -51,8 +51,8 @@ const meta = {
   },
   args: {
     trigger: (
-      <Button variant="outline">
-        Ações <ChevronDown />
+      <Button variant="outline" icon={<ChevronDown />} iconPosition="end">
+        Ações
       </Button>
     ),
     items: actions,
@@ -163,8 +163,8 @@ function SortMenu() {
   return (
     <DropdownMenu
       trigger={
-        <Button variant="outline">
-          Ordenar: {labels[order]} <ChevronDown />
+        <Button variant="outline" icon={<ChevronDown />} iconPosition="end">
+          Ordenar: {labels[order]}
         </Button>
       }
       items={[

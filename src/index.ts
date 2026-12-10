@@ -325,6 +325,7 @@ export {
   defaultButtonLabels,
   type ButtonLabels,
   type ButtonProps,
+  type ButtonText,
   type ButtonWidth,
 } from "./primitives/button"
 export {

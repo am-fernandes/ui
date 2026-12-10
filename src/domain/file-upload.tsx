@@ -1193,8 +1193,13 @@ function ImageLightbox({
     >
       <div className="flex items-center justify-end gap-2 pb-2">
         {downloadable ? (
-          <Button type="button" variant="secondary" onClick={handleDownload} disabled={saving}>
-            <Download className="size-4" />
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleDownload}
+            disabled={saving}
+            icon={<Download />}
+          >
             {labels.imageDownload}
           </Button>
         ) : null}

@@ -1310,8 +1310,8 @@ function DataTable<TData>({
             disabled={data.length === 0}
             loading={exportingScope !== null}
             data-slot="data-table-download-trigger"
+            icon={<Download />}
           >
-            {exportingScope === null && <Download className="size-4" aria-hidden />}
             {mergedLabels.exportTrigger}
           </Button>
         }
@@ -1391,8 +1391,8 @@ function DataTable<TData>({
                 disabled={loading || clearFiltersDisabled}
                 onClick={onClearFilters}
                 data-slot="data-table-clear-filters"
+                icon={<FilterX />}
               >
-                <FilterX className="size-4" aria-hidden />
                 {mergedLabels.clearFilters}
               </Button>
             ) : null}

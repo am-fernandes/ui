@@ -41,8 +41,8 @@ function LeadsScreen({ children }: { children?: React.ReactNode }) {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Button id="tour-novo-lead">
-          <Plus /> Novo lead
+        <Button id="tour-novo-lead" icon={<Plus />}>
+          Novo lead
         </Button>
         <div id="tour-busca" className="w-64">
           <Input
@@ -54,11 +54,11 @@ function LeadsScreen({ children }: { children?: React.ReactNode }) {
         </div>
         <div className="ms-auto w-fit">
           <ButtonGroup aria-label="Ações da lista">
-            <Button id="tour-filtros" variant="outline">
-              <Filter /> Filtros
+            <Button id="tour-filtros" variant="outline" icon={<Filter />}>
+              Filtros
             </Button>
-            <Button id="tour-exportar" variant="outline">
-              <Download /> Exportar
+            <Button id="tour-exportar" variant="outline" icon={<Download />}>
+              Exportar
             </Button>
           </ButtonGroup>
         </div>
@@ -173,14 +173,14 @@ function TargetInsideSheetDemo() {
         description="Refine a lista de leads."
       >
         <div className="flex flex-col items-start gap-2">
-          <Button id="tour-sheet-filtrar" variant="outline">
-            <Filter /> Filtrar
+          <Button id="tour-sheet-filtrar" variant="outline" icon={<Filter />}>
+            Filtrar
           </Button>
-          <Button id="tour-sheet-buscar" variant="outline">
-            <Search /> Buscar
+          <Button id="tour-sheet-buscar" variant="outline" icon={<Search />}>
+            Buscar
           </Button>
-          <Button id="tour-sheet-exportar" variant="outline">
-            <Download /> Exportar
+          <Button id="tour-sheet-exportar" variant="outline" icon={<Download />}>
+            Exportar
           </Button>
         </div>
       </Sheet>
@@ -241,8 +241,8 @@ function LateTargetDemo() {
       </Button>
       <div className="h-24">
         {loaded ? (
-          <Button id="tour-relatorio" variant="outline">
-            <Download /> Baixar relatório
+          <Button id="tour-relatorio" variant="outline" icon={<Download />}>
+            Baixar relatório
           </Button>
         ) : (
           <p className="text-sm text-muted-foreground">Carregando relatório…</p>
@@ -284,8 +284,8 @@ function TargetOpensDialogDemo() {
       </Button>
       <Dialog
         trigger={
-          <Button id="tour-nova-proposta">
-            <Plus /> Nova proposta
+          <Button id="tour-nova-proposta" icon={<Plus />}>
+            Nova proposta
           </Button>
         }
         title="Nova proposta"

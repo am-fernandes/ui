@@ -31,11 +31,7 @@ const meta = {
     icon: <Inbox />,
     title: "Nenhuma proposta ainda",
     description: "As propostas criadas a partir dos leads aparecem aqui.",
-    actions: (
-      <Button>
-        <Plus /> Nova proposta
-      </Button>
-    ),
+    actions: <Button icon={<Plus />}>Nova proposta</Button>,
   },
 } satisfies Meta<typeof EmptyState>
 export default meta
