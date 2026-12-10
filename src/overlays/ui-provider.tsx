@@ -39,6 +39,7 @@ import type { ButtonLabels } from "../primitives/button"
 import type { NumberInputLabels } from "../primitives/number-input"
 import type { SkeletonLabels } from "../primitives/skeleton"
 import type { SliderLabels } from "../primitives/slider"
+import type { TextLinkLabels } from "../primitives/text-link"
 import type { TextareaLabels } from "../primitives/textarea"
 import type { TokenLabels } from "../primitives/token"
 import type { ToasterLabels } from "./sonner"
@@ -85,6 +86,7 @@ export interface UIProviderLabels {
   slider?: Partial<SliderLabels>
   stepper?: Partial<StepperLabels>
   textarea?: Partial<TextareaLabels>
+  textLink?: Partial<TextLinkLabels>
   timePicker?: Partial<TimePickerLabels>
   toaster?: Partial<ToasterLabels>
   token?: Partial<TokenLabels>
@@ -125,8 +127,9 @@ export interface UIProviderProps {
    */
   titleTooltips?: boolean | TitleTooltipsProps
   /**
-   * Your router's link, for every link of the library: `Button`, `Badge` and
-   * `Token` with `href`, `Breadcrumb`, `Pagination` and the `AppShell` items.
+   * Your router's link, for every link of the library: `TextLink`, `Button`,
+   * `Badge` and `Token` with `href`, `Breadcrumb`, `Pagination` and the
+   * `AppShell` items.
    * A click then navigates without reloading the page. Pass every prop on:
    * they carry the classes, `aria-current` and the click handler.
    *

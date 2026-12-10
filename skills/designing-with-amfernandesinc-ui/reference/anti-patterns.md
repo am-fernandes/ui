@@ -97,6 +97,7 @@ export function JeitoCerto({ excluir }: { excluir: () => Promise<void> }) {
 | `toast()` sem `<UIProvider>` (nem `<Toaster />`) | Não aparece nada (fora de produção, o console avisa) | Monte `<UIProvider>` uma vez na raiz; ele traz o toaster |
 | `title="…"` sem `<UIProvider>` (nem `<TitleTooltips />`) | Abre o tooltip do navegador, fora do visual da lib e só no mouse | `<UIProvider>` uma vez na raiz (traz o `TitleTooltips`), ou `Tooltip` no controle |
 | `:root { --primary: … }` / `@theme { --color-primary }` no app | Briga com os tokens, quebra o tema escuro e o contraste validado | Use os tokens como estão |
+| `<a href className="text-link underline">` numa frase, ou `Button variant="link"` no meio do texto | O `<a>` solto não passa pelo roteador nem avisa a nova aba; o `Button` tem altura de controle e quebra a linha | `<TextLink href="…">` (caminho pelo `renderLink`; `http(s)://` em nova aba, com ↗ e aviso ao leitor de tela) |
 | `shadow-md`, `rounded-xl`, `rounded-[10px]` num componente | O sistema é flat e tem três raios por papel | Borda + superfície; `rounded-inner/element/container` |
 | `bg-white`, `text-gray-500`, `border-gray-200` | Não acompanham o tema escuro | `bg-card`, `text-muted-foreground`, `border-border` |
 | `<CardHeader>`, `<DialogContent>`, `<SelectItem>` | Não existem: os componentes são dirigidos por props | Ver o bloco acima |

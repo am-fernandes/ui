@@ -398,6 +398,12 @@ export {
   type TextareaLabels,
   type TextareaProps,
 } from "./primitives/textarea"
+export {
+  defaultTextLinkLabels,
+  TextLink,
+  type TextLinkLabels,
+  type TextLinkProps,
+} from "./primitives/text-link"
 export { Toggle, type ToggleProps } from "./primitives/toggle"
 export {
   Token,

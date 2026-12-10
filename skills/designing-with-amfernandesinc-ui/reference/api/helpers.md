@@ -413,7 +413,7 @@ export interface LinkProviderProps {
 
 `import type { RenderLink } from "@amfernandesinc/ui"`
 
-Troca o `<a>` da lib pelo link do seu roteador, sem recarregar a página. Dado uma vez, no `UIProvider` (ou no `LinkProvider`), vale para todo link da lib: `Button`/`Badge`/`Token` com `href`, `Breadcrumb`, `Pagination` e os itens do `AppShell`. ```tsx // React Router <UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}> // Next.js <UIProvider renderLink={(props) => <Link {...props} />}> ```
+Troca o `<a>` da lib pelo link do seu roteador, sem recarregar a página. Dado uma vez, no `UIProvider` (ou no `LinkProvider`), vale para todo link da lib: `TextLink`, `Button`/`Badge`/`Token` com `href`, `Breadcrumb`, `Pagination` e os itens do `AppShell`. ```tsx // React Router <UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}> // Next.js <UIProvider renderLink={(props) => <Link {...props} />}> ```
 
 ```ts
 export type RenderLink = (props: RenderLinkProps) => React.ReactElement

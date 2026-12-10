@@ -1124,7 +1124,7 @@ Single root setup for `@amfernandesinc/ui`. Mount once at the root of the app to
 | `themeStorageKey` | `string` | `"amf-ui:theme"` | Key under which the person's light/dark choice is saved, for an app that already saved it under its own (`"meu-app:tema"`): the simple form of `theme`, with the store made and kept by the library. Use the same key in `themeInitScript`. Ignored when `theme` is given. |
 | `toaster` | `boolean \| ToasterProps` | `true` | Mount `<Toaster />` at the root. Pass an object to configure it (`richColors`, `closeButton`, `labels`), or `false` to disable. |
 | `titleTooltips` | `boolean \| TitleTooltipsProps` | `true` | Mount `<TitleTooltips />` at the root so every native `title="…"` renders in the library's `Tooltip`. Pass an object to configure `delayDuration`, or `false` to disable. |
-| `renderLink` | `RenderLink` | — | Your router's link, for every link of the library: `Button`, `Badge` and `Token` with `href`, `Breadcrumb`, `Pagination` and the `AppShell` items. A click then navigates without reloading the page. Pass every prop on: they carry the classes, `aria-current` and the click handler. React Router: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Next.js: `renderLink={(props) => <Link {...props} />}`. Without it, links are plain `<a>`. |
+| `renderLink` | `RenderLink` | — | Your router's link, for every link of the library: `TextLink`, `Button`, `Badge` and `Token` with `href`, `Breadcrumb`, `Pagination` and the `AppShell` items. A click then navigates without reloading the page. Pass every prop on: they carry the classes, `aria-current` and the click handler. React Router: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Next.js: `renderLink={(props) => <Link {...props} />}`. Without it, links are plain `<a>`. |
 | `labels` | `UIProviderLabels` | — | Texts the whole app shares, one key per component (`validation`, `dataTable`, `pagination`…): for an app in another language, or with its own words. The library's pt-BR by default; a component's own `labels` prop still wins. |
 
 ### UIProviderLabels
@@ -1166,6 +1166,7 @@ export interface UIProviderLabels {
   slider?: Partial<SliderLabels>
   stepper?: Partial<StepperLabels>
   textarea?: Partial<TextareaLabels>
+  textLink?: Partial<TextLinkLabels>
   timePicker?: Partial<TimePickerLabels>
   toaster?: Partial<ToasterLabels>
   token?: Partial<TokenLabels>
@@ -1212,8 +1213,9 @@ export interface UIProviderProps {
    */
   titleTooltips?: boolean | TitleTooltipsProps
   /**
-   * Your router's link, for every link of the library: `Button`, `Badge` and
-   * `Token` with `href`, `Breadcrumb`, `Pagination` and the `AppShell` items.
+   * Your router's link, for every link of the library: `TextLink`, `Button`,
+   * `Badge` and `Token` with `href`, `Breadcrumb`, `Pagination` and the
+   * `AppShell` items.
    * A click then navigates without reloading the page. Pass every prop on:
    * they carry the classes, `aria-current` and the click handler.
    *

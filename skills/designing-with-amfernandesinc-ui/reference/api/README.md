@@ -4,7 +4,7 @@
 
 Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está documentado. Procure o nome aqui e abra só o arquivo da categoria.
 
-## Componentes (69)
+## Componentes (70)
 
 - `Accordion` → [navigation.md](./navigation.md)
 - `Alert` → [overlays.md](./overlays.md)
@@ -63,6 +63,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `Switch` → [primitives.md](./primitives.md)
 - `Tabs` → [navigation.md](./navigation.md)
 - `Textarea` → [primitives.md](./primitives.md)
+- `TextLink` → [primitives.md](./primitives.md)
 - `Timeline` → [data.md](./data.md)
 - `TimePicker` → [forms.md](./forms.md)
 - `TitleTooltips` → [overlays.md](./overlays.md)
@@ -138,7 +139,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `toBRLMoney` → [helpers.md](./helpers.md)
 - `toCents` → [helpers.md](./helpers.md)
 
-## Constantes (39)
+## Constantes (40)
 
 - `DEFAULT_ALLOWED_LINK_PROTOCOLS` → [helpers.md](./helpers.md)
 - `DEFAULT_ALLOWED_RESOURCE_PROTOCOLS` → [helpers.md](./helpers.md)
@@ -168,6 +169,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `defaultSliderLabels` → [primitives.md](./primitives.md)
 - `defaultStepperLabels` → [navigation.md](./navigation.md)
 - `defaultTextareaLabels` → [primitives.md](./primitives.md)
+- `defaultTextLinkLabels` → [primitives.md](./primitives.md)
 - `defaultTheme` → [hooks.md](./hooks.md)
 - `defaultTimelineLabels` → [data.md](./data.md)
 - `defaultTimePickerLabels` → [forms.md](./forms.md)
@@ -180,7 +182,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (195)
+## Tipos (197)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -336,6 +338,8 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `TabsProps` → [navigation.md](./navigation.md)
 - `TextareaLabels` → [primitives.md](./primitives.md)
 - `TextareaProps` → [primitives.md](./primitives.md)
+- `TextLinkLabels` → [primitives.md](./primitives.md)
+- `TextLinkProps` → [primitives.md](./primitives.md)
 - `Theme` → [hooks.md](./hooks.md)
 - `ThemeOptions` → [hooks.md](./hooks.md)
 - `ThemePreference` → [hooks.md](./hooks.md)

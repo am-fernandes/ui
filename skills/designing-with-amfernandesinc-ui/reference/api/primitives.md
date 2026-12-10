@@ -1208,6 +1208,75 @@ export interface SwitchProps
 }
 ```
 
+## `primitives/text-link` — `@amfernandesinc/ui/text-link`
+
+### TextLink
+
+`import { TextLink } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/text-link"`
+
+A link inside text: a sentence, a table cell, a description ("veja o contrato", "abrir no mapa"). Inherits the size of the text around it. For an action that looks like a button (a call to action, a toolbar), use `Button` with `href`.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `href` | `string` | **obrigatória** | Where it goes. A path (`/propostas/12`) goes through the `UIProvider`'s `renderLink`, so the router navigates without reloading. Unsafe protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the text renders without a link. |
+| `children` | `React.ReactNode` | **obrigatória** | The words of the link, inside a sentence ("veja o [contrato]"). |
+| `external` | `boolean` | `true for an 'http(s)://' address, false otherwise` | Opens in a new tab, with a ↗ icon and "(abre em nova aba)" for screen readers. By default, every `http(s)://` address is another site and opens in a new tab; a path stays in the app. Pass `false` for an absolute address of the app itself. |
+| `labels` | `Partial<TextLinkLabels>` | — | Texts for screen readers. Defaults in `defaultTextLinkLabels`. |
+| `ref` | `React.Ref<HTMLAnchorElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### defaultTextLinkLabels
+
+`import { defaultTextLinkLabels } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/text-link"`
+
+```ts
+const defaultTextLinkLabels: TextLinkLabels = {
+  newTab: "(abre em nova aba)",
+}
+```
+
+### TextLinkLabels
+
+`import type { TextLinkLabels } from "@amfernandesinc/ui"`
+
+```ts
+export interface TextLinkLabels {
+  /** Read after the text of a link that opens in a new tab. */
+  newTab: string
+}
+```
+
+### TextLinkProps
+
+`import type { TextLinkProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface TextLinkProps
+  extends ClosedDomProps<React.AnchorHTMLAttributes<HTMLAnchorElement>> {
+  /**
+   * Where it goes. A path (`/propostas/12`) goes through the `UIProvider`'s
+   * `renderLink`, so the router navigates without reloading. Unsafe
+   * protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the
+   * text renders without a link.
+   */
+  href: string
+  /** The words of the link, inside a sentence ("veja o [contrato]"). */
+  children: React.ReactNode
+  /**
+   * Opens in a new tab, with a ↗ icon and "(abre em nova aba)" for screen
+   * readers. By default, every `http(s)://` address is another site and
+   * opens in a new tab; a path stays in the app. Pass `false` for an
+   * absolute address of the app itself.
+   * @default true for an `http(s)://` address, false otherwise
+   */
+  external?: boolean
+  /** Texts for screen readers. Defaults in `defaultTextLinkLabels`. */
+  labels?: Partial<TextLinkLabels>
+  ref?: React.Ref<HTMLAnchorElement>
+}
+```
+
 ## `primitives/textarea` — `@amfernandesinc/ui/textarea`
 
 ### Textarea

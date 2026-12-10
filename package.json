@@ -71,6 +71,10 @@
       "types": "./dist/primitives/switch.d.ts",
       "import": "./dist/primitives/switch.js"
     },
+    "./text-link": {
+      "types": "./dist/primitives/text-link.d.ts",
+      "import": "./dist/primitives/text-link.js"
+    },
     "./textarea": {
       "types": "./dist/primitives/textarea.d.ts",
       "import": "./dist/primitives/textarea.js"
