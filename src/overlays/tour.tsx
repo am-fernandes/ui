@@ -5,6 +5,7 @@ import { X } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 import { Checkbox } from "../primitives/checkbox"
 import { IconButton } from "../primitives/icon-button"
@@ -320,7 +321,7 @@ function Tour({
         </PopoverPrimitive.Portal>
         <PopoverPrimitive.Portal>
           <PopoverPrimitive.Content
-            {...contentProps}
+            {...omitStyleProps(contentProps ?? {})}
             ref={ref}
             data-slot="tour-step"
             data-step={index}

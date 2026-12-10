@@ -7,6 +7,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { ButtonWithClass } from "../primitives/_internal/button-with-class"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import type { ButtonProps } from "../primitives/button"
 import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
@@ -166,7 +167,7 @@ function AlertDialog({
           className={cn(overlayBase, theme.className)}
         />
         <AlertDialogPrimitive.Content
-          {...contentProps}
+          {...omitStyleProps(contentProps ?? {})}
           ref={composedContentRef}
           data-slot="alert-dialog-content"
           // Without a description Radix still points here, at an id no element

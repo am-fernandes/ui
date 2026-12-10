@@ -3,16 +3,28 @@ import ts from "typescript"
 import { describe, expect, it } from "vitest"
 
 import { createProgram } from "../../scripts/lib/skill-api"
+import {
+  FORBIDDEN_STYLE_PROPS,
+  isForbiddenStyleProp,
+  omitStyleProps,
+} from "../primitives/_internal/strip-style-props"
 
 /**
  * Contract of extreme opinionation: no public component, column helper or
- * toast option accepts styling escape hatches (`className`, `*ClassName`,
- * `classNames`, `style`, `styles`, `modifiersClassNames`, `modifiersStyles`,
- * `asChild`, `toastOptions`, `unstyled`), and no CVA variant factory or raw
- * `tableStyles` helper leaks out of the public barrel (`src/index.ts`).
+ * toast option accepts a styling escape hatch, and no CVA variant factory or
+ * raw `tableStyles` helper leaks out of the public barrel (`src/index.ts`).
+ *
+ * The forbidden names are the runtime's own list (`FORBIDDEN_STYLE_PROPS`
+ * plus any `*ClassName`/`*Style`/`*Styles`), so what the types refuse and what
+ * the runtime drops cannot drift apart. A prop typed `CSSProperties` is a
+ * violation whatever its name.
  */
-const FORBIDDEN_PROP =
-  /^(className|.*ClassName|classNames|style|styles|modifiersClassNames|modifiersStyles|asChild|toastOptions|unstyled)$/
+const FORBIDDEN_PROP = { test: isForbiddenStyleProp }
+
+/** A style object in a prop's type, under any name (`contentCss`, `look`). */
+function takesCssProperties(prop: ts.Symbol, at: ts.Node): boolean {
+  return /\bCSSProperties\b/.test(checker.typeToString(checker.getTypeOfSymbolAtLocation(prop, at)))
+}
 
 const FORBIDDEN_EXPORT = /^(.*Variants|tableStyles|TableStyles)$/
 
@@ -123,7 +135,7 @@ describe("no styling escape hatches in public API", () => {
       const propsType = checker.getTypeOfSymbolAtLocation(param, decl)
       for (const prop of collectProps(propsType)) {
         const propName = prop.getName()
-        if (FORBIDDEN_PROP.test(propName)) {
+        if (FORBIDDEN_PROP.test(propName) || takesCssProperties(prop, decl)) {
           violations.push(`${name}.${propName}`)
         }
         // Check nested `contentProps` (overlay content panels) as well.
@@ -143,7 +155,14 @@ describe("no styling escape hatches in public API", () => {
   }, 30_000)
 
   it("exposes no styling escape hatches on column helpers or toast options", () => {
-    const checkedTypes = ["DateColumnOptions", "FormattedColumnOptions", "ToastOptions"]
+    const checkedTypes = [
+      "DateColumnOptions",
+      "FormattedColumnOptions",
+      "ToastOptions",
+      "ToastAction",
+      "ToasterProps",
+      "UIProviderProps",
+    ]
     const violations: string[] = []
 
     for (const typeName of checkedTypes) {
@@ -153,7 +172,7 @@ describe("no styling escape hatches in public API", () => {
       const decl = target.getDeclarations()?.[0]!
       const type = checker.getDeclaredTypeOfSymbol(target)
       for (const prop of collectProps(type)) {
-        if (FORBIDDEN_PROP.test(prop.getName())) {
+        if (FORBIDDEN_PROP.test(prop.getName()) || takesCssProperties(prop, decl)) {
           violations.push(`${typeName}.${prop.getName()}`)
         }
       }
@@ -188,4 +207,31 @@ describe("no styling escape hatches in public API", () => {
     }
     expect(violations).toEqual([])
   }, 30_000)
+
+  it("the runtime drops every forbidden name, listed or matched by pattern", () => {
+    const smuggled: Record<string, unknown> = { id: "fica", onClick: () => {} }
+    for (const name of FORBIDDEN_STYLE_PROPS) smuggled[name] = "x"
+    for (const name of [
+      "wrapperClassName",
+      "actionButtonStyle",
+      "contentStyles",
+      "rowClassNames",
+    ]) {
+      smuggled[name] = "x"
+    }
+    expect(Object.keys(omitStyleProps(smuggled)).sort()).toEqual(["id", "onClick"])
+  })
+
+  it("the pattern leaves ordinary props alone", () => {
+    for (const name of [
+      "variant",
+      "tone",
+      "labelPosition",
+      "onValueChange",
+      "width",
+      "styleguide",
+    ]) {
+      expect(isForbiddenStyleProp(name)).toBe(false)
+    }
+  })
 })

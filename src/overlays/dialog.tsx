@@ -5,6 +5,7 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
@@ -145,7 +146,7 @@ function Dialog({
           className={cn(overlayBase, theme.className)}
         />
         <DialogPrimitive.Content
-          {...contentProps}
+          {...omitStyleProps(contentProps ?? {})}
           ref={composedContentRef}
           data-slot="dialog-content"
           // Without a description Radix still points here, at an id no element

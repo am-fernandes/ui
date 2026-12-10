@@ -5,6 +5,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { motionPopover } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
@@ -170,7 +171,7 @@ function Popover({
       {container === null ? null : (
         <PopoverPrimitive.Portal container={container}>
           <PopoverPrimitive.Content
-            {...contentProps}
+            {...omitStyleProps(contentProps ?? {})}
             ref={contentRef}
             data-slot="popover-content"
             align={align}

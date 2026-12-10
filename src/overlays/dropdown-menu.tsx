@@ -7,6 +7,7 @@ import * as React from "react"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { motionMenu } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
@@ -511,7 +512,7 @@ function MenuContent({
   const modality = useMenuModality()
   return (
     <DropdownMenuPrimitive.Content
-      {...contentProps}
+      {...omitStyleProps(contentProps ?? {})}
       ref={contentRef}
       {...modality}
       data-slot="dropdown-menu-content"

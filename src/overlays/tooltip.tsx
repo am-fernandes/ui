@@ -5,6 +5,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
 import { useOverlayContainer } from "./_internal/overlay-container"
@@ -92,7 +93,7 @@ function Tooltip({
         {container === null ? null : (
           <TooltipPrimitive.Portal container={container}>
             <TooltipPrimitive.Content
-              {...contentProps}
+              {...omitStyleProps(contentProps ?? {})}
               ref={contentRef}
               data-slot="tooltip-content"
               side={side}
