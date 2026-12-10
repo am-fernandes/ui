@@ -855,6 +855,19 @@ test.describe("Typography", () => {
       expect(await page.getByText(text).evaluate((el) => getComputedStyle(el).color)).toBe(surface)
     }
   })
+
+  test("truncated text shows the whole of it on hover; text that fits does not", async ({
+    page,
+  }) => {
+    await open(page, "primitives-typography--weight-tabular-truncate")
+    // Text that fits first: the long one's tooltip opens over it.
+    await page.getByText("Semibold").hover()
+    await page.waitForTimeout(500)
+    await expect(page.getByRole("tooltip")).toHaveCount(0)
+    const long = "Residencial Bosque das Araucárias — Torre Norte · Unidade 1204"
+    await page.getByText(long).hover()
+    await expect(page.getByRole("tooltip")).toHaveText(long)
+  })
 })
 
 test.describe("Badge", () => {

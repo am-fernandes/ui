@@ -464,6 +464,16 @@ describe("AppShell", () => {
       expect(within(aside).getByRole("button", { name: "Sair" })).toBeInTheDocument()
     })
 
+    it("a name cut by the ellipsis shows whole in the library Tooltip", async () => {
+      const long = "Maria Aparecida dos Santos Albuquerque"
+      const { aside } = shell({ account: { ...account, name: long } })
+      const name = within(aside).getByText(long)
+      Object.defineProperty(name, "scrollWidth", { configurable: true, value: 300 })
+      Object.defineProperty(name, "clientWidth", { configurable: true, value: 120 })
+      await userEvent.hover(name)
+      expect(await screen.findByRole("tooltip")).toHaveTextContent(long)
+    })
+
     it("under UIProvider theme={false} hides the theme control by itself", () => {
       render(
         <UIProvider theme={false} toaster={false} titleTooltips={false}>

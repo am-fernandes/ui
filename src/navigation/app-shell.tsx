@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { motionSheet, overlayBase } from "../overlays/_internal/animations"
 import { useLayerTheme } from "../overlays/_internal/layer-theme"
 import { Tooltip } from "../overlays/tooltip"
+import { TruncatedText } from "../primitives/_internal/truncated-text"
 import { Avatar } from "../primitives/avatar"
 import { IconButton } from "../primitives/icon-button"
 import { Skeleton, SkeletonText } from "../primitives/skeleton"
@@ -463,7 +464,9 @@ function AppShellAccountBand({
         avatarEl
       )}
       {showName && account != null ? (
-        <span className="min-w-0 flex-1 truncate text-sm font-medium">{account.name}</span>
+        <TruncatedText className="min-w-0 flex-1 truncate text-sm font-medium">
+          {account.name}
+        </TruncatedText>
       ) : null}
       {!showName && !collapsed ? <span className="flex-1" /> : null}
       {themeToggle ? (

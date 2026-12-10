@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
 import { Card } from "../data/card"
@@ -215,5 +216,23 @@ describe("Typography", () => {
     expect(el).not.toHaveAttribute("contenteditable")
     expect(el).not.toHaveAttribute("popover")
     expect(el).not.toHaveAttribute("part")
+  })
+
+  it("truncate shows the whole text in the library Tooltip when it is cut", async () => {
+    render(<Typography truncate>Residencial Bosque das Araucárias — Torre Norte</Typography>)
+    const text = screen.getByText("Residencial Bosque das Araucárias — Torre Norte")
+    Object.defineProperty(text, "scrollWidth", { configurable: true, value: 300 })
+    Object.defineProperty(text, "clientWidth", { configurable: true, value: 120 })
+    await userEvent.hover(text)
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Residencial Bosque das Araucárias — Torre Norte",
+    )
+  })
+
+  it("truncate opens nothing when the text fits", async () => {
+    render(<Typography truncate>Curto</Typography>)
+    await userEvent.hover(screen.getByText("Curto"))
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    expect(screen.queryByRole("tooltip")).toBeNull()
   })
 })

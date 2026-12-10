@@ -4,6 +4,7 @@ import type * as React from "react"
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "./_internal/dom-props"
 import { omitStyleProps } from "./_internal/strip-style-props"
+import { TruncatedText } from "./_internal/truncated-text"
 import { TYPE_SCALE } from "./_internal/type-scale"
 
 const typographyVariants = cva("", {
@@ -80,7 +81,10 @@ export interface TypographyProps
   weight?: TypographyWeight
   /** Align digits vertically (`tabular-nums`), for KPIs, prices and counts. */
   tabular?: boolean
-  /** Single-line ellipsis truncation (`min-w-0 truncate`). */
+  /**
+   * Single-line ellipsis truncation (`min-w-0 truncate`). Cut text shows the
+   * whole of it in the library's tooltip on hover, as `Button truncate` does.
+   */
   truncate?: boolean
   ref?: React.Ref<HTMLElement>
 }
@@ -103,25 +107,27 @@ function Typography({
   // other inline tags become inline-block when truncation or alignment needs a
   // box; block elements already have one.
   const inlineElement = Element === "span" || Element === "small" || Element === "label"
-  return (
-    <Element
-      ref={ref}
-      data-slot="typography"
-      data-tone={tone}
-      data-align={align}
-      {...props}
-      className={cn(
-        typographyVariants({ variant }),
-        tone && toneClass[tone],
-        align && alignClass[align],
-        weight && weightClass[weight],
-        tabular && "tabular-nums",
-        (truncate || (align && inlineElement)) && "inline-block max-w-full",
-        truncate && "min-w-0 truncate",
-        align && inlineElement && "w-full",
-      )}
-    />
+  const className = cn(
+    typographyVariants({ variant }),
+    tone && toneClass[tone],
+    align && alignClass[align],
+    weight && weightClass[weight],
+    tabular && "tabular-nums",
+    (truncate || (align && inlineElement)) && "inline-block max-w-full",
+    truncate && "min-w-0 truncate",
+    align && inlineElement && "w-full",
   )
+  const elementProps = {
+    ...props,
+    "data-slot": "typography",
+    "data-tone": tone,
+    "data-align": align,
+  }
+  // Cut text shows the whole of it in the library's tooltip on hover.
+  if (truncate) {
+    return <TruncatedText {...elementProps} as={Element} ref={ref} className={className} />
+  }
+  return <Element ref={ref} {...elementProps} className={className} />
 }
 
 Typography.displayName = "Typography"

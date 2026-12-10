@@ -1407,7 +1407,7 @@ export interface TokenProps
 | `align` | `TypographyAlign` | `the element's own` | Horizontal alignment. |
 | `weight` | `TypographyWeight` | — | Override the font weight within the system scale (`400`, `500`, `600`). |
 | `tabular` | `boolean` | `false` | Align digits vertically (`tabular-nums`), for KPIs, prices and counts. |
-| `truncate` | `boolean` | `false` | Single-line ellipsis truncation (`min-w-0 truncate`). |
+| `truncate` | `boolean` | `false` | Single-line ellipsis truncation (`min-w-0 truncate`). Cut text shows the whole of it in the library's tooltip on hover, as `Button truncate` does. |
 | `ref` | `React.Ref<HTMLElement>` | — | — |
 | `variant` | `"title" \| "body" \| "caption" \| "section" \| "heading" \| "subtitle" \| "lead"` | `"body"` | — |
 
@@ -1463,7 +1463,10 @@ export interface TypographyProps
   weight?: TypographyWeight
   /** Align digits vertically (`tabular-nums`), for KPIs, prices and counts. */
   tabular?: boolean
-  /** Single-line ellipsis truncation (`min-w-0 truncate`). */
+  /**
+   * Single-line ellipsis truncation (`min-w-0 truncate`). Cut text shows the
+   * whole of it in the library's tooltip on hover, as `Button truncate` does.
+   */
   truncate?: boolean
   ref?: React.Ref<HTMLElement>
 }
