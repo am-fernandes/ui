@@ -43,6 +43,10 @@
       "types": "./dist/primitives/input.d.ts",
       "import": "./dist/primitives/input.js"
     },
+    "./inline": {
+      "types": "./dist/primitives/inline.d.ts",
+      "import": "./dist/primitives/inline.js"
+    },
     "./number-input": {
       "types": "./dist/primitives/number-input.d.ts",
       "import": "./dist/primitives/number-input.js"
@@ -67,6 +71,10 @@
       "types": "./dist/primitives/skeleton.d.ts",
       "import": "./dist/primitives/skeleton.js"
     },
+    "./stack": {
+      "types": "./dist/primitives/stack.d.ts",
+      "import": "./dist/primitives/stack.js"
+    },
     "./switch": {
       "types": "./dist/primitives/switch.d.ts",
       "import": "./dist/primitives/switch.js"
@@ -90,6 +98,10 @@
     "./typography": {
       "types": "./dist/primitives/typography.d.ts",
       "import": "./dist/primitives/typography.js"
+    },
+    "./form-layout": {
+      "types": "./dist/forms/form-layout.d.ts",
+      "import": "./dist/forms/form-layout.js"
     },
     "./calendar": {
       "types": "./dist/forms/calendar.d.ts",
@@ -182,6 +194,10 @@
     "./command-palette": {
       "types": "./dist/navigation/command-palette.d.ts",
       "import": "./dist/navigation/command-palette.js"
+    },
+    "./page-layout": {
+      "types": "./dist/navigation/page-layout.d.ts",
+      "import": "./dist/navigation/page-layout.js"
     },
     "./pagination": {
       "types": "./dist/navigation/pagination.d.ts",

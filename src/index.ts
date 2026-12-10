@@ -178,6 +178,12 @@ export {
   type PaginationProps,
 } from "./navigation/pagination"
 export {
+  PageLayout,
+  type PageLayoutBack,
+  type PageLayoutProps,
+  type PageLayoutWidth,
+} from "./navigation/page-layout"
+export {
   Stepper,
   defaultStepperLabels,
   type StepperLabels,
@@ -266,6 +272,13 @@ export {
   type DateRangeValue,
 } from "./forms/date-range-picker"
 export {
+  FormLayout,
+  type FormLayoutColumns,
+  type FormLayoutProps,
+  FormRow,
+  type FormRowProps,
+} from "./forms/form-layout"
+export {
   TimePicker,
   defaultTimePickerLabels,
   type TimePickerLabels,
@@ -325,7 +338,7 @@ export {
   defaultValidationLabels,
   type ValidationLabels,
 } from "./primitives/_internal/validation-labels"
-export type { Density, HeadingLevel } from "./primitives/_internal/scale"
+export type { Density, HeadingLevel, Space } from "./primitives/_internal/scale"
 
 // Primitives
 export { Avatar, type AvatarProps, type AvatarSize } from "./primitives/avatar"
@@ -354,6 +367,12 @@ export {
 } from "./primitives/icon-button"
 export { Input, type InputProps, type InputType } from "./primitives/input"
 export {
+  Inline,
+  type InlineAlign,
+  type InlineAlignY,
+  type InlineProps,
+} from "./primitives/inline"
+export {
   defaultNumberInputLabels,
   NumberInput,
   type NumberInputLabels,
@@ -368,6 +387,7 @@ export {
   type SliderRangeProps,
   type SliderSingleProps,
 } from "./primitives/slider"
+export { Stack, type StackAlign, type StackProps } from "./primitives/stack"
 export {
   RadioGroup,
   type RadioGroupItemData,

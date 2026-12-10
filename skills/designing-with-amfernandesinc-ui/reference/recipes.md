@@ -16,15 +16,15 @@ import {
   type ColumnDef,
   Combobox,
   DataTable,
-  type DateRangeValue,
   DateRangePicker,
+  type DateRangeValue,
   DropdownMenu,
   EmptyState,
   IconButton,
   Input,
+  PageLayout,
   Select,
   Sheet,
-  Typography,
   dateColumn,
   formatBRL,
   formattedColumn,
@@ -117,18 +117,15 @@ export function LeadsPage({
   ]
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <Typography variant="heading" as="h1">
-            Leads
-          </Typography>
-          <Typography tone="muted">Contatos dos portais, do site e do plantão.</Typography>
-        </div>
+    <PageLayout
+      title="Leads"
+      description="Contatos dos portais, do site e do plantão."
+      actions={
         <Button onClick={novo} icon={<Plus />}>
           Novo lead
         </Button>
-      </header>
+      }
+    >
 
       <section
         aria-label="Filtros"
@@ -228,7 +225,7 @@ export function LeadsPage({
           toast.success("Lead excluído.")
         }}
       />
-    </div>
+    </PageLayout>
   )
 }
 ```
@@ -245,6 +242,7 @@ import {
   type ColumnDef,
   DataTable,
   LineChart,
+  PageLayout,
   SegmentedControl,
   Sparkline,
   Typography,
@@ -290,11 +288,9 @@ export function PainelComercial({ dados, carregando, onPeriodo }: {
 }) {
   const [periodo, setPeriodo] = React.useState<Periodo>("mes")
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <Typography variant="heading" as="h1">
-          Painel comercial
-        </Typography>
+    <PageLayout
+      title="Painel comercial"
+      actions={
         <SegmentedControl
           label="Período"
           value={periodo}
@@ -308,7 +304,8 @@ export function PainelComercial({ dados, carregando, onPeriodo }: {
             { value: "ano", label: "Ano" },
           ]}
         />
-      </header>
+      }
+    >
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {dados.kpis.map((kpi) => (
@@ -352,7 +349,7 @@ export function PainelComercial({ dados, carregando, onPeriodo }: {
           loading={carregando}
         />
       </Card>
-    </div>
+    </PageLayout>
   )
 }
 ```
@@ -637,7 +634,7 @@ export function NovaVenda({ salvar }: { salvar: (v: Venda) => Promise<void> }) {
 }
 ```
 
-`Card` aceita `headingLevel` de 2 a 6: o `h1` da página vem do `Typography`.
+`Card` aceita `headingLevel` de 2 a 6: o `h1` da página vem do `PageLayout` (ou do `Typography`, num cabeçalho com avatar como este).
 
 ## 5. Configurações
 
@@ -645,7 +642,7 @@ Preferências com efeito imediato: `Switch` e `SegmentedControl`, cada mudança 
 
 ```tsx
 import * as React from "react"
-import { Card, SegmentedControl, Separator, Switch, toast } from "@amfernandesinc/ui"
+import { Card, PageLayout, SegmentedControl, Separator, Stack, Switch, toast } from "@amfernandesinc/ui"
 
 type Preferencias = { emailNovoLead: boolean; resumoDiario: boolean; tema: "claro" | "escuro" | "sistema" }
 
@@ -671,9 +668,9 @@ export function PreferenciasPage({
   }
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <PageLayout title="Preferências" width="narrow">
       <Card title="Notificações" headingLevel={2}>
-        <div className="space-y-4">
+        <Stack>
           <Switch
             label="E-mail a cada novo lead"
             description="Enviado na hora, para o corretor responsável."
@@ -687,7 +684,7 @@ export function PreferenciasPage({
             checked={prefs.resumoDiario}
             onCheckedChange={(v) => mudar("resumoDiario", v)}
           />
-        </div>
+        </Stack>
       </Card>
       <Card title="Aparência" headingLevel={2}>
         <SegmentedControl
@@ -702,7 +699,7 @@ export function PreferenciasPage({
           ]}
         />
       </Card>
-    </div>
+    </PageLayout>
   )
 }
 ```

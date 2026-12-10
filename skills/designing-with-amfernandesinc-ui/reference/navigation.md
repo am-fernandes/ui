@@ -96,6 +96,34 @@ export function Layout({
 - `disabledReason` explica um item indisponível (tooltip + descrição, alcançável por teclado).
 - `loading`: enquanto a sessão é conferida ou o menu carrega, as peças do próprio shell viram skeletons nos mesmos lugares, fora do Tab: o botão de recolher, o botão de menu do celular, cada item de `items` (bloco do ícone e barra da largura do rótulo), o `brandText` em texto e a linha da conta. `brand`, `navbar`, `footer` e a página são seus: passe skeletons neles, e a página dentro de um `SkeletonGroup`.
 
+## PageLayout
+
+A moldura de cada página dentro do `AppShell`: `title` (o único `h1`), `description`, `actions` à direita do título (embaixo dele no celular), `breadcrumb` **ou** `back` (link de volta para a lista de onde a pessoa veio) e o conteúdo, um bloco embaixo do outro a 24px. `width="narrow"` (até 768px) para formulário e configurações.
+
+```tsx
+import { Button, Card, PageLayout } from "@amfernandesinc/ui"
+import { Pencil } from "lucide-react"
+
+export function LeadPage({ lead, editar }: { lead: { nome: string; origem: string }; editar: () => void }) {
+  return (
+    <PageLayout
+      title={lead.nome}
+      description={`Lead do ${lead.origem}`}
+      back={{ href: "/leads", label: "Leads" }}
+      actions={
+        <Button variant="outline" icon={<Pencil />} onClick={editar}>
+          Editar
+        </Button>
+      }
+    >
+      <Card title="Contato" headingLevel={2}>
+        …
+      </Card>
+    </PageLayout>
+  )
+}
+```
+
 ## Breadcrumb
 
 `items: { label, href, onClick, isCurrentPage }[]`; o último sem `href` é a página atual. `maxItems` recolhe o meio num "…" com menu. `ariaLabel` (padrão dos `labels`).
@@ -203,7 +231,7 @@ export function PaginacaoDeImoveis({ pagina, total, irPara }: { pagina: number; 
 
 ```tsx
 import * as React from "react"
-import { Button, ButtonGroup, Stepper } from "@amfernandesinc/ui"
+import { Button, ButtonGroup, Stack, Stepper } from "@amfernandesinc/ui"
 
 const etapas = [
   { id: "comprador", label: "Comprador" },
@@ -216,7 +244,7 @@ export function AssistenteDeVenda({ conteudo }: { conteudo: (etapa: string) => R
   const [ativa, setAtiva] = React.useState(0)
   const atual = etapas[ativa]
   return (
-    <div className="space-y-6">
+    <Stack gap="lg">
       <Stepper steps={etapas} activeStep={ativa} onStepClick={setAtiva} isStepClickable={(i) => i < ativa} />
       {atual ? conteudo(atual.id) : null}
       <ButtonGroup align="between">
@@ -227,7 +255,7 @@ export function AssistenteDeVenda({ conteudo }: { conteudo: (etapa: string) => R
           {ativa === etapas.length - 1 ? "Concluir" : "Continuar"}
         </Button>
       </ButtonGroup>
-    </div>
+    </Stack>
   )
 }
 ```

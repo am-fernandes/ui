@@ -859,3 +859,30 @@ test.describe("Navegação rápida: Escape", () => {
     await expect(page.getByRole("button", { name: "Abrir calendário" })).toBeFocused()
   })
 })
+
+test.describe("FormLayout", () => {
+  test("its columns follow its own width; a Textarea takes the whole row", async ({ page }) => {
+    await gotoStory(page, "forms-formlayout--follows-its-own-width", "800px: duas colunas")
+    const wide = page.getByRole("region", { name: "Largo" })
+    const narrow = page.getByRole("region", { name: "Estreito" })
+
+    const box = async (scope: typeof wide, label: string) => {
+      const found = await scope.getByLabel(label).boundingBox()
+      if (!found) throw new Error(`no box for ${label}`)
+      return found
+    }
+    const nome = await box(wide, "Nome")
+    const email = await box(wide, "E-mail")
+    const notes = await box(wide, "Observações")
+    expect(Math.abs(nome.y - email.y)).toBeLessThan(1)
+    expect(email.x).toBeGreaterThan(nome.x + nome.width)
+    expect(notes.y).toBeGreaterThan(nome.y + nome.height)
+    expect(notes.width).toBeGreaterThan(nome.width * 1.9)
+
+    // The same columns={2} in a 400px container: one column.
+    const city = await box(narrow, "Cidade")
+    const state = await box(narrow, "UF")
+    expect(state.y).toBeGreaterThan(city.y + city.height)
+    expect(Math.abs(state.width - city.width)).toBeLessThan(1)
+  })
+})

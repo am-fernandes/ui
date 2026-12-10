@@ -24,6 +24,16 @@ Heading tag of a component's title, to fit the page outline. Semantic only: the 
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
 ```
 
+### Space
+
+`import type { Space } from "@amfernandesinc/ui"`
+
+Space between blocks, on a closed scale: `xs` 4px, `sm` 8px, `md` 16px, `lg` 24px, `xl` 32px.
+
+```ts
+export type Space = "xs" | "sm" | "md" | "lg" | "xl"
+```
+
 ## `primitives/_internal/validation-labels`
 
 ### defaultValidationLabels
@@ -564,6 +574,72 @@ export type IconButtonSize = ControlSize
 
 ```ts
 export type IconButtonVariant = "default" | "destructive" | "outline" | "secondary" | "ghost"
+```
+
+## `primitives/inline` — `@amfernandesinc/ui/inline`
+
+### Inline
+
+`import { Inline } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/inline"`
+
+Items side by side that wrap to the next line when there is no room, with a fixed space between them, in place of `flex flex-wrap gap-*`: a row of filters, badges, a title beside its status. For actions, `ButtonGroup`; for blocks one under the other, `Stack`.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `children` | `React.ReactNode` | **obrigatória** | — |
+| `gap` | `Space` | `"sm"` | Space between the items: `xs` 4px, `sm` 8px, `md` 16px, `lg` 24px, `xl` 32px. The same space separates the lines when the row wraps. |
+| `align` | `InlineAlign` | `"start"` | Where the items sit along the row. |
+| `alignY` | `InlineAlignY` | `"center"` | Where the items sit across. `end` lines up the boxes of fields with labels in a row of filters (their labels on top, their boxes at the bottom). |
+| `as` | `"div" \| "section"` | `"div"` | `section` for a named part of the page (a row of filters): give it `aria-label` or `aria-labelledby`. |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### InlineAlign
+
+`import type { InlineAlign } from "@amfernandesinc/ui"`
+
+```ts
+export type InlineAlign = "start" | "center" | "end" | "between"
+```
+
+### InlineAlignY
+
+`import type { InlineAlignY } from "@amfernandesinc/ui"`
+
+```ts
+export type InlineAlignY = "start" | "center" | "end"
+```
+
+### InlineProps
+
+`import type { InlineProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface InlineProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivElement>> {
+  children: React.ReactNode
+  /**
+   * Space between the items: `xs` 4px, `sm` 8px, `md` 16px, `lg` 24px, `xl`
+   * 32px. The same space separates the lines when the row wraps.
+   * @default "sm"
+   */
+  gap?: Space
+  /** Where the items sit along the row. @default "start" */
+  align?: InlineAlign
+  /**
+   * Where the items sit across. `end` lines up the boxes of fields with
+   * labels in a row of filters (their labels on top, their boxes at the bottom).
+   * @default "center"
+   */
+  alignY?: InlineAlignY
+  /**
+   * `section` for a named part of the page (a row of filters): give it
+   * `aria-label` or `aria-labelledby`.
+   * @default "div"
+   */
+  as?: "div" | "section"
+  ref?: React.Ref<HTMLDivElement>
+}
 ```
 
 ## `primitives/input` — `@amfernandesinc/ui/input`
@@ -1167,6 +1243,61 @@ export interface SliderSingleProps extends SliderBaseProps {
   onValueChange?: (value: number) => void
   /** Called when a drag or a key press ends, with the final value. */
   onValueCommit?: (value: number) => void
+}
+```
+
+## `primitives/stack` — `@amfernandesinc/ui/stack`
+
+### Stack
+
+`import { Stack } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/stack"`
+
+Blocks one under the other with a fixed space between them, in place of `space-y-*` or `flex flex-col gap-*`. For blocks side by side, `Inline`; for a whole page, `PageLayout`; for fields, `FormLayout`.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `children` | `React.ReactNode` | **obrigatória** | — |
+| `gap` | `Space` | `"md"` | Space between the blocks: `xs` 4px, `sm` 8px, `md` 16px, `lg` 24px (sections of a page), `xl` 32px. |
+| `align` | `StackAlign` | `"stretch"` | Where the blocks sit across: `stretch` fills the width (cards, fields), the others keep each block at its own width. |
+| `as` | `"div" \| "section"` | `"div"` | `section` for a named part of the page: give it `aria-labelledby` (its heading's `id`) or `aria-label`. |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### StackAlign
+
+`import type { StackAlign } from "@amfernandesinc/ui"`
+
+```ts
+export type StackAlign = "stretch" | "start" | "center" | "end"
+```
+
+### StackProps
+
+`import type { StackProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface StackProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivElement>> {
+  children: React.ReactNode
+  /**
+   * Space between the blocks: `xs` 4px, `sm` 8px, `md` 16px, `lg` 24px
+   * (sections of a page), `xl` 32px.
+   * @default "md"
+   */
+  gap?: Space
+  /**
+   * Where the blocks sit across: `stretch` fills the width (cards, fields),
+   * the others keep each block at its own width.
+   * @default "stretch"
+   */
+  align?: StackAlign
+  /**
+   * `section` for a named part of the page: give it `aria-labelledby` (its
+   * heading's `id`) or `aria-label`.
+   * @default "div"
+   */
+  as?: "div" | "section"
+  ref?: React.Ref<HTMLDivElement>
 }
 ```
 

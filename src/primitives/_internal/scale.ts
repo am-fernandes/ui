@@ -11,3 +11,9 @@ export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
 
 /** How tight a block is: `"compact"` for dense screens, cards and narrow columns. */
 export type Density = "default" | "compact"
+
+/**
+ * Space between blocks, on a closed scale: `xs` 4px, `sm` 8px, `md` 16px,
+ * `lg` 24px, `xl` 32px.
+ */
+export type Space = "xs" | "sm" | "md" | "lg" | "xl"

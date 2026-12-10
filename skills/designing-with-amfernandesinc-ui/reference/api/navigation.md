@@ -615,6 +615,83 @@ export interface CommandPaletteProps {
 }
 ```
 
+## `navigation/page-layout` — `@amfernandesinc/ui/page-layout`
+
+### PageLayout
+
+`import { PageLayout } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/page-layout"`
+
+The frame of a page inside `AppShell`: breadcrumb or link back, the title as the page's `h1` with its description and actions, then the content 24px apart. In place of a hand-written `header` with `flex justify-between` and a `space-y-6` around the page.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `title` | `React.ReactNode` | **obrigatória** | The name of the page: its one `h1`. |
+| `description` | `React.ReactNode` | — | One line under the title: what the page is for. |
+| `breadcrumb` | `BreadcrumbItemData[]` | — | Where the page sits ("Início › Leads › Ana"), above the title. |
+| `back` | `PageLayoutBack` | — | A link back, above the title, for a page reached from a list (a lead, a proposal). Give either this or `breadcrumb`. |
+| `actions` | `React.ReactNode` | — | The page's actions ("Novo lead"), at the right of the title; under it on a narrow screen. |
+| `width` | `PageLayoutWidth` | `"full"` | `narrow` (up to 768px) for a form or settings, which read badly across a wide screen; `full` for tables, dashboards and calendars. |
+| `children` | `React.ReactNode` | **obrigatória** | The content, one block under the other, 24px apart. |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### PageLayoutBack
+
+`import type { PageLayoutBack } from "@amfernandesinc/ui"`
+
+```ts
+export interface PageLayoutBack {
+  /** Where it goes: the list the page came from. */
+  href: string
+  /** What it says, beside the arrow ("Leads", "Voltar para propostas"). */
+  label: string
+}
+```
+
+### PageLayoutProps
+
+`import type { PageLayoutProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface PageLayoutProps
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
+  /** The name of the page: its one `h1`. */
+  title: React.ReactNode
+  /** One line under the title: what the page is for. */
+  description?: React.ReactNode
+  /** Where the page sits ("Início › Leads › Ana"), above the title. */
+  breadcrumb?: BreadcrumbItemData[]
+  /**
+   * A link back, above the title, for a page reached from a list (a lead,
+   * a proposal). Give either this or `breadcrumb`.
+   */
+  back?: PageLayoutBack
+  /**
+   * The page's actions ("Novo lead"), at the right of the title; under it on
+   * a narrow screen.
+   */
+  actions?: React.ReactNode
+  /**
+   * `narrow` (up to 768px) for a form or settings, which read badly across a
+   * wide screen; `full` for tables, dashboards and calendars.
+   * @default "full"
+   */
+  width?: PageLayoutWidth
+  /** The content, one block under the other, 24px apart. */
+  children: React.ReactNode
+  ref?: React.Ref<HTMLDivElement>
+}
+```
+
+### PageLayoutWidth
+
+`import type { PageLayoutWidth } from "@amfernandesinc/ui"`
+
+```ts
+export type PageLayoutWidth = "full" | "narrow"
+```
+
 ## `navigation/pagination` — `@amfernandesinc/ui/pagination`
 
 ### Pagination

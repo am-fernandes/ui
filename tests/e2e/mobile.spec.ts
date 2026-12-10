@@ -239,3 +239,19 @@ test.describe("ButtonGroup (mobile)", () => {
     expect(Math.abs(today.y - week.y)).toBeLessThan(1)
   })
 })
+
+test.describe("PageLayout (mobile)", () => {
+  test("the actions go under the title, stacked full width", async ({ page }) => {
+    await page.goto(story("navigation-pagelayout--list-page"))
+    const title = page.getByRole("heading", { level: 1, name: "Leads" })
+    await expect(title).toBeVisible()
+    const titleBox = await title.boundingBox()
+    const exportBox = await page.getByRole("button", { name: "Exportar" }).boundingBox()
+    const newBox = await page.getByRole("button", { name: "Novo lead" }).boundingBox()
+    const header = await page.locator('[data-slot="page-layout-header"]').boundingBox()
+    if (!titleBox || !exportBox || !newBox || !header) throw new Error("missing boxes")
+    expect(exportBox.y).toBeGreaterThan(titleBox.y + titleBox.height)
+    expect(newBox.y).toBeGreaterThan(exportBox.y + exportBox.height - 1)
+    expect(Math.abs(newBox.width - header.width)).toBeLessThan(1)
+  })
+})

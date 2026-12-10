@@ -624,6 +624,80 @@ export interface DateRangeValue {
 }
 ```
 
+## `forms/form-layout` — `@amfernandesinc/ui/form-layout`
+
+### FormLayout
+
+`import { FormLayout } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/form-layout"`
+
+The grid of a form: fields in columns with a fixed space, wide fields on a row of their own, the buttons at the end. In place of `grid gap-4 sm:grid-cols-2` and `sm:col-span-2` wrappers. Goes inside your `<form>`.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `children` | `React.ReactNode` | **obrigatória** | The fields, each one a cell. A `FormRow` takes a whole row. |
+| `columns` | `FormLayoutColumns` | `2` | How many columns the fields fill when the form has room. They follow the form's own width, not the screen's: 2 from 512px, 3 from 768px; under that, one column. A `Textarea` or a `FileUpload` takes a whole row. |
+| `actions` | `React.ReactNode` | — | The form's buttons, in the last row at the right: the secondary one (`outline`, `ghost`) before the main one. On a phone they stack, full width. In a `Dialog` or `Sheet`, give them to its `footer` instead. |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### FormRow
+
+`import { FormRow } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/form-layout"`
+
+A row the whole width of a `FormLayout`: a field that needs the room (an address), a group of checkboxes, a note between the fields.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `children` | `React.ReactNode` | **obrigatória** | — |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### FormLayoutColumns
+
+`import type { FormLayoutColumns } from "@amfernandesinc/ui"`
+
+```ts
+export type FormLayoutColumns = 1 | 2 | 3
+```
+
+### FormLayoutProps
+
+`import type { FormLayoutProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface FormLayoutProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivElement>> {
+  /** The fields, each one a cell. A `FormRow` takes a whole row. */
+  children: React.ReactNode
+  /**
+   * How many columns the fields fill when the form has room. They follow the
+   * form's own width, not the screen's: 2 from 512px, 3 from 768px; under
+   * that, one column. A `Textarea` or a `FileUpload` takes a whole row.
+   * @default 2
+   */
+  columns?: FormLayoutColumns
+  /**
+   * The form's buttons, in the last row at the right: the secondary one
+   * (`outline`, `ghost`) before the main one. On a phone they stack, full
+   * width. In a `Dialog` or `Sheet`, give them to its `footer` instead.
+   */
+  actions?: React.ReactNode
+  ref?: React.Ref<HTMLDivElement>
+}
+```
+
+### FormRowProps
+
+`import type { FormRowProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface FormRowProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivElement>> {
+  children: React.ReactNode
+  ref?: React.Ref<HTMLDivElement>
+}
+```
+
 ## `forms/select` — `@amfernandesinc/ui/select`
 
 ### Select

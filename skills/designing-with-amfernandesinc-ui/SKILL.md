@@ -131,6 +131,9 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Código de verificação | `InputOTP` (`length`) |
 | Arquivos (com câmera, preview, anexos do servidor) | `FileUpload` (`File[]`; `maxSize={mb(10)}`) |
 | Ação | `Button` (texto nos `children`; `icon`/`iconPosition`, `variant`, `size`, `loading`, `width`, `truncate`, `href`) |
+| Página dentro do `AppShell` | `PageLayout` (`title` vira o `h1`; `description`, `actions`, `breadcrumb` ou `back`, `width="narrow"` para formulário) — no lugar de `header` com `flex justify-between` e `space-y-6` |
+| Grade de formulário | `FormLayout` dentro do `<form>` (`columns` 1/2/3 pela largura do formulário; `actions`; `Textarea`/`FileUpload` ocupam a linha; `FormRow` para outro campo largo) — no lugar de `grid sm:grid-cols-2` e `sm:col-span-2` |
+| Blocos empilhados / lado a lado | `Stack` / `Inline` (`gap`: `xs` 4 · `sm` 8 · `md` 16 · `lg` 24 · `xl` 32px) — no lugar de `space-y-*`, `flex flex-col gap-*`, `flex flex-wrap gap-*` |
 | Grupo de ações | `ButtonGroup` (`align`: `start`/`center`/`end`/`between`; `orientation`; `width`: `full`/`fit`) — no lugar de `ml-auto` / `justify-self-start` / `flex gap-2`. No celular, duas ou mais ações de texto viram coluna sozinhas (`orientation="auto"`, o padrão); não escreva `flex-col sm:flex-row` |
 | Ação só com ícone | `IconButton` (`icon`, `label` obrigatórios) |
 | Link dentro de texto | `TextLink` (`href`; caminho passa pelo roteador, `http(s)://` abre em nova aba com ↗; `external`) — não `<a className="text-link underline">` |

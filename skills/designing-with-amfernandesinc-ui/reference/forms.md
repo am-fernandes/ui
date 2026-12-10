@@ -58,12 +58,12 @@ Regras:
 import { Controller, useForm } from "react-hook-form"
 import {
   Button,
-  ButtonGroup,
   CEPInput,
   CPFInput,
   Checkbox,
   Combobox,
   DateInput,
+  FormLayout,
   Input,
   NumberInput,
   PhoneInput,
@@ -113,146 +113,147 @@ export function LeadForm({ onSave }: { onSave: (lead: Lead) => Promise<void> }) 
   const { errors } = formState
 
   return (
-    <form noValidate onSubmit={handleSubmit(onSave)} className="grid gap-4 sm:grid-cols-2">
-      <Input
-        label="Nome completo"
-        required
-        autoComplete="name"
-        {...register("nome", { required: "Informe o nome." })}
-        error={errors.nome?.message}
-      />
-      <Input
-        label="E-mail"
-        type="email"
-        required
-        autoComplete="email"
-        {...register("email", {
-          required: "Informe o e-mail.",
-          pattern: { value: /^\S+@\S+\.\S+$/, message: "E-mail inválido." },
-        })}
-        error={errors.email?.message}
-      />
-      <Controller
-        control={control}
-        name="cpf"
-        rules={{ validate: (v) => v === "" || isValidCPF(v) || "CPF inválido." }}
-        render={({ field, fieldState }) => (
-          <CPFInput
-            label="CPF"
-            value={field.value}
-            onValueChange={field.onChange}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="telefone"
-        rules={{
-          required: "Informe um telefone.",
-          validate: (v) => isValidPhone(v) || "Telefone incompleto.",
-        }}
-        render={({ field, fieldState }) => (
-          <PhoneInput
-            label="Celular"
-            required
-            value={field.value}
-            onValueChange={field.onChange}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="cep"
-        render={({ field }) => (
-          <CEPInput label="CEP" value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} />
-        )}
-      />
-      <Controller
-        control={control}
-        name="nascimento"
-        render={({ field, fieldState }) => (
-          <DateInput
-            label="Data de nascimento"
-            max="2008-12-31"
-            value={field.value}
-            onValueChange={field.onChange}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="empreendimentos"
-        rules={{ validate: (v) => v.length > 0 || "Escolha pelo menos um empreendimento." }}
-        render={({ field, fieldState }) => (
-          <Combobox
-            multiple
-            label="Empreendimentos de interesse"
-            options={empreendimentos}
-            value={field.value}
-            onValueChange={field.onChange}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="quartos"
-        render={({ field }) => (
-          <NumberInput
-            label="Quartos"
-            min={1}
-            max={6}
-            steppers
-            value={field.value}
-            onValueChange={field.onChange}
-            onBlur={field.onBlur}
-          />
-        )}
-      />
-      <div className="sm:col-span-2">
+    <form noValidate onSubmit={handleSubmit(onSave)}>
+      <FormLayout
+        actions={
+          <>
+            <Button type="reset" variant="outline">
+              Limpar
+            </Button>
+            <Button type="submit" loading={formState.isSubmitting}>
+              Salvar lead
+            </Button>
+          </>
+        }
+      >
+        <Input
+          label="Nome completo"
+          required
+          autoComplete="name"
+          {...register("nome", { required: "Informe o nome." })}
+          error={errors.nome?.message}
+        />
+        <Input
+          label="E-mail"
+          type="email"
+          required
+          autoComplete="email"
+          {...register("email", {
+            required: "Informe o e-mail.",
+            pattern: { value: /^\S+@\S+\.\S+$/, message: "E-mail inválido." },
+          })}
+          error={errors.email?.message}
+        />
+        <Controller
+          control={control}
+          name="cpf"
+          rules={{ validate: (v) => v === "" || isValidCPF(v) || "CPF inválido." }}
+          render={({ field, fieldState }) => (
+            <CPFInput
+              label="CPF"
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="telefone"
+          rules={{
+            required: "Informe um telefone.",
+            validate: (v) => isValidPhone(v) || "Telefone incompleto.",
+          }}
+          render={({ field, fieldState }) => (
+            <PhoneInput
+              label="Celular"
+              required
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="cep"
+          render={({ field }) => (
+            <CEPInput label="CEP" value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} />
+          )}
+        />
+        <Controller
+          control={control}
+          name="nascimento"
+          render={({ field, fieldState }) => (
+            <DateInput
+              label="Data de nascimento"
+              max="2008-12-31"
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="empreendimentos"
+          rules={{ validate: (v) => v.length > 0 || "Escolha pelo menos um empreendimento." }}
+          render={({ field, fieldState }) => (
+            <Combobox
+              multiple
+              label="Empreendimentos de interesse"
+              options={empreendimentos}
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="quartos"
+          render={({ field }) => (
+            <NumberInput
+              label="Quartos"
+              min={1}
+              max={6}
+              steppers
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
+        />
         <Textarea label="Observações" maxLength={500} autoResize {...register("observacoes")} />
-      </div>
-      <Controller
-        control={control}
-        name="aceitaContato"
-        render={({ field }) => (
-          <Switch
-            label="Aceita contato por WhatsApp"
-            checked={field.value}
-            onCheckedChange={field.onChange}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="aceitaTermos"
-        rules={{ validate: (v) => v || "É preciso aceitar os termos." }}
-        render={({ field, fieldState }) => (
-          <Checkbox
-            label="Li e aceito os termos de uso"
-            checked={field.value}
-            onCheckedChange={(c) => field.onChange(c === true)}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <div className="sm:col-span-2">
-        <ButtonGroup align="end">
-          <Button type="reset" variant="outline">
-            Limpar
-          </Button>
-          <Button type="submit" loading={formState.isSubmitting}>
-            Salvar lead
-          </Button>
-        </ButtonGroup>
-      </div>
+        <Controller
+          control={control}
+          name="aceitaContato"
+          render={({ field }) => (
+            <Switch
+              label="Aceita contato por WhatsApp"
+              checked={field.value}
+              onCheckedChange={field.onChange}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="aceitaTermos"
+          rules={{ validate: (v) => v || "É preciso aceitar os termos." }}
+          render={({ field, fieldState }) => (
+            <Checkbox
+              label="Li e aceito os termos de uso"
+              checked={field.value}
+              onCheckedChange={(c) => field.onChange(c === true)}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+      </FormLayout>
     </form>
   )
 }
@@ -364,7 +365,7 @@ export function FiltroNativo({ onFilter }: { onFilter: (dados: Record<string, st
 
 ```tsx
 import * as React from "react"
-import { CEPInput, Input } from "@amfernandesinc/ui"
+import { CEPInput, FormLayout, Input } from "@amfernandesinc/ui"
 
 type Endereco = { logradouro: string; bairro: string; cidade: string; uf: string }
 
@@ -387,7 +388,7 @@ export function EnderecoFields({ buscarCep }: { buscarCep: (cep: string) => Prom
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <FormLayout columns={3}>
       <CEPInput
         label="CEP"
         value={cep}
@@ -396,13 +397,11 @@ export function EnderecoFields({ buscarCep }: { buscarCep: (cep: string) => Prom
         loading={buscando}
         error={erro}
       />
-      <div className="sm:col-span-2">
-        <Input label="Logradouro" defaultValue={endereco?.logradouro} key={endereco?.logradouro} />
-      </div>
+      <Input label="Logradouro" defaultValue={endereco?.logradouro} key={endereco?.logradouro} />
       <Input label="Bairro" defaultValue={endereco?.bairro} key={endereco?.bairro} />
       <Input label="Cidade" defaultValue={endereco?.cidade} key={endereco?.cidade} />
       <Input label="UF" maxLength={2} defaultValue={endereco?.uf} key={endereco?.uf} />
-    </div>
+    </FormLayout>
   )
 }
 ```
@@ -557,10 +556,11 @@ export function DocumentosDoContrato({
 
 ## Layout de formulário
 
-- Grade responsiva: `grid gap-4 sm:grid-cols-2`. Campo largo: `<div className="sm:col-span-2">` em volta do campo.
+- Grade: `<FormLayout>` dentro do `<form>` (2 colunas por padrão, `columns={1|2|3}`). As colunas seguem a largura do próprio formulário, não da tela: num `Dialog` ele fica em uma coluna. `Textarea` e `FileUpload` ocupam a linha inteira sozinhos; para outro campo largo, `<FormRow>`. Não escreva `grid gap-4 sm:grid-cols-2` nem `sm:col-span-2`.
+- Botões: `actions` do `FormLayout` (última linha, à direita, empilham no celular).
 - Seções: um `Card` por grupo (`title`, `description`), ou `Separator` + `Typography variant="section"` (o mesmo tamanho do título do `Card`).
-- Ações no fim, à direita: secundária (`variant="outline"` ou `ghost`) antes da principal. Num `Dialog`/`Sheet`, as ações vão no `footer` (`form="id-do-form"` no botão de envio).
-- Linha de filtros: todos com o mesmo `size` (`sm` em barras densas) e `items-end` no container.
+- Ordem das ações: secundária (`variant="outline"` ou `ghost`) antes da principal. Num `Dialog`/`Sheet`, as ações vão no `footer` (`form="id-do-form"` no botão de envio).
+- Linha de filtros: `<Inline as="section" aria-label="Filtros" gap="md" alignY="end">`, todos com o mesmo `size` (`sm` em barras densas).
 - Formulário longo: `labelPosition="left"` em telas largas economiza altura; `Stepper` para dividir em etapas.
 
 ## Erros, carregamento e envio
