@@ -115,6 +115,8 @@ interface Active {
 interface TitleView {
   open: (element: HTMLElement, text: string) => void
   update: (text: string) => void
+  /** The element moved (its container scrolled): the tooltip follows it. */
+  move: (element: HTMLElement) => void
   close: () => void
   contains: (node: Node) => boolean
   delay: () => number
@@ -302,9 +304,26 @@ function watchTitles(doc: Document, view: TitleView) {
       if (active && !active.element.isConnected) deactivate()
     })
   }
-  // Scrolling or resizing moves the element away from the pointer: cancel any
-  // pending open timer and restore the title immediately.
-  const onMove = () => {
+  // A scroll that moves the element (its page or a container around it)
+  // takes it away from the pointer: as in the browser, the tooltip goes and
+  // the title comes back. Opened by the keyboard, it follows the element
+  // instead: focusing it is often what scrolled it into view. A scroll
+  // elsewhere (a log, a carousel) leaves it alone.
+  const onScroll = (event: Event) => {
+    if (!active) return
+    const target = event.target
+    const movesElement =
+      target === doc ||
+      target === win ||
+      (target instanceof Node && target.contains(active.element))
+    if (!movesElement) return
+    if (active.via === "focus") {
+      if (open) view.move(active.element)
+      return
+    }
+    deactivate()
+  }
+  const onResize = () => {
     if (active) deactivate()
   }
 
@@ -313,8 +332,8 @@ function watchTitles(doc: Document, view: TitleView) {
   doc.addEventListener("pointerdown", onPress, true)
   doc.addEventListener("focusin", onFocusIn, true)
   doc.addEventListener("focusout", onFocusOut, true)
-  win.addEventListener("scroll", onMove, { capture: true, passive: true })
-  win.addEventListener("resize", onMove)
+  win.addEventListener("scroll", onScroll, { capture: true, passive: true })
+  win.addEventListener("resize", onResize)
 
   return {
     /** The tooltip was dismissed (Escape): hidden until the element is left. */
@@ -326,8 +345,8 @@ function watchTitles(doc: Document, view: TitleView) {
       doc.removeEventListener("pointerdown", onPress, true)
       doc.removeEventListener("focusin", onFocusIn, true)
       doc.removeEventListener("focusout", onFocusOut, true)
-      win.removeEventListener("scroll", onMove, { capture: true })
-      win.removeEventListener("resize", onMove)
+      win.removeEventListener("scroll", onScroll, { capture: true })
+      win.removeEventListener("resize", onResize)
     },
   }
 }
@@ -416,6 +435,12 @@ function TitleTooltips({ delayDuration = TOOLTIP_DELAY }: TitleTooltipsProps) {
           setOpen(true)
         },
         update: (text) => setTip((current) => (current ? { ...current, text } : current)),
+        move: (element) => {
+          const { left, top, width, height } = element.getBoundingClientRect()
+          setTip((current) =>
+            current ? { ...current, rect: { left, top, width, height } } : current,
+          )
+        },
         close: () => {
           setOpen(false)
           window.clearTimeout(cleanupTimerRef.current)
@@ -445,12 +470,10 @@ function TitleTooltips({ delayDuration = TOOLTIP_DELAY }: TitleTooltipsProps) {
   const container = tip.container?.isConnected ? tip.container : undefined
   return (
     <TooltipPrimitive.Provider delayDuration={0}>
-      <TooltipPrimitive.Root
-        open={open}
-        onOpenChange={(next) => {
-          if (!next) watcherRef.current?.dismiss()
-        }}
-      >
+      {/* Only Escape closes it from here. Radix would also close it on any
+          scroll around the anchor, keyboard-opened ones included; when to
+          close on a scroll is the watcher's call. */}
+      <TooltipPrimitive.Root open={open}>
         <TooltipPrimitive.Trigger asChild>
           {/* Stands where the element is: the tooltip is placed from it. */}
           <span
@@ -465,6 +488,7 @@ function TitleTooltips({ delayDuration = TOOLTIP_DELAY }: TitleTooltipsProps) {
             ref={contentRef}
             data-slot="tooltip-content"
             sideOffset={TOOLTIP_SIDE_OFFSET}
+            onEscapeKeyDown={() => watcherRef.current?.dismiss()}
             // A title keeps its line breaks, as in the browser.
             className={cn(tooltipContentClass, "whitespace-pre-line", tip.dark && "dark")}
           >

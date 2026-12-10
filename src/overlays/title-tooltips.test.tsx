@@ -289,6 +289,23 @@ describe("TitleTooltips", () => {
       expect(tooltip()).toBeNull()
     })
 
+    it("stays open on a scroll somewhere else, and closes on one that moves the element", () => {
+      setup(
+        <>
+          <div data-testid="log">registro</div>
+          <div data-testid="lista">
+            <span title="Dica">Termo</span>
+          </div>
+        </>,
+      )
+      hover(screen.getByText("Termo"))
+      wait(200)
+      fireEvent.scroll(screen.getByTestId("log"))
+      expect(tooltip()).toHaveTextContent("Dica")
+      fireEvent.scroll(screen.getByTestId("lista"))
+      expect(tooltip()).toBeNull()
+    })
+
     it("keeps line breaks", () => {
       setup(<span title={"Linha 1\nLinha 2"}>Termo</span>)
       hover(screen.getByText("Termo"))
@@ -356,6 +373,19 @@ describe("TitleTooltips", () => {
       expect(button).toHaveAttribute("title", "Copiar")
       act(() => button.blur())
       expect(tooltip()).toBeNull()
+    })
+
+    it("follows the element when focusing it scrolled the page, instead of closing", () => {
+      setup(
+        <button type="button" title="Copiar">
+          Copiar link
+        </button>,
+      )
+      const button = screen.getByRole("button", { name: "Copiar link" })
+      act(() => button.focus())
+      // The browser scrolls a focused element into view right after focus.
+      fireEvent.scroll(document)
+      expect(tooltip()).toHaveTextContent("Copiar")
     })
 
     it("does not open for focus placed by code (no :focus-visible)", () => {
