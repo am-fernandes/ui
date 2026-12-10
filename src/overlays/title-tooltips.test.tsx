@@ -525,5 +525,26 @@ describe("TitleTooltips", () => {
       expect(document.querySelectorAll('[data-slot="tooltip-content"]')).toHaveLength(1)
       warn.mockRestore()
     })
+
+    it("hands over to the instance left when the first one unmounts", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      function App({ first }: { first: boolean }) {
+        return (
+          <>
+            {first ? <TitleTooltips key="a" /> : null}
+            <TitleTooltips key="b" />
+            <span title="Dica">Termo</span>
+          </>
+        )
+      }
+      const { rerender } = render(<App first />)
+      rerender(<App first={false} />)
+      const term = screen.getByText("Termo")
+      hover(term)
+      expect(term).toHaveAttribute("title", "")
+      wait(200)
+      expect(document.querySelectorAll('[data-slot="tooltip-content"]')).toHaveLength(1)
+      warn.mockRestore()
+    })
   })
 })

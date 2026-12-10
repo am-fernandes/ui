@@ -339,8 +339,37 @@ interface Tip {
   dark: boolean
 }
 
-/** The mounted instance: a second one would show two tooltips for each title. */
-let owner: object | null = null
+/**
+ * Mounted instances, oldest first. Only the first one watches the document
+ * (two would show two tooltips for each title); when it unmounts, the next
+ * one takes over, so a nested `UIProvider` that comes and goes never leaves
+ * the page without one.
+ */
+interface Instance {
+  start: () => () => void
+  stop: (() => void) | undefined
+}
+const instances: Instance[] = []
+
+function claimInstance(instance: Instance) {
+  instances.push(instance)
+  if (instances.length === 1) {
+    instance.stop = instance.start()
+  } else if (process.env.NODE_ENV !== "production") {
+    console.warn("[TitleTooltips] is already mounted: mount it once, at the root of the app.")
+  }
+}
+
+function releaseInstance(instance: Instance) {
+  const index = instances.indexOf(instance)
+  if (index === -1) return
+  instances.splice(index, 1)
+  if (!instance.stop) return
+  instance.stop()
+  instance.stop = undefined
+  const next = instances[0]
+  if (next && !next.stop) next.stop = next.start()
+}
 
 /**
  * Shows the `title` of any element in the lib's tooltip instead of the
@@ -372,48 +401,44 @@ function TitleTooltips({ delayDuration = TOOLTIP_DELAY }: TitleTooltipsProps) {
   }, [delayDuration])
 
   React.useEffect(() => {
-    if (owner) {
-      if (process.env.NODE_ENV !== "production") {
-        console.warn("[TitleTooltips] is already mounted: mount it once, at the root of the app.")
-      }
-      return
-    }
-    const token = {}
-    owner = token
-    const watcher = watchTitles(document, {
-      open: (element, text) => {
+    const start = () => {
+      const watcher = watchTitles(document, {
+        open: (element, text) => {
+          window.clearTimeout(cleanupTimerRef.current)
+          cleanupTimerRef.current = undefined
+          const { left, top, width, height } = element.getBoundingClientRect()
+          setTip({
+            text,
+            rect: { left, top, width, height },
+            container: modalContainer(element),
+            dark: isInDarkPart(element),
+          })
+          setOpen(true)
+        },
+        update: (text) => setTip((current) => (current ? { ...current, text } : current)),
+        close: () => {
+          setOpen(false)
+          window.clearTimeout(cleanupTimerRef.current)
+          // Drop the closed tip (and any modal container ref) after exit animation.
+          cleanupTimerRef.current = window.setTimeout(() => {
+            cleanupTimerRef.current = undefined
+            setTip(null)
+          }, CLEANUP_DELAY)
+        },
+        contains: (node) => contentRef.current?.contains(node) ?? false,
+        delay: () => delayRef.current,
+      })
+      watcherRef.current = watcher
+      return () => {
         window.clearTimeout(cleanupTimerRef.current)
         cleanupTimerRef.current = undefined
-        const { left, top, width, height } = element.getBoundingClientRect()
-        setTip({
-          text,
-          rect: { left, top, width, height },
-          container: modalContainer(element),
-          dark: isInDarkPart(element),
-        })
-        setOpen(true)
-      },
-      update: (text) => setTip((current) => (current ? { ...current, text } : current)),
-      close: () => {
-        setOpen(false)
-        window.clearTimeout(cleanupTimerRef.current)
-        // Drop the closed tip (and any modal container ref) after exit animation.
-        cleanupTimerRef.current = window.setTimeout(() => {
-          cleanupTimerRef.current = undefined
-          setTip(null)
-        }, CLEANUP_DELAY)
-      },
-      contains: (node) => contentRef.current?.contains(node) ?? false,
-      delay: () => delayRef.current,
-    })
-    watcherRef.current = watcher
-    return () => {
-      window.clearTimeout(cleanupTimerRef.current)
-      cleanupTimerRef.current = undefined
-      watcher.destroy()
-      watcherRef.current = null
-      if (owner === token) owner = null
+        watcher.destroy()
+        watcherRef.current = null
+      }
     }
+    const instance: Instance = { start, stop: undefined }
+    claimInstance(instance)
+    return () => releaseInstance(instance)
   }, [])
 
   if (!tip) return null
