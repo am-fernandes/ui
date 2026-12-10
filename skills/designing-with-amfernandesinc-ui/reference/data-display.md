@@ -294,7 +294,7 @@ export function UnidadesSelecionaveis({
 ### Outros recursos
 
 - `density="compact"` para telas densas; `maxHeight` + `stickyHeader` (ligado por padrão com `maxHeight`).
-- `rowClassName` para destacar linhas (use tokens: `bg-accent`, não cores fixas).
+- `rowTone` para destacar linhas: `(linha) => "muted" | "accent" | "default"` (`muted` para inativa ou vencida, `accent` para destaque). Não há classe por linha.
 - `onClearFilters` mostra "Limpar filtros" na barra (os filtros são seus; você decide o que zerar).
 - Barra: `toolbarStart` fica logo depois da busca, e `toolbarEnd` antes de "Limpar filtros" e "Exportar", na mesma linha. Uma tabela com `globalFilter` controlado só mostra a busca com `searchable` (ou `searchableColumns`), e nesse caso pesquisa todas as colunas visíveis quando a lista não é dada.
 - Export: `filename` terminado em `.csv` gera CSV para o Excel brasileiro (`;`, vírgula decimal, datas `dd/mm/aaaa`, proteção contra fórmula). `meta.export`/`meta.exportOnly` controlam colunas; `onExportError` recebe falhas.

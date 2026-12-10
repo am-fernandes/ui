@@ -470,6 +470,7 @@ import * as React from "react"
 import { Controller, useForm } from "react-hook-form"
 import {
   Button,
+  ButtonGroup,
   CPFInput,
   Card,
   CurrencyInput,
@@ -617,7 +618,7 @@ export function NovaVenda({ salvar }: { salvar: (v: Venda) => Promise<void> }) {
           </p>
         ) : null}
 
-        <div className="flex justify-between">
+        <ButtonGroup align="between">
           <Button variant="outline" disabled={ativa === 0} onClick={() => setAtiva((i) => i - 1)}>
             Voltar
           </Button>
@@ -628,7 +629,7 @@ export function NovaVenda({ salvar }: { salvar: (v: Venda) => Promise<void> }) {
           ) : (
             <Button onClick={avancar}>Continuar</Button>
           )}
-        </div>
+        </ButtonGroup>
       </form>
       </Card>
     </div>

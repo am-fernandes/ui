@@ -58,6 +58,7 @@ Regras:
 import { Controller, useForm } from "react-hook-form"
 import {
   Button,
+  ButtonGroup,
   CEPInput,
   CPFInput,
   Checkbox,
@@ -242,13 +243,15 @@ export function LeadForm({ onSave }: { onSave: (lead: Lead) => Promise<void> }) 
           />
         )}
       />
-      <div className="flex justify-end gap-2 sm:col-span-2">
-        <Button type="reset" variant="outline">
-          Limpar
-        </Button>
-        <Button type="submit" loading={formState.isSubmitting}>
-          Salvar lead
-        </Button>
+      <div className="sm:col-span-2">
+        <ButtonGroup align="end">
+          <Button type="reset" variant="outline">
+            Limpar
+          </Button>
+          <Button type="submit" loading={formState.isSubmitting}>
+            Salvar lead
+          </Button>
+        </ButtonGroup>
       </div>
     </form>
   )
@@ -291,7 +294,7 @@ Todos os campos funcionam não controlados com `name` e `defaultValue`. O `FormD
 - A mensagem vira o `error` do campo: borda vermelha, `aria-invalid` e o texto lido pelo leitor de tela. O primeiro campo barrado recebe o foco.
 - Some quando o valor fica válido; se o campo é deixado ainda inválido, a mensagem é atualizada. O `error` do app tem prioridade, e `<button type="reset">` limpa.
 - O texto é da lib, em pt-BR e igual em todo navegador: "Preencha este campo.", "Escolha uma opção." (`Select`, `Combobox`, `RadioGroup`, `SegmentedControl`), "Marque esta opção para continuar." (`Checkbox`, `Switch`), e-mail, endereço, `pattern` (com o `title` do campo como dica), tamanho, faixa. Troque na raiz com `<UIProvider labels={{ validation: { … } }}>` (`defaultValidationLabels` tem todos); para um campo só, `setCustomValidity("…")`, que aparece como está.
-- Só num envio do usuário (botão ou Enter): um `checkValidity()` do app continua sem mostrar nada.
+- Só num envio do usuário (botão ou Enter): um `checkValidity()` do app continua sem mostrar nada. Para enviar ou validar por código (atalho de teclado, botão fora do `<form>`), use `submitForm(form)` e `reportFormValidity(form)`; `form.requestSubmit()` e `form.reportValidity()` direto abrem o balão do navegador.
 - Vale para todos os campos, inclusive os que não são nativos por dentro (`Select`, `Combobox`, `TimePicker`, `DateInput`, `Checkbox`, `Switch`, `RadioGroup`); o `FileUpload` mostra o próprio `labels.requiredError`.
 
 ```tsx

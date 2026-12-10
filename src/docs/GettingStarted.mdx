@@ -26,7 +26,7 @@ Design system oficial da AM Fernandes — 68 componentes React acessíveis, them
 - **Cursor pointer em tudo clicável.** Botões, links, rows interativas, tabs — sempre `cursor: pointer` (não `default`).
 - **Sem escape hatch.** Componentes não aceitam `className`, `style` nem `asChild`. Aparência vem de props semânticas (`tone`, `width`, `size`, `truncate`, `padding`, `fill`, `height`…). Layout da página (`flex`, `grid`, `gap-*`) fica no app.
 - **Padrões de produto, não layout Polaris.** Agrupe ações com `ButtonGroup` (`align` / `orientation`) em vez de `ml-auto` / `justify-self-start`. Ainda **não** há `Stack` / `Inline` / `Columns` à la Shopify Polaris ou SEEK Braid — o ritmo de página continua Tailwind. Ver **Primitives / ButtonGroup → Philosophy · Polaris / Braid**.
-- **Um `UIProvider` na raiz.** Tema + `<Toaster />` + `<TitleTooltips />` (desligáveis). Conta do shell ainda carregando: `accountLoading` no `AppShell`, separado de `loading`.
+- **Um `UIProvider` na raiz.** Tema + `<Toaster />` + `<TitleTooltips />` (desligáveis). No `AppShell`, `loading` põe o shell inteiro (conta inclusive) em skeleton; `accountLoading` só a faixa da conta, quando só o usuário ainda não chegou.
 
 ## Instalação
 
@@ -87,7 +87,7 @@ Ponha a classe `dark` no `<html>` (ou em qualquer ancestral da parte que deve fi
 <html lang="pt-BR" class="dark">
 ```
 
-Para seguir o sistema operacional ou guardar a escolha do usuário, use um gerenciador de tema que alterne essa classe (com `next-themes`: `<ThemeProvider attribute="class">`). No Storybook, o seletor **Claro / Escuro** fica na barra de ferramentas.
+O `<UIProvider>` já segue o sistema operacional e guarda a escolha da pessoa (chave `amf-ui:theme`), e o `AppShell` desenha o seletor. Se o app já usa `next-themes` (`<ThemeProvider attribute="class">`), passe `theme={false}` ao `UIProvider` e deixe a classe com ele. No Storybook, o seletor **Claro / Escuro** fica na barra de ferramentas.
 
 Nas suas próprias telas, use os tokens e não cores fixas: assim elas acompanham o tema. A página é `bg-background`; o que fica sobre ela (um painel, uma barra de filtros) é `bg-card` com `border-border-strong`; texto de apoio é `text-muted-foreground`. Se precisar de um ajuste só no escuro, a variante `dark:` do Tailwind já está configurada.
 
@@ -164,7 +164,7 @@ Para apps internas que já usam cópias shadcn locais:
 
 **Gotchas conhecidas:**
 - `Button` não tem mais flow de confirmação embutido — use `AlertDialog` quando precisar confirmar.
-- O tema escuro usa a mesma classe `.dark` do shadcn: um toggle existente continua funcionando.
+- O tema escuro usa a mesma classe `.dark` do shadcn. Com o `<UIProvider>`, o tema é dele: tire o toggle antigo e use o sol/lua do `AppShell`. Para manter o gerenciador do app (`next-themes`), passe `theme={false}`.
 - `Chart*` do shadcn não existe: os gráficos são `BarChart`, `LineChart` e `Sparkline` (sem recharts). `Form`/`Field`/`FieldGroup`/`FormField` também não: use `react-hook-form` direto. O `DropdownMenu` existe, mas data-driven: as linhas vêm em `items`, sem os subcomponentes do shadcn.
 - Helpers `toCents`, `fromCents`, `centsToDisplay`, `percentOfTotal`, `percentFromValue`, `formatBRL` são exportados — delete `lib/currency.ts` locais. Veja a aba **Hooks** para a lista completa.
 - Validadores brasileiros (`isValidCPF`, `isValidCNPJ`, `isValidCEP`, `isValidPhone`) e os respectivos inputs (`CPFInput`, `CNPJInput`, `CEPInput`, `PhoneInput`) substituem implementações locais de máscaras/validação.

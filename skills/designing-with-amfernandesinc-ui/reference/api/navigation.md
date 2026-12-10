@@ -78,7 +78,7 @@ export type AccordionProps = AccordionSingleProps | AccordionMultipleProps
 | `brand` | `React.ReactNode` | — | Logo shown in the menu header (32px box) and in the mobile bar (28px box). When `brandText` is present, give images an empty `alt` so the name is not read twice. |
 | `brandText` | `React.ReactNode` | — | Product name shown next to `brand` while the menu is expanded. |
 | `onBrandClick` | `() => void` | — | Turns `brand` into a button that calls this callback (e.g. "back to the list" on a detail page). Without it the brand is not interactive. |
-| `navbar` | `React.ReactNode` | — | Fixed bar above the content. It has the same 64px height as the menu header, so the bottom borders line up. Its content is laid out in a flex row — use `ml-auto` to push items to the right. Below 768px it moves into the mobile bar, to the right of the brand. |
+| `navbar` | `React.ReactNode` | — | Fixed bar above the content. It has the same 64px height as the menu header, so the bottom borders line up. Its content is laid out in a flex row; actions alone in the bar go in `<ButtonGroup align="end">`, which pushes them to the right. Below 768px it moves into the mobile bar, to the right of the brand. |
 | `footer` | `React.ReactNode` | — | Free area just above the account band (a version, a notice). The signed-in person is `account`, drawn by the shell, not this slot. Read `useAppShell().collapsed` to adapt the content to the 64px icon rail. |
 | `account` | `AppShellAccount` | — | Who is signed in, in a fixed row at the bottom of the menu: avatar (unless `avatar: false`), name, the theme control and sign-out. Omit it and that band keeps only the theme control. There is no prop to reorder or restyle it. |
 | `accountLoading` | `boolean` | `false` | The session/account is still loading (before `account` has arrived): draws the account band as skeletons (circle avatar, name bar, theme and sign-out blocks) so the footer never shifts when the user arrives. |
@@ -90,7 +90,7 @@ export type AccordionProps = AccordionSingleProps | AccordionMultipleProps
 | `onCollapsedChange` | `(collapsed: boolean) => void` | — | Called when the menu is collapsed or expanded (button or `useAppShell().toggle`). |
 | `defaultCollapsed` | `boolean` | `true` | Initial collapsed state when the user never toggled the menu (the choice is persisted in localStorage, see `storageKey`). |
 | `storageKey` | `string \| false` | `"amf-ui:sidebar:collapsed"` | localStorage key for the user's choice. Give each app (or user, or screen) its own; `false` keeps the choice only while the page is open. |
-| `loading` | `boolean` | `false` | The shell is still loading (the session being checked, the menu being fetched): its own parts turn into skeletons, in their places, out of the tab order. Pair with `accountLoading` when `account` has not arrived yet. |
+| `loading` | `boolean` | `false` | The shell is still loading (the session being checked, the menu being fetched): its own parts turn into skeletons, in their places, out of the tab order. Covers the account band too; `accountLoading` alone skeletons only that band, when only `account` has not arrived yet. |
 | `labels` | `Partial<AppShellLabels>` | — | Override any of the default pt-BR strings. |
 | `children` | `React.ReactNode` | — | Page content, rendered inside `<main id="conteudo">` — the only area that scrolls. |
 | `mainRef` | `React.Ref<HTMLElement>` | — | Ref to the `<main>` that scrolls. The page scrolls inside it, not the window, so give it to your router's scroll restoration (or call `mainRef.current.scrollTo(0, 0)` on navigation). |
@@ -272,8 +272,9 @@ export interface AppShellProps {
   /**
    * Fixed bar above the content. It has the same 64px height as the menu
    * header, so the bottom borders line up. Its content is laid out in a flex
-   * row — use `ml-auto` to push items to the right. Below 768px it moves into
-   * the mobile bar, to the right of the brand.
+   * row; actions alone in the bar go in `<ButtonGroup align="end">`, which
+   * pushes them to the right.
+   * Below 768px it moves into the mobile bar, to the right of the brand.
    */
   navbar?: React.ReactNode
   /**
@@ -344,7 +345,8 @@ export interface AppShellProps {
   /**
    * The shell is still loading (the session being checked, the menu being
    * fetched): its own parts turn into skeletons, in their places, out of the
-   * tab order. Pair with `accountLoading` when `account` has not arrived yet.
+   * tab order. Covers the account band too; `accountLoading` alone skeletons only
+   * that band, when only `account` has not arrived yet.
    * @default false
    */
   loading?: boolean

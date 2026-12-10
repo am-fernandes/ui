@@ -14,5 +14,5 @@ Nenhum componente aceita escape hatch de estilo. O que os apps repetiam vira pro
 - `Skeleton` ganha `width`/`height` numa escala fechada e `shape`. `Avatar` ganha `size`. `Progress` ganha `size`. `Badge` ganha `shape`. `ButtonGroup` ganha `width` (`full` | `fit`).
 - `Sheet` fica só com `size` `sm`, `md` e `lg`. `Dialog`/`Popover` ganham `padding` (e `Popover` ganha `width` fechado).
 - `Tabs` e `ScrollArea` ganham `fill`. `AppShell` ganha `height` (`viewport` | `container`) no lugar de `className="h-full"`.
-- `Calendar` não aceita mais `buttonVariant`: as setas são sempre `ghost`, como o resto da navegação. `components`, `classNames`, `styles` e `modifiers*` também saem; para outro conteúdo no dia, use o `Calendar` só como seleção e renderize o detalhe fora dele.
+- `Calendar` não aceita mais `buttonVariant`: as setas são sempre `ghost`, como o resto da navegação. `components`, `classNames`, `styles`, `modifiersClassNames` e `modifiersStyles` também saem (`modifiers` fica, para marcar dias); para outro conteúdo no dia, use o `Calendar` só como seleção e renderize o detalhe fora dele.
 - Os demais componentes, inclusive `Separator` e `Toaster`, também não aceitam estilo customizado: posição, ícones e cores do toast são da lib.

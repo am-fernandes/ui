@@ -259,7 +259,7 @@ export function EnviarParaAprovacao({ podeEnviar }: { podeEnviar: boolean }) {
 
 ## TitleTooltips
 
-Montado uma vez na raiz, ao lado do `<Toaster />`, mostra o `title` de qualquer elemento no tooltip da lib, com o visual, o atraso e a posição do `Tooltip`. O app continua escrevendo só `title="…"`; vale também para o `title` que outra lib põe no HTML.
+O `<UIProvider>` já monta (desligue com `titleTooltips={false}`). Mostra o `title` de qualquer elemento no tooltip da lib, com o visual, o atraso e a posição do `Tooltip`. O app continua escrevendo só `title="…"`; vale também para o `title` que outra lib põe no HTML.
 
 - Sob o ponteiro, o `title` fica vazio, para o navegador não mostrar o dele, e o texto vai para `aria-label` (quando era o único nome, como num botão só de ícone) ou `aria-description`. Tudo volta quando o ponteiro sai.
 - Abre no foco pelo teclado, o que o do navegador nunca faz; fecha com Esc, no clique e na rolagem.
@@ -267,16 +267,11 @@ Montado uma vez na raiz, ao lado do `<Toaster />`, mostra o `title` de qualquer 
 - Não aparece no toque, como o do navegador. Para um controle seu, prefira o `Tooltip` (ou o `label` do `IconButton`), que diz o que o tooltip é no código.
 
 ```tsx
-import { TitleTooltips, Toaster } from "@amfernandesinc/ui"
+import { UIProvider } from "@amfernandesinc/ui"
 
+// O UIProvider monta o TitleTooltips (e o toaster e o tema) uma vez.
 export function Raiz({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      {children}
-      <Toaster />
-      <TitleTooltips />
-    </>
-  )
+  return <UIProvider>{children}</UIProvider>
 }
 
 export function NomeDoCard({ nome }: { nome: string }) {

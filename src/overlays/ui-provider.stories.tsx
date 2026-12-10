@@ -118,9 +118,12 @@ export const WithoutTheme: Story = {
   ),
 }
 
+// Created once, in the module: inside render, each render would make a new store.
+const demoTheme = createTheme({ storageKey: "storybook-demo:theme" })
+
 export const CustomThemeKey: Story = {
   render: () => {
-    const theme = createTheme({ storageKey: "storybook-demo:theme" })
+    const theme = demoTheme
     return (
       <UIProvider theme={theme} toaster={{ richColors: true, closeButton: true }}>
         <div className="flex max-w-md flex-col gap-3">

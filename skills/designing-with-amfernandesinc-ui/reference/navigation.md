@@ -35,7 +35,7 @@ A conta e o tema ficam numa linha fixa no pé do menu, debaixo de "Recolher menu
 
 ```tsx
 import { Building2, ChartColumn, FileText, LayoutDashboard, Settings, Users } from "lucide-react"
-import { AppShell, type AppShellItem, Button } from "@amfernandesinc/ui"
+import { AppShell, type AppShellItem, Button, ButtonGroup } from "@amfernandesinc/ui"
 
 const items: AppShellItem[] = [
   { id: "painel", label: "Painel", icon: LayoutDashboard, href: "/" },
@@ -79,7 +79,7 @@ export function Layout({
       brand={<img src="/logo.svg" alt="" className="size-full" />}
       brandText="AMF Vendas"
       storageKey="amf-vendas:menu"
-      navbar={<div className="ml-auto"><Button size="sm">Novo lead</Button></div>}
+      navbar={<ButtonGroup align="end"><Button size="sm">Novo lead</Button></ButtonGroup>}
       account={{ name: usuario, onSignOut: sair }}
     >
       {children}
@@ -201,7 +201,7 @@ export function PaginacaoDeImoveis({ pagina, total, irPara }: { pagina: number; 
 
 ```tsx
 import * as React from "react"
-import { Button, Stepper } from "@amfernandesinc/ui"
+import { Button, ButtonGroup, Stepper } from "@amfernandesinc/ui"
 
 const etapas = [
   { id: "comprador", label: "Comprador" },
@@ -217,14 +217,14 @@ export function AssistenteDeVenda({ conteudo }: { conteudo: (etapa: string) => R
     <div className="space-y-6">
       <Stepper steps={etapas} activeStep={ativa} onStepClick={setAtiva} isStepClickable={(i) => i < ativa} />
       {atual ? conteudo(atual.id) : null}
-      <div className="flex justify-between">
+      <ButtonGroup align="between">
         <Button variant="outline" disabled={ativa === 0} onClick={() => setAtiva((i) => i - 1)}>
           Voltar
         </Button>
         <Button onClick={() => setAtiva((i) => Math.min(i + 1, etapas.length))}>
           {ativa === etapas.length - 1 ? "Concluir" : "Continuar"}
         </Button>
-      </div>
+      </ButtonGroup>
     </div>
   )
 }

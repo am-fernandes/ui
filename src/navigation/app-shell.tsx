@@ -132,8 +132,9 @@ export interface AppShellProps {
   /**
    * Fixed bar above the content. It has the same 64px height as the menu
    * header, so the bottom borders line up. Its content is laid out in a flex
-   * row — use `ml-auto` to push items to the right. Below 768px it moves into
-   * the mobile bar, to the right of the brand.
+   * row; actions alone in the bar go in `<ButtonGroup align="end">`, which
+   * pushes them to the right.
+   * Below 768px it moves into the mobile bar, to the right of the brand.
    */
   navbar?: React.ReactNode
   /**
@@ -204,7 +205,8 @@ export interface AppShellProps {
   /**
    * The shell is still loading (the session being checked, the menu being
    * fetched): its own parts turn into skeletons, in their places, out of the
-   * tab order. Pair with `accountLoading` when `account` has not arrived yet.
+   * tab order. Covers the account band too; `accountLoading` alone skeletons only
+   * that band, when only `account` has not arrived yet.
    * @default false
    */
   loading?: boolean

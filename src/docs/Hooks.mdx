@@ -114,25 +114,22 @@ function useAppShell(): {
 }
 ```
 
-**Exemplo — footer que vira só o avatar no menu recolhido:**
+**Exemplo — footer que encurta no menu recolhido:**
 
 ```tsx
-import { AppShell, Avatar, Button, useAppShell } from "@amfernandesinc/ui"
+import { AppShell, Typography, useAppShell } from "@amfernandesinc/ui"
 
-function MenuDaConta() {
+function Versao() {
   const { collapsed } = useAppShell()
-  if (collapsed) return <Avatar alt="Usuário" fallback="U" size="sm" />
   return (
-    <div className="flex items-center gap-2">
-      <Avatar alt="Usuário" fallback="U" size="sm" />
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">Usuário</span>
-      <Button variant="ghost" aria-label="Sair">…</Button>
-    </div>
+    <Typography variant="caption" as="p" align="center">
+      {collapsed ? "v2.4" : "AMF Vendas v2.4.1"}
+    </Typography>
   )
 }
 
 {/* Conta e tema ficam no pé do menu via `account`; o `footer` é livre acima. */}
-<AppShell items={items} account={{ name: "Usuário", onSignOut }} footer={<MenuDaConta />}>
+<AppShell items={items} account={{ name: "Usuário", onSignOut }} footer={<Versao />}>
   {children}
 </AppShell>
 ```
@@ -205,7 +202,7 @@ function SearchInput() {
 
 ### `useCopyToClipboard`
 
-Copia texto para a área de transferência via `navigator.clipboard.writeText`. Inclui feedback automático via `toast.success` / `toast.error` (requer `<Toaster />` montado no root).
+Copia texto para a área de transferência via `navigator.clipboard.writeText`. Inclui feedback automático via `toast.success` / `toast.error` (requer `<UIProvider>`, ou `<Toaster />`, montado na raiz).
 
 **Signature:**
 
@@ -631,15 +628,11 @@ toast.dismiss(id)
 ```
 
 ```tsx
-import { Toaster, toast, Button } from "@amfernandesinc/ui"
+import { Button, toast } from "@amfernandesinc/ui"
 
+// O <UIProvider> na raiz já monta o toaster: a página só chama toast.
 function Page() {
-  return (
-    <>
-      <Toaster />
-      <Button onClick={() => toast.success("Salvo!")}>Salvar</Button>
-    </>
-  )
+  return <Button onClick={() => toast.success("Salvo!")}>Salvar</Button>
 }
 ```
 
