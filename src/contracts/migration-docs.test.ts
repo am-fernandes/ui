@@ -44,6 +44,7 @@ const SKILL_TERMS: Record<string, string> = {
   "button-text-children": "ButtonText",
   "render-link-provider": "`renderLink` só no `UIProvider`",
   "empty-state-density": '`density="compact"` no `EmptyState`',
+  "alert-dialog-tone": "`tone` no `AlertDialog`",
 }
 
 const SUMMARY = "0-migracao-0-10"

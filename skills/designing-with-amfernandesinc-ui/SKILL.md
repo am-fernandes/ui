@@ -79,7 +79,7 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | `<Card><CardHeader><CardTitle>` | `<Card title="…" description="…" headerAction={…} footer={…}>corpo</Card>` |
 | `<Dialog><DialogTrigger/><DialogContent>…` | `<Dialog trigger={<Button>Abrir</Button>} title="…" footer={…}>corpo</Dialog>` |
 | `<Sheet><SheetContent side="right">` | `<Sheet side="right" trigger={…} title="…">corpo</Sheet>` |
-| `<AlertDialog>` com `AlertDialogAction` | `<AlertDialog title="…" confirmVariant="destructive" onConfirm={excluir} trigger={…} />` |
+| `<AlertDialog>` com `AlertDialogAction` | `<AlertDialog title="…" tone="destructive" onConfirm={excluir} trigger={…} />` |
 | `<Select><SelectTrigger/><SelectContent><SelectItem/>` | `<Select label="…" options={[{ value, label }]} />` (até ~15 opções) ou `<Combobox>` (busca, muitas, múltipla) |
 | `<DropdownMenu><DropdownMenuTrigger/><DropdownMenuItem/>` | `<DropdownMenu trigger={…} items={[{ label, onSelect }, { type: "separator" }]} />` |
 | `<Tabs><TabsList><TabsTrigger/>…<TabsContent/>` | `<Tabs aria-label="…" items={[{ value, label, content }]} />` |

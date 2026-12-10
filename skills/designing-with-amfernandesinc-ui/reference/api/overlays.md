@@ -53,7 +53,7 @@ export interface AlertProps
 | `onCancel` | `() => void` | — | Called on "Cancelar" and on Escape. |
 | `confirmLabel` | `string` | `"Confirmar"` | — |
 | `cancelLabel` | `string` | `"Cancelar"` | — |
-| `confirmVariant` | `ButtonProps["variant"]` | `"default"` | — |
+| `tone` | `AlertDialogTone` | `"default"` | What the confirmation does: `"destructive"` (delete, cancel a contract, remove access) paints the confirm button red; `"default"` for the rest (publish, send, activate). A confirmation is never a ghost or a link. |
 | `children` | `React.ReactNode` | — | — |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o diálogo abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="alert-dialog-content"]`). |
@@ -89,7 +89,13 @@ export interface AlertDialogProps {
   onCancel?: () => void
   confirmLabel?: string
   cancelLabel?: string
-  confirmVariant?: ButtonProps["variant"]
+  /**
+   * What the confirmation does: `"destructive"` (delete, cancel a contract,
+   * remove access) paints the confirm button red; `"default"` for the rest
+   * (publish, send, activate). A confirmation is never a ghost or a link.
+   * @default "default"
+   */
+  tone?: AlertDialogTone
   children?: React.ReactNode
   /**
    * Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem
@@ -106,6 +112,16 @@ export interface AlertDialogProps {
    */
   contentProps?: OverlayContentProps
 }
+```
+
+### AlertDialogTone
+
+`import type { AlertDialogTone } from "@amfernandesinc/ui"`
+
+What an `AlertDialog` confirms: an ordinary action, or one that destroys.
+
+```ts
+export type AlertDialogTone = "default" | "destructive"
 ```
 
 ## `overlays/collapsible` — `@amfernandesinc/ui/collapsible`

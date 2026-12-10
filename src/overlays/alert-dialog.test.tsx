@@ -291,9 +291,28 @@ describe("AlertDialog", () => {
     expect(document.querySelector('[data-slot="alert-dialog-body"]')).toBeNull()
   })
 
-  it("applies confirmVariant (destructive)", () => {
-    render(<AlertDialog open title="X" onConfirm={() => {}} confirmVariant="destructive" />)
+  it("tone destructive paints the confirm button red", () => {
+    render(<AlertDialog open title="X" onConfirm={() => {}} tone="destructive" />)
     expect(screen.getByRole("button", { name: "Confirmar" })).toHaveClass("bg-destructive")
+  })
+
+  it("confirms with the primary button by default", () => {
+    render(<AlertDialog open title="X" onConfirm={() => {}} />)
+    expect(screen.getByRole("button", { name: "Confirmar" })).toHaveClass("bg-primary")
+  })
+
+  it("still reads a 0.9 confirmVariant at runtime, with a warning; a ghost one is the default", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const legacy = (variant: string) => ({ confirmVariant: variant }) as Record<string, unknown>
+    const { unmount } = render(
+      <AlertDialog open title="X" onConfirm={() => {}} {...legacy("destructive")} />,
+    )
+    expect(screen.getByRole("button", { name: "Confirmar" })).toHaveClass("bg-destructive")
+    unmount()
+    render(<AlertDialog open title="X" onConfirm={() => {}} {...legacy("ghost")} />)
+    expect(screen.getByRole("button", { name: "Confirmar" })).toHaveClass("bg-primary")
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("`tone`"))
+    warn.mockRestore()
   })
 
   it("uses custom labels", () => {

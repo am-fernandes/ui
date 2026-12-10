@@ -123,7 +123,7 @@ export function FiltrosSheet({ children, aplicar, limpar }: {
 
 ## AlertDialog
 
-Confirmação. `onConfirm` obrigatório; se ele devolve uma Promise, o diálogo espera: spinner no botão, botões e Esc ignorados, fecha quando resolve e continua aberto quando rejeita (mostre o erro em `children` ou num toast). `confirmVariant="destructive"` para excluir. Textos dos botões em `confirmLabel`/`cancelLabel` (padrão "Confirmar"/"Cancelar"); use o verbo da ação.
+Confirmação. `onConfirm` obrigatório; se ele devolve uma Promise, o diálogo espera: spinner no botão, botões e Esc ignorados, fecha quando resolve e continua aberto quando rejeita (mostre o erro em `children` ou num toast). `tone="destructive"` para excluir (o botão fica vermelho; não há confirmação `ghost` nem `link`). Textos dos botões em `confirmLabel`/`cancelLabel` (padrão "Confirmar"/"Cancelar"); use o verbo da ação.
 
 ```tsx
 import { Trash2 } from "lucide-react"
@@ -136,7 +136,7 @@ export function ExcluirLead({ nome, excluir }: { nome: string; excluir: () => Pr
       title={`Excluir ${nome}?`}
       description="O lead e o histórico de contatos serão apagados. Não dá para desfazer."
       confirmLabel="Excluir lead"
-      confirmVariant="destructive"
+      tone="destructive"
       onConfirm={async () => {
         await excluir()
         toast.success("Lead excluído.")

@@ -29,7 +29,7 @@ const meta: Meta<typeof AlertDialog> = {
           "- `onCancel?: () => void` — chamado em `Cancelar` e no Esc.",
           "- `confirmLabel?: string` — default `'Confirmar'`.",
           "- `cancelLabel?: string` — default `'Cancelar'`.",
-          "- `confirmVariant?: ButtonProps['variant']` — visual do botão de ação (use `destructive` para ações destrutivas).",
+          "- `tone?: 'default' | 'destructive'` — o que a confirmação faz: `destructive` (excluir, cancelar contrato) pinta o botão de vermelho. Nunca `ghost` nem `link`.",
           "- `open` / `onOpenChange` — controlled mode.",
           "",
           "**Exemplo:**",
@@ -42,7 +42,7 @@ const meta: Meta<typeof AlertDialog> = {
           '  title="Excluir documento?"',
           '  description="Esta ação não pode ser desfeita."',
           '  confirmLabel="Excluir"',
-          '  confirmVariant="destructive"',
+          '  tone="destructive"',
           "  onConfirm={() => handleDelete()}",
           "/>",
           "```",
@@ -55,9 +55,9 @@ const meta: Meta<typeof AlertDialog> = {
     description: { control: "text" },
     confirmLabel: { control: "text" },
     cancelLabel: { control: "text" },
-    confirmVariant: {
+    tone: {
       control: "inline-radio",
-      options: ["default", "destructive", "outline", "secondary", "ghost", "link"],
+      options: ["default", "destructive"],
     },
     open: { control: "boolean" },
   },
@@ -72,7 +72,7 @@ export const Default: Story = {
     description: "Esta ação não pode ser desfeita. Tem certeza?",
     confirmLabel: "Excluir",
     cancelLabel: "Cancelar",
-    confirmVariant: "destructive",
+    tone: "destructive",
     onConfirm: fn(),
   },
   play: async ({ canvasElement, args }) => {
@@ -93,14 +93,14 @@ export const NonDestructive: Story = {
     title: "Publicar nova versão?",
     description: "Os usuários receberão a atualização imediatamente.",
     confirmLabel: "Publicar",
-    confirmVariant: "default",
+    tone: "default",
     onConfirm: () => console.log("published"),
   },
   parameters: {
     docs: {
       description: {
         story:
-          'Use `confirmVariant="default"` para confirmações não-destrutivas (publicar, enviar, ativar).',
+          'Use `tone="default"` (o padrão) para confirmações não-destrutivas (publicar, enviar, ativar).',
       },
     },
   },
@@ -235,7 +235,7 @@ export const WithBody: Story = {
       title="Cancelar assinatura?"
       description="Conte-nos o motivo (opcional)."
       confirmLabel="Confirmar cancelamento"
-      confirmVariant="destructive"
+      tone="destructive"
       onConfirm={() => console.log("subscription canceled")}
     >
       <Textarea label="Motivo (opcional)" placeholder="Por que está cancelando?" autoResize />
@@ -309,7 +309,7 @@ export const OverDialog: Story = {
           title="Descartar alterações?"
           description="O que foi digitado na proposta se perde."
           confirmLabel="Descartar"
-          confirmVariant="destructive"
+          tone="destructive"
           onConfirm={() => setEditing(false)}
         />
       </>

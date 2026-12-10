@@ -9,7 +9,6 @@ import { ButtonWithClass } from "../primitives/_internal/button-with-class"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { TYPE_SCALE } from "../primitives/_internal/type-scale"
-import type { ButtonProps } from "../primitives/button"
 import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
@@ -19,6 +18,9 @@ import { useModalOpen, useReturnFocus } from "./_internal/modal-state"
 import { OverlayContainerProvider, useOverlayContainerState } from "./_internal/overlay-container"
 import { isToastFocused } from "./_internal/toasts"
 import { asTriggerElement } from "./_internal/trigger-child"
+
+/** What an `AlertDialog` confirms: an ordinary action, or one that destroys. */
+export type AlertDialogTone = "default" | "destructive"
 
 export interface AlertDialogProps {
   trigger?: React.ReactNode
@@ -45,7 +47,13 @@ export interface AlertDialogProps {
   onCancel?: () => void
   confirmLabel?: string
   cancelLabel?: string
-  confirmVariant?: ButtonProps["variant"]
+  /**
+   * What the confirmation does: `"destructive"` (delete, cancel a contract,
+   * remove access) paints the confirm button red; `"default"` for the rest
+   * (publish, send, activate). A confirmation is never a ghost or a link.
+   * @default "default"
+   */
+  tone?: AlertDialogTone
   children?: React.ReactNode
   /**
    * Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem
@@ -85,12 +93,22 @@ function AlertDialog({
   onCancel,
   confirmLabel = "Confirmar",
   cancelLabel = "Cancelar",
-  confirmVariant = "default",
+  tone: toneProp,
   children,
   onCloseAutoFocus,
   ref,
   contentProps,
+  ...legacy
 }: AlertDialogProps) {
+  // `confirmVariant` (before 0.10) took any Button variant; it became `tone`.
+  const { confirmVariant } = legacy as { confirmVariant?: unknown }
+  if (process.env.NODE_ENV !== "production" && confirmVariant !== undefined) {
+    console.warn(
+      '[AlertDialog] `confirmVariant` was replaced by `tone` ("default" | "destructive").',
+    )
+  }
+  const tone: AlertDialogTone =
+    toneProp ?? (confirmVariant === "destructive" ? "destructive" : "default")
   const [isOpen, handleOpenChange] = useModalOpen({ open, defaultOpen, onOpenChange })
   // Without a `trigger`, focus goes back to where it was when the dialog opened.
   const returnFocus = useReturnFocus({
@@ -229,7 +247,7 @@ function AlertDialog({
               </AlertDialogPrimitive.Cancel>
               <AlertDialogPrimitive.Action asChild>
                 <ButtonWithClass
-                  variant={confirmVariant}
+                  variant={tone === "destructive" ? "destructive" : "default"}
                   {...{ [libraryClass]: cn("min-w-24", pendingClass) }}
                   aria-disabled={pending || undefined}
                   aria-busy={pending || undefined}

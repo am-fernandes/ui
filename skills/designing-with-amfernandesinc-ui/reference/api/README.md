@@ -180,11 +180,12 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (194)
+## Tipos (195)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
 - `AlertDialogProps` → [overlays.md](./overlays.md)
+- `AlertDialogTone` → [overlays.md](./overlays.md)
 - `AlertProps` → [overlays.md](./overlays.md)
 - `AppShellAccount` → [navigation.md](./navigation.md)
 - `AppShellHeight` → [navigation.md](./navigation.md)

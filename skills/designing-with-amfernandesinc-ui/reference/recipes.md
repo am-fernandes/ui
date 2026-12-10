@@ -221,7 +221,7 @@ export function LeadsPage({
         title={`Excluir ${paraExcluir?.nome ?? "lead"}?`}
         description="O histórico de contatos também será apagado. Não dá para desfazer."
         confirmLabel="Excluir lead"
-        confirmVariant="destructive"
+        tone="destructive"
         onConfirm={async () => {
           if (!paraExcluir) return
           await excluir(paraExcluir.id)

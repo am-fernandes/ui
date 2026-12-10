@@ -274,7 +274,7 @@ export {
 
 // Overlays
 export { Alert, type AlertProps } from "./overlays/alert"
-export { AlertDialog, type AlertDialogProps } from "./overlays/alert-dialog"
+export { AlertDialog, type AlertDialogProps, type AlertDialogTone } from "./overlays/alert-dialog"
 export { Collapsible, type CollapsibleProps } from "./overlays/collapsible"
 export { Dialog, type DialogProps } from "./overlays/dialog"
 export {
