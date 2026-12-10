@@ -29,9 +29,9 @@ export interface ScrollAreaProps
    */
   fill?: boolean
   /**
-   * Caps the height on the closed scale (`sm` 320px, `md` 576px, `lg` 768px):
-   * the content scrolls inside. Without it (or `fill`), give the area a parent
-   * with a height.
+   * Caps the height on the closed scale (`xs` 192px, `sm` 320px, `md` 576px,
+   * `lg` 768px): the content scrolls inside. `xs` fits a short list in a
+   * popover. Without it (or `fill`), give the area a parent with a height.
    */
   maxHeight?: ScrollHeight
   /**

@@ -141,7 +141,8 @@ export interface AppShellProps {
    * Fixed bar above the content. It has the same 64px height as the menu
    * header, so the bottom borders line up. Its content is laid out in a flex
    * row; actions alone in the bar go in `<ButtonGroup align="end">`, which
-   * pushes them to the right.
+   * pushes them to the right. A field right in the bar (the search, an
+   * `Input` with `labelPosition="hidden"`) takes up to 320px.
    * Below 768px it moves into the mobile bar, to the right of the brand.
    */
   navbar?: React.ReactNode
@@ -909,7 +910,8 @@ function AppShell({
             {navbar ? (
               <div
                 data-slot="app-shell-navbar-content"
-                className="flex min-w-0 flex-1 items-center justify-end gap-3 md:justify-start"
+                // A field right in the bar (the search) stops at 320px.
+                className="flex min-w-0 flex-1 items-center justify-end gap-3 md:justify-start [&>[data-slot=field-shell]]:max-w-80"
               >
                 {navbar}
               </div>

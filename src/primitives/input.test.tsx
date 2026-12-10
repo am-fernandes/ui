@@ -232,4 +232,13 @@ describe("Input", () => {
       expect(screen.getByLabelText("Campo")).not.toHaveAttribute("list")
     })
   })
+
+  it("sizes the slot icons to 16px, with no class from the app", () => {
+    const { container } = render(
+      <Input label="Busca" leadingIcon={<svg data-testid="lead" />} trailingIcon={<svg />} />,
+    )
+    for (const slot of ["input-leading", "input-trailing"]) {
+      expect(container.querySelector(`[data-slot="${slot}"]`)).toHaveClass("[&>svg]:size-4")
+    }
+  })
 })

@@ -34,7 +34,10 @@ export interface AvatarProps
    * avatar (`role="img"`), read the same with the photo or with the fallback.
    */
   alt: string
-  /** Shown while the photo loads, when it fails or without `src`: initials or an icon. */
+  /**
+   * Shown while the photo loads, when it fails or without `src`: initials or
+   * an icon (`<UserIcon />`), which the avatar sizes to half its width.
+   */
   fallback: React.ReactNode
   /**
    * Diameter on the closed scale: `xs` 24px, `sm` 32px, `md` 40px, `lg` 48px,
@@ -121,8 +124,9 @@ function Avatar({
       <AvatarPrimitive.Fallback
         data-slot="avatar-fallback"
         aria-hidden="true"
-        // 35% of the width: 14px in the default 40px, scaling cleanly with `size`.
-        className="flex h-full w-full items-center justify-center rounded-full bg-muted text-[length:35cqi] leading-none"
+        // Initials at 35% of the width (14px in the default 40px) and an icon
+        // at half of it (20px), both scaling with `size`.
+        className="flex h-full w-full items-center justify-center rounded-full bg-muted text-[length:35cqi] leading-none [&>svg]:size-1/2"
       >
         {fallback}
       </AvatarPrimitive.Fallback>

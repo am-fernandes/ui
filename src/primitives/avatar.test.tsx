@@ -168,4 +168,10 @@ describe("Avatar", () => {
       expect(message).toContain("javascript:void(0)")
     })
   })
+
+  it("sizes an icon fallback to half the avatar, with no class from the app", () => {
+    const { container } = render(<Avatar alt="Anônimo" fallback={<UserIcon />} />)
+    const fallback = container.querySelector('[data-slot="avatar-fallback"]')
+    expect(fallback).toHaveClass("[&>svg]:size-1/2")
+  })
 })

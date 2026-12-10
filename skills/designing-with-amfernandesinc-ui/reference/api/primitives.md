@@ -92,10 +92,10 @@ export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
 
 `import type { ScrollHeight } from "@amfernandesinc/ui"`
 
-Most height of a box that scrolls inside (a table, a list, the hours of a calendar), on a closed scale: `sm` 320px, `md` 576px, `lg` 768px.
+Most height of a box that scrolls inside (a table, a list, the hours of a calendar), on a closed scale: `xs` 192px (a short list in a popover or a card), `sm` 320px, `md` 576px, `lg` 768px.
 
 ```ts
-export type ScrollHeight = "sm" | "md" | "lg"
+export type ScrollHeight = "xs" | "sm" | "md" | "lg"
 ```
 
 ### Space
@@ -180,7 +180,7 @@ export interface ValidationLabels {
 |---|---|---|---|
 | `src` | `string` | — | — |
 | `alt` | `string` | **obrigatória** | Who or what the avatar is ("Ana Souza"). The accessible name of the whole avatar (`role="img"`), read the same with the photo or with the fallback. |
-| `fallback` | `React.ReactNode` | **obrigatória** | Shown while the photo loads, when it fails or without `src`: initials or an icon. |
+| `fallback` | `React.ReactNode` | **obrigatória** | Shown while the photo loads, when it fails or without `src`: initials or an icon (`<UserIcon />`), which the avatar sizes to half its width. |
 | `size` | `AvatarSize` | `"md"` | Diameter on the closed scale: `xs` 24px, `sm` 32px, `md` 40px, `lg` 48px, `xl` 64px. Initials scale proportionally (`35cqi`). |
 | `allowedProtocols` | `string[]` | — | Allowed URL protocols for `src`. Defaults to `["http:", "https:"]` (`DEFAULT_ALLOWED_RESOURCE_PROTOCOLS`). The list replaces the default, so to accept base64 thumbnails as well, add to it: `[...DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, "data:"]` (`["data:"]` alone would block https photos). `javascript:` is always blocked. |
 | `loading` | `boolean` | `false` | Who it is is still loading: a circle of skeleton, the same size, takes its place. Put the area in a `SkeletonGroup` to say it is loading. |
@@ -208,7 +208,10 @@ export interface AvatarProps
    * avatar (`role="img"`), read the same with the photo or with the fallback.
    */
   alt: string
-  /** Shown while the photo loads, when it fails or without `src`: initials or an icon. */
+  /**
+   * Shown while the photo loads, when it fails or without `src`: initials or
+   * an icon (`<UserIcon />`), which the avatar sizes to half its width.
+   */
   fallback: React.ReactNode
   /**
    * Diameter on the closed scale: `xs` 24px, `sm` 32px, `md` 40px, `lg` 48px,
@@ -253,6 +256,7 @@ A short status label ("Aprovado", "Pendente", a count). It is a `<span>`, so it 
 |---|---|---|---|
 | `dot` | `boolean` | `false` | Dot + label instead of a filled chip. Use it in dense tables, where a column of filled badges would outweigh the content. |
 | `shape` | `BadgeShape` | `"default"` | Visual shape of the badge: `"default"` is the standard rounded-inner status chip; `"counter"` is a compact 20px pill for notification counts. |
+| `icon` | `React.ComponentType<{ className?: string }>` | — | Icon before the label, as a component (`icon={CheckCircle2}`, from lucide-react). The badge sizes it (12px) and hides it from screen readers: the label says the status. Not drawn with `dot` or `shape="counter"`. |
 | `href` | `string` | — | Turns the badge into a real link (`<a>`, or the `UIProvider`'s `renderLink`). Unsafe protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the badge renders as a plain `<span>`. |
 | `target` | `React.HTMLAttributeAnchorTarget` | — | Link target (only with `href`). `"_blank"` also sets `rel="noopener noreferrer"`. |
 | `rel` | `string` | — | Link `rel` (only with `href`). |
@@ -281,6 +285,12 @@ export interface BadgeProps
    * @default "default"
    */
   shape?: BadgeShape
+  /**
+   * Icon before the label, as a component (`icon={CheckCircle2}`, from
+   * lucide-react). The badge sizes it (12px) and hides it from screen readers:
+   * the label says the status. Not drawn with `dot` or `shape="counter"`.
+   */
+  icon?: React.ComponentType<{ className?: string }>
   /**
    * Turns the badge into a real link (`<a>`, or the `UIProvider`'s `renderLink`). Unsafe
    * protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the badge
@@ -798,8 +808,8 @@ export interface InlineProps extends ClosedDomProps<React.HTMLAttributes<HTMLDiv
 | `description` | `React.ReactNode` | — | — |
 | `error` | `string` | — | — |
 | `required` | `boolean` | — | — |
-| `leadingIcon` | `React.ReactNode` | — | — |
-| `trailingIcon` | `React.ReactNode` | — | — |
+| `leadingIcon` | `React.ReactNode` | — | Icon at the start of the box (`<SearchIcon />`): the field sizes it to 16px. |
+| `trailingIcon` | `React.ReactNode` | — | Icon or `IconButton` at the end of the box (show password, clear). An icon is sized to 16px. |
 | `size` | `ControlSize` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the bordered box, the same as a `Button` of that size. (Not the native `size` attribute.) |
 | `ref` | `React.Ref<HTMLInputElement>` | — | — |
 
@@ -823,7 +833,12 @@ export interface InputProps
   description?: React.ReactNode
   error?: string
   required?: boolean
+  /** Icon at the start of the box (`<SearchIcon />`): the field sizes it to 16px. */
   leadingIcon?: React.ReactNode
+  /**
+   * Icon or `IconButton` at the end of the box (show password, clear). An
+   * icon is sized to 16px.
+   */
   trailingIcon?: React.ReactNode
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the bordered box, the same
@@ -1101,6 +1116,8 @@ export interface SegmentedControlProps
 ### Separator
 
 `import { Separator } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/separator"`
+
+A 1px line between blocks. Vertical, it goes between the items of an `Inline` (the actions of a toolbar) and takes the height of that row.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
@@ -1801,6 +1818,7 @@ export interface TokenProps
 | `align` | `TypographyAlign` | `the element's own` | Horizontal alignment. |
 | `weight` | `TypographyWeight` | — | Override the font weight within the system scale (`400`, `500`, `600`). |
 | `tabular` | `boolean` | `false` | Align digits vertically (`tabular-nums`), for KPIs, prices and counts. |
+| `mono` | `boolean` | `false` | Geist Mono, for what is read character by character: an ID, a contract number, a hash, a code. |
 | `truncate` | `boolean` | `false` | Single-line ellipsis truncation (`min-w-0 truncate`). Cut text shows the whole of it in the library's tooltip on hover, as `Button truncate` does. |
 | `loading` | `boolean` | `false` | The text is still loading: the words in `children` (the real ones, or some of about their length) turn into a bar of skeleton, line by line, with the font and size of the variant. |
 | `ref` | `React.Ref<HTMLElement>` | — | — |
@@ -1858,6 +1876,11 @@ export interface TypographyProps
   weight?: TypographyWeight
   /** Align digits vertically (`tabular-nums`), for KPIs, prices and counts. */
   tabular?: boolean
+  /**
+   * Geist Mono, for what is read character by character: an ID, a contract
+   * number, a hash, a code.
+   */
+  mono?: boolean
   /**
    * Single-line ellipsis truncation (`min-w-0 truncate`). Cut text shows the
    * whole of it in the library's tooltip on hover, as `Button truncate` does.

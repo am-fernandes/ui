@@ -20,9 +20,10 @@ export type Space = "xs" | "sm" | "md" | "lg" | "xl"
 
 /**
  * Most height of a box that scrolls inside (a table, a list, the hours of a
- * calendar), on a closed scale: `sm` 320px, `md` 576px, `lg` 768px.
+ * calendar), on a closed scale: `xs` 192px (a short list in a popover or a
+ * card), `sm` 320px, `md` 576px, `lg` 768px.
  */
-export type ScrollHeight = "sm" | "md" | "lg"
+export type ScrollHeight = "xs" | "sm" | "md" | "lg"
 
 /**
  * Proportion of a picture or a video, width to height, on a closed set:

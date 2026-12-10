@@ -78,7 +78,7 @@ export type AccordionProps = AccordionSingleProps | AccordionMultipleProps
 | `brand` | `React.ReactNode` | — | Logo shown in the menu header (32px box) and in the mobile bar (28px box). When `brandText` is present, give images an empty `alt` so the name is not read twice. |
 | `brandText` | `React.ReactNode` | — | Product name shown next to `brand` while the menu is expanded. |
 | `onBrandClick` | `() => void` | — | Turns `brand` into a button that calls this callback (e.g. "back to the list" on a detail page). Without it the brand is not interactive. |
-| `navbar` | `React.ReactNode` | — | Fixed bar above the content. It has the same 64px height as the menu header, so the bottom borders line up. Its content is laid out in a flex row; actions alone in the bar go in `<ButtonGroup align="end">`, which pushes them to the right. Below 768px it moves into the mobile bar, to the right of the brand. |
+| `navbar` | `React.ReactNode` | — | Fixed bar above the content. It has the same 64px height as the menu header, so the bottom borders line up. Its content is laid out in a flex row; actions alone in the bar go in `<ButtonGroup align="end">`, which pushes them to the right. A field right in the bar (the search, an `Input` with `labelPosition="hidden"`) takes up to 320px. Below 768px it moves into the mobile bar, to the right of the brand. |
 | `footer` | `React.ReactNode` | — | Free area just above the account band (a version, a notice). The signed-in person is `account`, drawn by the shell, not this slot. Read `useAppShell().collapsed` to adapt the content to the 64px icon rail. |
 | `account` | `AppShellAccount` | — | Who is signed in, in a fixed row at the bottom of the menu: avatar (unless `avatar: false`), name, the theme control and sign-out. Omit it and that band keeps only the theme control. There is no prop to reorder or restyle it. |
 | `accountLoading` | `boolean` | `false` | The session/account is still loading (before `account` has arrived): draws the account band as skeletons (circle avatar, name bar, theme and sign-out blocks) so the footer never shifts when the user arrives. |
@@ -273,7 +273,8 @@ export interface AppShellProps {
    * Fixed bar above the content. It has the same 64px height as the menu
    * header, so the bottom borders line up. Its content is laid out in a flex
    * row; actions alone in the bar go in `<ButtonGroup align="end">`, which
-   * pushes them to the right.
+   * pushes them to the right. A field right in the bar (the search, an
+   * `Input` with `labelPosition="hidden"`) takes up to 320px.
    * Below 768px it moves into the mobile bar, to the right of the brand.
    */
   navbar?: React.ReactNode

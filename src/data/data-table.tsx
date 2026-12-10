@@ -288,8 +288,8 @@ export interface DataTableProps<TData>
   /** A `<caption>` that names the table and is shown with it (below the rows). */
   caption?: React.ReactNode
   /**
-   * Caps the table's height on the closed scale (`sm` 320px, `md` 576px,
-   * `lg` 768px): the body scrolls inside the box and, by default, the header
+   * Caps the table's height on the closed scale (`xs` 192px, `sm` 320px,
+   * `md` 576px, `lg` 768px): the body scrolls inside the box and, by default, the header
    * stays in place (`stickyHeader`).
    */
   maxHeight?: ScrollHeight

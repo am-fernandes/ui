@@ -50,6 +50,12 @@ export interface BadgeProps
    */
   shape?: BadgeShape
   /**
+   * Icon before the label, as a component (`icon={CheckCircle2}`, from
+   * lucide-react). The badge sizes it (12px) and hides it from screen readers:
+   * the label says the status. Not drawn with `dot` or `shape="counter"`.
+   */
+  icon?: React.ComponentType<{ className?: string }>
+  /**
    * Turns the badge into a real link (`<a>`, or the `UIProvider`'s `renderLink`). Unsafe
    * protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the badge
    * renders as a plain `<span>`.
@@ -75,6 +81,7 @@ function Badge({
   variant,
   dot = false,
   shape = "default",
+  icon: Icon,
   href,
   target,
   rel,
@@ -124,6 +131,16 @@ function Badge({
     )
   }
 
+  const content =
+    Icon && !dot && shape !== "counter" ? (
+      <>
+        <Icon className="mr-1 size-3 shrink-0" aria-hidden />
+        {children}
+      </>
+    ) : (
+      children
+    )
+
   if (hrefIsSafe) {
     const linkProps: RenderLinkProps & Record<string, unknown> = {
       ...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>),
@@ -135,7 +152,7 @@ function Badge({
       target,
       rel: rel ?? (target === "_blank" ? "noopener noreferrer" : undefined),
       className: classes,
-      children,
+      children: content,
     }
     return renderLinkElement(renderLink, linkProps)
   }
@@ -149,7 +166,7 @@ function Badge({
       {...props}
       className={classes}
     >
-      {children}
+      {content}
     </span>
   )
 }

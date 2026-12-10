@@ -161,13 +161,13 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Registros um sob o outro, linha clicável | `List` (`title`, `description`, `meta`; `href` ou `onSelect`) — no lugar de `<ul className="divide-y">` e de um `<button>` seu |
 | Tabela pequena, só para ler | `Table` (`columns` com `header`, `cell`, `numeric`) — no lugar de `<table>` com classes |
 | Nada para mostrar | `EmptyState` (`title`, `description`, `actions`) |
-| Tabela com busca, ordenação, paginação, seleção, export | `DataTable` (+ `dateColumn`, `formattedColumn`, `actionsColumn`; `maxHeight` `sm`/`md`/`lg`) |
+| Tabela com busca, ordenação, paginação, seleção, export | `DataTable` (+ `dateColumn`, `formattedColumn`, `actionsColumn`; `maxHeight` `xs`/`sm`/`md`/`lg`) |
 | Árvore (pastas, estrutura) | `Tree` (`onLoadChildren` para carregar sob demanda) |
 | Agenda/calendário de eventos | `Schedule` (mês, semana, dia, lista) |
 | Gráfico de barras / linhas / tendência | `BarChart` / `LineChart` / `Sparkline` |
 | Imagem, vídeo | `Image` (`alt` obrigatório, `fallback`), `Video` |
-| Área com rolagem | `ScrollArea` (`maxHeight` `sm`/`md`/`lg` ou `fill`; dê `aria-label` se o conteúdo for importante) |
-| Separador | `Separator` |
+| Área com rolagem | `ScrollArea` (`maxHeight` `xs`/`sm`/`md`/`lg` ou `fill`; dê `aria-label` se o conteúdo for importante) |
+| Separador | `Separator` (vertical entre itens de um `Inline`: estica na linha) |
 | Layout do app (menu lateral, topo) | `AppShell` (`height`, `account`, `accountLoading`; + `useAppShell`) |
 | Setup raiz | `UIProvider` (tema + Toaster + TitleTooltips) |
 | Trilha | `Breadcrumb` |

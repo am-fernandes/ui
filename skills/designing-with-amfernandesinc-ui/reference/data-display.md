@@ -293,7 +293,7 @@ export function UnidadesSelecionaveis({
 
 ### Outros recursos
 
-- `density="compact"` para telas densas; `maxHeight` (`"sm"` 320 · `"md"` 576 · `"lg"` 768px) + `stickyHeader` (ligado por padrão com `maxHeight`).
+- `density="compact"` para telas densas; `maxHeight` (`"xs"` 192 · `"sm"` 320 · `"md"` 576 · `"lg"` 768px) + `stickyHeader` (ligado por padrão com `maxHeight`).
 - `rowTone` para destacar linhas: `(linha) => "muted" | "accent" | "default"` (`muted` para inativa ou vencida, `accent` para destaque). Não há classe por linha.
 - `onClearFilters` mostra "Limpar filtros" na barra (os filtros são seus; você decide o que zerar).
 - Barra: `toolbarStart` fica logo depois da busca, e `toolbarEnd` antes de "Limpar filtros" e "Exportar", na mesma linha. Uma tabela com `globalFilter` controlado só mostra a busca com `searchable` (ou `searchableColumns`), e nesse caso pesquisa todas as colunas visíveis quando a lista não é dada.
@@ -491,9 +491,9 @@ export function LeadsDoMes({ total }: { total?: number }) {
 
 ## Badge, Token e Avatar
 
-- `Badge`: status curto, `variant` `default`, `info`, `success`, `warning`, `destructive`, `secondary`, `outline`; `dot` para um ponto antes do texto. Contagens: `formatCount(n)` ("9999+").
+- `Badge`: status curto, `variant` `default`, `info`, `success`, `warning`, `destructive`, `secondary`, `outline`; `dot` para um ponto antes do texto; `icon` recebe o componente (`icon={CheckCircle2}`, a lib dá 12px). Contagens: `shape="counter"` com `formatCount(n)` ("9999+"), no `badge` de um item do `AppShell` ou de uma aba, nunca posicionado sobre um ícone.
 - `Token`: etiqueta de categoria (`color` da paleta: `gray`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`), removível (`onRemove`) ou link (`href`; o roteador vem do `renderLink` do `UIProvider`). `icon` recebe o componente.
-- `Avatar`: `alt` (quem é) e `fallback` (iniciais) obrigatórios; `src` opcional.
+- `Avatar`: `alt` (quem é) e `fallback` (iniciais ou um ícone, que a lib dimensiona) obrigatórios; `src` opcional. Presença (online, ausente) vai em texto ao lado do nome, com `Badge dot`, não como um ponto sobre a foto.
 
 ```tsx
 import { Tag } from "lucide-react"
@@ -660,7 +660,7 @@ export function MidiaDoImovel({ foto, tour }: { foto?: string | null; tour?: str
 
 ## ScrollArea
 
-Área com rolagem e barra no estilo do sistema. `maxHeight` na escala fechada (`"sm"` 320 · `"md"` 576 · `"lg"` 768px) limita a altura; `fill` ocupa a altura que sobra num pai em coluna. `orientation` (`"vertical"`, `"horizontal"`, `"both"`). Com `aria-label`, vira uma região nomeada e focável (o teclado rola).
+Área com rolagem e barra no estilo do sistema. `maxHeight` na escala fechada (`"xs"` 192 · `"sm"` 320 · `"md"` 576 · `"lg"` 768px) limita a altura (`"xs"` para uma lista curta num `Popover`); `fill` ocupa a altura que sobra num pai em coluna. `orientation` (`"vertical"`, `"horizontal"`, `"both"`). Com `aria-label`, vira uma região nomeada e focável (o teclado rola).
 
 ```tsx
 import { List, ScrollArea } from "@amfernandesinc/ui"

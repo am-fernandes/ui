@@ -358,7 +358,7 @@ export interface TruncateOption {
 | `aria-label` | `string` | — | Accessible name of the `<table>` ("Contratos"). Or use `aria-labelledby` / `caption`. |
 | `aria-labelledby` | `string` | — | Id of a visible heading that names the `<table>`. |
 | `caption` | `React.ReactNode` | — | A `<caption>` that names the table and is shown with it (below the rows). |
-| `maxHeight` | `ScrollHeight` | — | Caps the table's height on the closed scale (`sm` 320px, `md` 576px, `lg` 768px): the body scrolls inside the box and, by default, the header stays in place (`stickyHeader`). |
+| `maxHeight` | `ScrollHeight` | — | Caps the table's height on the closed scale (`xs` 192px, `sm` 320px, `md` 576px, `lg` 768px): the body scrolls inside the box and, by default, the header stays in place (`stickyHeader`). |
 | `stickyHeader` | `boolean` | — | Keeps the header visible while the body scrolls inside `maxHeight`. Default: on when `maxHeight` is set. |
 | `selectable` | `boolean` | `false` | Adds a checkbox column: one per row (named after the row's first column) and one in the header that selects the rows of the page, with the mixed state when only some are. The selection is a list of row ids (`getRowId`, or the index), so it survives paging, sorting and server pages; selected rows are marked (`data-state="selected"`). |
 | `selectedRowIds` | `string[]` | — | Selected row ids, controlled. |
@@ -669,8 +669,8 @@ export interface DataTableProps<TData>
   /** A `<caption>` that names the table and is shown with it (below the rows). */
   caption?: React.ReactNode
   /**
-   * Caps the table's height on the closed scale (`sm` 320px, `md` 576px,
-   * `lg` 768px): the body scrolls inside the box and, by default, the header
+   * Caps the table's height on the closed scale (`xs` 192px, `sm` 320px,
+   * `md` 576px, `lg` 768px): the body scrolls inside the box and, by default, the header
    * stays in place (`stickyHeader`).
    */
   maxHeight?: ScrollHeight
@@ -1332,7 +1332,7 @@ Calendar of events with month, week, day and list views. Data-driven: pass `even
 | `scrollToHour` | `number` | `8` | Week/day views: hour the grid scrolls to when it appears. |
 | `density` | `Density` | `"default"` | Week/day views: `compact` makes an hour 36px tall instead of 48px, to see more of the day at once. |
 | `maxColumns` | `number` | `3 in the week, 6 in the day` | Week/day views: most events side by side in a day column. When more happen at the same time, the last column shows "+N" with the rest, so the blocks never get too narrow to read. |
-| `timeGridMaxHeight` | `ScrollHeight \| "none"` | `"md"` | Week/day views: most height of the scrolling grid of hours, on the closed scale (`sm` 320px, `md` 576px, `lg` 768px). `"none"` shows every hour without an inner scroll. |
+| `timeGridMaxHeight` | `ScrollHeight \| "none"` | `"md"` | Week/day views: most height of the scrolling grid of hours, on the closed scale (`xs` 192px, `sm` 320px, `md` 576px, `lg` 768px). `"none"` shows every hour without an inner scroll. |
 | `monthMaxEvents` | `number` | `3` | Month view: events shown per day before "+N mais". |
 | `listDays` | `number` | `7` | List view: days shown from `date`. |
 | `loading` | `boolean` | `false` | Shows a spinner with "Carregando…" in the header and marks the body `aria-busy`. |
@@ -1528,7 +1528,7 @@ export interface ScheduleProps {
   maxColumns?: number
   /**
    * Week/day views: most height of the scrolling grid of hours, on the closed
-   * scale (`sm` 320px, `md` 576px, `lg` 768px). `"none"` shows every hour
+   * scale (`xs` 192px, `sm` 320px, `md` 576px, `lg` 768px). `"none"` shows every hour
    * without an inner scroll.
    * @default "md"
    */
@@ -1569,7 +1569,7 @@ export type ScheduleView = "month" | "week" | "day" | "list"
 |---|---|---|---|
 | `orientation` | `ScrollAreaOrientation` | `"vertical"` | Which scrollbar(s) to render. Default `"vertical"`. |
 | `fill` | `boolean` | `false` | Fills the height left by a column parent (`min-h-0` and `flex-1`). The parent has to be the one that bounds that height. |
-| `maxHeight` | `ScrollHeight` | — | Caps the height on the closed scale (`sm` 320px, `md` 576px, `lg` 768px): the content scrolls inside. Without it (or `fill`), give the area a parent with a height. |
+| `maxHeight` | `ScrollHeight` | — | Caps the height on the closed scale (`xs` 192px, `sm` 320px, `md` 576px, `lg` 768px): the content scrolls inside. `xs` fits a short list in a popover. Without it (or `fill`), give the area a parent with a height. |
 | `aria-label` | `string` | — | Names the scrolling area. With a name it becomes a region landmark ("Histórico do lead"), announced when it gets focus. |
 | `aria-labelledby` | `string` | — | Identifies the element (or elements) that labels the current element. |
 | `ref` | `React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.Root>>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
@@ -1617,9 +1617,9 @@ export interface ScrollAreaProps
    */
   fill?: boolean
   /**
-   * Caps the height on the closed scale (`sm` 320px, `md` 576px, `lg` 768px):
-   * the content scrolls inside. Without it (or `fill`), give the area a parent
-   * with a height.
+   * Caps the height on the closed scale (`xs` 192px, `sm` 320px, `md` 576px,
+   * `lg` 768px): the content scrolls inside. `xs` fits a short list in a
+   * popover. Without it (or `fill`), give the area a parent with a height.
    */
   maxHeight?: ScrollHeight
   /**

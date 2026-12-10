@@ -48,7 +48,12 @@ export interface InputProps
   description?: React.ReactNode
   error?: string
   required?: boolean
+  /** Icon at the start of the box (`<SearchIcon />`): the field sizes it to 16px. */
   leadingIcon?: React.ReactNode
+  /**
+   * Icon or `IconButton` at the end of the box (show password, clear). An
+   * icon is sized to 16px.
+   */
   trailingIcon?: React.ReactNode
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the bordered box, the same
@@ -121,7 +126,10 @@ function Input({
       {leadingIcon ? (
         <span
           data-slot="input-leading"
-          className={cn("flex items-center text-muted-foreground", affixPadding[size].leading)}
+          className={cn(
+            "flex items-center text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0",
+            affixPadding[size].leading,
+          )}
         >
           {leadingIcon}
         </span>
@@ -155,7 +163,10 @@ function Input({
       {trailingIcon ? (
         <span
           data-slot="input-trailing"
-          className={cn("flex items-center text-muted-foreground", affixPadding[size].trailing)}
+          className={cn(
+            "flex items-center text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0",
+            affixPadding[size].trailing,
+          )}
         >
           {trailingIcon}
         </span>

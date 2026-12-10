@@ -92,7 +92,12 @@ function Collapsible({
           )}
           aria-label={title ? undefined : triggerLabel}
         >
-          {title ? <span>{title}</span> : <span className="sr-only">{triggerLabel}</span>}
+          {/* A title with an avatar or an icon before the text lines up as a row. */}
+          {title ? (
+            <span className="flex min-w-0 items-center gap-2">{title}</span>
+          ) : (
+            <span className="sr-only">{triggerLabel}</span>
+          )}
           <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
         </CollapsiblePrimitive.Trigger>
       )}

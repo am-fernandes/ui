@@ -172,7 +172,7 @@ export interface ScheduleProps {
   maxColumns?: number
   /**
    * Week/day views: most height of the scrolling grid of hours, on the closed
-   * scale (`sm` 320px, `md` 576px, `lg` 768px). `"none"` shows every hour
+   * scale (`xs` 192px, `sm` 320px, `md` 576px, `lg` 768px). `"none"` shows every hour
    * without an inner scroll.
    * @default "md"
    */

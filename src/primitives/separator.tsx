@@ -19,6 +19,10 @@ export interface SeparatorProps
   ref?: React.Ref<HTMLDivElement>
 }
 
+/**
+ * A 1px line between blocks. Vertical, it goes between the items of an
+ * `Inline` (the actions of a toolbar) and takes the height of that row.
+ */
 function Separator({
   orientation = "horizontal",
   decorative = true,
@@ -35,9 +39,11 @@ function Separator({
       decorative={decorative}
       className={cn(
         // Forced colours drop the fill: the line takes the text colour.
-        // A horizontal line already spans the row.
+        // A horizontal line already spans the row. A vertical one stretches
+        // to the height of the row it sits in (an `Inline`), so it needs no
+        // container with a set height.
         "shrink-0 bg-border forced-colors:bg-[CanvasText]",
-        orientation === "horizontal" ? "h-px w-full" : "h-full w-px",
+        orientation === "horizontal" ? "h-px w-full" : "w-px self-stretch",
       )}
     />
   )

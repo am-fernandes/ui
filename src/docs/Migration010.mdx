@@ -60,6 +60,13 @@ Não é obrigatório, mas é o que tira o Tailwind que sobrou nas telas:
 | Cabeçalho com avatar montado à mão | `PageLayout avatar` |
 | `<p id className="text-sm">` + `Progress aria-labelledby` | `Progress label` |
 | Um contêiner com `h-64` em volta da `ScrollArea` | `ScrollArea maxHeight` |
+| `<div className="max-h-48 overflow-y-auto">` com uma lista num `Popover` | `ScrollArea maxHeight="xs"` (192px) |
+| `<CheckIcon className="mr-1 size-3" />` dentro do `Badge` | `Badge icon={CheckIcon}` |
+| `className="size-4"` no ícone de `leadingIcon`/`trailingIcon`, `size-5` no ícone do fallback do `Avatar` | Nada: o `Input` e o `Avatar` dimensionam o ícone |
+| `<div className="flex h-12 items-center">` em volta de um `Separator` vertical | `Inline` com o `Separator orientation="vertical"`: ele estica na linha |
+| Ponto de status posicionado sobre o `Avatar` | O status em texto, ao lado do nome: `Badge dot` |
+| Contador posicionado sobre um ícone | `Badge shape="counter"` no `badge` de um item do `AppShell` ou de uma aba |
+| `<div className="w-80">` em volta da busca no `navbar` do `AppShell` | Nada: o campo para em 320px |
 
 ## Como conferir um app
 

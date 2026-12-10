@@ -184,12 +184,12 @@ Cor, raio, altura, tipografia, espaço e movimento vêm dos componentes. O app n
 | Os dados de um registro (rótulo e valor) | `DescriptionList` |
 | Tabela só para ler / com busca, ordenação e export | `Table` / `DataTable` |
 | Indicador de painel | `KpiCard` numa `Grid columns={4}` |
-| Área que rola | `ScrollArea maxHeight` (`sm`, `md`, `lg`) |
+| Área que rola | `ScrollArea maxHeight` (`xs`, `sm`, `md`, `lg`) |
 | Link no meio de um texto | `TextLink` |
 | Status / categoria | `Badge` / `Token` |
 | Carregando | `loading` no componente; `Skeleton variant` |
 
-Os tamanhos estão em escalas fechadas, com o mesmo nome em toda a lib: `Space` (`xs` 4 · `sm` 8 · `md` 16 · `lg` 24 · `xl` 32px), `Density` (`default`, `compact`), `HeadingLevel` (1 a 6), `ScrollHeight` (`sm` 320 · `md` 576 · `lg` 768px), `ChartHeight` (`sm` 200 · `md` 280 · `lg` 360px).
+Os tamanhos estão em escalas fechadas, com o mesmo nome em toda a lib: `Space` (`xs` 4 · `sm` 8 · `md` 16 · `lg` 24 · `xl` 32px), `Density` (`default`, `compact`), `HeadingLevel` (1 a 6), `ScrollHeight` (`xs` 192 · `sm` 320 · `md` 576 · `lg` 768px), `ChartHeight` (`sm` 200 · `md` 280 · `lg` 360px).
 
 ## Altura de controle
 
