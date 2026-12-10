@@ -388,7 +388,9 @@ function FileUpload({
   // goes away as soon as something is in the list.
   const [missing, setMissing] = React.useState(false)
   if (missing && !isEmpty) setMissing(false)
-  const showMissing = required && missing && isEmpty
+  // The app's own `error` wins, as in every field: one message, not two.
+  const hasAppError = error != null && error !== ""
+  const showMissing = required && missing && isEmpty && !hasAppError
 
   const dropzoneRef = React.useRef<HTMLButtonElement | null>(null)
   const setDropzoneRef = React.useCallback(

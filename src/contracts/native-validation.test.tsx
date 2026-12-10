@@ -225,6 +225,16 @@ describe("a native submit stopped on a field", () => {
     },
   )
 
+  it("FileUpload: the app's own error wins over the required message, one alert only", async () => {
+    const { onSubmit, user } = setup(
+      <FileUpload label="Contrato" required error="Anexe o contrato assinado." />,
+    )
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(errors()).toHaveLength(1)
+    expect(errors()[0]).toHaveTextContent("Anexe o contrato assinado.")
+  })
+
   it("on Enter in a field too (implicit submission)", async () => {
     const { onSubmit, user } = setup(<Input label="Nome" required pattern="[a-z]+" />)
     const name = screen.getByRole("textbox", { name: "Nome" })
