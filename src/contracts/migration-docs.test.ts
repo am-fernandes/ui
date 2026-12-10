@@ -40,6 +40,7 @@ const SKILL_TERMS: Record<string, string> = {
   "toast-closed-options": "ToastAction",
   "input-text-types-only": "InputType",
   "closed-dom-attributes": "Atributos HTML numa lista fechada",
+  "calendar-closed-props": "`Calendar` com props fechadas",
 }
 
 const SUMMARY = "0-migracao-0-10"

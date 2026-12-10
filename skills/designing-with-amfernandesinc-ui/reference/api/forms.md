@@ -10,73 +10,80 @@
 
 As props são uma união: cada forma abaixo é um jeito de usar o componente.
 
-#### `Omit<PropsBase & PropsSingle & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Pick<PropsBase & PropsSingle, "required" | "id" | "title" | "autoFocus" | "aria-label" | "aria-labelledby" | "onSelect" | "disabled" | "mode" | "selected" | "month" | "defaultMonth" | "onMonthChange" | "startMonth" | "endMonth" | "numberOfMonths" | "showOutsideDays" | "captionLayout" | "modifiers" | "today"> & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; captionLayout?: CaptionLayout; ref?: React.Ref<HTMLDivElement>; }`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
-| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsSingle`).
 
-#### `Omit<PropsBase & PropsSingleRequired & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Pick<PropsBase & PropsSingleRequired, "required" | "id" | "title" | "autoFocus" | "aria-label" | "aria-labelledby" | "onSelect" | "disabled" | "mode" | "selected" | "month" | "defaultMonth" | "onMonthChange" | "startMonth" | "endMonth" | "numberOfMonths" | "showOutsideDays" | "captionLayout" | "modifiers" | "today"> & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; captionLayout?: CaptionLayout; ref?: React.Ref<HTMLDivElement>; }`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
-| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsSingleRequired`).
 
-#### `Omit<PropsBase & PropsMulti & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Pick<PropsBase & PropsMulti, "required" | "id" | "title" | "autoFocus" | "aria-label" | "aria-labelledby" | "onSelect" | "disabled" | "max" | "min" | "mode" | "selected" | "month" | "defaultMonth" | "onMonthChange" | "startMonth" | "endMonth" | "numberOfMonths" | "showOutsideDays" | "captionLayout" | "modifiers" | "today"> & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; captionLayout?: CaptionLayout; ref?: React.Ref<HTMLDivElement>; }`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
-| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsMulti`).
 
-#### `Omit<PropsBase & PropsMultiRequired & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Pick<PropsBase & PropsMultiRequired, "required" | "id" | "title" | "autoFocus" | "aria-label" | "aria-labelledby" | "onSelect" | "disabled" | "max" | "min" | "mode" | "selected" | "month" | "defaultMonth" | "onMonthChange" | "startMonth" | "endMonth" | "numberOfMonths" | "showOutsideDays" | "captionLayout" | "modifiers" | "today"> & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; captionLayout?: CaptionLayout; ref?: React.Ref<HTMLDivElement>; }`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
-| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsMultiRequired`).
 
-#### `Omit<PropsBase & PropsRange & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Pick<PropsBase & PropsRange, "required" | "id" | "title" | "autoFocus" | "aria-label" | "aria-labelledby" | "onSelect" | "disabled" | "max" | "min" | "mode" | "selected" | "excludeDisabled" | "resetOnSelect" | "month" | "defaultMonth" | "onMonthChange" | "startMonth" | "endMonth" | "numberOfMonths" | "showOutsideDays" | "captionLayout" | "modifiers" | "today"> & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; captionLayout?: CaptionLayout; ref?: React.Ref<HTMLDivElement>; }`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
-| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsRange`).
 
-#### `Omit<PropsBase & PropsRangeRequired & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Pick<PropsBase & PropsRangeRequired, "required" | "id" | "title" | "autoFocus" | "aria-label" | "aria-labelledby" | "onSelect" | "disabled" | "max" | "min" | "mode" | "selected" | "excludeDisabled" | "resetOnSelect" | "month" | "defaultMonth" | "onMonthChange" | "startMonth" | "endMonth" | "numberOfMonths" | "showOutsideDays" | "captionLayout" | "modifiers" | "today"> & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; captionLayout?: CaptionLayout; ref?: React.Ref<HTMLDivElement>; }`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
-| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsRangeRequired`).
 
-#### `Omit<PropsBase & { mode?: undefined; required?: undefined; } & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Pick<PropsBase & { mode?: undefined; required?: undefined; }, "required" | "id" | "title" | "autoFocus" | "aria-label" | "aria-labelledby" | "disabled" | "mode" | "month" | "defaultMonth" | "onMonthChange" | "startMonth" | "endMonth" | "numberOfMonths" | "showOutsideDays" | "captionLayout" | "modifiers" | "today"> & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; captionLayout?: CaptionLayout; ref?: React.Ref<HTMLDivElement>; }`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `ref` | `React.Ref<HTMLDivElement>` | — | — |
-| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Labels creators to override the defaults. Use this prop to customize the aria-label attributes in DayPicker. Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
 | `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: props de `react-day-picker` (`PropsBase`).
 
@@ -115,23 +122,26 @@ export interface CalendarLabels {
 `import type { CalendarProps } from "@amfernandesinc/ui"`
 
 ```ts
-export type CalendarProps = ClosedDayPickerProps<
-  React.ComponentProps<typeof DayPicker> & {
-    /**
-     * Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate.
-     * Takes precedence over `disabled` if both are provided.
-     */
-    disabledDays?: DisabledDays
-    /**
-     * Texts read by screen readers: react-day-picker's (`labelNext`,
-     * `labelDayButton`…, Portuguese by default) and the quick navigation's
-     * (`chooseYear`, `chooseMonth`, `backToYears`, defaults in
-     * `defaultCalendarLabels`).
-     */
-    labels?: Partial<Labels> & Partial<CalendarLabels>
-    ref?: React.Ref<HTMLDivElement>
-  }
->
+export type CalendarProps = OpenDayPickerProps<React.ComponentProps<typeof DayPicker>> & {
+  /**
+   * Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate.
+   * Takes precedence over `disabled` if both are provided.
+   */
+  disabledDays?: DisabledDays
+  /**
+   * Texts read by screen readers: react-day-picker's (`labelNext`,
+   * `labelDayButton`…, Portuguese by default) and the quick navigation's
+   * (`chooseYear`, `chooseMonth`, `backToYears`, defaults in
+   * `defaultCalendarLabels`).
+   */
+  labels?: Partial<Labels> & Partial<CalendarLabels>
+  /**
+   * `"label"` (default): the month name opens the year and month panels.
+   * `"dropdown"`: react-day-picker's native selects.
+   */
+  captionLayout?: CaptionLayout
+  ref?: React.Ref<HTMLDivElement>
+}
 ```
 
 ### DisabledDayPreset

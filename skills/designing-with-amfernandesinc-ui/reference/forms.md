@@ -501,7 +501,7 @@ export function FaixaDePreco() {
 - `DateInput`: digitável (dd/mm/aaaa) com calendário; `min`/`max` em ISO; `disabledDays` (`"past"`, `"future"`, `"weekends"`, `"weekdays"`, `"today"`, datas ou função).
 - `DateRangePicker`: `{ from, to }` ISO, `numberOfMonths` (2 no desktop), mesmos `min`/`max`/`disabledDays`.
 - `TimePicker`: `"HH:mm"` 24h.
-- `Calendar`: o react-day-picker com o visual e os textos da lib (`mode="single" | "range" | "multiple"`), quando o calendário fica na página.
+- `Calendar`: o react-day-picker com o visual e os textos da lib (`mode="single" | "range" | "multiple"`), quando o calendário fica na página. Props fechadas: seleção, meses, `disabledDays`, `modifiers`, `today`, `labels`, `captionLayout`, `numberOfMonths`; pt-BR em São Paulo, semana no domingo.
 - Converta e compare com `lib/date` (`parseDate`, `formatDate`, `diffInDays`), nunca com `new Date("2026-03-10")` (que vira UTC e muda de dia no Brasil).
 
 ### MultiInput e InputOTP

@@ -182,7 +182,7 @@ Mudanças que quebram:
 | `UIProvider` na raiz | Monte um `UIProvider` (tema + toaster + title tooltips) ou as três peças soltas. |
 | Conta e tema no `AppShell` | Mova usuário/perfil/sair do `footer` para `account`; `themeToggle={false}` esconde só o tema. `next-themes`: `theme={false}` no provider e `themeToggle={false}` no shell. |
 | `ButtonGroup` | Use `align` e `width="fit"` no lugar de wrappers `ml-auto`/`justify-self-*`; grupo interno de `between` usa `width="fit"`. |
-| `Calendar` sem `buttonVariant`/`components` | As setas são fixas; customização de célula sai do calendário. |
+| `Calendar` com props fechadas | Setas fixas; sem `components`, `classNames`, `locale`, `weekStartsOn`, `formatters`, `footer`. Fica seleção, meses, `disabledDays`, `modifiers` (só para `labels.labelDayButton`/`onSelect`), `today`, `labels`. Legenda e detalhe do dia vão fora do calendário. |
 | `toast`/`toast.promise` sem estilo | `className`/`style`/`classNames`/`unstyled` são descartados também nos resultados da Promise. |
 | `toast` só com texto e opções fechadas (`ToastAction`) | Mensagem, `description` e `label` da ação são texto. Sem `position`, `icon`, `richColors`, `invert`, `*ButtonStyle`, `toasterId` nem JSX. |
 | `Input` só tipos de texto (`InputType`) | `type="date"` → `DateInput`; `"number"` → `NumberInput`; `"file"` → `FileUpload`; `"range"` → `Slider`; `list` → `Combobox`. |

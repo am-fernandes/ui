@@ -24,36 +24,74 @@ import {
 export type { DisabledDayPreset, DisabledDays } from "./_internal/disabled-days"
 export { type CalendarLabels, defaultCalendarLabels }
 
-type ClosedDayPickerProps<T> = T extends unknown
-  ? Omit<
-      T,
-      | "className"
-      | "classNames"
-      | "style"
-      | "styles"
-      | "modifiersClassNames"
-      | "modifiersStyles"
-      | "components"
-    >
-  : never
+/**
+ * The react-day-picker props a `Calendar` passes on: what is picked and how
+ * (`mode`, `selected`, `onSelect`, `required`, `min`/`max`, `excludeDisabled`,
+ * `resetOnSelect`), which months show (`month`, `defaultMonth`,
+ * `onMonthChange`, `startMonth`, `endMonth`, `numberOfMonths`,
+ * `showOutsideDays`, `captionLayout`), which days are off or marked
+ * (`disabled`, `modifiers`, `today`), focus and accessible names. Not the look
+ * (`classNames`, `styles`, `components`, `animate`, `fixedWeeks`,
+ * `showWeekNumber`, `hideWeekdays`, `navLayout`, `footer`) nor the calendar
+ * system (`locale`, `timeZone`, `weekStartsOn`, `formatters`, `dateLib`,
+ * `numerals`, `ISOWeek`): the library's are pt-BR in São Paulo.
+ */
+const DAY_PICKER_PROPS = [
+  "mode",
+  "selected",
+  "onSelect",
+  "required",
+  "min",
+  "max",
+  "excludeDisabled",
+  "resetOnSelect",
+  "month",
+  "defaultMonth",
+  "onMonthChange",
+  "startMonth",
+  "endMonth",
+  "numberOfMonths",
+  "showOutsideDays",
+  "captionLayout",
+  "disabled",
+  "modifiers",
+  "today",
+  "autoFocus",
+  "id",
+  "title",
+  "aria-label",
+  "aria-labelledby",
+  "aria-describedby",
+] as const
 
-export type CalendarProps = ClosedDayPickerProps<
-  React.ComponentProps<typeof DayPicker> & {
-    /**
-     * Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate.
-     * Takes precedence over `disabled` if both are provided.
-     */
-    disabledDays?: DisabledDays
-    /**
-     * Texts read by screen readers: react-day-picker's (`labelNext`,
-     * `labelDayButton`…, Portuguese by default) and the quick navigation's
-     * (`chooseYear`, `chooseMonth`, `backToYears`, defaults in
-     * `defaultCalendarLabels`).
-     */
-    labels?: Partial<Labels> & Partial<CalendarLabels>
-    ref?: React.Ref<HTMLDivElement>
-  }
->
+type DayPickerProp = (typeof DAY_PICKER_PROPS)[number]
+
+/** Per selection mode (single, multiple, range), only the allowed props. */
+type OpenDayPickerProps<T> = T extends unknown ? Pick<T, Extract<keyof T, DayPickerProp>> : never
+
+/** `captionLayout` without the label-less variants: the quick nav needs the label. */
+type CaptionLayout = "label" | "dropdown" | "dropdown-months" | "dropdown-years"
+
+export type CalendarProps = OpenDayPickerProps<React.ComponentProps<typeof DayPicker>> & {
+  /**
+   * Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate.
+   * Takes precedence over `disabled` if both are provided.
+   */
+  disabledDays?: DisabledDays
+  /**
+   * Texts read by screen readers: react-day-picker's (`labelNext`,
+   * `labelDayButton`…, Portuguese by default) and the quick navigation's
+   * (`chooseYear`, `chooseMonth`, `backToYears`, defaults in
+   * `defaultCalendarLabels`).
+   */
+  labels?: Partial<Labels> & Partial<CalendarLabels>
+  /**
+   * `"label"` (default): the month name opens the year and month panels.
+   * `"dropdown"`: react-day-picker's native selects.
+   */
+  captionLayout?: CaptionLayout
+  ref?: React.Ref<HTMLDivElement>
+}
 
 // Hoisted once at module load: `getDefaultClassNames()` returns a frozen
 // object of react-day-picker's stock per-slot classes — there's no reason to
@@ -102,10 +140,21 @@ const STATIC_CLASS_NAMES = {
   hidden: `invisible ${RDP_DEFAULTS.hidden}`,
 }
 
+function pickDayPickerProps(props: Record<string, unknown>): Record<string, unknown> {
+  const picked: Record<string, unknown> = {}
+  for (const key of DAY_PICKER_PROPS) {
+    if (props[key] !== undefined) picked[key] = props[key]
+  }
+  // `data-*` is how tests and analytics find an element; it carries no look.
+  for (const key of Object.keys(props)) {
+    if (key.startsWith("data-")) picked[key] = props[key]
+  }
+  return picked
+}
+
 function Calendar({
   showOutsideDays = true,
   captionLayout = "label",
-  formatters,
   disabledDays,
   disabled,
   month,
@@ -116,18 +165,9 @@ function Calendar({
   ref,
   ...rawProps
 }: CalendarProps) {
-  // Strip any style/override props smuggled at runtime via spread or `as any`.
-  const {
-    className: _c,
-    classNames: _cn,
-    style: _s,
-    styles: _st,
-    modifiersClassNames: _mcn,
-    modifiersStyles: _mst,
-    components: _comp,
-    buttonVariant: _bv,
-    ...props
-  } = rawProps as Record<string, unknown>
+  // Only the allowed react-day-picker props, whatever reaches here at runtime
+  // (`classNames`, `components`, `locale`, `formatters` via spread or `as any`).
+  const props = pickDayPickerProps(rawProps as Record<string, unknown>)
 
   // Today in São Paulo, as the rest of the library: the same day on the
   // server and in the browser. react-day-picker's own `today` is the
@@ -184,11 +224,6 @@ function Calendar({
     }
     wasQuickNavOpenRef.current = quickNavView !== "days"
   }, [quickNavView])
-
-  const finalFormatters = React.useMemo(
-    () => (formatters ? { ...STATIC_FORMATTERS, ...formatters } : STATIC_FORMATTERS),
-    [formatters],
-  )
 
   const memoizedComponents = React.useMemo(
     () => ({
@@ -293,7 +328,7 @@ function Calendar({
       captionLayout={captionLayout}
       locale={ptBR}
       labels={labels ? dayPickerLabels : undefined}
-      formatters={finalFormatters}
+      formatters={STATIC_FORMATTERS}
       {...(props as React.ComponentProps<typeof DayPicker>)}
       classNames={STATIC_CLASS_NAMES}
       components={memoizedComponents}
