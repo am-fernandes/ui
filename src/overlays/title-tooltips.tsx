@@ -130,6 +130,7 @@ function watchTitles(doc: Document, view: TitleView) {
   let closedAt = Number.NEGATIVE_INFINITY
   let openTimer: number | undefined
   let leaveTimer: number | undefined
+  let blankTimer: number | undefined
 
   function show() {
     openTimer = undefined
@@ -187,6 +188,22 @@ function watchTitles(doc: Document, view: TitleView) {
     stand(entry)
   }
 
+  /**
+   * Blanks the title once the event is over, not while it is still going:
+   * the app's own `onPointerOver`, another library and a test reading the
+   * title on hover still see it. The browser waits far longer (~0.5s)
+   * before showing its own, so it never gets the chance.
+   */
+  function blankSoon(entry: Active) {
+    win.clearTimeout(blankTimer)
+    blankTimer = win.setTimeout(() => {
+      blankTimer = undefined
+      if (active === entry && entry.via === "pointer" && !entry.blanked && entry.text.trim()) {
+        blank(entry)
+      }
+    }, 0)
+  }
+
   function release(entry: Active) {
     entry.observer.disconnect()
     if (entry.blanked && entry.element.getAttribute("title") === "") {
@@ -199,6 +216,8 @@ function watchTitles(doc: Document, view: TitleView) {
   function deactivate() {
     win.clearTimeout(leaveTimer)
     leaveTimer = undefined
+    win.clearTimeout(blankTimer)
+    blankTimer = undefined
     hide()
     if (active) release(active)
     active = null
@@ -235,8 +254,8 @@ function watchTitles(doc: Document, view: TitleView) {
       observer: new MutationObserver(() => onTitleChange(entry)),
     }
     entry.observer.observe(element, { attributes: true, attributeFilter: ["title"] })
-    if (via === "pointer") blank(entry)
     active = entry
+    if (via === "pointer") blankSoon(entry)
     if (via === "focus" || Date.now() - closedAt < SKIP_DELAY) show()
     else openTimer = win.setTimeout(show, view.delay())
   }
@@ -262,8 +281,8 @@ function watchTitles(doc: Document, view: TitleView) {
     if (element && active && element === active.element) {
       stay()
       // Focused first, now under the pointer too: the browser would show it.
-      if (!active.blanked && active.text.trim()) blank(active)
       active.via = "pointer"
+      if (!active.blanked && active.text.trim()) blankSoon(active)
       return
     }
     if (element) activate(element, "pointer")

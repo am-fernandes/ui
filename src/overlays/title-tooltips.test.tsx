@@ -17,11 +17,15 @@ function pointer(
   })
 }
 
-const hover = (target: EventTarget) => pointer("pointerover", target)
 const wait = (ms: number) =>
   act(() => {
     vi.advanceTimersByTime(ms)
   })
+/** The pointer rests on the element: the title is blanked right after the event. */
+const hover = (target: EventTarget) => {
+  pointer("pointerover", target)
+  wait(0)
+}
 // MutationObserver records arrive in a microtask.
 const flush = () => act(async () => {})
 const tooltip = () => document.querySelector('[data-slot="tooltip-content"]')
@@ -531,6 +535,26 @@ describe("TitleTooltips", () => {
   })
 
   describe("mounting", () => {
+    it("lets the app's own pointer handlers read the title, and blanks it right after", () => {
+      let seen: string | null = null
+      setup(
+        <span
+          title="Dica"
+          onPointerOver={(event) => {
+            seen = event.currentTarget.title
+          }}
+        >
+          Termo
+        </span>,
+      )
+      const term = screen.getByText("Termo")
+      pointer("pointerover", term)
+      expect(seen).toBe("Dica")
+      expect(term).toHaveAttribute("title", "Dica")
+      wait(0)
+      expect(term).toHaveAttribute("title", "")
+    })
+
     it("puts the title back when it unmounts mid-hover", () => {
       const { unmount } = setup(<span title="Dica">Termo</span>)
       const term = screen.getByText("Termo")
