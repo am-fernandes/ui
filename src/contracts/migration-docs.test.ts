@@ -37,6 +37,8 @@ const changesets = existsSync(changesetDir)
 /** What each breaking change is called in the skill's migration table. */
 const SKILL_TERMS: Record<string, string> = {
   "opinionated-classname": "className",
+  "toast-closed-options": "ToastAction",
+  "input-text-types-only": "InputType",
 }
 
 const SUMMARY = "0-migracao-0-10"

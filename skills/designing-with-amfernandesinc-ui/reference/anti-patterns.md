@@ -184,6 +184,8 @@ Mudanças que quebram:
 | `ButtonGroup` | Use `align` e `width="fit"` no lugar de wrappers `ml-auto`/`justify-self-*`; grupo interno de `between` usa `width="fit"`. |
 | `Calendar` sem `buttonVariant`/`components` | As setas são fixas; customização de célula sai do calendário. |
 | `toast`/`toast.promise` sem estilo | `className`/`style`/`classNames`/`unstyled` são descartados também nos resultados da Promise. |
+| `toast` só com texto e opções fechadas (`ToastAction`) | Mensagem, `description` e `label` da ação são texto. Sem `position`, `icon`, `richColors`, `invert`, `*ButtonStyle`, `toasterId` nem JSX. |
+| `Input` só tipos de texto (`InputType`) | `type="date"` → `DateInput`; `"number"` → `NumberInput`; `"file"` → `FileUpload`; `"range"` → `Slider`; `list` → `Combobox`. |
 
 O passo a passo completo fica na página **Migração 0.10** do Storybook.
 
