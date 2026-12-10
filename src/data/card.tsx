@@ -13,6 +13,7 @@ import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import type { HeadingLevel } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { TYPE_SCALE } from "../primitives/_internal/type-scale"
+import { Skeleton, SkeletonGroup } from "../primitives/skeleton"
 
 export interface CardProps
   extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
@@ -37,6 +38,11 @@ export interface CardProps
   padding?: "default" | "compact" | "none"
   /** Level of the title's heading, to fit the page outline. @default 3 */
   headingLevel?: HeadingLevel
+  /**
+   * The content is still loading: lines of skeleton take its place, and
+   * screen readers hear "Carregando…" once. Title and actions stay.
+   */
+  loading?: boolean
   ref?: React.Ref<HTMLDivElement>
 }
 
@@ -55,6 +61,7 @@ function Card({
   secondaryAction,
   padding = "default",
   headingLevel = 3,
+  loading = false,
   children,
   ref,
   ...props
@@ -74,6 +81,7 @@ function Card({
       ref={ref}
       data-slot="card"
       {...omitStyleProps(props)}
+      aria-busy={loading || undefined}
       className="rounded-container border border-border-strong bg-card text-card-foreground"
     >
       {hasHeader ? (
@@ -109,7 +117,13 @@ function Card({
         data-padding={padding}
         className={cn(contentPadding[padding][hasHeader ? "afterHeader" : "alone"])}
       >
-        {children}
+        {loading ? (
+          <SkeletonGroup>
+            <Skeleton variant="text" lines={3} />
+          </SkeletonGroup>
+        ) : (
+          children
+        )}
       </div>
       {footerContent ? (
         <div

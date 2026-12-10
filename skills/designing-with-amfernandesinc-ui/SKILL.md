@@ -152,7 +152,7 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Tour guiado | `Tour` (`steps` com `target`) |
 | Seção que abre/fecha | `Collapsible` (uma) / `Accordion` (lista) |
 | Progresso | `Progress` (`value` 0–100; `null` = indeterminado; `size`) |
-| Carregando | `Skeleton` (`shape`, escala de `width`/`height`), `SkeletonGroup`, `SkeletonText`; `loading` em `DataTable`, gráficos, `Schedule`, `AppShell`; conta: `accountLoading` |
+| Carregando | `loading` no próprio componente: `DataTable`, `Card`, `Typography`, `Avatar`, `Badge`, gráficos, `Schedule`, `AppShell` (conta: `accountLoading`). Fora deles, `Skeleton variant` (`title`, `text` + `lines`, `avatar`, `control`, `button`, `block`) dentro de um `SkeletonGroup`; `SkeletonText` para texto fixo |
 | Bloco com título e ações | `Card` (`padding`, `headingLevel`) |
 | Nada para mostrar | `EmptyState` (`title`, `description`, `actions`) |
 | Tabela com busca, ordenação, paginação, seleção, export | `DataTable` (+ `dateColumn`, `formattedColumn`) |

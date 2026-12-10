@@ -5,12 +5,28 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "./_internal/dom-props"
 import { useLibraryLabels } from "./_internal/library-labels"
+import { skeletonFill } from "./_internal/skeleton-fill"
 import type { SkeletonSize } from "./_internal/skeleton-sizes"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
 export type { SkeletonSize }
 
 export type SkeletonShape = "rect" | "circle"
+
+/**
+ * What the block stands for, sized by the library: the line of a text, a
+ * title, an avatar, a field, a button, or a block of content.
+ */
+export type SkeletonVariant = "text" | "title" | "avatar" | "control" | "button" | "block"
+
+const variantClass: Record<SkeletonVariant, string> = {
+  text: "h-4 w-full",
+  title: "h-6 w-1/2",
+  avatar: "size-10",
+  control: "h-control-md w-full",
+  button: "h-control-md w-24",
+  block: "h-40 w-full",
+}
 
 const skeletonHeight: Record<SkeletonSize, string> = {
   "3": "h-3",
@@ -65,6 +81,19 @@ const skeletonWidth: Record<SkeletonSize, string> = {
 }
 
 export interface SkeletonProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivElement>> {
+  /**
+   * What it stands for, sized by the library: `text` (a line of body text;
+   * `lines` for a paragraph), `title`, `avatar` (40px circle), `control` (a
+   * field, 40px tall), `button`, `block` (a chart, an image, 160px tall).
+   * Prefer it to `width`/`height`, which override it.
+   */
+  variant?: SkeletonVariant
+  /**
+   * With `variant="text"`, how many lines: the last one shorter, as a
+   * paragraph ends.
+   * @default 1
+   */
+  lines?: number
   /** Width on the closed scale. `full` fills the parent. */
   width?: SkeletonSize
   /** Height on the closed scale. `full` fills the parent. */
@@ -72,17 +101,13 @@ export interface SkeletonProps extends ClosedDomProps<React.HTMLAttributes<HTMLD
   /**
    * Shape of the block: `"rect"` (`rounded-inner`) or `"circle"` (`rounded-full`,
    * for avatar placeholders).
-   * @default "rect"
+   * @default "rect" ("circle" with `variant="avatar"`)
    */
   shape?: SkeletonShape
   ref?: React.Ref<HTMLDivElement>
 }
 
-const skeletonBaseClass = cn(
-  "animate-pulse bg-primary/10 motion-reduce:animate-none",
-  // Forced colours drop the fill: the block keeps its shape in grey.
-  "forced-colors:bg-[GrayText]",
-)
+const skeletonBaseClass = skeletonFill
 
 /**
  * A pulsing block in the shape of content that is still loading. It is only
@@ -90,20 +115,49 @@ const skeletonBaseClass = cn(
  * read. Put the blocks of one loading area in a `SkeletonGroup`, which tells
  * screen readers, once, that it is loading.
  */
-function Skeleton({ width, height, shape = "rect", ref, ...rawProps }: SkeletonProps) {
+function Skeleton({ variant, lines = 1, width, height, shape, ref, ...rawProps }: SkeletonProps) {
   const props = omitStyleProps(rawProps)
+  const resolvedShape = shape ?? (variant === "avatar" ? "circle" : "rect")
+  if (variant === "text" && lines > 1) {
+    return (
+      <div
+        ref={ref}
+        aria-hidden="true"
+        data-slot="skeleton"
+        data-variant="text"
+        data-lines={lines}
+        {...props}
+        className="flex w-full flex-col gap-2"
+      >
+        {Array.from({ length: lines }, (_, index) => (
+          <div
+            // biome-ignore lint/suspicious/noArrayIndexKey: lines of a placeholder, never reordered.
+            key={index}
+            data-slot="skeleton-line"
+            className={cn(
+              skeletonBaseClass,
+              "h-4 rounded-inner",
+              index === lines - 1 ? "w-2/3" : "w-full",
+            )}
+          />
+        ))}
+      </div>
+    )
+  }
   return (
     <div
       ref={ref}
       aria-hidden="true"
       data-slot="skeleton"
+      data-variant={variant}
       data-width={width}
       data-height={height}
-      data-shape={shape}
+      data-shape={resolvedShape}
       {...props}
       className={cn(
         skeletonBaseClass,
-        shape === "circle" ? "shrink-0 rounded-full" : "rounded-inner",
+        resolvedShape === "circle" ? "shrink-0 rounded-full" : "rounded-inner",
+        variant && variantClass[variant],
         height && skeletonHeight[height],
         width && skeletonWidth[width],
       )}

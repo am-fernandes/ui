@@ -6,6 +6,7 @@ import * as React from "react"
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "./_internal/dom-props"
+import { skeletonFill } from "./_internal/skeleton-fill"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
 export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl"
@@ -49,6 +50,11 @@ export interface AvatarProps
    * would block https photos). `javascript:` is always blocked.
    */
   allowedProtocols?: string[]
+  /**
+   * Who it is is still loading: a circle of skeleton, the same size, takes
+   * its place. Put the area in a `SkeletonGroup` to say it is loading.
+   */
+  loading?: boolean
   ref?: React.Ref<HTMLSpanElement>
 }
 
@@ -58,6 +64,7 @@ function Avatar({
   fallback,
   size = "md",
   allowedProtocols,
+  loading = false,
   ref,
   ...rawProps
 }: AvatarProps) {
@@ -73,6 +80,19 @@ function Avatar({
       )
     }
   }, [src, srcIsValid])
+
+  if (loading) {
+    return (
+      <span
+        ref={ref}
+        aria-hidden="true"
+        data-slot="avatar"
+        data-size={size}
+        data-loading=""
+        className={cn("flex shrink-0 rounded-full", sizeClasses[size], skeletonFill)}
+      />
+    )
+  }
 
   return (
     <AvatarPrimitive.Root

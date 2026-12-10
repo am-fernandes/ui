@@ -8,6 +8,7 @@ import type { ClosedDomProps } from "./_internal/dom-props"
 import { omitStyleProps } from "./_internal/strip-style-props"
 import { TruncatedText } from "./_internal/truncated-text"
 import { TYPE_SCALE } from "./_internal/type-scale"
+import { SkeletonText } from "./skeleton"
 
 const typographyVariants = cva("", {
   variants: {
@@ -88,6 +89,12 @@ export interface TypographyProps
    * whole of it in the library's tooltip on hover, as `Button truncate` does.
    */
   truncate?: boolean
+  /**
+   * The text is still loading: the words in `children` (the real ones, or
+   * some of about their length) turn into a bar of skeleton, line by line,
+   * with the font and size of the variant.
+   */
+  loading?: boolean
   ref?: React.Ref<HTMLElement>
 }
 
@@ -99,6 +106,7 @@ function Typography({
   weight,
   tabular = false,
   truncate = false,
+  loading = false,
   ref,
   ...rawProps
 }: TypographyProps) {
@@ -124,6 +132,16 @@ function Typography({
     "data-slot": "typography",
     "data-tone": tone,
     "data-align": align,
+  }
+  if (loading) {
+    const { children, ...rest } = elementProps as typeof elementProps & {
+      children?: React.ReactNode
+    }
+    return (
+      <Element ref={ref} {...rest} aria-busy="true" className={className}>
+        <SkeletonText>{children ?? "Carregando o texto"}</SkeletonText>
+      </Element>
+    )
   }
   // Cut text shows the whole of it in the library's tooltip on hover.
   if (truncate) {

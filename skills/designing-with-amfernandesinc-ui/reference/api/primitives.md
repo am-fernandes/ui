@@ -163,6 +163,7 @@ export interface ValidationLabels {
 | `fallback` | `React.ReactNode` | **obrigatória** | Shown while the photo loads, when it fails or without `src`: initials or an icon. |
 | `size` | `AvatarSize` | `"md"` | Diameter on the closed scale: `xs` 24px, `sm` 32px, `md` 40px, `lg` 48px, `xl` 64px. Initials scale proportionally (`35cqi`). |
 | `allowedProtocols` | `string[]` | — | Allowed URL protocols for `src`. Defaults to `["http:", "https:"]` (`DEFAULT_ALLOWED_RESOURCE_PROTOCOLS`). The list replaces the default, so to accept base64 thumbnails as well, add to it: `[...DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, "data:"]` (`["data:"]` alone would block https photos). `javascript:` is always blocked. |
+| `loading` | `boolean` | `false` | Who it is is still loading: a circle of skeleton, the same size, takes its place. Put the area in a `SkeletonGroup` to say it is loading. |
 | `ref` | `React.Ref<HTMLSpanElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
@@ -203,6 +204,11 @@ export interface AvatarProps
    * would block https photos). `javascript:` is always blocked.
    */
   allowedProtocols?: string[]
+  /**
+   * Who it is is still loading: a circle of skeleton, the same size, takes
+   * its place. Put the area in a `SkeletonGroup` to say it is loading.
+   */
+  loading?: boolean
   ref?: React.Ref<HTMLSpanElement>
 }
 ```
@@ -230,6 +236,7 @@ A short status label ("Aprovado", "Pendente", a count). It is a `<span>`, so it 
 | `href` | `string` | — | Turns the badge into a real link (`<a>`, or the `UIProvider`'s `renderLink`). Unsafe protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the badge renders as a plain `<span>`. |
 | `target` | `React.HTMLAttributeAnchorTarget` | — | Link target (only with `href`). `"_blank"` also sets `rel="noopener noreferrer"`. |
 | `rel` | `string` | — | Link `rel` (only with `href`). |
+| `loading` | `boolean` | `false` | The status is still loading: a pill of skeleton in the badge's shape takes its place, as wide as `children` (give a likely label, "Pendente"). |
 | `ref` | `React.Ref<HTMLSpanElement>` | — | — |
 | `variant` | `"default" \| "secondary" \| "destructive" \| "info" \| "success" \| "warning" \| "outline"` | — | — |
 
@@ -264,6 +271,11 @@ export interface BadgeProps
   target?: React.HTMLAttributeAnchorTarget
   /** Link `rel` (only with `href`). */
   rel?: string
+  /**
+   * The status is still loading: a pill of skeleton in the badge's shape
+   * takes its place, as wide as `children` (give a likely label, "Pendente").
+   */
+  loading?: boolean
   ref?: React.Ref<HTMLSpanElement>
 }
 ```
@@ -1048,9 +1060,11 @@ A pulsing block in the shape of content that is still loading. It is only a pict
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
+| `variant` | `SkeletonVariant` | — | What it stands for, sized by the library: `text` (a line of body text; `lines` for a paragraph), `title`, `avatar` (40px circle), `control` (a field, 40px tall), `button`, `block` (a chart, an image, 160px tall). Prefer it to `width`/`height`, which override it. |
+| `lines` | `number` | `1` | With `variant="text"`, how many lines: the last one shorter, as a paragraph ends. |
 | `width` | `SkeletonSize` | — | Width on the closed scale. `full` fills the parent. |
 | `height` | `SkeletonSize` | — | Height on the closed scale. `full` fills the parent. |
-| `shape` | `SkeletonShape` | `"rect"` | Shape of the block: `"rect"` (`rounded-inner`) or `"circle"` (`rounded-full`, for avatar placeholders). |
+| `shape` | `SkeletonShape` | `"rect" ("circle" with 'variant="avatar"')` | Shape of the block: `"rect"` (`rounded-inner`) or `"circle"` (`rounded-full`, for avatar placeholders). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
@@ -1120,6 +1134,19 @@ export interface SkeletonLabels {
 
 ```ts
 export interface SkeletonProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivElement>> {
+  /**
+   * What it stands for, sized by the library: `text` (a line of body text;
+   * `lines` for a paragraph), `title`, `avatar` (40px circle), `control` (a
+   * field, 40px tall), `button`, `block` (a chart, an image, 160px tall).
+   * Prefer it to `width`/`height`, which override it.
+   */
+  variant?: SkeletonVariant
+  /**
+   * With `variant="text"`, how many lines: the last one shorter, as a
+   * paragraph ends.
+   * @default 1
+   */
+  lines?: number
   /** Width on the closed scale. `full` fills the parent. */
   width?: SkeletonSize
   /** Height on the closed scale. `full` fills the parent. */
@@ -1127,7 +1154,7 @@ export interface SkeletonProps extends ClosedDomProps<React.HTMLAttributes<HTMLD
   /**
    * Shape of the block: `"rect"` (`rounded-inner`) or `"circle"` (`rounded-full`,
    * for avatar placeholders).
-   * @default "rect"
+   * @default "rect" ("circle" with `variant="avatar"`)
    */
   shape?: SkeletonShape
   ref?: React.Ref<HTMLDivElement>
@@ -1160,6 +1187,16 @@ export interface SkeletonTextProps extends ClosedDomProps<React.HTMLAttributes<H
   children: React.ReactNode
   ref?: React.Ref<HTMLSpanElement>
 }
+```
+
+### SkeletonVariant
+
+`import type { SkeletonVariant } from "@amfernandesinc/ui"`
+
+What the block stands for, sized by the library: the line of a text, a title, an avatar, a field, a button, or a block of content.
+
+```ts
+export type SkeletonVariant = "text" | "title" | "avatar" | "control" | "button" | "block"
 ```
 
 ## `primitives/slider` — `@amfernandesinc/ui/slider`
@@ -1689,6 +1726,7 @@ export interface TokenProps
 | `weight` | `TypographyWeight` | — | Override the font weight within the system scale (`400`, `500`, `600`). |
 | `tabular` | `boolean` | `false` | Align digits vertically (`tabular-nums`), for KPIs, prices and counts. |
 | `truncate` | `boolean` | `false` | Single-line ellipsis truncation (`min-w-0 truncate`). Cut text shows the whole of it in the library's tooltip on hover, as `Button truncate` does. |
+| `loading` | `boolean` | `false` | The text is still loading: the words in `children` (the real ones, or some of about their length) turn into a bar of skeleton, line by line, with the font and size of the variant. |
 | `ref` | `React.Ref<HTMLElement>` | — | — |
 | `variant` | `"title" \| "body" \| "caption" \| "section" \| "heading" \| "subtitle" \| "lead"` | `"body"` | — |
 
@@ -1749,6 +1787,12 @@ export interface TypographyProps
    * whole of it in the library's tooltip on hover, as `Button truncate` does.
    */
   truncate?: boolean
+  /**
+   * The text is still loading: the words in `children` (the real ones, or
+   * some of about their length) turn into a bar of skeleton, line by line,
+   * with the font and size of the variant.
+   */
+  loading?: boolean
   ref?: React.Ref<HTMLElement>
 }
 ```

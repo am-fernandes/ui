@@ -419,26 +419,40 @@ export function Atividades({ atividades }: { atividades: Atividade[] }) {
 
 ## Estados de carregamento
 
+Primeiro o `loading` do próprio componente: ele desenha o esqueleto no tamanho certo, sem medida escrita à mão.
+
 - Lista ou tabela: `loading` da `DataTable` (linhas esqueleto do tamanho da página).
-- Bloco que vai ganhar conteúdo: `SkeletonGroup` com `Skeleton`s no formato do conteúdo. O grupo é o único `role="status"` ("Carregando…"); os blocos ficam escondidos do leitor de tela.
-- Texto (título, rótulo, descrição): `SkeletonText` com o próprio texto, ou um de tamanho parecido, dentro do mesmo elemento de texto da tela. A barra tem a largura e as quebras do texto real, e cabe dentro de `<p>`, título e botão.
+- Card: `loading` no `Card` (o título fica, o conteúdo vira linhas, e "Carregando…" é dito uma vez).
+- Texto, avatar, status: `loading` em `Typography` (as palavras de `children` viram uma barra na fonte da variante), `Avatar` (círculo do tamanho) e `Badge` (pílula da largura do rótulo). Ponha a área num `SkeletonGroup` para o leitor de tela ouvir "Carregando…" uma vez.
 - Moldura do app: `loading` no `AppShell` ([`navigation.md`](navigation.md)).
 - Gráficos e agenda: prop `loading`.
+- O resto: `Skeleton variant` pelo papel (`title`, `text` com `lines`, `avatar`, `control`, `button`, `block`). `width`/`height` só para o que foge disso.
 
 ```tsx
-import { Skeleton, SkeletonGroup, SkeletonText, Typography } from "@amfernandesinc/ui"
+import { Avatar, Badge, Card, Inline, SkeletonGroup, Typography } from "@amfernandesinc/ui"
 
-export function CardCarregando() {
+export function Cliente({ cliente }: { cliente?: { nome: string; status: string } }) {
+  const carregando = cliente == null
+  const linha = (
+    <Inline gap="sm">
+      <Avatar alt={cliente?.nome ?? "Cliente"} fallback="…" loading={carregando} />
+      <Typography weight="semibold" loading={carregando}>
+        {cliente?.nome ?? "Nome do cliente"}
+      </Typography>
+      <Badge loading={carregando}>{cliente?.status ?? "Pendente"}</Badge>
+    </Inline>
+  )
+  // O grupo só existe enquanto carrega: é ele que diz "Carregando…".
+  return carregando ? <SkeletonGroup>{linha}</SkeletonGroup> : linha
+}
+
+export function LeadsDoMes({ total }: { total?: number }) {
   return (
-    <div className="space-y-3 rounded-container border border-border-strong bg-card p-4">
-      <SkeletonGroup>
-        <Typography variant="title" as="h2">
-          <SkeletonText>Propostas da semana</SkeletonText>
-        </Typography>
-        <Skeleton height="4" width="full" />
-        <Skeleton height="4" width="2/3" />
-      </SkeletonGroup>
-    </div>
+    <Card title="Leads do mês" headingLevel={2} loading={total == null}>
+      <Typography variant="title" as="p">
+        {total}
+      </Typography>
+    </Card>
   )
 }
 ```

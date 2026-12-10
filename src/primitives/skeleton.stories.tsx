@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { Card as LibraryCard } from "../data/card"
 import { skeletonSizes } from "./_internal/skeleton-sizes"
+import { Avatar } from "./avatar"
+import { Badge } from "./badge"
 import { Skeleton, SkeletonGroup, SkeletonText } from "./skeleton"
 import { Typography } from "./typography"
 
@@ -234,6 +237,63 @@ export const ListItems: Story = {
       description: {
         story:
           "Lista vertical de itens (thumbnail + label + descrição + ação à direita). Comum em feeds e inbox.",
+      },
+    },
+  },
+}
+
+export const Variants: Story = {
+  render: () => (
+    <SkeletonGroup>
+      <div className="flex w-96 flex-col gap-4">
+        <Skeleton variant="title" />
+        <Skeleton variant="text" lines={3} />
+        <div className="flex items-center gap-3">
+          <Skeleton variant="avatar" />
+          <Skeleton variant="control" />
+        </div>
+        <Skeleton variant="button" />
+        <Skeleton variant="block" />
+      </div>
+    </SkeletonGroup>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`variant` dá o tamanho pelo papel: `title`, `text` (com `lines`), `avatar`, `control`, `button`, `block`. `width`/`height` ficam para o que foge disso.",
+      },
+    },
+  },
+}
+
+export const ComponentsLoading: Story = {
+  render: () => (
+    <div className="flex w-96 flex-col gap-4">
+      <SkeletonGroup>
+        <div className="flex items-center gap-3">
+          <Avatar alt="Cliente" fallback="AS" loading />
+          <div className="flex min-w-0 flex-col">
+            <Typography weight="semibold" loading>
+              Ana Souza
+            </Typography>
+            <Typography variant="caption" loading>
+              Cliente desde 2024
+            </Typography>
+          </div>
+          <Badge loading>Aprovado</Badge>
+        </div>
+      </SkeletonGroup>
+      <LibraryCard title="Leads do mês" loading>
+        <p>42</p>
+      </LibraryCard>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`loading` em `Avatar`, `Typography`, `Badge` e `Card`: cada um desenha o próprio esqueleto, do tamanho certo. O `Card` mantém o título e diz "Carregando…" uma vez; os outros vão dentro de um `SkeletonGroup`.',
       },
     },
   },

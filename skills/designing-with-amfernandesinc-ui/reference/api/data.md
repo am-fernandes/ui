@@ -132,6 +132,7 @@ export interface ChartSeries {
 | `secondaryAction` | `ActionSpec` | — | A second action, outlined, before the main one. |
 | `padding` | `"default" \| "compact" \| "none"` | `"default"` | Space around the content. `"compact"` for dense dashboards; `"none"` when the content brings its own edges (a DataTable, a list, a chart that should touch the border). Header and footer keep their padding. |
 | `headingLevel` | `HeadingLevel` | `3` | Level of the title's heading, to fit the page outline. |
+| `loading` | `boolean` | `false` | The content is still loading: lines of skeleton take its place, and screen readers hear "Carregando…" once. Title and actions stay. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
@@ -164,6 +165,11 @@ export interface CardProps
   padding?: "default" | "compact" | "none"
   /** Level of the title's heading, to fit the page outline. @default 3 */
   headingLevel?: HeadingLevel
+  /**
+   * The content is still loading: lines of skeleton take its place, and
+   * screen readers hear "Carregando…" once. Title and actions stay.
+   */
+  loading?: boolean
   ref?: React.Ref<HTMLDivElement>
 }
 ```

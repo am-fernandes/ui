@@ -187,7 +187,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (211)
+## Tipos (212)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -339,6 +339,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `SkeletonShape` → [primitives.md](./primitives.md)
 - `SkeletonSize` → [primitives.md](./primitives.md)
 - `SkeletonTextProps` → [primitives.md](./primitives.md)
+- `SkeletonVariant` → [primitives.md](./primitives.md)
 - `SliderLabels` → [primitives.md](./primitives.md)
 - `SliderMark` → [primitives.md](./primitives.md)
 - `SliderProps` → [primitives.md](./primitives.md)

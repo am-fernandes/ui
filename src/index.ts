@@ -411,6 +411,7 @@ export {
   type SkeletonShape,
   type SkeletonSize,
   type SkeletonTextProps,
+  type SkeletonVariant,
 } from "./primitives/skeleton"
 export { Switch, type SwitchProps } from "./primitives/switch"
 export {

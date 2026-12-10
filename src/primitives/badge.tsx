@@ -9,6 +9,7 @@ import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { badgeVariants } from "./_internal/badge-variants"
 import type { ClosedDomProps } from "./_internal/dom-props"
+import { skeletonFill } from "./_internal/skeleton-fill"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
 type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>
@@ -58,6 +59,11 @@ export interface BadgeProps
   target?: React.HTMLAttributeAnchorTarget
   /** Link `rel` (only with `href`). */
   rel?: string
+  /**
+   * The status is still loading: a pill of skeleton in the badge's shape
+   * takes its place, as wide as `children` (give a likely label, "Pendente").
+   */
+  loading?: boolean
   ref?: React.Ref<HTMLSpanElement>
 }
 
@@ -72,6 +78,7 @@ function Badge({
   href,
   target,
   rel,
+  loading = false,
   ref,
   children,
   ...rawProps
@@ -97,6 +104,25 @@ function Badge({
     dot && dotColor[variant ?? "default"],
     hrefIsSafe && "cursor-pointer state-layer",
   )
+
+  if (loading) {
+    return (
+      <span
+        ref={ref as React.Ref<HTMLSpanElement>}
+        aria-hidden="true"
+        data-slot="badge"
+        data-loading=""
+        className={cn(
+          badgeVariants({ variant: "outline" }),
+          !dot && shape === "counter" && counterBase,
+          "border-transparent",
+          skeletonFill,
+        )}
+      >
+        <span className="invisible">{children ?? "Pendente"}</span>
+      </span>
+    )
+  }
 
   if (hrefIsSafe) {
     const linkProps: RenderLinkProps & Record<string, unknown> = {
