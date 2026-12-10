@@ -291,7 +291,7 @@ export function NomeDoCard({ nome }: { nome: string }) {
 
 ## Toasts
 
-`<Toaster />` montado uma vez na raiz. `toast` é o do Sonner com duas diferenças: erros (`toast.error` e o erro de `toast.promise`) ficam até serem fechados, e opções de estilo (`className`, `style`, `classNames`, `unstyled`) são descartadas em `toast()` e em todos os resultados de `toast.promise`. Posição, ícones, cores, raio e z-index são da lib.
+`<UIProvider>` na raiz já monta o toaster (um segundo `<Toaster />` não desenha nada). `toast` é o do Sonner fechado: a mensagem é **texto**, e as opções são só `id`, `description` (texto), `duration`, `dismissible`, `action`/`cancel` (`{ label, onClick }`), `onDismiss` e `onAutoClose`. Posição, ícone, cores, raio, estilo dos botões e z-index são da lib: `position`, `icon`, `invert`, `richColors`, `*ButtonStyle`, `className`/`style` e JSX em mensagem, descrição ou ação são descartados (fora de produção, o que não era texto avisa no console). Erros (`toast.error` e o erro de `toast.promise`) ficam até serem fechados.
 
 ```tsx
 import { toast } from "@amfernandesinc/ui"

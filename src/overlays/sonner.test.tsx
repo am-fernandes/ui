@@ -97,6 +97,53 @@ describe("Toaster", () => {
     expect(toastEl.style.background).toBe("")
   })
 
+  it("drops position, icon, colours, button styles and a toasterId given at runtime", async () => {
+    render(<Toaster />)
+    const smuggled = {
+      position: "top-left",
+      icon: <span data-testid="icone-do-app" />,
+      invert: true,
+      richColors: true,
+      toasterId: "outro",
+      actionButtonStyle: { background: "hotpink" },
+      cancelButtonStyle: { background: "hotpink" },
+      action: { label: "Desfazer", onClick: () => {}, actionButtonStyle: { color: "red" } },
+    }
+    act(() => {
+      toast.success("fechado", smuggled as Record<string, unknown>)
+    })
+    const text = await screen.findByText("fechado")
+    const toastEl = text.closest("[data-sonner-toast]") as HTMLElement
+    // Still in the one bottom-right region, not a new top-left one.
+    expect(document.querySelectorAll("[data-sonner-toaster]")).toHaveLength(1)
+    expect(toastEl.closest("[data-sonner-toaster]")).toHaveAttribute("data-y-position", "bottom")
+    expect(toastEl).not.toHaveAttribute("data-invert", "true")
+    expect(toastEl).not.toHaveAttribute("data-rich-colors", "true")
+    expect(screen.queryByTestId("icone-do-app")).toBeNull()
+    const undo = screen.getByRole("button", { name: "Desfazer" })
+    expect(undo.style.background).toBe("")
+    expect(undo.style.color).toBe("")
+  })
+
+  it("drops a JSX message, description or action, with a warning", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    render(<Toaster />)
+    act(() => {
+      toast("texto", {
+        description: (<b className="hack">negrito</b>) as unknown as string,
+        action: (<button type="button">jsx</button>) as unknown as {
+          label: string
+          onClick: () => void
+        },
+      })
+    })
+    await screen.findByText("texto")
+    expect(screen.queryByText("negrito")).toBeNull()
+    expect(screen.queryByRole("button", { name: "jsx" })).toBeNull()
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("[toast]"))
+    warn.mockRestore()
+  })
+
   it("dismisses a toast by id via toast.dismiss(id)", async () => {
     render(<Toaster />)
     let id: string | number = ""

@@ -738,10 +738,23 @@ const defaultToasterLabels: ToasterLabels = {
 
 `import { toast } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/sonner"`
 
-Sonner's `toast`, with two differences: errors (`toast.error` and the error of `toast.promise`) stay until they are closed, and custom styling options (`className`, `style`, `unstyled`) are stripped.
+Sonner's `toast`, closed: a text message and the options of `ToastOptions`. Errors (`toast.error` and the error of `toast.promise`) stay until they are closed. Anything else given at runtime (styles, position, icons, JSX) is dropped, with a warning outside production for what was not text.
 
 ```ts
 const toast: ToastFn
+```
+
+### ToastAction
+
+`import type { ToastAction } from "@amfernandesinc/ui"`
+
+A button inside a toast: the text and what it does. The look is the library's.
+
+```ts
+export interface ToastAction {
+  label: string
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void
+}
 ```
 
 ### ToasterLabels
@@ -793,18 +806,18 @@ export interface ToasterProps {
 
 ```ts
 export interface ToastFn {
-  (message: ToastMessage, data?: ToastOptions): string | number
-  success: (message: ToastMessage, data?: ToastOptions) => string | number
-  info: (message: ToastMessage, data?: ToastOptions) => string | number
-  warning: (message: ToastMessage, data?: ToastOptions) => string | number
-  error: (message: ToastMessage, data?: ToastOptions) => string | number
-  loading: (message: ToastMessage, data?: ToastOptions) => string | number
-  message: (message: ToastMessage, data?: ToastOptions) => string | number
+  (message: string, data?: ToastOptions): string | number
+  success: (message: string, data?: ToastOptions) => string | number
+  info: (message: string, data?: ToastOptions) => string | number
+  warning: (message: string, data?: ToastOptions) => string | number
+  error: (message: string, data?: ToastOptions) => string | number
+  loading: (message: string, data?: ToastOptions) => string | number
+  message: (message: string, data?: ToastOptions) => string | number
   promise: <ToastData>(
-    promise: Parameters<typeof sonnerToast.promise>[0],
+    promise: Promise<ToastData> | (() => Promise<ToastData>),
     data?: ToastPromiseOptions<ToastData>,
   ) => ReturnType<typeof sonnerToast.promise>
-  dismiss: typeof sonnerToast.dismiss
+  dismiss: (id?: string | number) => string | number | undefined
 }
 ```
 
@@ -812,29 +825,57 @@ export interface ToastFn {
 
 `import type { ToastOptions } from "@amfernandesinc/ui"`
 
-Options accepted by `toast()`, without custom styling escape hatches.
+What `toast()` accepts: the text and the behaviour, never the look. Position, icons, colours, radius and the buttons' style belong to the library; a toast says what happened and, at most, offers one action.
 
 ```ts
-export type ToastOptions = Omit<
-  ExternalToast,
-  "className" | "classNames" | "style" | "unstyled" | "descriptionClassName"
->
+export interface ToastOptions {
+  /** Same `id` replaces the toast in place ("Salvando…" → "Salvo."). */
+  id?: string | number
+  /** A second line under the message. Text only. */
+  description?: string
+  /** Lifetime in ms. Errors stay until closed unless this is given. */
+  duration?: number
+  /** `false` keeps the toast until code dismisses it (no swipe, no X). */
+  dismissible?: boolean
+  /** The one thing to do about it ("Desfazer", "Tentar de novo"). */
+  action?: ToastAction
+  /** A secondary button that closes the toast ("Fechar", "Agora não"). */
+  cancel?: ToastAction
+  /** Called when the person closes it (X, swipe, `cancel`). */
+  onDismiss?: () => void
+  /** Called when it leaves by itself, at the end of `duration`. */
+  onAutoClose?: () => void
+}
 ```
 
 ### ToastPromiseOptions
 
 `import type { ToastPromiseOptions } from "@amfernandesinc/ui"`
 
-Options accepted by `toast.promise`, without custom styling escape hatches.
+What `toast.promise` shows while the promise runs and once it settles.
 
 ```ts
-export type ToastPromiseOptions<Data = unknown> = WithoutStyle<
-  Omit<SonnerPromiseData<Data>, "loading" | "success" | "error">
-> & {
-  loading?: PromiseResult<SonnerPromiseData<Data>["loading"]>
-  success?: PromiseResult<SonnerPromiseData<Data>["success"]>
-  error?: PromiseResult<SonnerPromiseData<Data>["error"]>
+export interface ToastPromiseOptions<Data = unknown> {
+  loading?: string
+  success?: ToastPromiseResult | ((data: Data) => ToastPromiseResult | Promise<ToastPromiseResult>)
+  error?:
+    | ToastPromiseResult
+    // biome-ignore lint/suspicious/noExplicitAny: a rejection can be anything; `(e: Error) => e.message` has to type-check, as in Sonner.
+    | ((reason: any) => ToastPromiseResult | Promise<ToastPromiseResult>)
+  description?: string
+  duration?: number
+  id?: string | number
 }
+```
+
+### ToastPromiseResult
+
+`import type { ToastPromiseResult } from "@amfernandesinc/ui"`
+
+A result of `toast.promise`: the message, or the message with its options.
+
+```ts
+export type ToastPromiseResult = string | (ToastOptions & { message: string })
 ```
 
 ## `overlays/title-tooltips` — `@amfernandesinc/ui/title-tooltips`

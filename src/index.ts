@@ -296,9 +296,11 @@ export {
   Toaster,
   defaultToasterLabels,
   toast,
+  type ToastAction,
   type ToastFn,
   type ToastOptions,
   type ToastPromiseOptions,
+  type ToastPromiseResult,
   type ToasterLabels,
   type ToasterProps,
 } from "./overlays/sonner"

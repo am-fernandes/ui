@@ -36,7 +36,7 @@ const meta: Meta<typeof Toaster> = {
           "- `duration: number` — duração padrão em ms dos toasts que não são erro.",
           "- `visibleToasts: number` — quantos toasts aparecem ao mesmo tempo.",
           "",
-          "Posição (`bottom-right`), ícones, cores, raio e z-index são da lib: não há `position`, `toastOptions`, `className` nem `style`.",
+          "Posição (`bottom-right`), ícones, cores, raio, estilo dos botões e z-index são da lib: não há `position`, `icon`, `richColors` por toast, `toastOptions`, `className` nem `style`. A mensagem e a descrição são texto; a ação é `{ label, onClick }`.",
           "",
           "**API imperativa (`toast`):**",
           "- `toast(message, options?)` — toast neutro.",

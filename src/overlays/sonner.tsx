@@ -249,59 +249,100 @@ function MountedToaster({
 
 // ---- toast() ------------------------------------------------------------------
 
-/** Options accepted by `toast()`, without custom styling escape hatches. */
-export type ToastOptions = Omit<
-  ExternalToast,
-  "className" | "classNames" | "style" | "unstyled" | "descriptionClassName"
->
+/** A button inside a toast: the text and what it does. The look is the library's. */
+export interface ToastAction {
+  label: string
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void
+}
 
-const FORBIDDEN_TOAST_PROPS = [
-  "className",
-  "classNames",
-  "style",
-  "unstyled",
-  "descriptionClassName",
-] as const
+/**
+ * What `toast()` accepts: the text and the behaviour, never the look.
+ * Position, icons, colours, radius and the buttons' style belong to the
+ * library; a toast says what happened and, at most, offers one action.
+ */
+export interface ToastOptions {
+  /** Same `id` replaces the toast in place ("Salvando…" → "Salvo."). */
+  id?: string | number
+  /** A second line under the message. Text only. */
+  description?: string
+  /** Lifetime in ms. Errors stay until closed unless this is given. */
+  duration?: number
+  /** `false` keeps the toast until code dismisses it (no swipe, no X). */
+  dismissible?: boolean
+  /** The one thing to do about it ("Desfazer", "Tentar de novo"). */
+  action?: ToastAction
+  /** A secondary button that closes the toast ("Fechar", "Agora não"). */
+  cancel?: ToastAction
+  /** Called when the person closes it (X, swipe, `cancel`). */
+  onDismiss?: () => void
+  /** Called when it leaves by itself, at the end of `duration`. */
+  onAutoClose?: () => void
+}
 
-type WithoutStyle<T> = Omit<T, (typeof FORBIDDEN_TOAST_PROPS)[number]>
+/** A result of `toast.promise`: the message, or the message with its options. */
+export type ToastPromiseResult = string | (ToastOptions & { message: string })
 
+/** What `toast.promise` shows while the promise runs and once it settles. */
+export interface ToastPromiseOptions<Data = unknown> {
+  loading?: string
+  success?: ToastPromiseResult | ((data: Data) => ToastPromiseResult | Promise<ToastPromiseResult>)
+  error?:
+    | ToastPromiseResult
+    // biome-ignore lint/suspicious/noExplicitAny: a rejection can be anything; `(e: Error) => e.message` has to type-check, as in Sonner.
+    | ((reason: any) => ToastPromiseResult | Promise<ToastPromiseResult>)
+  description?: string
+  duration?: number
+  id?: string | number
+}
+
+function devWarn(message: string) {
+  if (process.env.NODE_ENV !== "production") console.warn(`[toast] ${message}`)
+}
+
+/** The message as text: anything else (JSX, a function) is not part of the API. */
+function textOf(value: unknown, what: string): string | undefined {
+  if (value === undefined || value === null) return undefined
+  if (typeof value === "string" || typeof value === "number") return String(value)
+  devWarn(`${what} must be text; ${typeof value} was given and dropped.`)
+  return undefined
+}
+
+function actionOf(value: unknown, what: string): ToastAction | undefined {
+  if (value === undefined || value === null) return undefined
+  const candidate = value as Partial<ToastAction>
+  if (
+    typeof value === "object" &&
+    !React.isValidElement(value) &&
+    typeof candidate.onClick === "function" &&
+    textOf(candidate.label, `${what}.label`) !== undefined
+  ) {
+    return { label: String(candidate.label), onClick: candidate.onClick }
+  }
+  devWarn(`${what} must be { label, onClick }; it was dropped.`)
+  return undefined
+}
+
+/**
+ * Keeps only the options of `ToastOptions`, rebuilt from scratch: whatever
+ * else reaches here at runtime (`className`, `style`, `position`, `icon`,
+ * `invert`, `richColors`, `actionButtonStyle`, a JSX action…) is dropped.
+ */
 function sanitizeOptions(data: ToastOptions | undefined): ExternalToast | undefined {
   if (!data) return undefined
-  const clean = { ...(data as ExternalToast) }
-  for (const key of FORBIDDEN_TOAST_PROPS) delete (clean as Record<string, unknown>)[key]
+  const clean: ExternalToast = {}
+  if (data.id !== undefined) clean.id = data.id
+  const description = textOf(data.description, "description")
+  if (description !== undefined) clean.description = description
+  if (typeof data.duration === "number") clean.duration = data.duration
+  if (typeof data.dismissible === "boolean") clean.dismissible = data.dismissible
+  const action = actionOf(data.action, "action")
+  if (action) clean.action = action
+  const cancel = actionOf(data.cancel, "cancel")
+  if (cancel) clean.cancel = cancel
+  const { onDismiss, onAutoClose } = data
+  if (typeof onDismiss === "function") clean.onDismiss = () => onDismiss()
+  if (typeof onAutoClose === "function") clean.onAutoClose = () => onAutoClose()
   return clean
-}
-
-/** A string/ReactNode stays as it is; an object result loses its style props. */
-function sanitizePromiseResult<T>(result: T): T {
-  if (typeof result === "function") {
-    return ((data: unknown) =>
-      Promise.resolve((result as (value: unknown) => unknown)(data)).then(
-        sanitizePromiseResult,
-      )) as T
-  }
-  if (typeof result === "object" && result !== null && !React.isValidElement(result)) {
-    return sanitizeOptions(result as ToastOptions) as T
-  }
-  return result
-}
-
-type SonnerPromiseData<Data = unknown> = NonNullable<Parameters<typeof sonnerToast.promise>[1]>
-type PromiseResult<T> = T extends (...args: infer Args) => infer Result
-  ? (...args: Args) => PromiseResult<Awaited<Result>>
-  : T extends React.ReactElement
-    ? T
-    : T extends object
-      ? WithoutStyle<T>
-      : T
-
-/** Options accepted by `toast.promise`, without custom styling escape hatches. */
-export type ToastPromiseOptions<Data = unknown> = WithoutStyle<
-  Omit<SonnerPromiseData<Data>, "loading" | "success" | "error">
-> & {
-  loading?: PromiseResult<SonnerPromiseData<Data>["loading"]>
-  success?: PromiseResult<SonnerPromiseData<Data>["success"]>
-  error?: PromiseResult<SonnerPromiseData<Data>["error"]>
 }
 
 /**
@@ -311,81 +352,88 @@ export type ToastPromiseOptions<Data = unknown> = WithoutStyle<
  */
 const errorDefaults: ExternalToast = { duration: Number.POSITIVE_INFINITY }
 
-type PromiseData = NonNullable<Parameters<typeof sonnerToast.promise>[1]>
-type PromiseError = PromiseData["error"]
+type SonnerPromiseData = NonNullable<Parameters<typeof sonnerToast.promise>[1]>
+type SonnerResult = { message: string } & ExternalToast
 
-/** The error of `toast.promise`, made to stay like the one of `toast.error`. */
-function persistentError(error: PromiseError): PromiseError {
-  if (error === undefined) return undefined
-  // Sonner takes a node (the message) or an object with the toast's options.
-  const extend = (result: unknown) =>
-    typeof result === "object" && result !== null && !React.isValidElement(result)
-      ? {
-          ...errorDefaults,
-          ...(sanitizeOptions(result as ToastOptions) as { message: React.ReactNode }),
-        }
-      : { ...errorDefaults, message: result as React.ReactNode }
-  if (typeof error === "function") {
-    return async (reason: unknown) => extend(await (error as (reason: unknown) => unknown)(reason))
+/** One result of `toast.promise`, cleaned: text, or text plus allowed options. */
+function cleanResult(result: unknown, what: string, defaults?: ExternalToast): SonnerResult {
+  if (typeof result === "object" && result !== null && !React.isValidElement(result)) {
+    const { message, ...options } = result as ToastOptions & { message?: unknown }
+    return {
+      ...defaults,
+      ...sanitizeOptions(options),
+      message: textOf(message, `${what}.message`) ?? "",
+    }
   }
-  return extend(error)
+  return { ...defaults, message: textOf(result, what) ?? "" }
 }
 
-/** `toast.promise` data: the same styles stripped from the top level and from each result. */
-function sanitizePromiseData(
-  data: ToastPromiseOptions<unknown> | undefined,
-): SonnerPromiseData | undefined {
+function cleanPromiseResult(result: unknown, what: string, defaults?: ExternalToast) {
+  if (result === undefined) return undefined
+  if (typeof result === "function") {
+    return async (value: unknown) =>
+      cleanResult(await (result as (v: unknown) => unknown)(value), what, defaults)
+  }
+  return cleanResult(result, what, defaults)
+}
+
+/** `toast.promise` data, rebuilt from the allowed options only. */
+function sanitizePromiseData(data: ToastPromiseOptions<unknown> | undefined) {
   if (!data) return undefined
-  const clean = sanitizeOptions(data as ToastOptions) as SonnerPromiseData
-  return {
-    ...clean,
-    ...(data.loading === undefined ? null : { loading: sanitizePromiseResult(data.loading) }),
-    ...(data.success === undefined ? null : { success: sanitizePromiseResult(data.success) }),
-    ...(data.error === undefined ? null : { error: persistentError(data.error) }),
-  }
+  const clean: Record<string, unknown> = {}
+  if (data.id !== undefined) clean.id = data.id
+  const description = textOf(data.description, "description")
+  if (description !== undefined) clean.description = description
+  if (typeof data.duration === "number") clean.duration = data.duration
+  const loading = textOf(data.loading, "loading")
+  if (loading !== undefined) clean.loading = loading
+  const success = cleanPromiseResult(data.success, "success")
+  if (success !== undefined) clean.success = success
+  // The error of `toast.promise` stays like the one of `toast.error`.
+  const error = cleanPromiseResult(data.error, "error", errorDefaults)
+  if (error !== undefined) clean.error = error
+  return clean as SonnerPromiseData
 }
-
-type ToastMessage = Parameters<typeof sonnerToast>[0]
 
 export interface ToastFn {
-  (message: ToastMessage, data?: ToastOptions): string | number
-  success: (message: ToastMessage, data?: ToastOptions) => string | number
-  info: (message: ToastMessage, data?: ToastOptions) => string | number
-  warning: (message: ToastMessage, data?: ToastOptions) => string | number
-  error: (message: ToastMessage, data?: ToastOptions) => string | number
-  loading: (message: ToastMessage, data?: ToastOptions) => string | number
-  message: (message: ToastMessage, data?: ToastOptions) => string | number
+  (message: string, data?: ToastOptions): string | number
+  success: (message: string, data?: ToastOptions) => string | number
+  info: (message: string, data?: ToastOptions) => string | number
+  warning: (message: string, data?: ToastOptions) => string | number
+  error: (message: string, data?: ToastOptions) => string | number
+  loading: (message: string, data?: ToastOptions) => string | number
+  message: (message: string, data?: ToastOptions) => string | number
   promise: <ToastData>(
-    promise: Parameters<typeof sonnerToast.promise>[0],
+    promise: Promise<ToastData> | (() => Promise<ToastData>),
     data?: ToastPromiseOptions<ToastData>,
   ) => ReturnType<typeof sonnerToast.promise>
-  dismiss: typeof sonnerToast.dismiss
+  dismiss: (id?: string | number) => string | number | undefined
 }
 
+const show =
+  (fire: (message: string, data?: ExternalToast) => string | number, defaults?: ExternalToast) =>
+  (message: string, data?: ToastOptions) =>
+    fire(textOf(message, "message") ?? "", { ...defaults, ...sanitizeOptions(data) })
+
 /**
- * Sonner's `toast`, with two differences: errors (`toast.error` and the error
- * of `toast.promise`) stay until they are closed, and custom styling options
- * (`className`, `style`, `unstyled`) are stripped.
+ * Sonner's `toast`, closed: a text message and the options of `ToastOptions`.
+ * Errors (`toast.error` and the error of `toast.promise`) stay until they are
+ * closed. Anything else given at runtime (styles, position, icons, JSX) is
+ * dropped, with a warning outside production for what was not text.
  */
-const toast: ToastFn = Object.assign(
-  (message: ToastMessage, data?: ToastOptions) => sonnerToast(message, sanitizeOptions(data)),
-  {
-    success: (message: ToastMessage, data?: ToastOptions) =>
-      sonnerToast.success(message, sanitizeOptions(data)),
-    info: (message: ToastMessage, data?: ToastOptions) =>
-      sonnerToast.info(message, sanitizeOptions(data)),
-    warning: (message: ToastMessage, data?: ToastOptions) =>
-      sonnerToast.warning(message, sanitizeOptions(data)),
-    error: (message: ToastMessage, data?: ToastOptions) =>
-      sonnerToast.error(message, { ...errorDefaults, ...sanitizeOptions(data) }),
-    loading: (message: ToastMessage, data?: ToastOptions) =>
-      sonnerToast.loading(message, sanitizeOptions(data)),
-    message: (message: ToastMessage, data?: ToastOptions) =>
-      sonnerToast.message(message, sanitizeOptions(data)),
-    promise: ((promise, data) =>
-      sonnerToast.promise(promise, sanitizePromiseData(data))) as ToastFn["promise"],
-    dismiss: sonnerToast.dismiss,
-  },
-)
+const toast: ToastFn = Object.assign(show(sonnerToast), {
+  success: show(sonnerToast.success),
+  info: show(sonnerToast.info),
+  warning: show(sonnerToast.warning),
+  error: show(sonnerToast.error, errorDefaults),
+  loading: show(sonnerToast.loading),
+  message: show(sonnerToast.message),
+  promise: ((promise, data) =>
+    sonnerToast.promise(
+      promise as Parameters<typeof sonnerToast.promise>[0],
+      sanitizePromiseData(data as ToastPromiseOptions<unknown>),
+    )) as ToastFn["promise"],
+  dismiss: (id?: string | number) => sonnerToast.dismiss(id),
+})
 
 export { Toaster, toast }

@@ -178,7 +178,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (185)
+## Tipos (187)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -337,11 +337,13 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `TimePickerLabels` → [forms.md](./forms.md)
 - `TimePickerProps` → [forms.md](./forms.md)
 - `TitleTooltipsProps` → [overlays.md](./overlays.md)
+- `ToastAction` → [overlays.md](./overlays.md)
 - `ToasterLabels` → [overlays.md](./overlays.md)
 - `ToasterProps` → [overlays.md](./overlays.md)
 - `ToastFn` → [overlays.md](./overlays.md)
 - `ToastOptions` → [overlays.md](./overlays.md)
 - `ToastPromiseOptions` → [overlays.md](./overlays.md)
+- `ToastPromiseResult` → [overlays.md](./overlays.md)
 - `ToggleProps` → [primitives.md](./primitives.md)
 - `TokenColor` → [primitives.md](./primitives.md)
 - `TokenLabels` → [primitives.md](./primitives.md)
