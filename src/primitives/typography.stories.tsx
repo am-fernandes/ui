@@ -11,12 +11,13 @@ const meta: Meta<typeof Typography> = {
     docs: {
       description: {
         component: [
-          "Componente polimórfico com 6 variantes semânticas. Cada variante mapeia para um elemento HTML padrão; sobrescreva com `as`.",
+          "Componente polimórfico com 7 variantes semânticas. Cada variante mapeia para um elemento HTML padrão; sobrescreva com `as`.",
           "",
           "**Mapeamento padrão:**",
           "- `heading` → `<h1>` — text-3xl (30px), semibold, tracking-tight",
           "- `title` → `<h2>` — text-2xl (24px), semibold, tracking-tight",
           "- `subtitle` → `<h3>` — text-xl (20px), medium",
+          "- `section` → `<h3>` — text-lg (18px), semibold — o título de `Card`, `Dialog`, `Sheet` e `AlertDialog`",
           "- `lead` → `<p>` — text-base (16px), leading-7 — parágrafo introdutório",
           "- `body` → `<p>` — text-sm (14px), leading-6 (default)",
           "- `caption` → `<span>` — text-xs (12px), muted",
@@ -48,10 +49,12 @@ const meta: Meta<typeof Typography> = {
   argTypes: {
     variant: {
       control: "inline-radio",
-      options: ["heading", "title", "subtitle", "lead", "body", "caption"],
+      options: ["heading", "title", "subtitle", "section", "lead", "body", "caption"],
       description: "Estilo tipográfico.",
       table: {
-        type: { summary: "'heading' | 'title' | 'subtitle' | 'lead' | 'body' | 'caption'" },
+        type: {
+          summary: "'heading' | 'title' | 'subtitle' | 'section' | 'lead' | 'body' | 'caption'",
+        },
         defaultValue: { summary: "'body'" },
       },
     },
@@ -190,6 +193,12 @@ export const AllVariants: Story = {
       <div className="flex flex-col gap-1">
         <span className="text-xs text-muted-foreground">subtitle → h3</span>
         <Typography variant="subtitle">{COPY}</Typography>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs text-muted-foreground">
+          section → h3 (título de Card e Dialog)
+        </span>
+        <Typography variant="section">{COPY}</Typography>
       </div>
       <div className="flex flex-col gap-1">
         <span className="text-xs text-muted-foreground">lead → p</span>

@@ -1409,7 +1409,7 @@ export interface TokenProps
 | `tabular` | `boolean` | `false` | Align digits vertically (`tabular-nums`), for KPIs, prices and counts. |
 | `truncate` | `boolean` | `false` | Single-line ellipsis truncation (`min-w-0 truncate`). |
 | `ref` | `React.Ref<HTMLElement>` | — | — |
-| `variant` | `"title" \| "body" \| "caption" \| "heading" \| "subtitle" \| "lead"` | `"body"` | — |
+| `variant` | `"title" \| "body" \| "caption" \| "section" \| "heading" \| "subtitle" \| "lead"` | `"body"` | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 

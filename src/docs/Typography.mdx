@@ -47,6 +47,12 @@ O componente `Typography` é a API recomendada — seis variantes que cobrem a h
   </div>
   <div>
     <div style={{ fontSize: 11, color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: 1, marginBottom: 4 }}>
+      section · text-lg · font-semibold · h3 · título de Card, Dialog, Sheet
+    </div>
+    <Typography variant="section">A AM Fernandes constrói software.</Typography>
+  </div>
+  <div>
+    <div style={{ fontSize: 11, color: "var(--muted-foreground)", textTransform: "uppercase", letterSpacing: 1, marginBottom: 4 }}>
       lead · text-base · leading-7 · p
     </div>
     <Typography variant="lead">A AM Fernandes constrói software.</Typography>
@@ -79,7 +85,7 @@ import { Typography } from "@amfernandesinc/ui"
 <Typography variant="caption">Atualizado em 17/05/2026</Typography>
 ```
 
-Cada variante mapeia para um elemento semântico padrão (`heading→h1`, `title→h2`, `subtitle→h3`, `lead→p`, `body→p`, `caption→span`). Use o prop `as` quando o outline do documento exigir um nível diferente:
+Cada variante mapeia para um elemento semântico padrão (`heading→h1`, `title→h2`, `subtitle→h3`, `section→h3`, `lead→p`, `body→p`, `caption→span`). Use o prop `as` quando o outline do documento exigir um nível diferente:
 
 ```tsx
 {/* Visual = heading, mas semanticamente é h2 (já existe um h1 acima) */}

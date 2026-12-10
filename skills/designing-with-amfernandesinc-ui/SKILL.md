@@ -136,7 +136,7 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Status curto | `Badge` (`variant`, `dot`, `shape`) |
 | Etiqueta/categoria, removível ou link | `Token` (`color`, `onRemove`, `href`) |
 | Pessoa | `Avatar` (`size`) |
-| Títulos e texto | `Typography` (`variant`: `heading`, `title`, `subtitle`, `lead`, `body`, `caption`; `tone`, `align`, `truncate`; `as`) |
+| Títulos e texto | `Typography` (`variant`: `heading`, `title`, `subtitle`, `section` (o título de `Card`/`Dialog`), `lead`, `body`, `caption`; `tone`, `align`, `truncate`; `as`) |
 | Mensagem fixa na página | `Alert` |
 | Aviso passageiro | `toast.success/error/info/warning/promise` |
 | Confirmar algo destrutivo | `AlertDialog` |

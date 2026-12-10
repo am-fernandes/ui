@@ -7,6 +7,7 @@ import * as React from "react"
 
 import { DEFAULT_TIME_ZONE } from "@/lib/date"
 import { cn } from "@/lib/utils"
+import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { useHydrated } from "../primitives/_internal/use-hydrated"
 import { Button } from "../primitives/button"
 import { IconButton } from "../primitives/icon-button"
@@ -477,7 +478,7 @@ function ScheduleFrame({
         <Heading
           id={titleId}
           aria-live="polite"
-          className="flex-1 text-lg font-semibold first-letter:uppercase"
+          className={cn("flex-1 first-letter:uppercase", TYPE_SCALE.section)}
         >
           {title}
         </Heading>

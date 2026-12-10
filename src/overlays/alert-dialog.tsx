@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { ButtonWithClass } from "../primitives/_internal/button-with-class"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
+import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import type { ButtonProps } from "../primitives/button"
 import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
@@ -189,7 +190,7 @@ function AlertDialog({
           <OverlayContainerProvider container={overlayContainer}>
             <AlertDialogPrimitive.Title
               data-slot="alert-dialog-title"
-              className="shrink-0 text-lg font-semibold"
+              className={cn("shrink-0", TYPE_SCALE.section)}
             >
               {title}
             </AlertDialogPrimitive.Title>

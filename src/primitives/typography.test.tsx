@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
+import { Card } from "../data/card"
 import { Typography } from "./typography"
 
 describe("Typography", () => {
@@ -23,6 +24,25 @@ describe("Typography", () => {
     const el = screen.getByText("Sub")
     expect(el.tagName).toBe("H3")
     expect(el).toHaveClass("text-xl")
+  })
+
+  it("renders section as h3, the size of a Card or Dialog title", () => {
+    render(<Typography variant="section">Seção</Typography>)
+    const el = screen.getByText("Seção")
+    expect(el.tagName).toBe("H3")
+    expect(el).toHaveClass("text-lg", "font-semibold")
+  })
+
+  it("is the same scale the library's own panel titles use", () => {
+    render(
+      <>
+        <Typography variant="section">Painel do app</Typography>
+        <Card title="Painel da lib">x</Card>
+      </>,
+    )
+    expect(screen.getByText("Painel do app").className).toBe(
+      screen.getByText("Painel da lib").className,
+    )
   })
 
   it("renders lead as p", () => {

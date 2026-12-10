@@ -4,20 +4,11 @@ import type * as React from "react"
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "./_internal/dom-props"
 import { omitStyleProps } from "./_internal/strip-style-props"
+import { TYPE_SCALE } from "./_internal/type-scale"
 
-// No colour of its own: the text takes the colour around it, so it reads on a
-// filled surface (primary, status, a selected row) as on the page, where the
-// body is `foreground`. Only the caption is muted by default.
 const typographyVariants = cva("", {
   variants: {
-    variant: {
-      heading: "text-3xl font-semibold tracking-tight",
-      title: "text-2xl font-semibold tracking-tight",
-      subtitle: "text-xl font-medium",
-      lead: "text-base leading-7",
-      body: "text-sm leading-6",
-      caption: "text-xs text-muted-foreground",
-    },
+    variant: TYPE_SCALE,
   },
   defaultVariants: {
     variant: "body",
@@ -28,6 +19,7 @@ const defaultElementByVariant = {
   heading: "h1",
   title: "h2",
   subtitle: "h3",
+  section: "h3",
   lead: "p",
   body: "p",
   caption: "span",

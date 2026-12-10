@@ -558,7 +558,7 @@ export function DocumentosDoContrato({
 ## Layout de formulário
 
 - Grade responsiva: `grid gap-4 sm:grid-cols-2`. Campo largo: `<div className="sm:col-span-2">` em volta do campo.
-- Seções: um `Card` por grupo (`title`, `description`), ou `Separator` + `Typography variant="subtitle"`.
+- Seções: um `Card` por grupo (`title`, `description`), ou `Separator` + `Typography variant="section"` (o mesmo tamanho do título do `Card`).
 - Ações no fim, à direita: secundária (`variant="outline"` ou `ghost`) antes da principal. Num `Dialog`/`Sheet`, as ações vão no `footer` (`form="id-do-form"` no botão de envio).
 - Linha de filtros: todos com o mesmo `size` (`sm` em barras densas) e `items-end` no container.
 - Formulário longo: `labelPosition="left"` em telas largas economiza altura; `Stepper` para dividir em etapas.

@@ -6,6 +6,7 @@ import type * as React from "react"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
+import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
@@ -181,7 +182,7 @@ function Dialog({
           <OverlayContainerProvider container={overlayContainer}>
             <DialogPrimitive.Title
               data-slot="dialog-title"
-              className={cn("shrink-0 text-lg font-semibold", showCloseButton && titleBesideClose)}
+              className={cn("shrink-0", TYPE_SCALE.section, showCloseButton && titleBesideClose)}
             >
               {title}
             </DialogPrimitive.Title>

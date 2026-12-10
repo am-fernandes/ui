@@ -5,6 +5,7 @@ import type * as React from "react"
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
+import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 
 export interface CardProps
   extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
@@ -62,7 +63,7 @@ function Card({
         >
           <div className="flex flex-col gap-1.5">
             {title ? (
-              <Heading data-slot="card-title" className="text-lg font-semibold leading-snug">
+              <Heading data-slot="card-title" className={TYPE_SCALE.section}>
                 {title}
               </Heading>
             ) : null}

@@ -252,7 +252,7 @@ export function LinhaClicavel({ titulo, onOpen }: { titulo: string; onOpen: () =
 
 ## Tipografia
 
-Fonte `font-sans` (Geist) e `font-mono` (Geist Mono, para códigos, IDs, valores alinhados). Corpo `text-sm`. Números em coluna: `tabular-nums`. Títulos e textos de página: `Typography` (`variant` `heading`, `title`, `subtitle`, `lead`, `body`, `caption`; `as` para a tag certa).
+Fonte `font-sans` (Geist) e `font-mono` (Geist Mono, para códigos, IDs, valores alinhados). Corpo `text-sm`. Números em coluna: `tabular-nums`. Títulos e textos de página: `Typography` (`variant` `heading`, `title`, `subtitle`, `section`, `lead`, `body`, `caption`; `as` para a tag certa). `section` (18px, semibold) é o mesmo título do `Card`, do `Dialog` e do `Sheet`: use-o num painel do app para ele bater com os da lib.
 
 ```tsx
 import { Typography } from "@amfernandesinc/ui"

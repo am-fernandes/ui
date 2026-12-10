@@ -7,6 +7,7 @@ import type * as React from "react"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
+import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { motionSheet, sheetOverlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
@@ -198,7 +199,8 @@ function Sheet({
             <DialogPrimitive.Title
               data-slot="sheet-title"
               className={cn(
-                "shrink-0 text-lg font-semibold",
+                "shrink-0",
+                TYPE_SCALE.section,
                 dismissible && !hideCloseButton && titleBesideClose,
               )}
             >
