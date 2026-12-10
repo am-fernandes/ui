@@ -3,7 +3,8 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 import * as React from "react"
 
-import { type RenderLinkProps, renderLinkElement, useRenderLink } from "@/lib/render-link"
+import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
+import type { RenderLinkProps } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { Select } from "../forms/select"

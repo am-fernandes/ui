@@ -73,7 +73,7 @@ createRoot(document.getElementById("root") as HTMLElement).render(
 )
 ```
 
-Com roteador, o `<Link>` dele entra aqui, uma vez, para todos os links da lib: `<UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}>` (React Router; com Next, `renderLink={(props) => <Link {...props} />}`). O provider precisa estar dentro do roteador.
+Com roteador, o `<Link>` dele entra aqui, uma vez, para todos os links da lib: `<UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}>` (React Router; com Next, `renderLink={(props) => <Link {...props} />}`, num componente seu com `"use client"`, porque função não passa de Server Component para cliente; ver [`navigation.md`](navigation.md#roteadores-renderlink-no-uiprovider)). O provider precisa estar dentro do roteador.
 
 ## Next.js (App Router)
 

@@ -2,7 +2,8 @@
 
 import * as React from "react"
 
-import { type Theme, ThemeStoreProvider, defaultTheme } from "@/hooks/use-theme"
+import { ThemeStoreProvider } from "@/hooks/_internal/theme-context"
+import { type Theme, defaultTheme } from "@/hooks/use-theme"
 import { LinkProvider, type RenderLink } from "@/lib/render-link"
 import {
   type ValidationLabels,

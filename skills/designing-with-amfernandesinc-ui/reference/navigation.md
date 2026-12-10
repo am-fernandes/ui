@@ -17,11 +17,13 @@ export function RaizReactRouter({ children }: { children: React.ReactNode }) {
   return <UIProvider renderLink={({ href, ...props }) => <RouterLink to={href} {...props} />}>{children}</UIProvider>
 }
 
-// Next.js
+// Next.js (App Router): num arquivo com "use client", por exemplo app/providers.tsx
 export function RaizNext({ children }: { children: React.ReactNode }) {
   return <UIProvider renderLink={(props) => <NextLink {...props} />}>{children}</UIProvider>
 }
 ```
+
+No App Router, o `renderLink` é uma função, e função não passa de um Server Component para um de cliente. Monte o `UIProvider` com `renderLink` num componente seu marcado com `"use client"` (o `RaizNext` acima, em `app/providers.tsx`) e use-o no `app/layout.tsx`. Sem `renderLink`, o `UIProvider` pode ir direto no layout.
 
 Sem roteador, não passe nada: a lib usa `<a href>`. Montando as peças do provider soltas, use `<LinkProvider renderLink={…}>`.
 

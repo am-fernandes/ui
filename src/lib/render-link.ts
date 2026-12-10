@@ -1,4 +1,8 @@
+"use client"
+
 import * as React from "react"
+
+import { RenderLinkContext } from "./_internal/link-context"
 
 /**
  * O que a lib entrega para o link de um item de navegação: tudo que um `<a>`
@@ -26,8 +30,6 @@ export interface RenderLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorEl
  */
 export type RenderLink = (props: RenderLinkProps) => React.ReactElement
 
-const RenderLinkContext = React.createContext<RenderLink | undefined>(undefined)
-
 export interface LinkProviderProps {
   /** O link do roteador, para todos os links da lib dentro dele. */
   renderLink?: RenderLink
@@ -41,18 +43,4 @@ export interface LinkProviderProps {
  */
 export function LinkProvider({ renderLink, children }: LinkProviderProps) {
   return React.createElement(RenderLinkContext.Provider, { value: renderLink }, children)
-}
-
-/** O `renderLink` do `UIProvider`/`LinkProvider` mais próximo. */
-export function useRenderLink(): RenderLink | undefined {
-  return React.useContext(RenderLinkContext)
-}
-
-/** Renderiza o link do consumidor quando há `renderLink`; senão, um `<a>`. */
-export function renderLinkElement(
-  renderLink: RenderLink | undefined,
-  props: RenderLinkProps,
-): React.ReactElement {
-  if (renderLink) return renderLink(props)
-  return React.createElement("a", props)
 }

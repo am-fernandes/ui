@@ -1,7 +1,10 @@
+"use client"
+
 import { ChevronRight, Ellipsis } from "lucide-react"
 import type * as React from "react"
 
-import { type RenderLinkProps, renderLinkElement, useRenderLink } from "@/lib/render-link"
+import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
+import type { RenderLinkProps } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { DropdownMenu } from "../overlays/dropdown-menu"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"

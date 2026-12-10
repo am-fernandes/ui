@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
-import { Skeleton, SkeletonGroup, SkeletonText, skeletonSizes } from "./skeleton"
+import { skeletonSizes } from "./_internal/skeleton-sizes"
+import { Skeleton, SkeletonGroup, SkeletonText } from "./skeleton"
 import { Typography } from "./typography"
 
 const meta: Meta<typeof Skeleton> = {
