@@ -10,13 +10,21 @@ const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
   exports: Record<string, unknown>
 }
 
+// `utils` (o `cn`) é da lib, não do app: a 0.10 tirou o subpath (`cn-private`).
+const PRIVATE = new Set(["utils"])
+
 const helpers = readdirSync(join(root, "src", "lib"))
   .filter((file) => /^[a-z][\w-]*\.ts$/.test(file) && !file.includes(".test."))
   .map((file) => file.replace(/\.ts$/, ""))
+  .filter((name) => !PRIVATE.has(name))
 
 describe("package.json: subpaths dos helpers", () => {
   it("encontra os helpers", () => {
     expect(helpers).toEqual(expect.arrayContaining(["brazil", "date", "format"]))
+  })
+
+  it("o cn não tem subpath", () => {
+    expect(pkg.exports["./lib/utils"]).toBeUndefined()
   })
 
   it.each(helpers)("./lib/%s aponta para o arquivo compilado", (name) => {
