@@ -20,12 +20,13 @@ export const titleBesideClose = "pe-8"
  * and press like every other control, in the top-right corner of the modal.
  * No tooltip: the X is self-explanatory, and the label is its name.
  *
- * `top-5.5` (22px) centres it on the first line of the title: the modal's
- * 24px padding plus half of the title's 28px line, less half of the X.
+ * `top-5` (20px) centres it on the first line of the title: the modal's
+ * 24px padding plus half of the title's 24.75px line (`section`,
+ * `leading-snug`), less half of the X.
  */
 export function ModalCloseButton({ label, slot }: { label: string; slot: string }) {
   return (
-    <span className="absolute right-4 top-5.5">
+    <span className="absolute right-4 top-5">
       <DialogPrimitive.Close asChild>
         <IconButton data-slot={slot} icon={<XIcon />} label={label} size="sm" tooltip={false} />
       </DialogPrimitive.Close>

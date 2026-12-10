@@ -1772,3 +1772,25 @@ test.describe("IconButton", () => {
       .toBeLessThanOrEqual(1)
   })
 })
+
+// The X sits on the first line of the title: its centre and the line's
+// centre within a pixel.
+test.describe("Dialog close button", () => {
+  for (const id of ["overlays-dialog--default"]) {
+    test(`is centred on the title's first line (${id})`, async ({ page }) => {
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`)
+      await page.getByRole("button", { name: "Abrir dialog" }).click({ timeout: 15_000 })
+      const dialog = page.getByRole("dialog")
+      await expect(dialog).toBeVisible()
+      const { title, close } = await dialog.evaluate((el) => {
+        const t = el.querySelector('[data-slot="dialog-title"]') as HTMLElement
+        const x = el.querySelector('[data-slot="dialog-close"]') as HTMLElement
+        const tr = t.getBoundingClientRect()
+        const xr = x.getBoundingClientRect()
+        const line = Number.parseFloat(getComputedStyle(t).lineHeight)
+        return { title: tr.top + line / 2, close: xr.top + xr.height / 2 }
+      })
+      expect(Math.abs(title - close)).toBeLessThanOrEqual(1)
+    })
+  }
+})
