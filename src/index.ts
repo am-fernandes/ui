@@ -325,6 +325,7 @@ export {
   defaultValidationLabels,
   type ValidationLabels,
 } from "./primitives/_internal/validation-labels"
+export type { Density, HeadingLevel } from "./primitives/_internal/scale"
 
 // Primitives
 export { Avatar, type AvatarProps, type AvatarSize } from "./primitives/avatar"

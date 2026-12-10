@@ -1773,10 +1773,10 @@ test.describe("IconButton", () => {
   })
 })
 
-// The X sits on the first line of the title: its centre and the line's
-// centre within a pixel.
+// The X sits on the first line of the title, at the default and the compact
+// padding: its centre and the line's centre within a pixel.
 test.describe("Dialog close button", () => {
-  for (const id of ["overlays-dialog--default"]) {
+  for (const id of ["overlays-dialog--default", "overlays-dialog--compact-padding"]) {
     test(`is centred on the title's first line (${id})`, async ({ page }) => {
       await page.goto(`/iframe.html?id=${id}&viewMode=story`)
       await page.getByRole("button", { name: "Abrir dialog" }).click({ timeout: 15_000 })

@@ -23,7 +23,7 @@ Controle de abertura: sem `open`, o overlay cuida de si (abre pelo `trigger`). C
 
 ## Dialog
 
-`title` é obrigatório (nome acessível). O `footer` fica sempre visível no fim; aceita uma função que recebe `close`. Formulário dentro: o `<form id>` no corpo e o botão de envio no `footer` com `form="id"`.
+`title` é obrigatório (nome acessível). O `footer` fica sempre visível no fim; aceita uma função que recebe `close`. `padding` segue a escala do `Card`: `"default"` (24px), `"compact"` (16px, confirmação curta ou formulário denso) e `"none"` (conteúdo de borda a borda). Formulário dentro: o `<form id>` no corpo e o botão de envio no `footer` com `form="id"`.
 
 ```tsx
 import * as React from "react"

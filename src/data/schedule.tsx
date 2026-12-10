@@ -7,6 +7,7 @@ import * as React from "react"
 
 import { DEFAULT_TIME_ZONE } from "@/lib/date"
 import { cn } from "@/lib/utils"
+import type { HeadingLevel } from "../primitives/_internal/scale"
 import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { useHydrated } from "../primitives/_internal/use-hydrated"
 import { Button } from "../primitives/button"
@@ -182,7 +183,7 @@ export interface ScheduleProps {
    */
   locale?: string
   /** Heading tag of the period title. @default 2 */
-  headingLevel?: 2 | 3 | 4 | 5 | 6
+  headingLevel?: HeadingLevel
   labels?: Partial<ScheduleLabels>
 }
 
@@ -319,7 +320,7 @@ function Schedule({
     [zonedEvents, rangeStart, rangeEnd],
   )
   const Heading = `h${headingLevel}` as const
-  const subHeading = Math.min(headingLevel + 1, 6) as 3 | 4 | 5 | 6
+  const subHeading = Math.min(headingLevel + 1, 6) as Exclude<HeadingLevel, 1>
 
   // The app hears its own events and plain Dates, not the zoned copies.
   const { original } = zonedEvents
@@ -449,7 +450,7 @@ function ScheduleFrame({
   views: ScheduleView[]
   labels: ScheduleLabels
   titleId: string
-  heading: `h${2 | 3 | 4 | 5 | 6}`
+  heading: `h${HeadingLevel}`
   title?: string
   loading: boolean
   onViewChange: (view: ScheduleView) => void

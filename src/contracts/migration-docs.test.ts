@@ -43,6 +43,7 @@ const SKILL_TERMS: Record<string, string> = {
   "calendar-closed-props": "`Calendar` com props fechadas",
   "button-text-children": "ButtonText",
   "render-link-provider": "`renderLink` só no `UIProvider`",
+  "empty-state-density": '`density="compact"` no `EmptyState`',
 }
 
 const SUMMARY = "0-migracao-0-10"

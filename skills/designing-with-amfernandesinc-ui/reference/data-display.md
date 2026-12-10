@@ -124,7 +124,7 @@ export function ContratosTable({
       downloadable={{ filename: "contratos.xlsx", sheetName: "Contratos" }}
       emptyMessage={
         <EmptyState
-          compact
+          density="compact"
           announce
           title="Nenhum contrato encontrado"
           description="Mude a busca ou os filtros."
@@ -367,7 +367,7 @@ export function VisitasCard({ visitas, agendar }: { visitas: Visita[]; agendar: 
 
 ## EmptyState
 
-`title` (obrigatório), `description`, `icon` (elemento), `actions`, `compact` (cards, colunas estreitas), `headingLevel` (padrão 3), `announce` (anuncia quando aparece por ação do usuário: busca ou filtro sem resultado; não para conteúdo vazio ao carregar a página).
+`title` (obrigatório), `description`, `icon` (elemento), `actions`, `density="compact"` (cards, colunas estreitas; a mesma palavra da `DataTable`), `headingLevel` (padrão 3), `announce` (anuncia quando aparece por ação do usuário: busca ou filtro sem resultado; não para conteúdo vazio ao carregar a página).
 
 ```tsx
 import { Inbox } from "lucide-react"

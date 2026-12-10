@@ -76,11 +76,12 @@ export interface DialogProps {
   /** Visual size of the modal. */
   size?: "sm" | "md" | "lg" | "xl"
   /**
-   * Inner spacing of the panel. `"none"` removes the default 24px padding and
-   * row gap for edge-to-edge content (command lists, media lightboxes).
+   * Inner spacing of the panel, on the same scale as `Card` and `Popover`:
+   * `"default"` 24px, `"compact"` 16px (a short confirmation, a dense form),
+   * `"none"` for edge-to-edge content (command lists, media lightboxes).
    * @default "default"
    */
-  padding?: "default" | "none"
+  padding?: "default" | "compact" | "none"
   /** The content panel (`[data-slot="dialog-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -156,6 +157,7 @@ function Dialog({
           className={cn(
             dialogContentBase,
             SIZE_CLASSES[size],
+            padding === "compact" && "gap-3 p-4",
             padding === "none" && "gap-0 p-0",
             theme.className,
             painted,
@@ -207,7 +209,13 @@ function Dialog({
                 {footerContent}
               </div>
             ) : null}
-            {showCloseButton ? <ModalCloseButton label={closeLabel} slot="dialog-close" /> : null}
+            {showCloseButton ? (
+              <ModalCloseButton
+                label={closeLabel}
+                slot="dialog-close"
+                compact={padding === "compact"}
+              />
+            ) : null}
           </OverlayContainerProvider>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import type { Density, HeadingLevel } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface EmptyStateProps
@@ -21,9 +22,13 @@ export interface EmptyStateProps
    * visual size stays the same.
    * @default 3
    */
-  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
-  /** Tighter spacing and stacked actions, for cards, popovers and narrow columns. */
-  compact?: boolean
+  headingLevel?: HeadingLevel
+  /**
+   * `"compact"`: tighter spacing, a smaller icon and stacked actions, for
+   * cards, popovers and narrow columns (the word `DataTable` uses too).
+   * @default "default"
+   */
+  density?: Density
   /**
    * Announce the title and description to screen readers when the empty state
    * appears. Use it when it results from a user action (a search or a filter
@@ -49,11 +54,17 @@ function EmptyState({
   icon,
   actions,
   headingLevel = 3,
-  compact = false,
+  density = "default",
   announce = false,
   ref,
-  ...props
+  ...rawProps
 }: EmptyStateProps) {
+  // `compact` (a boolean before 0.10) became `density="compact"`.
+  const { compact: legacyCompact, ...props } = rawProps as typeof rawProps & { compact?: unknown }
+  if (process.env.NODE_ENV !== "production" && legacyCompact !== undefined) {
+    console.warn('[EmptyState] `compact` was replaced by `density="compact"`.')
+  }
+  const compact = density === "compact" || legacyCompact === true
   const Heading = `h${headingLevel}` as const
   const titleRef = React.useRef<HTMLHeadingElement>(null)
   const descriptionRef = React.useRef<HTMLParagraphElement>(null)
@@ -75,6 +86,7 @@ function EmptyState({
     <div
       ref={ref}
       data-slot="empty-state"
+      data-density={compact ? "compact" : "default"}
       {...omitStyleProps(props)}
       className={cn(
         "flex flex-col items-center justify-center text-center",

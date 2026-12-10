@@ -20,7 +20,7 @@ const meta = {
           "",
           "- `title` diz **o que** está vazio; `description` diz **por quê** ou **o que fazer**.",
           "- `headingLevel` muda só a tag do título (h1–h6), para encaixar na hierarquia da página.",
-          "- `compact` para cards, popovers e colunas estreitas (ações empilhadas).",
+          '- `density="compact"` para cards, popovers e colunas estreitas (ações empilhadas).',
           "- `announce` lê o estado vazio no leitor de tela quando ele aparece por uma ação do usuário (busca, filtro). Não use em conteúdo que já carrega vazio.",
           '- Dentro do `emptyMessage` de uma DataTable: a região de status da tabela só lê mensagens de texto, então o EmptyState fica mudo sem `announce`. Ligue-o à busca ou ao filtro (`announce={busca !== ""}`) para não ler uma tabela que já carrega vazia; assim o anúncio sai uma vez só.',
         ].join("\n"),
@@ -45,7 +45,7 @@ export const TitleOnly: Story = {
 
 export const Compact: Story = {
   args: {
-    compact: true,
+    density: "compact",
     icon: <FileText />,
     title: "Nenhum documento",
     description: "Envie o RG e o comprovante de renda.",
@@ -133,7 +133,7 @@ export const InsideDataTable: Story = {
         data={[]}
         emptyMessage={
           <EmptyState
-            compact
+            density="compact"
             icon={<Inbox />}
             title="Nenhum lead"
             description="Os leads do site e das campanhas aparecem aqui."

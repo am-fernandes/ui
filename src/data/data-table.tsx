@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils"
 import { Pagination, type PaginationLabels } from "../navigation/pagination"
 import { DropdownMenu } from "../overlays/dropdown-menu"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import type { Density } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
@@ -323,7 +324,7 @@ export interface DataTableProps<TData>
    * `py-2.5 px-3` rows (about 41px).
    * @default "default"
    */
-  density?: "default" | "compact"
+  density?: Density
   /** Enable pagination. When set, footer shows previous/next + page indicator. Default: not paginated. */
   pagination?: {
     pageSize?: number

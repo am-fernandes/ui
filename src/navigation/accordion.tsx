@@ -6,6 +6,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import type { HeadingLevel } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface AccordionItemData {
@@ -33,7 +34,7 @@ interface AccordionSharedProps {
    * accordion under an `<h2>` takes `3`; under an `<h3>`, `4`).
    * @default 3
    */
-  headingLevel?: 2 | 3 | 4 | 5 | 6
+  headingLevel?: HeadingLevel
   ref?: React.Ref<AccordionRootRef>
 }
 
@@ -102,7 +103,7 @@ function AccordionItemView({
   item: AccordionItemData
   open: boolean
   keepMounted: boolean
-  headingLevel: 2 | 3 | 4 | 5 | 6
+  headingLevel: HeadingLevel
 }) {
   const Heading = `h${headingLevel}` as const
   const triggerId = React.useId()
@@ -175,7 +176,7 @@ function renderItems(
   items: AccordionItemData[],
   openValues: string[],
   keepMounted: boolean,
-  headingLevel: 2 | 3 | 4 | 5 | 6,
+  headingLevel: HeadingLevel,
 ) {
   return items.map((item, i) => {
     // AccordionItemData does not carry an id; prefer the (required) `value`

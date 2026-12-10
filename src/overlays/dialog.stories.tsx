@@ -28,7 +28,7 @@ const meta: Meta<typeof Dialog> = {
           "- `children?: ReactNode` — body.",
           "- `footer?: ReactNode | ({ close }) => ReactNode` — rodapé (a lib já alinha à direita com gap). Prefira `ButtonGroup` para as ações.",
           "- `size?: 'sm' | 'md' | 'lg' | 'xl'` — largura máxima. Default `'md'`.",
-          "- `padding?: 'default' | 'none'` — padding do corpo. `none` para conteúdo edge-to-edge (mapa, tabela).",
+          "- `padding?: 'default' | 'compact' | 'none'` — espaço interno, a mesma escala do `Card`: 24px, 16px (`compact`, confirmação curta ou formulário denso) ou nada (`none`, conteúdo edge-to-edge: mapa, tabela).",
           "- `dismissible?: boolean` — quando `false`, Escape/click fora não fecham e o X some. Default `true`.",
           "- `hideCloseButton?: boolean` — esconde o X mas mantém Escape/click fora.",
           "- `closeLabel?: string` — `aria-label` do X. Default `'Fechar'`.",
@@ -104,6 +104,16 @@ export const Default: Story = {
     // Escape closes
     await userEvent.keyboard("{Escape}")
     await waitFor(() => expect(body.queryByRole("dialog")).not.toBeInTheDocument())
+  },
+}
+
+export const CompactPadding: Story = {
+  args: {
+    trigger: <Button>Abrir dialog</Button>,
+    title: "Arquivar lead",
+    description: "O lead sai da lista, mas o histórico fica.",
+    padding: "compact",
+    size: "sm",
   },
 }
 

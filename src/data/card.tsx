@@ -4,6 +4,7 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import type { HeadingLevel } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 
@@ -21,7 +22,7 @@ export interface CardProps
    */
   padding?: "default" | "compact" | "none"
   /** Level of the title's heading, to fit the page outline. @default 3 */
-  headingLevel?: 2 | 3 | 4 | 5 | 6
+  headingLevel?: HeadingLevel
   ref?: React.Ref<HTMLDivElement>
 }
 

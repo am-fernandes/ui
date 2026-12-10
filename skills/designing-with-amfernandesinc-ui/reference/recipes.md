@@ -179,7 +179,7 @@ export function LeadsPage({
         emptyMessage={
           temFiltro ? (
             <EmptyState
-              compact
+              density="compact"
               announce
               title="Nenhum lead com esses filtros"
               actions={
@@ -189,7 +189,7 @@ export function LeadsPage({
               }
             />
           ) : (
-            <EmptyState compact title="Nenhum lead ainda" actions={<Button size="sm" onClick={novo}>Cadastrar lead</Button>} />
+            <EmptyState density="compact" title="Nenhum lead ainda" actions={<Button size="sm" onClick={novo}>Cadastrar lead</Button>} />
           )
         }
       />

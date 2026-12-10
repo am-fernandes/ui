@@ -2,6 +2,28 @@
 
 # API: Primitivos
 
+## `primitives/_internal/scale`
+
+### Density
+
+`import type { Density } from "@amfernandesinc/ui"`
+
+How tight a block is: `"compact"` for dense screens, cards and narrow columns.
+
+```ts
+export type Density = "default" | "compact"
+```
+
+### HeadingLevel
+
+`import type { HeadingLevel } from "@amfernandesinc/ui"`
+
+Heading tag of a component's title, to fit the page outline. Semantic only: the visual size stays the same.
+
+```ts
+export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
+```
+
 ## `primitives/_internal/validation-labels`
 
 ### defaultValidationLabels

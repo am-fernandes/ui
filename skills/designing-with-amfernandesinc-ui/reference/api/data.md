@@ -129,7 +129,7 @@ export interface ChartSeries {
 | `headerAction` | `React.ReactNode` | — | — |
 | `footer` | `React.ReactNode` | — | — |
 | `padding` | `"default" \| "compact" \| "none"` | `"default"` | Space around the content. `"compact"` for dense dashboards; `"none"` when the content brings its own edges (a DataTable, a list, a chart that should touch the border). Header and footer keep their padding. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Level of the title's heading, to fit the page outline. |
+| `headingLevel` | `HeadingLevel` | `3` | Level of the title's heading, to fit the page outline. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
@@ -153,7 +153,7 @@ export interface CardProps
    */
   padding?: "default" | "compact" | "none"
   /** Level of the title's heading, to fit the page outline. @default 3 */
-  headingLevel?: 2 | 3 | 4 | 5 | 6
+  headingLevel?: HeadingLevel
   ref?: React.Ref<HTMLDivElement>
 }
 ```
@@ -315,7 +315,7 @@ export interface TruncateOption {
 | `onSelectionChange` | `(rowIds: string[]) => void` | — | Called with every id selected after a change, in the order they were picked. |
 | `selectionActions` | `(rowIds: string[]) => React.ReactNode` | — | Actions for the selected rows ("Arquivar", "Exportar"): shown in a bar above the table, with the count and a button to clear the selection, while something is selected. |
 | `pinnedColumns` | `{ left?: string[] }` | — | Columns that stay in place while the table scrolls sideways, by id or `accessorKey`: `{ left: ["numero", "cliente.nome"] }`. They move to the left edge in the order given, with a line after the last one. |
-| `density` | `"default" \| "compact"` | `"default"` | Row density. `"compact"` gives rows of about 36px (`py-2`) and a 32px pager, for dense back-office lists; `"default"` keeps the library's `py-2.5 px-3` rows (about 41px). |
+| `density` | `Density` | `"default"` | Row density. `"compact"` gives rows of about 36px (`py-2`) and a 32px pager, for dense back-office lists; `"default"` keeps the library's `py-2.5 px-3` rows (about 41px). |
 | `pagination` | `{ pageSize?: number /** * When provided, renders a "Linhas por página" select in the footer * (left of the page indicator). Selecting an option resets the cursor * to page 0 (atomically — both fields propagate in a single * 'onPaginationChange' call so server-side consumers don't fetch the * wrong page). If 'pagination.pageSize' is omitted, the initial size * defaults to 'pageSizeOptions[0]'. * Example: 'pageSizeOptions: [10, 20, 50, 100]'. */ pageSizeOptions?: number[] }` | — | Enable pagination. When set, footer shows previous/next + page indicator. Default: not paginated. |
 | `showRowCount` | `boolean` | `false` | Show row count in the footer (e.g. `12 registros` or `5 de 12 registros` when filtered). Default `false`. |
 | `globalFilter` | `string` | — | Controlled global filter value. |
@@ -656,7 +656,7 @@ export interface DataTableProps<TData>
    * `py-2.5 px-3` rows (about 41px).
    * @default "default"
    */
-  density?: "default" | "compact"
+  density?: Density
   /** Enable pagination. When set, footer shows previous/next + page indicator. Default: not paginated. */
   pagination?: {
     pageSize?: number
@@ -834,8 +834,8 @@ Placeholder for a content area with no data: icon, title, description and action
 | `description` | `React.ReactNode` | — | Why it is empty, or what to do next. |
 | `icon` | `React.ReactNode` | — | Decorative icon or illustration above the title (hidden from screen readers). |
 | `actions` | `React.ReactNode` | — | Buttons below the text ("Novo lead", "Limpar filtros"). |
-| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `3` | Heading tag of the title, to fit the page outline. Semantic only — the visual size stays the same. |
-| `compact` | `boolean` | `false` | Tighter spacing and stacked actions, for cards, popovers and narrow columns. |
+| `headingLevel` | `HeadingLevel` | `3` | Heading tag of the title, to fit the page outline. Semantic only — the visual size stays the same. |
+| `density` | `Density` | `"default"` | `"compact"`: tighter spacing, a smaller icon and stacked actions, for cards, popovers and narrow columns (the word `DataTable` uses too). |
 | `announce` | `boolean` | `false` | Announce the title and description to screen readers when the empty state appears. Use it when it results from a user action (a search or a filter with no results) — not for content that is empty on page load. As a DataTable's `emptyMessage`: the table's status region speaks only text messages, so an EmptyState there is silent unless it has `announce`. Tie it to the search or filter (`announce={query !== ""}`), so a table that loads empty is not read out. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
@@ -861,9 +861,13 @@ export interface EmptyStateProps
    * visual size stays the same.
    * @default 3
    */
-  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
-  /** Tighter spacing and stacked actions, for cards, popovers and narrow columns. */
-  compact?: boolean
+  headingLevel?: HeadingLevel
+  /**
+   * `"compact"`: tighter spacing, a smaller icon and stacked actions, for
+   * cards, popovers and narrow columns (the word `DataTable` uses too).
+   * @default "default"
+   */
+  density?: Density
   /**
    * Announce the title and description to screen readers when the empty state
    * appears. Use it when it results from a user action (a search or a filter
@@ -1082,7 +1086,7 @@ Calendar of events with month, week, day and list views. Data-driven: pass `even
 | `listDays` | `number` | `7` | List view: days shown from `date`. |
 | `loading` | `boolean` | `false` | Shows a spinner with "Carregando…" in the header and marks the body `aria-busy`. |
 | `locale` | `string` | `"pt-BR"` | Language of the day and month names and of the date formats, as a BCP 47 tag ("pt-BR", "en-US", "es"). The fixed texts come from `labels`. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `2` | Heading tag of the period title. |
+| `headingLevel` | `HeadingLevel` | `2` | Heading tag of the period title. |
 | `labels` | `Partial<ScheduleLabels>` | — | — |
 
 ### getScheduleRange
@@ -1286,7 +1290,7 @@ export interface ScheduleProps {
    */
   locale?: string
   /** Heading tag of the period title. @default 2 */
-  headingLevel?: 2 | 3 | 4 | 5 | 6
+  headingLevel?: HeadingLevel
   labels?: Partial<ScheduleLabels>
 }
 ```

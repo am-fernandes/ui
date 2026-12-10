@@ -16,7 +16,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 |---|---|---|---|
 | `items` | `AccordionItemData[]` | **obrigatória** | — |
 | `keepMounted` | `boolean` | `false` | Keep closed sections in the DOM, hidden, so what they hold survives closing them: in a long form with `type="single"`, opening section 2 no longer wipes the uncontrolled fields of section 1. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Level of the heading that wraps each title, to fit the page outline (an accordion under an `<h2>` takes `3`; under an `<h3>`, `4`). |
+| `headingLevel` | `HeadingLevel` | `3` | Level of the heading that wraps each title, to fit the page outline (an accordion under an `<h2>` takes `3`; under an `<h3>`, `4`). |
 | `ref` | `React.Ref<AccordionRootRef>` | — | — |
 | `type` | `"single"` | — | — |
 | `value` | `string` | — | — |
@@ -32,7 +32,7 @@ Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); os
 |---|---|---|---|
 | `items` | `AccordionItemData[]` | **obrigatória** | — |
 | `keepMounted` | `boolean` | `false` | Keep closed sections in the DOM, hidden, so what they hold survives closing them: in a long form with `type="single"`, opening section 2 no longer wipes the uncontrolled fields of section 1. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Level of the heading that wraps each title, to fit the page outline (an accordion under an `<h2>` takes `3`; under an `<h3>`, `4`). |
+| `headingLevel` | `HeadingLevel` | `3` | Level of the heading that wraps each title, to fit the page outline (an accordion under an `<h2>` takes `3`; under an `<h3>`, `4`). |
 | `ref` | `React.Ref<AccordionRootRef>` | — | — |
 | `type` | `"multiple"` | **obrigatória** | — |
 | `value` | `string[]` | — | — |

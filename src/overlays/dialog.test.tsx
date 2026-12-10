@@ -280,6 +280,19 @@ describe("Dialog", () => {
       }
     })
 
+    it("padding compact is 16px, the Card's compact, with the X moved in to match", () => {
+      render(
+        <Dialog open title="Arquivar lead" padding="compact">
+          body
+        </Dialog>,
+      )
+      expect(document.querySelector('[data-slot="dialog-content"]')).toHaveClass("p-4", "gap-3")
+      expect(screen.getByRole("button", { name: "Fechar" }).parentElement).toHaveClass(
+        "right-2",
+        "top-3",
+      )
+    })
+
     it("lets the scrollbar reach the edge of the dialog with the default padding", () => {
       render(
         <Dialog open title="X">

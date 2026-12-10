@@ -178,7 +178,7 @@ export type CollapsibleProps = CollapsibleBaseProps &
 | `onOpenAutoFocus` | `(event: Event) => void` | — | Handler do auto-focus do Radix ao abrir (ex.: direcionar o foco inicial). |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o diálogo abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
 | `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Visual size of the modal. |
-| `padding` | `"default" \| "none"` | `"default"` | Inner spacing of the panel. `"none"` removes the default 24px padding and row gap for edge-to-edge content (command lists, media lightboxes). |
+| `padding` | `"default" \| "compact" \| "none"` | `"default"` | Inner spacing of the panel, on the same scale as `Card` and `Popover`: `"default"` 24px, `"compact"` 16px (a short confirmation, a dense form), `"none"` for edge-to-edge content (command lists, media lightboxes). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="dialog-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
 
@@ -239,11 +239,12 @@ export interface DialogProps {
   /** Visual size of the modal. */
   size?: "sm" | "md" | "lg" | "xl"
   /**
-   * Inner spacing of the panel. `"none"` removes the default 24px padding and
-   * row gap for edge-to-edge content (command lists, media lightboxes).
+   * Inner spacing of the panel, on the same scale as `Card` and `Popover`:
+   * `"default"` 24px, `"compact"` 16px (a short confirmation, a dense form),
+   * `"none"` for edge-to-edge content (command lists, media lightboxes).
    * @default "default"
    */
-  padding?: "default" | "none"
+  padding?: "default" | "compact" | "none"
   /** The content panel (`[data-slot="dialog-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**

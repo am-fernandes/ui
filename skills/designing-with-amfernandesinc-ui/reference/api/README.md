@@ -180,7 +180,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (192)
+## Tipos (194)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -244,6 +244,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `DateRangePickerLabels` → [forms.md](./forms.md)
 - `DateRangePickerProps` → [forms.md](./forms.md)
 - `DateRangeValue` → [forms.md](./forms.md)
+- `Density` → [primitives.md](./primitives.md)
 - `DialogProps` → [overlays.md](./overlays.md)
 - `DisabledDayPreset` → [forms.md](./forms.md)
 - `DisabledDays` → [forms.md](./forms.md)
@@ -266,6 +267,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `FileUploadRejection` → [domain.md](./domain.md)
 - `FileUploadRejectionReason` → [domain.md](./domain.md)
 - `FormattedColumnOptions` → [data.md](./data.md)
+- `HeadingLevel` → [primitives.md](./primitives.md)
 - `IconButtonProps` → [primitives.md](./primitives.md)
 - `IconButtonSize` → [primitives.md](./primitives.md)
 - `IconButtonVariant` → [primitives.md](./primitives.md)

@@ -22,11 +22,20 @@ export const titleBesideClose = "pe-8"
  *
  * `top-5` (20px) centres it on the first line of the title: the modal's
  * 24px padding plus half of the title's 24.75px line (`section`,
- * `leading-snug`), less half of the X.
+ * `leading-snug`), less half of the X. With the 16px `compact` padding it is
+ * `top-3`, and `right-2` keeps the same 8px from the title.
  */
-export function ModalCloseButton({ label, slot }: { label: string; slot: string }) {
+export function ModalCloseButton({
+  label,
+  slot,
+  compact = false,
+}: {
+  label: string
+  slot: string
+  compact?: boolean
+}) {
   return (
-    <span className="absolute right-4 top-5">
+    <span className={compact ? "absolute right-2 top-3" : "absolute right-4 top-5"}>
       <DialogPrimitive.Close asChild>
         <IconButton data-slot={slot} icon={<XIcon />} label={label} size="sm" tooltip={false} />
       </DialogPrimitive.Close>
