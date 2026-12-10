@@ -278,4 +278,44 @@ describe("Toaster", () => {
     expect(screen.getByText("second")).toBeInTheDocument()
     expect(screen.getByText("third")).toBeInTheDocument()
   })
+
+  describe("one toaster at a time", () => {
+    it("a second Toaster warns and every toast still shows once", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      render(
+        <>
+          <Toaster />
+          <Toaster />
+        </>,
+      )
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("[Toaster]"))
+      act(() => {
+        toast("uma vez")
+      })
+      await screen.findByText("uma vez")
+      expect(screen.getAllByText("uma vez")).toHaveLength(1)
+      expect(document.querySelectorAll("[data-sonner-toaster]")).toHaveLength(1)
+      warn.mockRestore()
+    })
+
+    it("the one left takes over when the first unmounts", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      function App({ first }: { first: boolean }) {
+        return (
+          <>
+            {first ? <Toaster key="a" /> : null}
+            <Toaster key="b" />
+          </>
+        )
+      }
+      const { rerender } = render(<App first />)
+      rerender(<App first={false} />)
+      act(() => {
+        toast("depois")
+      })
+      expect(await screen.findByText("depois")).toBeInTheDocument()
+      expect(screen.getAllByText("depois")).toHaveLength(1)
+      warn.mockRestore()
+    })
+  })
 })

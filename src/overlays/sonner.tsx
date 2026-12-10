@@ -154,6 +154,72 @@ function Toaster({
   visibleToasts,
   labels,
 }: ToasterProps) {
+  // Two toasters would show every toast twice: only the first one mounted
+  // draws, and the next takes over when it leaves.
+  if (!useIsFirstToaster()) return null
+  return (
+    <MountedToaster
+      richColors={richColors}
+      closeButton={closeButton}
+      duration={duration}
+      expand={expand}
+      visibleToasts={visibleToasts}
+      labels={labels}
+    />
+  )
+}
+
+Toaster.displayName = "Toaster"
+
+const toasterInstances: object[] = []
+const toasterListeners = new Set<() => void>()
+
+function subscribeToasters(listener: () => void) {
+  toasterListeners.add(listener)
+  return () => {
+    toasterListeners.delete(listener)
+  }
+}
+
+function notifyToasters() {
+  for (const listener of toasterListeners) listener()
+}
+
+/**
+ * Whether this toaster is the one that draws. Not registered yet (the first
+ * render, the server): it draws, so the only toaster never waits a commit.
+ */
+function useIsFirstToaster(): boolean {
+  const [token] = React.useState(() => ({}))
+  React.useEffect(() => {
+    toasterInstances.push(token)
+    if (toasterInstances.length > 1 && process.env.NODE_ENV !== "production") {
+      console.warn(
+        "[Toaster] is already mounted: every toast would show twice. Mount one, at the root (or use <UIProvider>).",
+      )
+    }
+    notifyToasters()
+    return () => {
+      const index = toasterInstances.indexOf(token)
+      if (index !== -1) toasterInstances.splice(index, 1)
+      notifyToasters()
+    }
+  }, [token])
+  return React.useSyncExternalStore(
+    subscribeToasters,
+    () => toasterInstances.indexOf(token) <= 0,
+    () => true,
+  )
+}
+
+function MountedToaster({
+  richColors,
+  closeButton,
+  duration,
+  expand,
+  visibleToasts,
+  labels,
+}: ToasterProps) {
   const sectionRef = React.useRef<HTMLElement>(null)
   useToastsAboveModals(sectionRef)
   const l: ToasterLabels = { ...defaultToasterLabels, ...labels }
@@ -180,8 +246,6 @@ function Toaster({
     />
   )
 }
-
-Toaster.displayName = "Toaster"
 
 // ---- toast() ------------------------------------------------------------------
 
