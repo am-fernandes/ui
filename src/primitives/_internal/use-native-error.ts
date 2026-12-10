@@ -2,6 +2,8 @@
 
 import * as React from "react"
 
+import { ValidationLabelsContext, validationMessageOf } from "./validation-labels"
+
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
 const FOCUSABLE =
@@ -170,37 +172,6 @@ function belongsToForm(root: HTMLElement, form: HTMLFormElement): boolean {
   return false
 }
 
-/**
- * The message to show. A browser always gives an invalid control one; if it
- * did not, probe a matching native constraint so the fallback stays in the
- * browser's language and reflects the actual failure kind when possible.
- * With no words at all, "": the field leaves the event to the browser rather
- * than turn red with nothing to say.
- */
-function messageOf(control: FormControl): string {
-  if (control.validationMessage) return control.validationMessage
-  const probe = control.ownerDocument.createElement("input")
-  const v = control.validity
-  if (v.typeMismatch && control instanceof HTMLInputElement) {
-    probe.type = control.type
-    probe.value = "x"
-  } else if (v.rangeUnderflow) {
-    probe.type = "number"
-    probe.min = "1"
-    probe.value = "0"
-  } else if (v.rangeOverflow) {
-    probe.type = "number"
-    probe.max = "0"
-    probe.value = "1"
-  } else if (v.patternMismatch) {
-    probe.pattern = "[0-9]+"
-    probe.value = "x"
-  } else {
-    probe.required = true
-  }
-  return probe.validationMessage
-}
-
 /** Hidden from people: a component's native input behind a custom control. */
 function isHidden(control: FormControl) {
   return (
@@ -244,6 +215,10 @@ export function useNativeError(
 ): [string | undefined, React.RefObject<HTMLDivElement | null>] {
   const rootRef = React.useRef<HTMLDivElement | null>(null)
   const [nativeError, setNativeError] = React.useState<string | undefined>(undefined)
+  // Read at the event, not a dependency: swapping labels does not re-listen.
+  const labels = React.useContext(ValidationLabelsContext)
+  const labelsRef = React.useRef(labels)
+  labelsRef.current = labels
   const shownRef = React.useRef(false)
   shownRef.current = nativeError !== undefined
 
@@ -261,7 +236,7 @@ export function useNativeError(
     const onInvalid = (event: Event) => {
       const control = event.target
       if (!docStates.get(doc)?.submitting || !isControl(control)) return
-      const message = messageOf(control)
+      const message = validationMessageOf(control, labelsRef.current)
       if (!message) return
       event.preventDefault()
       setNativeError(message)
@@ -280,7 +255,9 @@ export function useNativeError(
     const onLeave = (event: FocusEvent) => {
       if (event.relatedTarget instanceof Node && root.contains(event.relatedTarget)) return
       const control = firstInvalid(root)
-      setNativeError((shown) => (shown && control ? messageOf(control) || shown : undefined))
+      setNativeError((shown) =>
+        shown && control ? validationMessageOf(control, labelsRef.current) || shown : undefined,
+      )
     }
     const onReset = (event: Event) => {
       if (event.target instanceof HTMLFormElement && belongsToForm(root, event.target)) {

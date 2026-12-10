@@ -138,7 +138,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `toBRLMoney` → [helpers.md](./helpers.md)
 - `toCents` → [helpers.md](./helpers.md)
 
-## Constantes (38)
+## Constantes (39)
 
 - `DEFAULT_ALLOWED_LINK_PROTOCOLS` → [helpers.md](./helpers.md)
 - `DEFAULT_ALLOWED_RESOURCE_PROTOCOLS` → [helpers.md](./helpers.md)
@@ -175,11 +175,12 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `defaultTokenLabels` → [primitives.md](./primitives.md)
 - `defaultTourLabels` → [overlays.md](./overlays.md)
 - `defaultTreeLabels` → [data.md](./data.md)
+- `defaultValidationLabels` → [primitives.md](./primitives.md)
 - `defaultVideoLabels` → [data.md](./data.md)
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (190)
+## Tipos (192)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -367,7 +368,9 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `TypographyProps` → [primitives.md](./primitives.md)
 - `TypographyTone` → [primitives.md](./primitives.md)
 - `TypographyWeight` → [primitives.md](./primitives.md)
+- `UIProviderLabels` → [overlays.md](./overlays.md)
 - `UIProviderProps` → [overlays.md](./overlays.md)
+- `ValidationLabels` → [primitives.md](./primitives.md)
 - `VideoCaptionTrack` → [data.md](./data.md)
 - `VideoLabels` → [data.md](./data.md)
 - `VideoProps` → [data.md](./data.md)

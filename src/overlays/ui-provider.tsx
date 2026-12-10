@@ -4,8 +4,22 @@ import * as React from "react"
 
 import { type Theme, ThemeStoreProvider, defaultTheme } from "@/hooks/use-theme"
 import { LinkProvider, type RenderLink } from "@/lib/render-link"
+import {
+  type ValidationLabels,
+  ValidationLabelsContext,
+  defaultValidationLabels,
+} from "../primitives/_internal/validation-labels"
 import { Toaster, type ToasterProps } from "./sonner"
 import { TitleTooltips, type TitleTooltipsProps } from "./title-tooltips"
+
+/** Texts the whole app shares, swapped once at the root. */
+export interface UIProviderLabels {
+  /**
+   * What a field says when the browser stops a submit on it ("Preencha este
+   * campo.", "Escolha uma opção."). Defaults in `defaultValidationLabels`.
+   */
+  validation?: Partial<ValidationLabels>
+}
 
 export interface UIProviderProps {
   children: React.ReactNode
@@ -41,6 +55,8 @@ export interface UIProviderProps {
    * Without it, links are plain `<a>`.
    */
   renderLink?: RenderLink
+  /** Texts the whole app shares (`validation`). The library's pt-BR by default. */
+  labels?: UIProviderLabels
 }
 
 /** Set inside a `UIProvider`: a nested one adds nothing. */
@@ -72,6 +88,7 @@ function RootUIProvider({
   toaster = true,
   titleTooltips = true,
   renderLink,
+  labels,
 }: UIProviderProps) {
   React.useEffect(() => {
     if (theme === false) return
@@ -79,6 +96,11 @@ function RootUIProvider({
     return () => theme.uninstallTheme()
   }, [theme])
 
+  const validation = labels?.validation
+  const validationLabels = React.useMemo(
+    () => (validation ? { ...defaultValidationLabels, ...validation } : defaultValidationLabels),
+    [validation],
+  )
   const toasterProps = typeof toaster === "object" ? toaster : undefined
   const titleTooltipsProps = typeof titleTooltips === "object" ? titleTooltips : undefined
 
@@ -86,9 +108,11 @@ function RootUIProvider({
     <InsideUIProvider.Provider value={true}>
       <ThemeStoreProvider theme={theme === false ? null : theme}>
         <LinkProvider renderLink={renderLink}>
-          {children}
-          {toaster !== false ? <Toaster {...toasterProps} /> : null}
-          {titleTooltips !== false ? <TitleTooltips {...titleTooltipsProps} /> : null}
+          <ValidationLabelsContext.Provider value={validationLabels}>
+            {children}
+            {toaster !== false ? <Toaster {...toasterProps} /> : null}
+            {titleTooltips !== false ? <TitleTooltips {...titleTooltipsProps} /> : null}
+          </ValidationLabelsContext.Provider>
         </LinkProvider>
       </ThemeStoreProvider>
     </InsideUIProvider.Provider>

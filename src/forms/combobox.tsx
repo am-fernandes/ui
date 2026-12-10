@@ -701,7 +701,7 @@ export function Combobox(props: ComboboxProps) {
         {/* A read-only field is out of the validation, as a native readonly input is:
             the user has no way to fill it. */}
         {required && !disabled && !readOnly && (chosen[0] ?? "") === "" ? (
-          <RequiredProxy form={form} />
+          <RequiredProxy form={form} kind="choice" />
         ) : null}
       </div>
     </FieldShell>

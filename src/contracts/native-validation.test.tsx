@@ -15,6 +15,7 @@ import { DateRangePicker } from "../forms/date-range-picker"
 import { Select } from "../forms/select"
 import { TimePicker } from "../forms/time-picker"
 import { reportFormValidity, submitForm } from "../lib/form"
+import { UIProvider } from "../overlays/ui-provider"
 import { Checkbox } from "../primitives/checkbox"
 import { Input } from "../primitives/input"
 import { NumberInput } from "../primitives/number-input"
@@ -32,7 +33,7 @@ import { Textarea } from "../primitives/textarea"
  * jsdom has no localised messages: an unmet constraint reads "Constraints not
  * satisfied", where a browser in Portuguese says "Preencha este campo.".
  */
-const MESSAGE = "Constraints not satisfied"
+const MESSAGE = "Preencha este campo."
 
 beforeAll(() => {
   // input-otp looks for a password manager's badge with it, on a timer.
@@ -43,7 +44,11 @@ const options = [
   { value: "b", label: "Beta" },
 ]
 
-const fields: [string, React.ReactElement][] = [
+const CHOICE = "Escolha uma opção."
+const CHECK = "Marque esta opção para continuar."
+
+/** Each field, and what it says when a submit stops on it empty (`MESSAGE` by default). */
+const fields: [string, React.ReactElement, string?][] = [
   ["Input", <Input key="f" label="Campo" name="f" required />],
   ["Textarea", <Textarea key="f" label="Campo" name="f" required />],
   ["NumberInput", <NumberInput key="f" label="Campo" name="f" required />],
@@ -55,11 +60,11 @@ const fields: [string, React.ReactElement][] = [
   ["TimePicker", <TimePicker key="f" label="Campo" name="f" required />],
   ["InputOTP", <InputOTP key="f" label="Campo" name="f" length={6} required />],
   ["MultiInput", <MultiInput key="f" label="Campo" name="f" required />],
-  ["Select", <Select key="f" label="Campo" name="f" required options={options} />],
-  ["Combobox", <Combobox key="f" label="Campo" name="f" required options={options} />],
-  ["Checkbox", <Checkbox key="f" label="Campo" name="f" required />],
-  ["Switch", <Switch key="f" label="Campo" name="f" required />],
-  ["RadioGroup", <RadioGroup key="f" label="Campo" name="f" required options={options} />],
+  ["Select", <Select key="f" label="Campo" name="f" required options={options} />, CHOICE],
+  ["Combobox", <Combobox key="f" label="Campo" name="f" required options={options} />, CHOICE],
+  ["Checkbox", <Checkbox key="f" label="Campo" name="f" required />, CHECK],
+  ["Switch", <Switch key="f" label="Campo" name="f" required />, CHECK],
+  ["RadioGroup", <RadioGroup key="f" label="Campo" name="f" required options={options} />, CHOICE],
 ]
 
 function setup(ui: React.ReactNode) {
@@ -76,24 +81,27 @@ function setup(ui: React.ReactNode) {
 const errors = () => document.querySelectorAll('[role="alert"]')
 
 describe("a native submit stopped on a field", () => {
-  it.each(fields)("%s shows the browser's message as its error, with no bubble", async (_, ui) => {
-    const { onSubmit, user } = setup(ui)
-    const invalid = vi.fn((event: Event) => event.defaultPrevented)
-    const listen = (e: Event) => queueMicrotask(() => invalid(e))
-    document.addEventListener("invalid", listen, true)
-    await user.click(screen.getByRole("button", { name: "Enviar" }))
-    document.removeEventListener("invalid", listen, true)
-    expect(onSubmit).not.toHaveBeenCalled()
-    expect(screen.getByRole("alert")).toHaveTextContent(MESSAGE)
-    // Cancelled: the browser shows no bubble.
-    expect(invalid).toHaveBeenCalled()
-    expect(invalid.mock.results.every((r) => r.value === true)).toBe(true)
-    // The control people use takes the focus, never a hidden native input.
-    const focused = document.activeElement as HTMLElement
-    expect(focused).not.toBe(document.body)
-    expect(focused.closest('[aria-hidden="true"]')).toBeNull()
-    expect(focused).not.toHaveAttribute("type", "hidden")
-  })
+  it.each(fields)(
+    "%s shows the library's message as its error, with no bubble",
+    async (_, ui, message = MESSAGE) => {
+      const { onSubmit, user } = setup(ui)
+      const invalid = vi.fn((event: Event) => event.defaultPrevented)
+      const listen = (e: Event) => queueMicrotask(() => invalid(e))
+      document.addEventListener("invalid", listen, true)
+      await user.click(screen.getByRole("button", { name: "Enviar" }))
+      document.removeEventListener("invalid", listen, true)
+      expect(onSubmit).not.toHaveBeenCalled()
+      expect(screen.getByRole("alert")).toHaveTextContent(message)
+      // Cancelled: the browser shows no bubble.
+      expect(invalid).toHaveBeenCalled()
+      expect(invalid.mock.results.every((r) => r.value === true)).toBe(true)
+      // The control people use takes the focus, never a hidden native input.
+      const focused = document.activeElement as HTMLElement
+      expect(focused).not.toBe(document.body)
+      expect(focused.closest('[aria-hidden="true"]')).toBeNull()
+      expect(focused).not.toHaveAttribute("type", "hidden")
+    },
+  )
 
   it("marks the field invalid and gives the focus to the first one stopped", async () => {
     const { user } = setup(
@@ -240,7 +248,7 @@ describe("a native submit stopped on a field", () => {
     const name = screen.getByRole("textbox", { name: "Nome" })
     await user.type(name, "ABC{Enter}")
     expect(onSubmit).not.toHaveBeenCalled()
-    expect(screen.getByRole("alert")).toHaveTextContent(MESSAGE)
+    expect(screen.getByRole("alert")).toHaveTextContent("Use o formato pedido.")
   })
 
   it("keeps the message while the value is still invalid, and brings it up to date when the field is left", async () => {
@@ -459,20 +467,33 @@ describe("DateRangePicker required", () => {
   })
 })
 
-// The fallback was a fixed "Confira este campo.", the only text of the lib
-// with no way to change it. Now it is the browser's own, in its language.
-describe("an invalid control the browser gives no message", () => {
-  it("shows the browser's words for an empty required field", async () => {
-    const original = Object.getOwnPropertyDescriptor(
-      HTMLInputElement.prototype,
-      "validationMessage",
-    )
-    const spy = vi
-      .spyOn(HTMLInputElement.prototype, "validationMessage", "get")
-      // The field's input says nothing; a detached one still has the browser's words.
-      .mockImplementation(function (this: HTMLInputElement) {
-        return this.isConnected ? "" : (original?.get?.call(this) as string)
-      })
+// The words are the library's, in pt-BR, the same in every browser and
+// replaceable at the root; a message the app set itself is shown as it is.
+describe("the library's validation messages", () => {
+  it.each([
+    [
+      "an e-mail",
+      <Input key="f" label="Campo" type="email" defaultValue="ana" />,
+      "Digite um e-mail válido, como nome@empresa.com.br.",
+    ],
+    [
+      "an address",
+      <Input key="f" label="Campo" type="url" defaultValue="exemplo" />,
+      "Digite um endereço completo, começando com https://.",
+    ],
+    [
+      "a pattern with its hint",
+      <Input key="f" label="Campo" pattern="[0-9]{5}" title="5 dígitos" defaultValue="12a" />,
+      "Use o formato pedido: 5 dígitos.",
+    ],
+  ])("explains %s", async (_, ui, message) => {
+    const { user } = setup(ui)
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(screen.getByRole("alert")).toHaveTextContent(message)
+  })
+
+  it("does not depend on the browser's words", async () => {
+    const spy = vi.spyOn(HTMLInputElement.prototype, "validationMessage", "get").mockReturnValue("")
     try {
       const { user } = setup(<Input label="Nome" required />)
       await user.click(screen.getByRole("button", { name: "Enviar" }))
@@ -482,25 +503,22 @@ describe("an invalid control the browser gives no message", () => {
     }
   })
 
-  it("leaves the event to the browser when it has no words at all", async () => {
-    const spy = vi.spyOn(HTMLInputElement.prototype, "validationMessage", "get").mockReturnValue("")
-    const cancelled = vi.fn()
-    const listen = (e: Event) => queueMicrotask(() => cancelled(e.defaultPrevented))
-    document.addEventListener("invalid", listen, true)
-    try {
-      const { onSubmit, user } = setup(<Input label="Nome" required />)
-      await user.click(screen.getByRole("button", { name: "Enviar" }))
-      expect(onSubmit).not.toHaveBeenCalled()
-      // Not cancelled, and no field turned red with nothing to say.
-      expect(cancelled).toHaveBeenCalledWith(false)
-      expect(errors()).toHaveLength(0)
-      expect(screen.getByRole("textbox", { name: "Nome" })).not.toHaveAttribute(
-        "aria-invalid",
-        "true",
-      )
-    } finally {
-      document.removeEventListener("invalid", listen, true)
-      spy.mockRestore()
-    }
+  it("takes the app's texts from the UIProvider", async () => {
+    const { user } = setup(
+      <UIProvider
+        toaster={false}
+        titleTooltips={false}
+        theme={false}
+        labels={{ validation: { valueMissing: "Campo obrigatório." } }}
+      >
+        <Input label="Nome" required />
+        <Select label="Plano" required options={options} />
+      </UIProvider>,
+    )
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    const [name, plan] = errors()
+    expect(name).toHaveTextContent("Campo obrigatório.")
+    // What the app did not swap stays the library's.
+    expect(plan).toHaveTextContent(CHOICE)
   })
 })

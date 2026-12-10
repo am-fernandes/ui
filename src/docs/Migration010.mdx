@@ -26,7 +26,8 @@ Esta página reúne o que muda para um app que já está na 0.9. As mudanças ab
 | Mudança | O que muda |
 |---|---|
 | **`toast` e `toast.promise` sem estilo** <br/>`opinionated-classname`, `toast-promise-no-styles` | `className`/`style`/`classNames`/`unstyled` são descartados também em `toast.promise` (topo e resultados `success`/`loading`/`error`). Posição, ícones, cores e raio são da lib. |
-| **Validação nativa mais previsível** <br/>`native-validation-in-fields`, `native-validation-checkvalidity` | Um envio barrado mostra a mensagem do navegador no campo e leva o foco ao primeiro campo. `checkValidity()` chamado pelo app não pinta campos nem move foco. |
+| **Validação nativa mais previsível** <br/>`native-validation-in-fields`, `native-validation-checkvalidity` | Um envio barrado mostra a mensagem no campo e leva o foco ao primeiro campo. `checkValidity()` chamado pelo app não pinta campos nem move foco. |
+| **Mensagens da validação em pt-BR, da lib** <br/>`native-validation-labels` | O texto sob o campo barrado deixa de ser o do navegador: "Preencha este campo.", "Escolha uma opção.", "Marque esta opção para continuar."… Troque na raiz com `<UIProvider labels={{ validation: { … } }}>`; `setCustomValidity` continua valendo para um campo. |
 | **Conta do shell com loading separado** <br/>`skeleton-text-app-shell-loading`, `ui-provider-account-loading` | `loading` skeletoniza o shell; `accountLoading` skeletoniza só a faixa da conta. |
 | **UIProvider desinstala o tema** <br/>`theme-uninstall` | O provider remove os listeners do tema ao desmontar; `createTheme` pode ser compartilhado por mais de um provider. |
 

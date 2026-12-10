@@ -286,7 +286,7 @@ function SegmentedControl({
         )}
       >
         {control}
-        {required && !disabled && value == null ? <RequiredProxy /> : null}
+        {required && !disabled && value == null ? <RequiredProxy kind="choice" /> : null}
         {hasDescription ? (
           <p id={ids.descriptionId} className="text-xs text-muted-foreground">
             {description}

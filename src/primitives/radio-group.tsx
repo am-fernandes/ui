@@ -178,7 +178,7 @@ function RadioGroup({
           )
         })}
       </RadioGroupPrimitive.Root>
-      {required && !disabled && value == null ? <RequiredProxy /> : null}
+      {required && !disabled && value == null ? <RequiredProxy kind="choice" /> : null}
       {hasError ? (
         <p id={ids.errorId} role="alert" className="text-xs text-destructive-text">
           {error}

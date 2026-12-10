@@ -12,10 +12,12 @@ import { startSubmit } from "./use-native-error"
  * (`useNativeError`) and gives the focus to its control. Render it only while
  * the field is empty and not disabled.
  */
-export function RequiredProxy({ form }: { form?: string }) {
+export function RequiredProxy({ form, kind }: { form?: string; kind?: "choice" }) {
   return (
     <input
       data-slot="required-proxy"
+      // What the empty field asks of the person: "Escolha uma opção.", not "Preencha".
+      data-required-kind={kind}
       form={form}
       required
       value=""

@@ -320,7 +320,11 @@ export {
   type TourStep,
   type TourTarget,
 } from "./overlays/tour"
-export { UIProvider, type UIProviderProps } from "./overlays/ui-provider"
+export { UIProvider, type UIProviderLabels, type UIProviderProps } from "./overlays/ui-provider"
+export {
+  defaultValidationLabels,
+  type ValidationLabels,
+} from "./primitives/_internal/validation-labels"
 
 // Primitives
 export { Avatar, type AvatarProps, type AvatarSize } from "./primitives/avatar"
