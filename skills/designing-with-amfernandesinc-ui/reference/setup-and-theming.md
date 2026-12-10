@@ -261,13 +261,22 @@ Uma área que a lib ainda não cobre (um mapa, um editor de texto rico, um tipo 
 
 ### Lint do app (Biome 2)
 
-Os tipos já recusam `className`, `style` e `asChild` nos componentes. O que eles não veem, o plugin `lint/amf-ui.grit` pega:
+Os tipos já recusam `className`, `style` e `asChild` nos componentes. O que eles não veem, dois plugins pegam: `amf-ui.grit` no código e `amf-ui-css.grit` no CSS.
 
 ```json
-{ "plugins": ["./node_modules/@amfernandesinc/ui/lint/amf-ui.grit"] }
+{
+  "plugins": [
+    "./node_modules/@amfernandesinc/ui/lint/amf-ui.grit",
+    "./node_modules/@amfernandesinc/ui/lint/amf-ui-css.grit"
+  ],
+  "css": { "parser": { "tailwindDirectives": true } }
+}
 ```
 
-- **Erro:** reestilizar a lib por seletor no wrapper (`[&_button]:…`, `*:…`, `[data-slot=…]`); importar de `@amfernandesinc/ui/dist`, `/src` ou `_internal`; o escopo antigo `@am-fernandes/ui`; `sonner` direto (use `toast` da lib).
-- **Aviso:** `@radix-ui/react-*`, `react-day-picker`, `cmdk` e `input-otp` direto; `<button>`, `<input>` (fora `type="hidden"`), `<select>` e `<textarea>` nativos.
+- **Erro no código:** `style` em linha; reestilizar a lib por seletor no wrapper (`[&_button]:…`, `*:…`, `[data-slot=…]`); importar de `@amfernandesinc/ui/dist`, `/src` ou `_internal`; o escopo antigo `@am-fernandes/ui`; `sonner` direto (use `toast` da lib).
+- **Aviso no código:** `className` em qualquer elemento (a mensagem diz qual componente usar); `clsx`, `tailwind-merge` e `class-variance-authority`; `<table>` (→ `Table`/`DataTable`), `<dl>` (→ `DescriptionList`), `<h1>`–`<h6>` (→ `PageLayout`/`Card`/`Typography`), `<a>` (→ `TextLink`/`Button href`/`List`); `<button>`, `<input>` (fora `type="hidden"`), `<select>` e `<textarea>` nativos; `@radix-ui/react-*`, `react-day-picker`, `cmdk` e `input-otp` direto.
+- **Erro no CSS:** redefinir um token da lib, ou criar um no mesmo espaço de nomes (`:root { --primary }`, `.dark { --background }`, `@theme { --color-marca, --radius-* }`); reestilizar um componente por `[data-slot]`.
+
+Uma linha marcada com `biome-ignore lint/plugin: <motivo>` fica fora, com o motivo à vista (veja "Fora da lib", acima). Um app sem nenhum aviso é um app que só monta componentes da lib.
 
 Precisa do Biome 2 (plugins GritQL). Com ESLint, as mesmas regras viram revisão: procure essas strings no app.

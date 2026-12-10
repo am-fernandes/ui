@@ -5,7 +5,12 @@
 //
 // Os tipos da lib já recusam `className`, `style` e `asChild` nos componentes.
 // Estas regras pegam o que os tipos não veem: reestilizar a lib de fora, por
-// seletor; importar o que não é API; e montar à mão o que a lib já tem.
+// seletor; importar o que não é API; e montar à mão o que a lib já tem, com
+// classes ou com elementos HTML que ela já desenha.
+//
+// Uma área que a lib ainda não cobre (um mapa, um editor) marca cada linha:
+//   {/* biome-ignore lint/plugin: mapa de unidades, sem componente na lib */}
+// A exceção fica visível e é um pedido de componente para a lib.
 language js
 
 or {
@@ -18,6 +23,49 @@ or {
       message="Não reestilize a lib por seletor (`[&_…]`, `*:`, `[data-slot]`). Use as props semânticas do componente; o que faltar é mudança na lib.",
       severity="error"
     )
+  },
+  // Layout e visual no app: cada necessidade tem o seu componente na lib.
+  JsxAttribute() as $attr where {
+    $attr <: r"className=[\s\S]*",
+    not $attr <: or { r"className=.*\[&.*", r"className=.*\*:.*", r"className=.*data-slot.*" },
+    register_diagnostic(
+      span=$attr,
+      message="Layout e visual vêm da lib: `Stack`, `Inline`, `Grid`, `PageLayout`, `FormLayout`, `FilterBar` para a posição; `Typography` para o texto; `Card`, `List`, `Table`, `DescriptionList`, `KpiCard` para os blocos. Área sem componente na lib: `biome-ignore lint/plugin: <motivo>`.",
+      severity="warn"
+    )
+  },
+  // Um valor solto (px, cor) num estilo em linha fura todas as escalas.
+  JsxAttribute() as $attr where {
+    $attr <: r"style=[\s\S]*",
+    register_diagnostic(
+      span=$attr,
+      message="Sem `style` em linha: tamanhos, cores e espaços estão nas escalas da lib (`Space`, `ScrollHeight`, `ChartHeight`, `size`, `tone`).",
+      severity="error"
+    )
+  },
+  JsImport() as $imp where {
+    $imp <: contains or { r"\"clsx\"", r"\"tailwind-merge\"", r"\"class-variance-authority\"" },
+    register_diagnostic(
+      span=$imp,
+      message="A lib não exporta utilitário de classe, e o app não precisa de um: o visual e o layout vêm dos componentes.",
+      severity="warn"
+    )
+  },
+  or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
+    $el <: r"<table[\s/>][\s\S]*",
+    register_diagnostic(span=$el, message="Use `Table` (só para ler) ou `DataTable` (busca, ordenação, export) no lugar de `<table>`.", severity="warn")
+  },
+  or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
+    $el <: r"<dl[\s/>][\s\S]*",
+    register_diagnostic(span=$el, message="Use `DescriptionList` no lugar de `<dl>`: rótulo sobre valor, colunas pela largura, \"—\" no vazio.", severity="warn")
+  },
+  or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
+    $el <: r"<h[1-6][\s/>][\s\S]*",
+    register_diagnostic(span=$el, message="Títulos vêm da lib: `PageLayout title` (o `h1`), `Card title`, ou `Typography variant=\"section\" as=\"h2\"`.", severity="warn")
+  },
+  or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
+    $el <: r"<a[\s/>][\s\S]*",
+    register_diagnostic(span=$el, message="Use `TextLink` (link no meio de um texto), `Button href` (ação) ou `List` com `href`: passam pelo roteador do `UIProvider` e têm o foco do sistema.", severity="warn")
   },
   JsImport() as $imp where {
     $imp <: contains or {
@@ -59,8 +107,8 @@ or {
   // Controles nativos: a lib tem um componente para cada um, com rótulo,
   // erro, foco e tema. Um `<input type="hidden">` continua livre.
   JsxOpeningElement() as $el where {
-    $el <: or { r"<button[\s>].*", r"<select[\s>].*", r"<textarea[\s>].*", r"<input[\s/>].*" },
-    not $el <: r".*type=\"hidden\".*",
+    $el <: or { r"<button[\s>][\s\S]*", r"<select[\s>][\s\S]*", r"<textarea[\s>][\s\S]*", r"<input[\s/>][\s\S]*" },
+    not $el <: r"[\s\S]*type=\"hidden\"[\s\S]*",
     register_diagnostic(
       span=$el,
       message="Use o componente da lib (`Button`, `IconButton`, `Select`, `Textarea`, `Input`, `Checkbox`…) no lugar do controle nativo.",
@@ -68,8 +116,8 @@ or {
     )
   },
   JsxSelfClosingElement() as $el where {
-    $el <: or { r"<button[\s/].*", r"<select[\s/].*", r"<textarea[\s/].*", r"<input[\s/].*" },
-    not $el <: r".*type=\"hidden\".*",
+    $el <: or { r"<button[\s/][\s\S]*", r"<select[\s/][\s\S]*", r"<textarea[\s/][\s\S]*", r"<input[\s/][\s\S]*" },
+    not $el <: r"[\s\S]*type=\"hidden\"[\s\S]*",
     register_diagnostic(
       span=$el,
       message="Use o componente da lib (`Button`, `IconButton`, `Select`, `Textarea`, `Input`, `Checkbox`…) no lugar do controle nativo.",

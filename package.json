@@ -6,7 +6,7 @@
   "private": false,
   "type": "module",
   "sideEffects": ["**/*.css"],
-  "files": ["dist", "lint/amf-ui.grit"],
+  "files": ["dist", "lint/amf-ui.grit", "lint/amf-ui-css.grit"],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

@@ -47,6 +47,7 @@ const SKILL_TERMS: Record<string, string> = {
   "alert-dialog-tone": "`tone` no `AlertDialog`",
   "closed-sizes": "Tamanhos em escalas fechadas",
   "cn-private": "Sem `cn` na lib",
+  "app-lint-sem-classe": "Lint do app sem classe",
 }
 
 const SUMMARY = "0-migracao-0-10"
