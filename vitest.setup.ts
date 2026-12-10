@@ -1,10 +1,13 @@
 import "@testing-library/jest-dom/vitest"
 
-// Node 22+/26 ships an experimental global `localStorage` that is `undefined`
-// unless `--localstorage-file` is passed. That getter shadows jsdom's Storage
-// and breaks every theme/AppShell test. Install an in-memory Storage with own
-// methods so `vi.spyOn(window.localStorage, "setItem")` works in unit tests.
-if (typeof window !== "undefined" && window.localStorage == null) {
+// Always the same in-memory Storage, whatever the machine. Node 26 ships an
+// experimental global `localStorage` that is `undefined` unless
+// `--localstorage-file` is passed, and it shadows jsdom's; older Node keeps
+// jsdom's real `Storage`. On a real `Storage`, `vi.spyOn(localStorage,
+// "setItem")` stores a key named "setItem" instead of replacing the method, so
+// a test that passes on one machine fails on the other. Own methods here make
+// every spy work, on a developer's Node and in CI alike.
+if (typeof window !== "undefined") {
   const store = new Map<string, string>()
   const memoryStorage = {
     get length() {
