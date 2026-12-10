@@ -6,6 +6,7 @@ import * as React from "react"
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 
@@ -42,7 +43,10 @@ export const defaultVideoLabels: VideoLabels = {
 }
 
 export interface VideoProps
-  extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, "src" | "className" | "style"> {
+  extends ClosedDomProps<
+    React.VideoHTMLAttributes<HTMLVideoElement>,
+    "controls" | "autoPlay" | "muted" | "loop" | "playsInline"
+  > {
   src: string
   /** Accessible label (required unless aria-labelledby is set). */
   "aria-label"?: string

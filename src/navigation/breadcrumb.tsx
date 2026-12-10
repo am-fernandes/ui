@@ -4,6 +4,7 @@ import type * as React from "react"
 import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { DropdownMenu } from "../overlays/dropdown-menu"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface BreadcrumbItemData {
@@ -36,8 +37,7 @@ export const defaultBreadcrumbLabels: BreadcrumbLabels = {
   showHidden: "Mostrar itens ocultos da trilha",
 }
 
-export interface BreadcrumbProps
-  extends Omit<React.ComponentPropsWithoutRef<"nav">, "className" | "style"> {
+export interface BreadcrumbProps extends ClosedDomProps<React.ComponentPropsWithoutRef<"nav">> {
   items: BreadcrumbItemData[]
   /**
    * Show at most this many entries: the first one, a "…" button and the last

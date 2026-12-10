@@ -4,6 +4,7 @@ import * as ProgressPrimitive from "@radix-ui/react-progress"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export type ProgressSize = "sm" | "md"
@@ -15,8 +16,12 @@ const sizeClasses: Record<ProgressSize, string> = {
 
 export interface ProgressProps
   extends Omit<
-    React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
-    "value" | "max" | "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
+      never,
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "value" | "max" | "asChild"
   > {
   /**
    * How far it got, from 0 to `max`. `null` or `undefined`: indeterminate (it

@@ -4,6 +4,7 @@ import { ChevronRight, Loader2 } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface TreeNodeData {
@@ -35,10 +36,7 @@ export const defaultTreeLabels: TreeLabels = {
 }
 
 export interface TreeProps
-  extends Omit<
-    React.HTMLAttributes<HTMLUListElement>,
-    "onSelect" | "defaultValue" | "className" | "style"
-  > {
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLUListElement>>, "onSelect"> {
   data: TreeNodeData[]
   /** Expanded node ids (controlled): an array or a `Set`. */
   expanded?: Set<string> | string[]

@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Avatar } from "../primitives/avatar"
 
@@ -26,7 +27,7 @@ export const defaultTimelineLabels: TimelineLabels = {
 }
 
 export interface TimelineProps
-  extends Omit<React.ComponentPropsWithoutRef<"ol">, "children" | "className" | "style"> {
+  extends Omit<ClosedDomProps<React.ComponentPropsWithoutRef<"ol">>, "children"> {
   items: TimelineItemData[]
   allowedProtocols?: string[]
   orientation?: "horizontal" | "vertical"

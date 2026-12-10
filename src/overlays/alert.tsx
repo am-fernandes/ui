@@ -11,6 +11,7 @@ import {
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 const alertVariants = cva(
@@ -51,7 +52,7 @@ const DEFAULT_ICONS: Record<
 }
 
 export interface AlertProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className" | "style">,
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title">,
     VariantProps<typeof alertVariants> {
   title?: React.ReactNode
   description?: React.ReactNode

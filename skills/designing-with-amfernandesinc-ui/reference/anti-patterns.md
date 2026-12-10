@@ -186,6 +186,7 @@ Mudanças que quebram:
 | `toast`/`toast.promise` sem estilo | `className`/`style`/`classNames`/`unstyled` são descartados também nos resultados da Promise. |
 | `toast` só com texto e opções fechadas (`ToastAction`) | Mensagem, `description` e `label` da ação são texto. Sem `position`, `icon`, `richColors`, `invert`, `*ButtonStyle`, `toasterId` nem JSX. |
 | `Input` só tipos de texto (`InputType`) | `type="date"` → `DateInput`; `"number"` → `NumberInput`; `"file"` → `FileUpload`; `"range"` → `Slider`; `list` → `Combobox`. |
+| Atributos HTML numa lista fechada | Sobram `id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, `data-*`, eventos e os de formulário. Saem `hidden` (não renderize), `contentEditable`, `dangerouslySetInnerHTML`, `rows` fora do `Textarea`, `width`/`height` fora da `Image`. |
 
 O passo a passo completo fica na página **Migração 0.10** do Storybook.
 

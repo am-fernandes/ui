@@ -17,7 +17,7 @@
 | `allowedProtocols` | `string[]` | — | Allowed URL protocols for `src`. Defaults to `["http:", "https:"]` (`DEFAULT_ALLOWED_RESOURCE_PROTOCOLS`). The list replaces the default, so to accept base64 thumbnails as well, add to it: `[...DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, "data:"]` (`["data:"]` alone would block https photos). `javascript:` is always blocked. |
 | `ref` | `React.Ref<HTMLSpanElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### AvatarProps
 
@@ -26,8 +26,12 @@ Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`).
 ```ts
 export interface AvatarProps
   extends Omit<
-    React.ComponentProps<typeof AvatarPrimitive.Root>,
-    "children" | "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentProps<typeof AvatarPrimitive.Root>,
+      never,
+      React.HTMLAttributes<HTMLSpanElement>
+    >,
+    "children" | "asChild"
   > {
   src?: string
   /**
@@ -82,7 +86,7 @@ A short status label ("Aprovado", "Pendente", a count). It is a `<span>`, so it 
 | `ref` | `React.Ref<HTMLSpanElement>` | — | — |
 | `variant` | `"default" \| "secondary" \| "destructive" \| "info" \| "success" \| "warning" \| "outline"` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### BadgeProps
 
@@ -90,7 +94,7 @@ Repassa também: atributos HTML do React (`HTMLAttributes`).
 
 ```ts
 export interface BadgeProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className" | "style">,
+  extends ClosedDomProps<React.HTMLAttributes<HTMLSpanElement>>,
     VariantProps<typeof badgeVariants> {
   /**
    * Dot + label instead of a filled chip. Use it in dense tables, where a
@@ -152,7 +156,7 @@ export type BadgeShape = "default" | "counter"
 | `ref` | `React.Ref<HTMLButtonElement>` | — | — |
 | `variant` | `"link" \| "default" \| "secondary" \| "destructive" \| "outline" \| "ghost"` | `"default"` | — |
 
-Repassa também: atributos HTML do React (`ButtonHTMLAttributes`, `HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultButtonLabels
 
@@ -181,7 +185,10 @@ export interface ButtonLabels {
 
 ```ts
 export interface ButtonProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style" | "onClick">,
+  extends Omit<
+      ClosedDomProps<React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonDomProp>,
+      "onClick"
+    >,
     VariantProps<typeof buttonVariants> {
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as
@@ -340,7 +347,7 @@ export type ButtonGroupWidth = "full" | "fit"
 | `id` | `string` | — | — |
 | `ref` | `React.Ref<HTMLButtonElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-checkbox` (`CheckboxProps`); atributos HTML do React (`Attributes`, `ButtonHTMLAttributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-checkbox` (`CheckboxProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### CheckboxProps
 
@@ -349,8 +356,12 @@ Repassa também: props de `@radix-ui/react-checkbox` (`CheckboxProps`); atributo
 ```ts
 export interface CheckboxProps
   extends Omit<
-    React.ComponentProps<typeof CheckboxPrimitive.Root>,
-    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentProps<typeof CheckboxPrimitive.Root>,
+      "name" | "value" | "disabled" | "form",
+      React.ButtonHTMLAttributes<HTMLButtonElement>
+    >,
+    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "asChild"
   > {
   label?: React.ReactNode
   description?: React.ReactNode
@@ -390,7 +401,7 @@ Square button with only an icon. Unlike `Button`, the accessible name is mandato
 | `labels` | `Partial<ButtonLabels>` | — | Text for screen readers (`loading`). Defaults in `defaultButtonLabels`. |
 | `ref` | `React.Ref<HTMLButtonElement>` | — | — |
 
-Repassa também: atributos HTML do React (`ButtonHTMLAttributes`, `HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### IconButtonProps
 
@@ -399,8 +410,8 @@ Repassa também: atributos HTML do React (`ButtonHTMLAttributes`, `HTMLAttribute
 ```ts
 export interface IconButtonProps
   extends Omit<
-    React.ButtonHTMLAttributes<HTMLButtonElement>,
-    "children" | "aria-label" | "className" | "style"
+    ClosedDomProps<React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonDomProp>,
+    "children" | "aria-label"
   > {
   /** The icon (e.g. a lucide-react element). Sized to 16px (20px at `lg`). */
   icon: React.ReactNode
@@ -472,7 +483,7 @@ export type IconButtonVariant = "default" | "destructive" | "outline" | "seconda
 | `size` | `ControlSize` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the bordered box, the same as a `Button` of that size. (Not the native `size` attribute.) |
 | `ref` | `React.Ref<HTMLInputElement>` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`, `InputHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### InputProps
 
@@ -480,10 +491,7 @@ Repassa também: atributos HTML do React (`HTMLAttributes`, `InputHTMLAttributes
 
 ```ts
 export interface InputProps
-  extends Omit<
-    React.InputHTMLAttributes<HTMLInputElement>,
-    "size" | "className" | "style" | "width" | "type" | "list"
-  > {
+  extends ClosedDomProps<React.InputHTMLAttributes<HTMLInputElement>, FieldDomProp> {
   /**
    * The kind of text. Only text kinds: the others draw the browser's own
    * picker, and the library has a component for each.
@@ -537,14 +545,14 @@ export type InputType = "text" | "email" | "password" | "search" | "tel" | "url"
 | `steppers` | `boolean` | `false` | Shows − and + buttons in the field. They do not take focus from the input. |
 | `labels` | `Partial<NumberInputLabels>` | — | — |
 | `required` | `boolean` | — | — |
-| `label` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | — |
+| `label` | `React.ReactNode` | — | — |
 | `size` | `ControlSize` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the bordered box, the same as a `Button` of that size. (Not the native `size` attribute.) |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
 | `error` | `string` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`, `InputHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultNumberInputLabels
 
@@ -640,7 +648,7 @@ export interface NumberInputProps
 | `id` | `string` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-radio-group` (`RadioGroupProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-radio-group` (`RadioGroupProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### RadioGroupItemData
 
@@ -662,8 +670,12 @@ export interface RadioGroupItemData {
 ```ts
 export interface RadioGroupProps
   extends Omit<
-    React.ComponentProps<typeof RadioGroupPrimitive.Root>,
-    "id" | "orientation" | "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentProps<typeof RadioGroupPrimitive.Root>,
+      "defaultValue",
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "id" | "orientation" | "asChild"
   > {
   label?: React.ReactNode
   description?: React.ReactNode
@@ -704,7 +716,7 @@ A row of mutually exclusive options with exactly one selected — an input, not 
 | `required` | `boolean` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### SegmentedControlOption
 
@@ -726,8 +738,8 @@ export interface SegmentedControlOption {
 ```ts
 export interface SegmentedControlProps
   extends Omit<
-    React.HTMLAttributes<HTMLDivElement>,
-    "defaultValue" | "onChange" | "children" | "dir" | "className" | "style"
+    ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>,
+    "onChange" | "children" | "dir"
   > {
   /** 2–5 mutually exclusive options, always visible. */
   options: SegmentedControlOption[]
@@ -774,7 +786,7 @@ export interface SegmentedControlProps
 |---|---|---|---|
 | `ref` | `React.Ref<HTMLDivElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-separator` (`SeparatorProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-separator` (`SeparatorProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### SeparatorProps
 
@@ -783,8 +795,12 @@ Repassa também: props de `@radix-ui/react-separator` (`SeparatorProps`); atribu
 ```ts
 export interface SeparatorProps
   extends Omit<
-    React.ComponentProps<typeof SeparatorPrimitive.Root>,
-    "children" | "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentProps<typeof SeparatorPrimitive.Root>,
+      never,
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "children" | "asChild"
   > {
   ref?: React.Ref<HTMLDivElement>
 }
@@ -805,7 +821,7 @@ A pulsing block in the shape of content that is still loading. It is only a pict
 | `shape` | `SkeletonShape` | `"rect"` | Shape of the block: `"rect"` (`rounded-inner`) or `"circle"` (`rounded-full`, for avatar placeholders). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### SkeletonGroup
 
@@ -818,7 +834,7 @@ The one status of a loading area (`role="status"`): its `Skeleton` blocks are hi
 | `labels` | `Partial<SkeletonLabels>` | — | Text for screen readers. Defaults in `defaultSkeletonLabels`. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### SkeletonText
 
@@ -831,7 +847,7 @@ Text still loading, in the shape of the text: the words, unseen, on the skeleton
 | `children` | `React.ReactNode` | **obrigatória** | The text that will be there (a fixed label) or one of about its length. |
 | `ref` | `React.Ref<HTMLSpanElement>` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultSkeletonLabels
 
@@ -848,8 +864,7 @@ const defaultSkeletonLabels: SkeletonLabels = {
 `import type { SkeletonGroupProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface SkeletonGroupProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "style"> {
+export interface SkeletonGroupProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivElement>> {
   /** Text for screen readers. Defaults in `defaultSkeletonLabels`. */
   labels?: Partial<SkeletonLabels>
   ref?: React.Ref<HTMLDivElement>
@@ -872,8 +887,7 @@ export interface SkeletonLabels {
 `import type { SkeletonProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface SkeletonProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "style"> {
+export interface SkeletonProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivElement>> {
   /** Width on the closed scale. `full` fills the parent. */
   width?: SkeletonSize
   /** Height on the closed scale. `full` fills the parent. */
@@ -909,8 +923,7 @@ export type SkeletonSize = (typeof skeletonSizes)[number]
 `import type { SkeletonTextProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface SkeletonTextProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className" | "style"> {
+export interface SkeletonTextProps extends ClosedDomProps<React.HTMLAttributes<HTMLSpanElement>> {
   /** The text that will be there (a fixed label) or one of about its length. */
   children: React.ReactNode
   ref?: React.Ref<HTMLSpanElement>
@@ -1069,7 +1082,7 @@ export interface SliderSingleProps extends SliderBaseProps {
 | `id` | `string` | — | — |
 | `ref` | `React.Ref<HTMLButtonElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-switch` (`SwitchProps`); atributos HTML do React (`Attributes`, `ButtonHTMLAttributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-switch` (`SwitchProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### SwitchProps
 
@@ -1078,8 +1091,12 @@ Repassa também: props de `@radix-ui/react-switch` (`SwitchProps`); atributos HT
 ```ts
 export interface SwitchProps
   extends Omit<
-    React.ComponentProps<typeof SwitchPrimitive.Root>,
-    "id" | "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentProps<typeof SwitchPrimitive.Root>,
+      "name" | "value" | "disabled" | "form" | "defaultChecked",
+      React.ButtonHTMLAttributes<HTMLButtonElement>
+    >,
+    "id" | "asChild"
   > {
   label?: React.ReactNode
   description?: React.ReactNode
@@ -1108,7 +1125,7 @@ export interface SwitchProps
 | `size` | `ControlSize` | `"md"` | Minimum height and padding: with `rows={1}` the box is 32px (`sm`), 40px (`md`) or 44px (`lg`), the height of an `Input` of that size. More rows and `autoResize` grow from there. |
 | `ref` | `React.Ref<HTMLTextAreaElement>` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`, `TextareaHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultTextareaLabels
 
@@ -1140,7 +1157,7 @@ export interface TextareaLabels {
 
 ```ts
 export interface TextareaProps
-  extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "className" | "style"> {
+  extends ClosedDomProps<React.TextareaHTMLAttributes<HTMLTextAreaElement>, FieldDomProp | "rows"> {
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode
@@ -1179,7 +1196,7 @@ export interface TextareaProps
 | `ref` | `React.Ref<React.ElementRef<typeof TogglePrimitive.Root>>` | — | — |
 | `variant` | `"default" \| "destructive" \| "info" \| "success" \| "warning"` | `"default"` | — |
 
-Repassa também: props de `@radix-ui/react-toggle` (`ToggleProps`); atributos HTML do React (`Attributes`, `ButtonHTMLAttributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-toggle` (`ToggleProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### ToggleProps
 
@@ -1188,8 +1205,12 @@ Repassa também: props de `@radix-ui/react-toggle` (`ToggleProps`); atributos HT
 ```ts
 export interface ToggleProps
   extends Omit<
-      React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
-      "asChild" | "className" | "style"
+      ClosedDomProps<
+        React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
+        "disabled",
+        React.ButtonHTMLAttributes<HTMLButtonElement>
+      >,
+      "asChild"
     >,
     VariantProps<typeof toggleVariants> {
   /**
@@ -1226,7 +1247,7 @@ Compact tinted chip for inline metadata, filters and selections — removable, c
 | `labels` | `Partial<TokenLabels>` | — | — |
 | `ref` | `React.Ref<HTMLSpanElement>` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultTokenLabels
 
@@ -1272,10 +1293,7 @@ export interface TokenLabels {
 
 ```ts
 export interface TokenProps
-  extends Omit<
-    React.HTMLAttributes<HTMLSpanElement>,
-    "onClick" | "children" | "color" | "className" | "style"
-  > {
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLSpanElement>>, "onClick" | "children"> {
   label: string
   /** Categorical colour. @default "gray" */
   color?: TokenColor
@@ -1323,9 +1341,9 @@ export interface TokenProps
 | `tabular` | `boolean` | `false` | Align digits vertically (`tabular-nums`), for KPIs, prices and counts. |
 | `truncate` | `boolean` | `false` | Single-line ellipsis truncation (`min-w-0 truncate`). |
 | `ref` | `React.Ref<HTMLElement>` | — | — |
-| `variant` | `"body" \| "caption" \| "title" \| "heading" \| "subtitle" \| "lead"` | `"body"` | — |
+| `variant` | `"title" \| "body" \| "caption" \| "heading" \| "subtitle" \| "lead"` | `"body"` | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### TypographyAlign
 
@@ -1361,7 +1379,7 @@ export type TypographyAs =
 
 ```ts
 export interface TypographyProps
-  extends Omit<React.HTMLAttributes<HTMLElement>, "className" | "style">,
+  extends ClosedDomProps<React.HTMLAttributes<HTMLElement>>,
     VariantProps<typeof typographyVariants> {
   /** Override the rendered element. Defaults to a semantic tag per variant. */
   as?: TypographyAs

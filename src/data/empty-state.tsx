@@ -3,10 +3,11 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface EmptyStateProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className" | "style"> {
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
   /** Main message: what is empty ("Nenhum lead encontrado"). */
   title: React.ReactNode
   /** Why it is empty, or what to do next. */

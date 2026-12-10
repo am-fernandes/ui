@@ -8,6 +8,7 @@ import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useHoverOrKeyboardTooltip } from "../overlays/_internal/tooltip-open"
 import { Tooltip } from "../overlays/tooltip"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import { ignoreActivation } from "./_internal/soft-disabled"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
@@ -91,10 +92,7 @@ export const defaultTokenLabels: TokenLabels = {
 }
 
 export interface TokenProps
-  extends Omit<
-    React.HTMLAttributes<HTMLSpanElement>,
-    "onClick" | "children" | "color" | "className" | "style"
-  > {
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLSpanElement>>, "onClick" | "children"> {
   label: string
   /** Categorical colour. @default "gray" */
   color?: TokenColor

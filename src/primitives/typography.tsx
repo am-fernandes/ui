@@ -2,6 +2,7 @@ import { type VariantProps, cva } from "class-variance-authority"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
 // No colour of its own: the text takes the colour around it, so it reads on a
@@ -71,7 +72,7 @@ const weightClass: Record<TypographyWeight, string> = {
 }
 
 export interface TypographyProps
-  extends Omit<React.HTMLAttributes<HTMLElement>, "className" | "style">,
+  extends ClosedDomProps<React.HTMLAttributes<HTMLElement>>,
     VariantProps<typeof typographyVariants> {
   /** Override the rendered element. Defaults to a semantic tag per variant. */
   as?: TypographyAs

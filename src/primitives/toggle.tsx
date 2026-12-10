@@ -6,6 +6,7 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { type ControlSize, controlHeight, controlPaddingX } from "./_internal/control-size"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
 /**
@@ -91,8 +92,12 @@ const toggleVariants = cva(
 
 export interface ToggleProps
   extends Omit<
-      React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
-      "asChild" | "className" | "style"
+      ClosedDomProps<
+        React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
+        "disabled",
+        React.ButtonHTMLAttributes<HTMLButtonElement>
+      >,
+      "asChild"
     >,
     VariantProps<typeof toggleVariants> {
   /**

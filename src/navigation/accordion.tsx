@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface AccordionItemData {
@@ -37,7 +38,11 @@ interface AccordionSharedProps {
 }
 
 type AccordionSingleProps = Omit<
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
+  ClosedDomProps<
+    React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
+    never,
+    React.HTMLAttributes<HTMLDivElement>
+  >,
   | "children"
   | "type"
   | "value"
@@ -56,7 +61,11 @@ type AccordionSingleProps = Omit<
   }
 
 type AccordionMultipleProps = Omit<
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
+  ClosedDomProps<
+    React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
+    never,
+    React.HTMLAttributes<HTMLDivElement>
+  >,
   | "children"
   | "type"
   | "value"

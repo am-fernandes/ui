@@ -39,7 +39,7 @@ describe("skill API reference", () => {
     const button = primitives.slice(primitives.indexOf("### Button\n"))
     expect(button).toMatch(/\| `size` \| `"sm" \\\| "md" \\\| "lg"` \| `"md"` \|/)
     expect(button).toMatch(/\| `variant` \| .* \| `"default"` \|/)
-    expect(button).toContain("Repassa também: atributos HTML do React")
+    expect(button).toContain("Repassa também: os atributos HTML da lista fechada da lib")
     expect(primitives).toContain("#### `SliderRangeProps`")
     expect(primitives).toMatch(/\| `range` \| `true` \| \*\*obrigatória\*\* \|/)
   })

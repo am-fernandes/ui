@@ -8,6 +8,7 @@ import {
   controlHeight,
   controlPaddingX,
 } from "../../primitives/_internal/control-size"
+import type { ClosedDomProps, FieldDomProp } from "../../primitives/_internal/dom-props"
 import { FieldShell, type LabelPosition } from "../../primitives/_internal/field-shell"
 import { omitStyleProps } from "../../primitives/_internal/strip-style-props"
 import { useFieldIds } from "../../primitives/_internal/use-field-ids"
@@ -20,8 +21,8 @@ import { useNativeError } from "../../primitives/_internal/use-native-error"
  */
 export interface FieldInputProps
   extends Omit<
-    React.ComponentProps<"input">,
-    "value" | "defaultValue" | "onChange" | "type" | "size" | "className" | "style"
+    ClosedDomProps<React.ComponentProps<"input">, FieldDomProp>,
+    "value" | "defaultValue" | "onChange"
   > {
   /**
    * Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a

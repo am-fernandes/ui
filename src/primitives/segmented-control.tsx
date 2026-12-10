@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { Tooltip } from "../overlays/tooltip"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlHeight } from "./_internal/control-size"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import type { LabelPosition } from "./_internal/field-shell"
 import { Label } from "./_internal/label"
 import { RequiredProxy } from "./_internal/required-proxy"
@@ -45,8 +46,8 @@ export interface SegmentedControlOption {
 
 export interface SegmentedControlProps
   extends Omit<
-    React.HTMLAttributes<HTMLDivElement>,
-    "defaultValue" | "onChange" | "children" | "dir" | "className" | "style"
+    ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>,
+    "onChange" | "children" | "dir"
   > {
   /** 2–5 mutually exclusive options, always visible. */
   options: SegmentedControlOption[]

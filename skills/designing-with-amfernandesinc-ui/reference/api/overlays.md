@@ -17,7 +17,7 @@
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 | `variant` | `"default" \| "destructive" \| "info" \| "success" \| "warning"` | `"default"` | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### AlertProps
 
@@ -25,7 +25,7 @@ Repassa também: atributos HTML do React (`HTMLAttributes`).
 
 ```ts
 export interface AlertProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className" | "style">,
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title">,
     VariantProps<typeof alertVariants> {
   title?: React.ReactNode
   description?: React.ReactNode
@@ -579,7 +579,7 @@ export type PopoverWidth = "sm" | "md" | "lg" | "auto" | "trigger"
 | `size` | `ProgressSize` | `"md"` | Track height: `"sm"` 4px (compact rows, uploads), `"md"` 8px (default). |
 | `ref` | `React.Ref<React.ComponentRef<typeof ProgressPrimitive.Root>>` | — | — |
 
-Repassa também: props de `@radix-ui/react-progress` (`ProgressProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-progress` (`ProgressProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### ProgressProps
 
@@ -588,8 +588,12 @@ Repassa também: props de `@radix-ui/react-progress` (`ProgressProps`); atributo
 ```ts
 export interface ProgressProps
   extends Omit<
-    React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
-    "value" | "max" | "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
+      never,
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "value" | "max" | "asChild"
   > {
   /**
    * How far it got, from 0 to `max`. `null` or `undefined`: indeterminate (it

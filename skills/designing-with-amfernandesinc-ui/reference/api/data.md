@@ -132,7 +132,7 @@ export interface ChartSeries {
 | `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Level of the title's heading, to fit the page outline. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### CardProps
 
@@ -140,7 +140,7 @@ Repassa também: atributos HTML do React (`HTMLAttributes`).
 
 ```ts
 export interface CardProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className" | "style"> {
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
   title?: React.ReactNode
   description?: React.ReactNode
   headerAction?: React.ReactNode
@@ -343,7 +343,7 @@ export interface TruncateOption {
 | `toolbarStart` | `React.ReactNode` | — | Content of the toolbar, on the same row, right after the search box (at the start of the toolbar when there is no search box). Alone, it also shows the toolbar. |
 | `toolbarEnd` | `React.ReactNode` | — | Content of the toolbar, on the same row, before the "Limpar filtros" and "Exportar" buttons. Alone, it also shows the toolbar. |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultDataTableLabels
 
@@ -556,8 +556,8 @@ export interface DataTableLabels {
 ```ts
 export interface DataTableProps<TData>
   extends Omit<
-    React.HTMLAttributes<HTMLDivElement>,
-    "aria-label" | "aria-labelledby" | "children" | "className" | "style"
+    ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>,
+    "aria-label" | "aria-labelledby" | "children"
   > {
   /** The root `<div>` (toolbar, table and footer). */
   ref?: React.Ref<HTMLDivElement>
@@ -839,7 +839,7 @@ Placeholder for a content area with no data: icon, title, description and action
 | `announce` | `boolean` | `false` | Announce the title and description to screen readers when the empty state appears. Use it when it results from a user action (a search or a filter with no results) — not for content that is empty on page load. As a DataTable's `emptyMessage`: the table's status region speaks only text messages, so an EmptyState there is silent unless it has `announce`. Tie it to the search or filter (`announce={query !== ""}`), so a table that loads empty is not read out. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### EmptyStateProps
 
@@ -847,7 +847,7 @@ Repassa também: atributos HTML do React (`HTMLAttributes`).
 
 ```ts
 export interface EmptyStateProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "className" | "style"> {
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
   /** Main message: what is empty ("Nenhum lead encontrado"). */
   title: React.ReactNode
   /** Why it is empty, or what to do next. */
@@ -903,7 +903,7 @@ export interface EmptyStateProps
 | `decorative` | `boolean` | `false` | When true, the image is purely decorative — alt is forced to "" and role="presentation". |
 | `ref` | `React.Ref<HTMLImageElement>` | — | The `<img>`; `null` while the fallback shows. |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`, `ImgHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultImageLabels
 
@@ -935,9 +935,9 @@ export interface ImageLabels {
 
 ```ts
 export interface ImageProps
-  extends Omit<
+  extends ClosedDomProps<
     React.ImgHTMLAttributes<HTMLImageElement>,
-    "loading" | "decoding" | "src" | "className" | "style"
+    "alt" | "width" | "height" | "crossOrigin" | "referrerPolicy" | "fetchPriority"
   > {
   /**
    * Address of the image. Empty, `null` or `undefined` means "no image": the
@@ -1313,7 +1313,7 @@ export type ScheduleView = "month" | "week" | "day" | "list"
 | `aria-labelledby` | `string` | — | Identifies the element (or elements) that labels the current element. |
 | `ref` | `React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.Root>>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-scroll-area` (`ScrollAreaProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-scroll-area` (`ScrollAreaProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### ScrollBar
 
@@ -1323,7 +1323,7 @@ Repassa também: props de `@radix-ui/react-scroll-area` (`ScrollAreaProps`); atr
 |---|---|---|---|
 | `ref` | `React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-scroll-area` (`ScrollAreaScrollbarProps`, `ScrollAreaScrollbarVisibleProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-scroll-area` (`ScrollAreaScrollbarProps`, `ScrollAreaScrollbarVisibleProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### ScrollAreaOrientation
 
@@ -1340,8 +1340,12 @@ export type ScrollAreaOrientation = "vertical" | "horizontal" | "both"
 ```ts
 export interface ScrollAreaProps
   extends Omit<
-    React.ComponentProps<typeof ScrollAreaPrimitive.Root>,
-    "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentProps<typeof ScrollAreaPrimitive.Root>,
+      never,
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "asChild"
   > {
   /** Which scrollbar(s) to render. Default `"vertical"`. */
   orientation?: ScrollAreaOrientation
@@ -1368,8 +1372,12 @@ export interface ScrollAreaProps
 ```ts
 export interface ScrollBarProps
   extends Omit<
-    React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>,
-    "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>,
+      never,
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "asChild"
   > {
   ref?: React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>>
 }
@@ -1390,7 +1398,7 @@ A tiny trend line for a table cell or a metric card: no axes, no tooltip, the li
 | `width` | `number` | `96` | — |
 | `height` | `number` | `28` | — |
 
-Repassa também: atributos HTML do React (`Attributes`, `RefAttributes`, `SVGAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### SparklineProps
 
@@ -1398,7 +1406,7 @@ Repassa também: atributos HTML do React (`Attributes`, `RefAttributes`, `SVGAtt
 
 ```ts
 export interface SparklineProps
-  extends Omit<React.SVGProps<SVGSVGElement>, "width" | "height" | "role" | "className" | "style"> {
+  extends Omit<ClosedDomProps<React.SVGProps<SVGSVGElement>>, "role"> {
   /** The values, oldest first. A non-finite value breaks the line. */
   data: number[]
   /**
@@ -1428,7 +1436,7 @@ export interface SparklineProps
 | `labels` | `Partial<TimelineLabels>` | — | — |
 | `ref` | `React.Ref<HTMLOListElement>` | — | — |
 
-Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `OlHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultTimelineLabels
 
@@ -1474,7 +1482,7 @@ export interface TimelineLabels {
 
 ```ts
 export interface TimelineProps
-  extends Omit<React.ComponentPropsWithoutRef<"ol">, "children" | "className" | "style"> {
+  extends Omit<ClosedDomProps<React.ComponentPropsWithoutRef<"ol">>, "children"> {
   items: TimelineItemData[]
   allowedProtocols?: string[]
   orientation?: "horizontal" | "vertical"
@@ -1504,7 +1512,7 @@ export interface TimelineProps
 | `labels` | `Partial<TreeLabels>` | — | — |
 | `ref` | `React.Ref<HTMLUListElement>` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultTreeLabels
 
@@ -1558,10 +1566,7 @@ export interface TreeNodeData {
 
 ```ts
 export interface TreeProps
-  extends Omit<
-    React.HTMLAttributes<HTMLUListElement>,
-    "onSelect" | "defaultValue" | "className" | "style"
-  > {
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLUListElement>>, "onSelect"> {
   data: TreeNodeData[]
   /** Expanded node ids (controlled): an array or a `Set`. */
   expanded?: Set<string> | string[]
@@ -1615,7 +1620,7 @@ export interface TreeProps
 | `labels` | `Partial<VideoLabels>` | — | — |
 | `ref` | `React.Ref<HTMLVideoElement>` | — | The `<video>`; `null` while the address is refused. |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`, `MediaHTMLAttributes`, `VideoHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultVideoLabels
 
@@ -1665,7 +1670,10 @@ export interface VideoLabels {
 
 ```ts
 export interface VideoProps
-  extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, "src" | "className" | "style"> {
+  extends ClosedDomProps<
+    React.VideoHTMLAttributes<HTMLVideoElement>,
+    "controls" | "autoPlay" | "muted" | "loop" | "playsInline"
+  > {
   src: string
   /** Accessible label (required unless aria-labelledby is set). */
   "aria-label"?: string

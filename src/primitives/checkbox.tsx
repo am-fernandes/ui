@@ -5,6 +5,7 @@ import { CheckIcon, MinusIcon } from "lucide-react"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import { Label } from "./_internal/label"
 import { omitStyleProps } from "./_internal/strip-style-props"
 import { useFieldIds } from "./_internal/use-field-ids"
@@ -12,8 +13,12 @@ import { useNativeError } from "./_internal/use-native-error"
 
 export interface CheckboxProps
   extends Omit<
-    React.ComponentProps<typeof CheckboxPrimitive.Root>,
-    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentProps<typeof CheckboxPrimitive.Root>,
+      "name" | "value" | "disabled" | "form",
+      React.ButtonHTMLAttributes<HTMLButtonElement>
+    >,
+    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "asChild"
   > {
   label?: React.ReactNode
   description?: React.ReactNode

@@ -10,7 +10,7 @@
 
 As props são uma união: cada forma abaixo é um jeito de usar o componente.
 
-#### `Omit<PropsBase & PropsSingle & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className" | "style" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Omit<PropsBase & PropsSingle & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
@@ -20,7 +20,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsSingle`).
 
-#### `Omit<PropsBase & PropsSingleRequired & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className" | "style" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Omit<PropsBase & PropsSingleRequired & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Repassa também: props de `react-day-picker` (`PropsBase`, `PropsSingle`).
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsSingleRequired`).
 
-#### `Omit<PropsBase & PropsMulti & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className" | "style" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Omit<PropsBase & PropsMulti & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Repassa também: props de `react-day-picker` (`PropsBase`, `PropsSingleRequired`
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsMulti`).
 
-#### `Omit<PropsBase & PropsMultiRequired & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className" | "style" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Omit<PropsBase & PropsMultiRequired & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
@@ -50,7 +50,7 @@ Repassa também: props de `react-day-picker` (`PropsBase`, `PropsMulti`).
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsMultiRequired`).
 
-#### `Omit<PropsBase & PropsRange & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className" | "style" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Omit<PropsBase & PropsRange & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
@@ -60,7 +60,7 @@ Repassa também: props de `react-day-picker` (`PropsBase`, `PropsMultiRequired`)
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsRange`).
 
-#### `Omit<PropsBase & PropsRangeRequired & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className" | "style" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Omit<PropsBase & PropsRangeRequired & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
@@ -70,7 +70,7 @@ Repassa também: props de `react-day-picker` (`PropsBase`, `PropsRange`).
 
 Repassa também: props de `react-day-picker` (`PropsBase`, `PropsRangeRequired`).
 
-#### `Omit<PropsBase & { mode?: undefined; required?: undefined; } & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "className" | "style" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
+#### `Omit<PropsBase & { mode?: undefined; required?: undefined; } & { disabledDays?: DisabledDays; labels?: Partial<Labels> & Partial<CalendarLabels>; ref?: React.Ref<HTMLDivElement>; }, "style" | "className" | "classNames" | "styles" | "modifiersClassNames" | "modifiersStyles" | "components">`
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|

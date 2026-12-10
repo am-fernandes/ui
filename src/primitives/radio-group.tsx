@@ -6,6 +6,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import { Label } from "./_internal/label"
 import { RequiredProxy } from "./_internal/required-proxy"
 import { omitStyleProps } from "./_internal/strip-style-props"
@@ -23,8 +24,12 @@ export interface RadioGroupItemData {
 
 export interface RadioGroupProps
   extends Omit<
-    React.ComponentProps<typeof RadioGroupPrimitive.Root>,
-    "id" | "orientation" | "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentProps<typeof RadioGroupPrimitive.Root>,
+      "defaultValue",
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "id" | "orientation" | "asChild"
   > {
   label?: React.ReactNode
   description?: React.ReactNode

@@ -181,4 +181,19 @@ describe("Typography", () => {
     expect(screen.getByText("Corpo").className).not.toMatch(/(^|\s)text-foreground(\s|$)/)
     expect(screen.getByText("Legenda")).toHaveClass("text-muted-foreground")
   })
+
+  it("does not take raw HTML, editing or a CSS part from the app", () => {
+    const smuggled = {
+      dangerouslySetInnerHTML: { __html: "<img src=x data-testid='injetado'>" },
+      contentEditable: true,
+      popover: "auto",
+      part: "titulo",
+    } as Record<string, unknown>
+    render(<Typography {...smuggled}>texto</Typography>)
+    expect(screen.queryByTestId("injetado")).toBeNull()
+    const el = screen.getByText("texto")
+    expect(el).not.toHaveAttribute("contenteditable")
+    expect(el).not.toHaveAttribute("popover")
+    expect(el).not.toHaveAttribute("part")
+  })
 })

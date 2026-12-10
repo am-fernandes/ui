@@ -12,6 +12,7 @@ import { Tooltip } from "../../overlays/tooltip"
 import { useAnnounceWhen } from "./announce"
 import { useComposedRefs } from "./compose-refs"
 import { controlHeight, controlPaddingX } from "./control-size"
+import type { ButtonDomProp, ClosedDomProps } from "./dom-props"
 import { ignoreActivation, unavailableHandlers } from "./soft-disabled"
 import { omitStyleProps } from "./strip-style-props"
 
@@ -71,7 +72,10 @@ export const defaultButtonLabels: ButtonLabels = {
 export type ButtonWidth = "fit" | "full"
 
 export interface ButtonProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className" | "style" | "onClick">,
+  extends Omit<
+      ClosedDomProps<React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonDomProp>,
+      "onClick"
+    >,
     VariantProps<typeof buttonVariants> {
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as

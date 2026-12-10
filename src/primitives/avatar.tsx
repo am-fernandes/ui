@@ -5,6 +5,7 @@ import * as React from "react"
 
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
 export type AvatarSize = "xs" | "sm" | "md" | "lg" | "xl"
@@ -19,8 +20,12 @@ const sizeClasses: Record<AvatarSize, string> = {
 
 export interface AvatarProps
   extends Omit<
-    React.ComponentProps<typeof AvatarPrimitive.Root>,
-    "children" | "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentProps<typeof AvatarPrimitive.Root>,
+      never,
+      React.HTMLAttributes<HTMLSpanElement>
+    >,
+    "children" | "asChild"
   > {
   src?: string
   /**

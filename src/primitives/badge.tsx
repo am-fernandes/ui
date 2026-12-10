@@ -7,6 +7,7 @@ import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { badgeVariants } from "./_internal/badge-variants"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
 type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>
@@ -33,7 +34,7 @@ const dotColor: Record<BadgeVariant, string> = {
 const counterBase = "h-5 min-w-5 justify-center rounded-full px-1 py-0 text-xs tabular-nums"
 
 export interface BadgeProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className" | "style">,
+  extends ClosedDomProps<React.HTMLAttributes<HTMLSpanElement>>,
     VariantProps<typeof badgeVariants> {
   /**
    * Dot + label instead of a filled chip. Use it in dense tables, where a

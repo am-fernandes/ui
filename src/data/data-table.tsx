@@ -25,6 +25,7 @@ import { compareText, matchesSearch } from "@/lib/text"
 import { cn } from "@/lib/utils"
 import { Pagination, type PaginationLabels } from "../navigation/pagination"
 import { DropdownMenu } from "../overlays/dropdown-menu"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
@@ -221,8 +222,8 @@ const rowToneClass: Record<DataTableRowTone, string | undefined> = {
 
 export interface DataTableProps<TData>
   extends Omit<
-    React.HTMLAttributes<HTMLDivElement>,
-    "aria-label" | "aria-labelledby" | "children" | "className" | "style"
+    ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>,
+    "aria-label" | "aria-labelledby" | "children"
   > {
   /** The root `<div>` (toolbar, table and footer). */
   ref?: React.Ref<HTMLDivElement>

@@ -5,6 +5,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlHeight, controlPaddingX } from "./_internal/control-size"
+import type { ClosedDomProps, FieldDomProp } from "./_internal/dom-props"
 import { FieldShell, type LabelPosition, fieldReadOnlyClass } from "./_internal/field-shell"
 import { omitStyleProps } from "./_internal/strip-style-props"
 import { useFieldIds } from "./_internal/use-field-ids"
@@ -35,10 +36,7 @@ const INPUT_TYPES: ReadonlySet<string> = new Set<InputType>([
 ])
 
 export interface InputProps
-  extends Omit<
-    React.InputHTMLAttributes<HTMLInputElement>,
-    "size" | "className" | "style" | "width" | "type" | "list"
-  > {
+  extends ClosedDomProps<React.InputHTMLAttributes<HTMLInputElement>, FieldDomProp> {
   /**
    * The kind of text. Only text kinds: the others draw the browser's own
    * picker, and the library has a component for each.

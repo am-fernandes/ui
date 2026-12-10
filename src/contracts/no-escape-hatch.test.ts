@@ -16,6 +16,63 @@ const FORBIDDEN_PROP =
 
 const FORBIDDEN_EXPORT = /^(.*Variants|tableStyles|TableStyles)$/
 
+/**
+ * The DOM attributes a public component may inherit from React's lists (see
+ * `primitives/_internal/dom-props.ts`). Anything else React declares
+ * (`hidden`, `contentEditable`, `popover`, `part`, `color`, RDFa, microdata,
+ * SVG presentation, a native picker's `type`/`accept`/`min`…) is a violation.
+ */
+const ALLOWED_DOM_PROP = /^(aria-.+|on[A-Z].*)$/
+const ALLOWED_DOM_PROPS = new Set([
+  "key",
+  "ref",
+  "children",
+  // GlobalDomProp
+  "id",
+  "title",
+  "lang",
+  "dir",
+  "translate",
+  "tabIndex",
+  "role",
+  "autoFocus",
+  "accessKey",
+  "draggable",
+  // FieldDomProp
+  "name",
+  "value",
+  "defaultValue",
+  "placeholder",
+  "autoComplete",
+  "inputMode",
+  "enterKeyHint",
+  "spellCheck",
+  "autoCapitalize",
+  "autoCorrect",
+  "maxLength",
+  "minLength",
+  "pattern",
+  "readOnly",
+  "required",
+  "disabled",
+  "form",
+  // ButtonDomProp
+  "formAction",
+  "formEncType",
+  "formMethod",
+  "formNoValidate",
+  "formTarget",
+])
+
+/** What one component may inherit beyond the list above: its element's own job. */
+const ALLOWED_DOM_PROPS_BY_COMPONENT: Record<string, readonly string[]> = {
+  Button: ["type"],
+  IconButton: ["type"],
+  Textarea: ["rows"],
+  Image: ["alt", "width", "height", "crossOrigin", "referrerPolicy", "fetchPriority"],
+  Video: ["controls", "autoPlay", "muted", "loop", "playsInline"],
+}
+
 const root = path.join(__dirname, "..", "..")
 const program = createProgram(root)
 const checker = program.getTypeChecker()
@@ -103,6 +160,32 @@ describe("no styling escape hatches in public API", () => {
       expect(decl).toBeDefined()
     }
 
+    expect(violations).toEqual([])
+  }, 30_000)
+
+  it("inherits only allowed DOM attributes (an allow-list, not a deny-list)", () => {
+    const violations: string[] = []
+    for (const exported of exportedSymbols) {
+      const name = exported.getName()
+      if (!/^[A-Z]/.test(name)) continue
+      const target = unwrap(exported)
+      const decl = target.getDeclarations()?.[0]
+      if (!decl || ts.isInterfaceDeclaration(decl) || ts.isTypeAliasDeclaration(decl)) continue
+      const sig = checker.getTypeOfSymbolAtLocation(target, decl).getCallSignatures()[0]
+      const param = sig?.getParameters()[0]
+      if (!param) continue
+      const propsType = checker.getTypeOfSymbolAtLocation(param, decl)
+      for (const prop of collectProps(propsType)) {
+        const propName = prop.getName()
+        const origin = prop.getDeclarations()?.[0]?.getSourceFile().fileName ?? ""
+        // Only what comes from React's own attribute lists: a prop the
+        // library declares itself is part of its designed API.
+        if (!origin.includes("@types/react")) continue
+        if (ALLOWED_DOM_PROP.test(propName) || ALLOWED_DOM_PROPS.has(propName)) continue
+        if (ALLOWED_DOM_PROPS_BY_COMPONENT[name]?.includes(propName)) continue
+        violations.push(`${name}.${propName}`)
+      }
+    }
     expect(violations).toEqual([])
   }, 30_000)
 })

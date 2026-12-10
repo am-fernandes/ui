@@ -4,14 +4,19 @@ import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export type ScrollAreaOrientation = "vertical" | "horizontal" | "both"
 
 export interface ScrollAreaProps
   extends Omit<
-    React.ComponentProps<typeof ScrollAreaPrimitive.Root>,
-    "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentProps<typeof ScrollAreaPrimitive.Root>,
+      never,
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "asChild"
   > {
   /** Which scrollbar(s) to render. Default `"vertical"`. */
   orientation?: ScrollAreaOrientation
@@ -72,8 +77,12 @@ function ScrollArea({
 
 export interface ScrollBarProps
   extends Omit<
-    React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>,
-    "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>,
+      never,
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "asChild"
   > {
   ref?: React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>>
 }

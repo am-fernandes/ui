@@ -5,6 +5,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import { Label } from "./_internal/label"
 import { omitStyleProps } from "./_internal/strip-style-props"
 import { useControllableState } from "./_internal/use-controllable-state"
@@ -14,8 +15,12 @@ import { useNativeError } from "./_internal/use-native-error"
 
 export interface SwitchProps
   extends Omit<
-    React.ComponentProps<typeof SwitchPrimitive.Root>,
-    "id" | "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentProps<typeof SwitchPrimitive.Root>,
+      "name" | "value" | "disabled" | "form" | "defaultChecked",
+      React.ButtonHTMLAttributes<HTMLButtonElement>
+    >,
+    "id" | "asChild"
   > {
   label?: React.ReactNode
   description?: React.ReactNode

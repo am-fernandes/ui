@@ -39,6 +39,7 @@ const SKILL_TERMS: Record<string, string> = {
   "opinionated-classname": "className",
   "toast-closed-options": "ToastAction",
   "input-text-types-only": "InputType",
+  "closed-dom-attributes": "Atributos HTML numa lista fechada",
 }
 
 const SUMMARY = "0-migracao-0-10"

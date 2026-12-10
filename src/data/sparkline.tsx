@@ -2,11 +2,12 @@
 
 import type * as React from "react"
 
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { type Point, linePath, lineRuns, linearScale } from "./_internal/chart-scale"
 
 export interface SparklineProps
-  extends Omit<React.SVGProps<SVGSVGElement>, "width" | "height" | "role" | "className" | "style"> {
+  extends Omit<ClosedDomProps<React.SVGProps<SVGSVGElement>>, "role"> {
   /** The values, oldest first. A non-finite value breaks the line. */
   data: number[]
   /**

@@ -10,6 +10,7 @@ import { useAnnounceWhen } from "./_internal/announce"
 import { buttonVariants } from "./_internal/button-with-class"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlSquare } from "./_internal/control-size"
+import type { ButtonDomProp, ClosedDomProps } from "./_internal/dom-props"
 import { ignoreActivation, unavailableHandlers } from "./_internal/soft-disabled"
 import { omitStyleProps } from "./_internal/strip-style-props"
 import { type ButtonLabels, defaultButtonLabels } from "./button"
@@ -25,8 +26,8 @@ export type IconButtonVariant = "default" | "destructive" | "outline" | "seconda
 
 export interface IconButtonProps
   extends Omit<
-    React.ButtonHTMLAttributes<HTMLButtonElement>,
-    "children" | "aria-label" | "className" | "style"
+    ClosedDomProps<React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonDomProp>,
+    "children" | "aria-label"
   > {
   /** The icon (e.g. a lucide-react element). Sized to 16px (20px at `lg`). */
   icon: React.ReactNode

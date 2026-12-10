@@ -24,7 +24,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `onValueChange` | `(value: string) => void` | — | — |
 | `collapsible` | `boolean` | — | — |
 
-Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 #### `AccordionMultipleProps`
 
@@ -39,7 +39,7 @@ Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); at
 | `defaultValue` | `string[]` | — | — |
 | `onValueChange` | `(value: string[]) => void` | — | — |
 
-Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 
 ### AccordionItemData
@@ -408,7 +408,7 @@ export type SidebarItem = AppShellItem
 | `renderLink` | `RenderLink` | — | Renders the links with your router's `<Link>`, so a click navigates without reloading the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Pass every prop on: they carry the classes and the click handler. |
 | `ref` | `React.Ref<HTMLElement>` | — | — |
 
-Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultBreadcrumbLabels
 
@@ -463,8 +463,7 @@ export interface BreadcrumbLabels {
 `import type { BreadcrumbProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface BreadcrumbProps
-  extends Omit<React.ComponentPropsWithoutRef<"nav">, "className" | "style"> {
+export interface BreadcrumbProps extends ClosedDomProps<React.ComponentPropsWithoutRef<"nav">> {
   items: BreadcrumbItemData[]
   /**
    * Show at most this many entries: the first one, a "…" button and the last
@@ -899,7 +898,7 @@ export interface StepperStep {
 | `aria-labelledby` | `string` | — | Id of a visible title that names the list of tabs. |
 | `fill` | `boolean` | `false` | The tabs fill the height left in a column: the root grows, and the active panel grows with it. |
 
-Repassa também: props de `@radix-ui/react-tabs` (`TabsProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-tabs` (`TabsProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### TabsItemData
 
@@ -922,8 +921,12 @@ export interface TabsItemData {
 ```ts
 export interface TabsProps
   extends Omit<
-    React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>,
-    "children" | "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>,
+      "defaultValue",
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "children" | "asChild"
   > {
   items: TabsItemData[]
   /**

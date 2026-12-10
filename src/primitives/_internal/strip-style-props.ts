@@ -3,6 +3,10 @@
  * so a consumer (via JS, spread or `as any`) cannot smuggle custom styles or
  * slot overrides into a component that forbids them.
  *
+ * Also the DOM attributes that hand the element over to the app
+ * (`dangerouslySetInnerHTML`, `contentEditable`, `popover`, `part`): the
+ * types already leave them out (`ClosedDomProps`), this covers `as any`.
+ *
  * `internalClassName` is included because some internal compositions reuse
  * `ButtonWithClass`; the public `Button` must not expose it as a prop.
  */
@@ -19,6 +23,15 @@ const FORBIDDEN_STYLE_PROPS = [
   "downloadTriggerClassName",
   "dropzoneClassName",
   "toastOptions",
+  // Not style, but the same escape: markup or editing the component does not
+  // control, or a hook for the app's CSS (`part`, `exportparts`, `is`).
+  "dangerouslySetInnerHTML",
+  "contentEditable",
+  "suppressContentEditableWarning",
+  "popover",
+  "part",
+  "exportparts",
+  "is",
 ] as const
 
 export function omitStyleProps<T extends object>(

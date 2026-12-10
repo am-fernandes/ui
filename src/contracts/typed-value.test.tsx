@@ -245,10 +245,8 @@ const NOT_TYPED = [
   "SegmentedControl",
   "Select",
   "Slider",
-  "Sparkline",
   "Switch",
   "Textarea",
-  "Toggle",
 ]
 
 describe("typed value contract coverage", () => {

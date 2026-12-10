@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
 /**
@@ -91,8 +92,7 @@ const skeletonWidth: Record<SkeletonSize, string> = {
   full: "w-full",
 }
 
-export interface SkeletonProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "style"> {
+export interface SkeletonProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivElement>> {
   /** Width on the closed scale. `full` fills the parent. */
   width?: SkeletonSize
   /** Height on the closed scale. `full` fills the parent. */
@@ -141,8 +141,7 @@ function Skeleton({ width, height, shape = "rect", ref, ...rawProps }: SkeletonP
 
 Skeleton.displayName = "Skeleton"
 
-export interface SkeletonTextProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "className" | "style"> {
+export interface SkeletonTextProps extends ClosedDomProps<React.HTMLAttributes<HTMLSpanElement>> {
   /** The text that will be there (a fixed label) or one of about its length. */
   children: React.ReactNode
   ref?: React.Ref<HTMLSpanElement>
@@ -185,8 +184,7 @@ export const defaultSkeletonLabels: SkeletonLabels = {
   loading: "Carregando…",
 }
 
-export interface SkeletonGroupProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "style"> {
+export interface SkeletonGroupProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivElement>> {
   /** Text for screen readers. Defaults in `defaultSkeletonLabels`. */
   labels?: Partial<SkeletonLabels>
   ref?: React.Ref<HTMLDivElement>

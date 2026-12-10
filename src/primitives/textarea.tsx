@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { useAnnounceWhen } from "./_internal/announce"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlMinHeight, controlPaddingX } from "./_internal/control-size"
+import type { ClosedDomProps, FieldDomProp } from "./_internal/dom-props"
 import { FieldShell, type LabelPosition, fieldReadOnlyClass } from "./_internal/field-shell"
 import { observeValue } from "./_internal/observe-value"
 import { omitStyleProps } from "./_internal/strip-style-props"
@@ -34,7 +35,7 @@ export const defaultTextareaLabels: TextareaLabels = {
 }
 
 export interface TextareaProps
-  extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "className" | "style"> {
+  extends ClosedDomProps<React.TextareaHTMLAttributes<HTMLTextAreaElement>, FieldDomProp | "rows"> {
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode

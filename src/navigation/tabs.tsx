@@ -4,6 +4,7 @@ import * as TabsPrimitive from "@radix-ui/react-tabs"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface TabsItemData {
@@ -16,8 +17,12 @@ export interface TabsItemData {
 
 export interface TabsProps
   extends Omit<
-    React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>,
-    "children" | "className" | "style" | "asChild"
+    ClosedDomProps<
+      React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>,
+      "defaultValue",
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "children" | "asChild"
   > {
   items: TabsItemData[]
   /**

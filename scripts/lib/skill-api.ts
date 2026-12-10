@@ -198,10 +198,16 @@ function inheritedNote(inherited: Map<string, Set<string>>): string {
   const parts = [...inherited.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([pkg, owners]) => {
+      // React's attributes reach a component only through `ClosedDomProps`,
+      // an allow-list (the contract in `no-escape-hatch.test.ts` checks it):
+      // naming React's interfaces here would suggest all of them pass.
+      if (pkg === "react") {
+        return "os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão)"
+      }
       const names = [...owners]
         .filter((o) => o !== "?" && o !== "DOMAttributes" && o !== "AriaAttributes")
         .sort()
-      const label = pkg === "react" ? "atributos HTML do React" : `props de \`${pkg}\``
+      const label = `props de \`${pkg}\``
       return names.length ? `${label} (${names.map((n) => `\`${n}\``).join(", ")})` : label
     })
   return `\nRepassa também: ${parts.join("; ")}.\n`

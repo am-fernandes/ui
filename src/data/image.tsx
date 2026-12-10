@@ -6,6 +6,7 @@ import * as React from "react"
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Skeleton } from "../primitives/skeleton"
 
@@ -40,9 +41,9 @@ export const defaultImageLabels: ImageLabels = {
 }
 
 export interface ImageProps
-  extends Omit<
+  extends ClosedDomProps<
     React.ImgHTMLAttributes<HTMLImageElement>,
-    "loading" | "decoding" | "src" | "className" | "style"
+    "alt" | "width" | "height" | "crossOrigin" | "referrerPolicy" | "fetchPriority"
   > {
   /**
    * Address of the image. Empty, `null` or `undefined` means "no image": the

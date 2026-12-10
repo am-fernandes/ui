@@ -545,7 +545,7 @@ describe("FileUpload in a native form", () => {
  * Exported components that take `name` but are not form fields: a button
  * sends its name only as the submitter, and a chart series is named.
  */
-const NOT_FORM_FIELDS = ["Button", "IconButton", "Sparkline", "Toggle"]
+const NOT_FORM_FIELDS = ["Button", "IconButton"]
 
 describe("form contract coverage", () => {
   it("every exported component that takes `name` is checked here", () => {
