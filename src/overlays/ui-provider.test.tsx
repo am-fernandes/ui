@@ -90,4 +90,24 @@ describe("UIProvider", () => {
     })
     expect(term).toHaveAttribute("title", "Permanece nativo")
   })
+
+  it("a nested UIProvider adds nothing: one toaster, one theme, a warning", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const other = createTheme({ storageKey: "outro:tema" })
+    const install = vi.spyOn(other, "installTheme")
+    render(
+      <UIProvider>
+        <UIProvider theme={other}>
+          <span>conteúdo</span>
+        </UIProvider>
+      </UIProvider>,
+    )
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("[UIProvider]"))
+    expect(install).not.toHaveBeenCalled()
+    act(() => {
+      toast("aninhado")
+    })
+    await screen.findByText("aninhado")
+    expect(screen.getAllByText("aninhado")).toHaveLength(1)
+  })
 })

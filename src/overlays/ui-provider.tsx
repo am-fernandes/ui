@@ -31,12 +31,30 @@ export interface UIProviderProps {
   titleTooltips?: boolean | TitleTooltipsProps
 }
 
+/** Set inside a `UIProvider`: a nested one adds nothing. */
+const InsideUIProvider = React.createContext(false)
+
 /**
  * Single root setup for `@amfernandesinc/ui`. Mount once at the root of the
  * app to install the theme store, mount `<Toaster />` and `<TitleTooltips />`,
  * and provide the theme store to `<AppShell>` automatically.
  */
-function UIProvider({
+function UIProvider(props: UIProviderProps) {
+  const nested = React.useContext(InsideUIProvider)
+  React.useEffect(() => {
+    if (nested && process.env.NODE_ENV !== "production") {
+      console.warn(
+        "[UIProvider] is nested inside another one: only the outermost sets up the library. Mount one, at the root.",
+      )
+    }
+  }, [nested])
+  // A second provider (a page, a story decorator) would install the theme
+  // twice and mount a second toaster: the outermost one already did.
+  if (nested) return <>{props.children}</>
+  return <RootUIProvider {...props} />
+}
+
+function RootUIProvider({
   children,
   theme = defaultTheme,
   toaster = true,
@@ -52,11 +70,13 @@ function UIProvider({
   const titleTooltipsProps = typeof titleTooltips === "object" ? titleTooltips : undefined
 
   return (
-    <ThemeStoreProvider theme={theme === false ? null : theme}>
-      {children}
-      {toaster !== false ? <Toaster {...toasterProps} /> : null}
-      {titleTooltips !== false ? <TitleTooltips {...titleTooltipsProps} /> : null}
-    </ThemeStoreProvider>
+    <InsideUIProvider.Provider value={true}>
+      <ThemeStoreProvider theme={theme === false ? null : theme}>
+        {children}
+        {toaster !== false ? <Toaster {...toasterProps} /> : null}
+        {titleTooltips !== false ? <TitleTooltips {...titleTooltipsProps} /> : null}
+      </ThemeStoreProvider>
+    </InsideUIProvider.Provider>
   )
 }
 
