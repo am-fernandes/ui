@@ -540,6 +540,29 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* ButtonGroup orientation="auto" on a phone: two or more text actions (a
+   Button, or a nested group) become a column, each one full width, in reading
+   order. Side by side they wrap unevenly and cut their labels. A row of icons
+   stays a row, and so does a group in the AppShell's bar. In the utilities
+   layer, so it wins over the group's own row classes. */
+@layer utilities {
+  @media (width < 40rem) {
+    [data-slot="button-group"][data-orientation="auto"]:has(
+        > :is([data-slot="button"], [data-slot="button-group"])
+          ~ :is([data-slot="button"], [data-slot="button-group"])
+      ):not([data-slot="app-shell-navbar"] *) {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      max-width: none;
+      & > * {
+        width: 100%;
+        max-width: none;
+      }
+    }
+  }
+}
+
 @layer base {
   * {
     border-color: var(--border);

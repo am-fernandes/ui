@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
 export type ButtonGroupAlign = "start" | "center" | "end" | "between"
-export type ButtonGroupOrientation = "horizontal" | "vertical"
+export type ButtonGroupOrientation = "auto" | "horizontal" | "vertical"
 export type ButtonGroupWidth = "full" | "fit"
 
 const alignClass: Record<ButtonGroupAlign, string> = {
@@ -27,8 +27,13 @@ export interface ButtonGroupProps {
    */
   align?: ButtonGroupAlign
   /**
-   * Row of actions, or a column (stacked confirm/cancel on narrow panels).
-   * @default "horizontal"
+   * `auto` is a row that becomes a column on a phone (under 640px) when it
+   * holds two or more text actions (`Button`, or a nested group): each one
+   * full width, in reading order, instead of wrapping unevenly and cutting
+   * labels. A row of `IconButton`s, or a group in the `AppShell`'s bar, stays
+   * a row. `horizontal` is a row on every screen (a toolbar); `vertical`, a
+   * column on every screen (a narrow panel).
+   * @default "auto"
    */
   orientation?: ButtonGroupOrientation
   /**
@@ -58,7 +63,7 @@ export interface ButtonGroupProps {
 function ButtonGroup({
   children,
   align = "start",
-  orientation = "horizontal",
+  orientation = "auto",
   width = "full",
   "aria-label": ariaLabel,
   ref,

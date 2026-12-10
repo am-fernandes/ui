@@ -131,7 +131,7 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Código de verificação | `InputOTP` (`length`) |
 | Arquivos (com câmera, preview, anexos do servidor) | `FileUpload` (`File[]`; `maxSize={mb(10)}`) |
 | Ação | `Button` (texto nos `children`; `icon`/`iconPosition`, `variant`, `size`, `loading`, `width`, `truncate`, `href`) |
-| Grupo de ações | `ButtonGroup` (`align`: `start`/`center`/`end`/`between`; `orientation`; `width`: `full`/`fit`) — no lugar de `ml-auto` / `justify-self-start` / `flex gap-2` |
+| Grupo de ações | `ButtonGroup` (`align`: `start`/`center`/`end`/`between`; `orientation`; `width`: `full`/`fit`) — no lugar de `ml-auto` / `justify-self-start` / `flex gap-2`. No celular, duas ou mais ações de texto viram coluna sozinhas (`orientation="auto"`, o padrão); não escreva `flex-col sm:flex-row` |
 | Ação só com ícone | `IconButton` (`icon`, `label` obrigatórios) |
 | Status curto | `Badge` (`variant`, `dot`, `shape`) |
 | Etiqueta/categoria, removível ou link | `Token` (`color`, `onRemove`, `href`) |

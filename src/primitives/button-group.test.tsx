@@ -15,7 +15,7 @@ describe("ButtonGroup", () => {
     )
     const group = screen.getByRole("group", { name: "Ações" })
     expect(group).toHaveAttribute("data-slot", "button-group")
-    expect(group).toHaveAttribute("data-orientation", "horizontal")
+    expect(group).toHaveAttribute("data-orientation", "auto")
     expect(group).toHaveAttribute("data-align", "start")
     expect(group).toHaveClass("flex", "w-full", "min-w-0", "flex-wrap", "gap-2", "justify-start")
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeInTheDocument()

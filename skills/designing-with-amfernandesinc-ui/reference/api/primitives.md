@@ -362,7 +362,7 @@ Lays out `Button` / `IconButton` (and similar actions) with a fixed gap and clos
 |---|---|---|---|
 | `children` | `React.ReactNode` | **obrigatória** | — |
 | `align` | `ButtonGroupAlign` | `"start"` | Where the buttons sit along the main axis. The group spans its container (`w-full` / `h-full`), so `start` replaces a `justify-self-start` wrapper, `end` replaces `ml-auto` / `justify-end`, and `between` spreads actions across the row. |
-| `orientation` | `ButtonGroupOrientation` | `"horizontal"` | Row of actions, or a column (stacked confirm/cancel on narrow panels). |
+| `orientation` | `ButtonGroupOrientation` | `"auto"` | `auto` is a row that becomes a column on a phone (under 640px) when it holds two or more text actions (`Button`, or a nested group): each one full width, in reading order, instead of wrapping unevenly and cutting labels. A row of `IconButton`s, or a group in the `AppShell`'s bar, stays a row. `horizontal` is a row on every screen (a toolbar); `vertical`, a column on every screen (a narrow panel). |
 | `width` | `ButtonGroupWidth` | `"full"` | `full` spans the container, so `align` places the actions. `fit` hugs the actions: use it for a group nested inside `align="between"`, where the outer group already puts it at the right edge. |
 | `aria-label` | `string` | — | Name of the group when the set of actions is meaningful ("Ações do formulário"). Omit for a purely visual cluster. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
@@ -380,7 +380,7 @@ export type ButtonGroupAlign = "start" | "center" | "end" | "between"
 `import type { ButtonGroupOrientation } from "@amfernandesinc/ui"`
 
 ```ts
-export type ButtonGroupOrientation = "horizontal" | "vertical"
+export type ButtonGroupOrientation = "auto" | "horizontal" | "vertical"
 ```
 
 ### ButtonGroupProps
@@ -399,8 +399,13 @@ export interface ButtonGroupProps {
    */
   align?: ButtonGroupAlign
   /**
-   * Row of actions, or a column (stacked confirm/cancel on narrow panels).
-   * @default "horizontal"
+   * `auto` is a row that becomes a column on a phone (under 640px) when it
+   * holds two or more text actions (`Button`, or a nested group): each one
+   * full width, in reading order, instead of wrapping unevenly and cutting
+   * labels. A row of `IconButton`s, or a group in the `AppShell`'s bar, stays
+   * a row. `horizontal` is a row on every screen (a toolbar); `vertical`, a
+   * column on every screen (a narrow panel).
+   * @default "auto"
    */
   orientation?: ButtonGroupOrientation
   /**

@@ -86,7 +86,7 @@ const meta: Meta<typeof ButtonGroup> = {
           "  - `center` → centro",
           "  - `end` → direita (substitui `justify-end` / rodapé de dialog)",
           "  - `between` → extremos (substitui `ml-auto` entre “Voltar” e ações)",
-          "- **`orientation`** — `horizontal` (padrão) · `vertical`",
+          "- **`orientation`** — `auto` (padrão: linha, coluna no celular com duas ou mais ações de texto) · `horizontal` · `vertical`",
           "  - Vertical também preenche a altura (`h-full`); use `align` no eixo da coluna.",
           "- **`width`** — `full` (padrão) ocupa o container; `fit` abraça as ações. Use `fit` num grupo aninhado em `between`.",
           '- **`aria-label`** — nome do grupo quando o conjunto é significativo ("Ações do formulário"). Opcional em clusters puramente visuais.',
@@ -102,6 +102,7 @@ const meta: Meta<typeof ButtonGroup> = {
           '| Um botão isolado à esquerda numa grid | `align="start"` (mesmo com um filho só) |',
           '| Voltar à esquerda, ações à direita | `align="between"` (pode aninhar outro grupo) |',
           '| Coluna de ações num painel alto | `orientation="vertical"` |',
+          '| Toolbar que fica em linha até no celular | `orientation="horizontal"` |',
           "| Opções mutuamente exclusivas (filtro, visão) | **`SegmentedControl`**, não `ButtonGroup` |",
           "| Layout geral da página (stacks, colunas) | Tailwind no app — ou, no futuro, primitivos tipo Polaris |",
           "",
@@ -149,11 +150,12 @@ const meta: Meta<typeof ButtonGroup> = {
     },
     orientation: {
       control: "inline-radio",
-      options: ["horizontal", "vertical"],
-      description: "Linha (quebra com `flex-wrap`) ou coluna (`h-full`).",
+      options: ["auto", "horizontal", "vertical"],
+      description:
+        "`auto`: linha que vira coluna no celular quando tem duas ou mais ações de texto. `horizontal`: linha sempre (toolbar). `vertical`: coluna sempre.",
       table: {
-        type: { summary: '"horizontal" | "vertical"' },
-        defaultValue: { summary: '"horizontal"' },
+        type: { summary: '"auto" | "horizontal" | "vertical"' },
+        defaultValue: { summary: '"auto"' },
       },
     },
     width: {
@@ -184,7 +186,7 @@ type Story = StoryObj<typeof ButtonGroup>
 export const Playground: Story = {
   args: {
     align: "end",
-    orientation: "horizontal",
+    orientation: "auto",
     "aria-label": "Ações do formulário",
   },
   render: (args) => (
@@ -503,6 +505,53 @@ export const PhilosophyPolaris: Story = {
           "",
           "`ButtonGroup` é o experimento D da proposta arquitetural: máximo de valor no ponto que mais gera wrapper, mínimo de superfície de API.",
         ].join("\n"),
+      },
+    },
+  },
+}
+
+export const StacksOnPhone: Story = {
+  render: () => (
+    <div className="flex w-full max-w-lg flex-col gap-6">
+      <Frame label="Duas ações de texto: coluna no celular">
+        <ButtonGroup align="end" aria-label="Ações do formulário">
+          <Button variant="outline">Cancelar</Button>
+          <Button>Salvar proposta</Button>
+        </ButtonGroup>
+      </Frame>
+      <Frame label="Voltar + grupo aninhado: coluna no celular">
+        <ButtonGroup align="between" aria-label="Navegação do assistente">
+          <Button variant="outline">Voltar</Button>
+          <ButtonGroup width="fit" aria-label="Avançar">
+            <Button variant="ghost">Salvar rascunho</Button>
+            <Button>Continuar</Button>
+          </ButtonGroup>
+        </ButtonGroup>
+      </Frame>
+      <Frame label="Só ícones: linha em qualquer tela">
+        <ButtonGroup aria-label="Ferramentas">
+          <IconButton label="Buscar" icon={<SearchIcon />} />
+          <IconButton label="Notificações" icon={<BellIcon />} />
+          <IconButton label="Excluir" icon={<Trash2Icon />} />
+        </ButtonGroup>
+      </Frame>
+      <Frame label='orientation="horizontal": linha em qualquer tela'>
+        <ButtonGroup orientation="horizontal" aria-label="Filtros rápidos">
+          <Button variant="outline" size="sm">
+            Hoje
+          </Button>
+          <Button variant="outline" size="sm">
+            Semana
+          </Button>
+        </ButtonGroup>
+      </Frame>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Abaixo de 640px, um grupo `auto` com duas ou mais ações de texto vira coluna, cada ação na largura toda e na ordem de leitura. Ícones e `orientation="horizontal"` continuam em linha. Reduza a janela para ver.',
       },
     },
   },

@@ -922,3 +922,16 @@ test.describe("Stories pass WCAG 2.1 AA in both themes", () => {
     })
   }
 })
+
+test.describe("ButtonGroup (desktop)", () => {
+  test("orientation auto is a row on a wide screen", async ({ page }) => {
+    await page.goto("/iframe.html?id=primitives-buttongroup--stacks-on-phone&viewMode=story")
+    const cancel = await page.getByRole("button", { name: "Cancelar", exact: true }).boundingBox()
+    const save = await page
+      .getByRole("button", { name: "Salvar proposta", exact: true })
+      .boundingBox()
+    expect(cancel && save).toBeTruthy()
+    expect(Math.abs((cancel?.y ?? 0) - (save?.y ?? 1))).toBeLessThan(1)
+    expect(save?.x ?? 0).toBeGreaterThan((cancel?.x ?? 0) + (cancel?.width ?? 0))
+  })
+})
