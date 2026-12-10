@@ -17,11 +17,34 @@ const affixPadding: Record<ControlSize, { leading: string; trailing: string }> =
   lg: { leading: "pl-4", trailing: "pr-4" },
 }
 
+/**
+ * The text kinds of `<input>`. Every other `type` draws the browser's own UI
+ * (a date or colour picker, a range, a file chooser, number spinners), which
+ * the library replaces: `DateInput`, `TimePicker`, `Slider`, `FileUpload`,
+ * `NumberInput`, `Checkbox`.
+ */
+export type InputType = "text" | "email" | "password" | "search" | "tel" | "url"
+
+const INPUT_TYPES: ReadonlySet<string> = new Set<InputType>([
+  "text",
+  "email",
+  "password",
+  "search",
+  "tel",
+  "url",
+])
+
 export interface InputProps
   extends Omit<
     React.InputHTMLAttributes<HTMLInputElement>,
-    "size" | "className" | "style" | "width"
+    "size" | "className" | "style" | "width" | "type" | "list"
   > {
+  /**
+   * The kind of text. Only text kinds: the others draw the browser's own
+   * picker, and the library has a component for each.
+   * @default "text"
+   */
+  type?: InputType
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode
@@ -48,13 +71,22 @@ function Input({
   leadingIcon,
   trailingIcon,
   size = "md",
+  type,
   disabled,
   readOnly,
   "aria-describedby": describedBy,
   ref,
   ...rawProps
 }: InputProps) {
-  const props = omitStyleProps(rawProps)
+  // `list` opens the browser's own suggestion box: `Combobox` is the one.
+  const { list: _list, ...props } = omitStyleProps(rawProps) as typeof rawProps & { list?: string }
+  const safeType = type == null || INPUT_TYPES.has(type) ? type : "text"
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === "production" || type == null || INPUT_TYPES.has(type)) return
+    console.warn(
+      `[Input] type="${type}" draws the browser's own picker and is not supported: rendering a text field. Use DateInput, TimePicker, Slider, FileUpload or NumberInput.`,
+    )
+  }, [type])
   const ids = useFieldIds(id)
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const inputRef = React.useRef<HTMLInputElement | null>(null)
@@ -105,6 +137,7 @@ function Input({
           { description: hasDescription, error: hasError },
           describedBy,
         )}
+        type={safeType}
         disabled={disabled}
         readOnly={readOnly}
         required={required}

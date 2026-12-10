@@ -341,7 +341,7 @@ export {
   type IconButtonSize,
   type IconButtonVariant,
 } from "./primitives/icon-button"
-export { Input, type InputProps } from "./primitives/input"
+export { Input, type InputProps, type InputType } from "./primitives/input"
 export {
   defaultNumberInputLabels,
   NumberInput,

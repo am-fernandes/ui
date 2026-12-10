@@ -461,6 +461,7 @@ export type IconButtonVariant = "default" | "destructive" | "outline" | "seconda
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
+| `type` | `InputType` | `"text"` | The kind of text. Only text kinds: the others draw the browser's own picker, and the library has a component for each. |
 | `label` | `React.ReactNode` | — | — |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
@@ -481,8 +482,14 @@ Repassa também: atributos HTML do React (`HTMLAttributes`, `InputHTMLAttributes
 export interface InputProps
   extends Omit<
     React.InputHTMLAttributes<HTMLInputElement>,
-    "size" | "className" | "style" | "width"
+    "size" | "className" | "style" | "width" | "type" | "list"
   > {
+  /**
+   * The kind of text. Only text kinds: the others draw the browser's own
+   * picker, and the library has a component for each.
+   * @default "text"
+   */
+  type?: InputType
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode
@@ -498,6 +505,16 @@ export interface InputProps
   size?: ControlSize
   ref?: React.Ref<HTMLInputElement>
 }
+```
+
+### InputType
+
+`import type { InputType } from "@amfernandesinc/ui"`
+
+The text kinds of `<input>`. Every other `type` draws the browser's own UI (a date or colour picker, a range, a file chooser, number spinners), which the library replaces: `DateInput`, `TimePicker`, `Slider`, `FileUpload`, `NumberInput`, `Checkbox`.
+
+```ts
+export type InputType = "text" | "email" | "password" | "search" | "tel" | "url"
 ```
 
 ## `primitives/number-input` — `@amfernandesinc/ui/number-input`

@@ -225,10 +225,9 @@ export const Types: Story = {
       <Input label="Texto" type="text" placeholder="text" />
       <Input label="E-mail" type="email" placeholder="email" />
       <Input label="Senha" type="password" placeholder="••••••••" />
-      <Input label="Número" type="number" placeholder="0" />
+      <Input label="Busca" type="search" placeholder="search" />
       <Input label="Telefone" type="tel" placeholder="(11) 99999-9999" />
       <Input label="URL" type="url" placeholder="https://" />
-      <Input label="Data" type="date" />
     </div>
   ),
 }

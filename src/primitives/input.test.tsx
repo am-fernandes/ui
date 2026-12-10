@@ -205,4 +205,31 @@ describe("Input", () => {
     )
     expect(captured).toBeInstanceOf(HTMLInputElement)
   })
+
+  describe("no browser-drawn pickers", () => {
+    it.each(["date", "color", "range", "file", "number", "datetime-local"])(
+      'type="%s" renders a text field and warns',
+      (type) => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+        render(<Input label="Campo" type={type as "text"} />)
+        expect(screen.getByLabelText("Campo")).toHaveAttribute("type", "text")
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining("[Input]"))
+        warn.mockRestore()
+      },
+    )
+
+    it.each(["text", "email", "password", "search", "tel", "url"] as const)(
+      'keeps type="%s"',
+      (type) => {
+        render(<Input label="Campo" type={type} />)
+        expect(screen.getByLabelText("Campo")).toHaveAttribute("type", type)
+      },
+    )
+
+    it("drops list, which opens the browser's own suggestions", () => {
+      const props = { list: "sugestoes" } as Record<string, unknown>
+      render(<Input label="Campo" {...props} />)
+      expect(screen.getByLabelText("Campo")).not.toHaveAttribute("list")
+    })
+  })
 })

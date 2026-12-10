@@ -178,7 +178,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (187)
+## Tipos (188)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -270,6 +270,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `ImageProps` → [data.md](./data.md)
 - `InputOTPProps` → [domain.md](./domain.md)
 - `InputProps` → [primitives.md](./primitives.md)
+- `InputType` → [primitives.md](./primitives.md)
 - `LineChartProps` → [data.md](./data.md)
 - `MultiInputLabels` → [domain.md](./domain.md)
 - `MultiInputProps` → [domain.md](./domain.md)
