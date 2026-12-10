@@ -300,3 +300,16 @@ export function LinkComoBotao({ href, children }: { href: string; children: Butt
 ```
 
 (Para o `Link` do roteador: `<UIProvider renderLink={({ href, …props }) => <Link to={href} {…props} />}>` na raiz, uma vez, para todos os links da lib.)
+
+### Lint do app (Biome 2)
+
+Os tipos já recusam `className`, `style` e `asChild` nos componentes. O que eles não veem, o plugin `lint/amf-ui.grit` pega:
+
+```json
+{ "plugins": ["./node_modules/@amfernandesinc/ui/lint/amf-ui.grit"] }
+```
+
+- **Erro:** reestilizar a lib por seletor no wrapper (`[&_button]:…`, `*:…`, `[data-slot=…]`); importar de `@amfernandesinc/ui/dist`, `/src` ou `_internal`; o escopo antigo `@am-fernandes/ui`; `sonner` direto (use `toast` da lib).
+- **Aviso:** `@radix-ui/react-*`, `react-day-picker`, `cmdk` e `input-otp` direto; `<button>`, `<input>` (fora `type="hidden"`), `<select>` e `<textarea>` nativos.
+
+Precisa do Biome 2 (plugins GritQL). Com ESLint, as mesmas regras viram revisão: procure essas strings no app.

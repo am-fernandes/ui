@@ -114,6 +114,14 @@ export function Demo() {
 - **Forms sem wrapper.** Combine os controles (`Combobox`, `DateInput`, `Calendar`, etc.) com `react-hook-form` direto — todos eles aceitam `label`/`description`/`error` nativamente. `react-hook-form` é uma **devDependency**: o consumer instala a própria versão.
 - **i18n por componente.** Todo texto que um componente escreve sozinho sai de `labels?: Partial<XLabels>`, com padrão em pt-BR (31 objetos, `defaultXLabels` exportados). Veja **Foundations/i18n**.
 
+## Lint do app
+
+Os tipos já recusam `className`, `style` e `asChild`. Para o resto (reestilizar a lib por seletor como `[&_button]:…`, importar de `dist/` ou `sonner` direto, montar `<button>` e `<input>` nativos), o pacote traz um plugin do Biome 2:
+
+```json
+{ "plugins": ["./node_modules/@amfernandesinc/ui/lint/amf-ui.grit"] }
+```
+
 ## Testes
 
 Cobertura via [vitest](https://vitest.dev) + testing-library. Veja [Quality](?path=/docs/quality--docs) para detalhes.

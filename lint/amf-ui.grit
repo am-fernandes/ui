@@ -1,0 +1,79 @@
+// Regras de lint para apps que usam @amfernandesinc/ui (plugin GritQL do Biome 2).
+//
+// biome.json do app:
+//   { "plugins": ["./node_modules/@amfernandesinc/ui/lint/amf-ui.grit"] }
+//
+// Os tipos da lib já recusam `className`, `style` e `asChild` nos componentes.
+// Estas regras pegam o que os tipos não veem: reestilizar a lib de fora, por
+// seletor; importar o que não é API; e montar à mão o que a lib já tem.
+language js
+
+or {
+  // Um seletor de descendente ou de slot no wrapper muda o visual da lib
+  // por fora: `[&_button]:bg-red-500`, `*:rounded-none`, `[data-slot=…]`.
+  JsxAttribute() as $attr where {
+    $attr <: or { r"className=.*\[&.*", r"className=.*\*:.*", r"className=.*data-slot.*" },
+    register_diagnostic(
+      span=$attr,
+      message="Não reestilize a lib por seletor (`[&_…]`, `*:`, `[data-slot]`). Use as props semânticas do componente; o que faltar é mudança na lib.",
+      severity="error"
+    )
+  },
+  JsImport() as $imp where {
+    $imp <: contains or {
+      r"\"@amfernandesinc/ui/dist/.*\"",
+      r"\"@amfernandesinc/ui/src/.*\"",
+      r"\"@amfernandesinc/ui/.*_internal.*\""
+    },
+    register_diagnostic(
+      span=$imp,
+      message="Importe de `@amfernandesinc/ui` (ou de um subpath público, como `@amfernandesinc/ui/button`), nunca de `dist/`, `src/` ou `_internal`.",
+      severity="error"
+    )
+  },
+  JsImport() as $imp where {
+    $imp <: contains r"\"@am-fernandes/ui.*\"",
+    register_diagnostic(
+      span=$imp,
+      message="O pacote mudou de escopo: importe de `@amfernandesinc/ui`.",
+      severity="error"
+    )
+  },
+  // A lib fecha as opções do toast e monta o toaster no UIProvider.
+  JsImport() as $imp where {
+    $imp <: contains r"\"sonner\"",
+    register_diagnostic(
+      span=$imp,
+      message="Use `toast` de `@amfernandesinc/ui`: o `UIProvider` já monta o toaster, e as opções (texto, ação) são as da lib.",
+      severity="error"
+    )
+  },
+  JsImport() as $imp where {
+    $imp <: contains or { r"\"@radix-ui/react-.*\"", r"\"react-day-picker.*\"", r"\"cmdk\"", r"\"input-otp\"" },
+    register_diagnostic(
+      span=$imp,
+      message="A lib já embrulha esta dependência num componente com o visual, os textos e a acessibilidade do sistema. Use o componente de `@amfernandesinc/ui`.",
+      severity="warn"
+    )
+  },
+  // Controles nativos: a lib tem um componente para cada um, com rótulo,
+  // erro, foco e tema. Um `<input type="hidden">` continua livre.
+  JsxOpeningElement() as $el where {
+    $el <: or { r"<button[\s>].*", r"<select[\s>].*", r"<textarea[\s>].*", r"<input[\s/>].*" },
+    not $el <: r".*type=\"hidden\".*",
+    register_diagnostic(
+      span=$el,
+      message="Use o componente da lib (`Button`, `IconButton`, `Select`, `Textarea`, `Input`, `Checkbox`…) no lugar do controle nativo.",
+      severity="warn"
+    )
+  },
+  JsxSelfClosingElement() as $el where {
+    $el <: or { r"<button[\s/].*", r"<select[\s/].*", r"<textarea[\s/].*", r"<input[\s/].*" },
+    not $el <: r".*type=\"hidden\".*",
+    register_diagnostic(
+      span=$el,
+      message="Use o componente da lib (`Button`, `IconButton`, `Select`, `Textarea`, `Input`, `Checkbox`…) no lugar do controle nativo.",
+      severity="warn"
+    )
+  }
+}
