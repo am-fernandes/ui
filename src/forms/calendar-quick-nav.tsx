@@ -6,6 +6,7 @@ import { ChevronLeftIcon } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { libraryClass } from "../overlays/_internal/library-class"
 import { ButtonWithClass } from "../primitives/_internal/button-with-class"
 import { CALENDAR_ROOT_CLASS } from "./_internal/calendar-root"
 
@@ -261,11 +262,13 @@ export function CalendarQuickNav({
                   handleGridKeyDown(event, index, years.length, () => false, yearRefs, setYearFocus)
                 }
                 aria-current={isSelected ? "date" : undefined}
-                internalClassName={cn(
-                  "h-(--cell-size) rounded-(--cell-radius) px-0 text-sm font-normal",
-                  isSelected && SELECTED_CLASS,
-                  !isSelected && year === currentYear && "border border-input",
-                )}
+                {...{
+                  [libraryClass]: cn(
+                    "h-(--cell-size) rounded-(--cell-radius) px-0 text-sm font-normal",
+                    isSelected && SELECTED_CLASS,
+                    !isSelected && year === currentYear && "border border-input",
+                  ),
+                }}
                 onClick={() => onSelectYear(year)}
               >
                 {year}
@@ -281,7 +284,7 @@ export function CalendarQuickNav({
               type="button"
               variant="ghost"
               aria-label={labels.backToYears(pendingYear)}
-              internalClassName="h-(--cell-size) gap-1 px-2 text-sm font-medium"
+              {...{ [libraryClass]: "h-(--cell-size) gap-1 px-2 text-sm font-medium" }}
               onClick={onBackToYears}
             >
               <ChevronLeftIcon aria-hidden="true" className="size-4 text-muted-foreground" />
@@ -314,10 +317,12 @@ export function CalendarQuickNav({
                     )
                   }
                   aria-current={isSelected ? "date" : undefined}
-                  internalClassName={cn(
-                    "h-(--cell-size) rounded-(--cell-radius) px-0 text-sm font-normal",
-                    isSelected && SELECTED_CLASS,
-                  )}
+                  {...{
+                    [libraryClass]: cn(
+                      "h-(--cell-size) rounded-(--cell-radius) px-0 text-sm font-normal",
+                      isSelected && SELECTED_CLASS,
+                    ),
+                  }}
                   onClick={() => onSelectMonth(monthIndex)}
                 >
                   {label}

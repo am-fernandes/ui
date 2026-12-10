@@ -13,6 +13,7 @@ import type { ButtonProps } from "../primitives/button"
 import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
+import { libraryClass } from "./_internal/library-class"
 import { modalBodyClass } from "./_internal/modal-body"
 import { useModalOpen, useReturnFocus } from "./_internal/modal-state"
 import { OverlayContainerProvider, useOverlayContainerState } from "./_internal/overlay-container"
@@ -219,7 +220,7 @@ function AlertDialog({
               <AlertDialogPrimitive.Cancel asChild>
                 <ButtonWithClass
                   variant="outline"
-                  internalClassName={cn("min-w-24", pendingClass)}
+                  {...{ [libraryClass]: cn("min-w-24", pendingClass) }}
                   aria-disabled={pending || undefined}
                   onClick={whileOpen(onCancel)}
                 >
@@ -229,7 +230,7 @@ function AlertDialog({
               <AlertDialogPrimitive.Action asChild>
                 <ButtonWithClass
                   variant={confirmVariant}
-                  internalClassName={cn("min-w-24", pendingClass)}
+                  {...{ [libraryClass]: cn("min-w-24", pendingClass) }}
                   aria-disabled={pending || undefined}
                   aria-busy={pending || undefined}
                   onClick={handleConfirm}

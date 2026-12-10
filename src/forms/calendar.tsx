@@ -10,6 +10,7 @@ import { type DayButton, DayPicker, type Labels, getDefaultClassNames } from "re
 import { ptBR } from "react-day-picker/locale"
 
 import { cn } from "@/lib/utils"
+import { libraryClass } from "../overlays/_internal/library-class"
 import { ButtonWithClass, buttonVariants } from "../primitives/_internal/button-with-class"
 import { CALENDAR_ROOT_CLASS } from "./_internal/calendar-root"
 import { todayIn } from "./_internal/date-only"
@@ -272,7 +273,7 @@ function Calendar({
               variant="ghost"
               data-slot="calendar-caption-button"
               aria-expanded={false}
-              internalClassName={cn("h-(--cell-size) gap-1 px-2 select-none", className)}
+              {...{ [libraryClass]: cn("h-(--cell-size) gap-1 px-2 select-none", className) }}
               onClick={() => {
                 setPendingYear(displayedMonthRef.current.getFullYear())
                 setQuickNavView("years")
@@ -408,7 +409,9 @@ const CalendarDayButton = React.memo(function CalendarDayButton({
       data-range-end={!isOutside && modifiers.range_end}
       data-range-middle={modifiers.range_middle}
       {...props}
-      internalClassName={className ? cn(DAY_BUTTON_BASE_CLASS, className) : DAY_BUTTON_BASE_CLASS}
+      {...{
+        [libraryClass]: className ? cn(DAY_BUTTON_BASE_CLASS, className) : DAY_BUTTON_BASE_CLASS,
+      }}
     />
   )
 })

@@ -4,7 +4,8 @@ import type * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { LinkProvider } from "@/lib/render-link"
-import { buttonVariants } from "./_internal/button-with-class"
+import { libraryClass } from "../overlays/_internal/library-class"
+import { ButtonWithClass, buttonVariants } from "./_internal/button-with-class"
 import { Button, defaultButtonLabels } from "./button"
 
 describe("Button", () => {
@@ -248,6 +249,21 @@ describe("Button", () => {
       const smuggled = { internalClassName: "bg-pink-500" }
       render(<Button {...(smuggled as Record<string, unknown>)}>x</Button>)
       expect(screen.getByRole("button")).not.toHaveClass("bg-pink-500")
+    })
+
+    // The library paints its own compositions (a calendar day, a pending
+    // confirm) under a symbol only it holds; no string key reaches the class.
+    it("takes the library's classes only under its symbol, never from the public Button", () => {
+      render(
+        <>
+          <ButtonWithClass {...{ [libraryClass]: "size-9" }}>lib</ButtonWithClass>
+          <Button {...({ [libraryClass]: "bg-pink-500", libraryClass: "bg-pink-500" } as object)}>
+            app
+          </Button>
+        </>,
+      )
+      expect(screen.getByRole("button", { name: "lib" })).toHaveClass("size-9")
+      expect(screen.getByRole("button", { name: "app" })).not.toHaveClass("bg-pink-500")
     })
 
     it("buttonVariants() alone is the md button, with one border colour per variant", () => {

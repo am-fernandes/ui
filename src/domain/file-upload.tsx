@@ -621,7 +621,7 @@ function FileUpload({
               variant="outline"
               disabled={disabled}
               onClick={() => setCameraOpen(true)}
-              internalClassName="sm:h-auto sm:min-h-26 sm:flex-col sm:gap-2 sm:px-6"
+              {...{ [libraryClass]: "sm:h-auto sm:min-h-26 sm:flex-col sm:gap-2 sm:px-6" }}
             >
               <Camera className="size-5" aria-hidden />
               <span>{mergedLabels.cameraButton}</span>
@@ -833,7 +833,7 @@ function FileRow({
         <ButtonWithClass
           type="button"
           variant="ghost"
-          internalClassName="size-9 p-0"
+          {...{ [libraryClass]: "size-9 p-0" }}
           disabled={disabled}
           onClick={onRemove}
           aria-label={labels.removeFile(file.name)}
@@ -1040,7 +1040,7 @@ function ItemRow({
         <ButtonWithClass
           type="button"
           variant="ghost"
-          internalClassName="size-9 p-0"
+          {...{ [libraryClass]: "size-9 p-0" }}
           disabled={disabled}
           onClick={onRemove}
           aria-label={labels.removeFile(item.name)}

@@ -7,6 +7,7 @@ import * as React from "react"
 import { type RenderLinkProps, renderLinkElement, useRenderLink } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
+import { type LibraryClassProps, readLibraryClass } from "../../overlays/_internal/library-class"
 import { useHoverOrKeyboardTooltip } from "../../overlays/_internal/tooltip-open"
 import { Tooltip } from "../../overlays/tooltip"
 import { useAnnounceWhen } from "./announce"
@@ -144,11 +145,14 @@ export interface ButtonProps
   ref?: React.Ref<HTMLButtonElement>
 }
 
-/** The props of the internal `ButtonWithClass`: any children, and its own classes. */
-type ButtonWithClassProps = Omit<ButtonProps, "children"> & {
-  children?: React.ReactNode
-  internalClassName?: string
-}
+/**
+ * The props of the internal `ButtonWithClass`: any children, and its own
+ * classes under the `libraryClass` symbol, which an app cannot write.
+ */
+type ButtonWithClassProps = Omit<ButtonProps, "children"> &
+  LibraryClassProps & {
+    children?: React.ReactNode
+  }
 
 /** Collects plain text from button children for the truncated-label tooltip. */
 function textOfChildren(children: React.ReactNode): string {
@@ -167,7 +171,6 @@ function textOfChildren(children: React.ReactNode): string {
  * `Button`, which accepts neither `className` nor `style`.
  */
 function ButtonWithClass({
-  internalClassName,
   variant,
   size,
   width = "fit",
@@ -189,6 +192,7 @@ function ButtonWithClass({
   ...rawProps
 }: ButtonWithClassProps) {
   const renderLink = useRenderLink()
+  const painted = readLibraryClass(rawProps)
   const props = omitStyleProps(rawProps)
   const hrefIsSafe =
     href != null && href !== "" && isAllowedUrl(href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
@@ -292,7 +296,7 @@ function ButtonWithClass({
     loading && "relative",
     width === "full" && "w-full min-w-0",
     truncate && "max-w-full min-w-0",
-    internalClassName,
+    painted,
   )
 
   const handlePointerEnter = (event: React.PointerEvent<HTMLElement>) => {

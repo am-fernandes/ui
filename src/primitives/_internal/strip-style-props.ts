@@ -9,8 +9,9 @@
  * (`dangerouslySetInnerHTML`, `contentEditable`, `popover`, `part`): the
  * types already leave them out (`ClosedDomProps`), this covers `as any`.
  *
- * `internalClassName` is included because some internal compositions reuse
- * `ButtonWithClass`; the public `Button` must not expose it as a prop.
+ * The library paints its own compositions under the `libraryClass` symbol,
+ * which no app can write; a string prop for that (`internalClassName`) would
+ * fall under `FORBIDDEN_STYLE_PROP_PATTERN` anyway.
  */
 export const FORBIDDEN_STYLE_PROPS = [
   "className",
@@ -22,7 +23,6 @@ export const FORBIDDEN_STYLE_PROPS = [
   "toastOptions",
   "modifiersClassNames",
   "modifiersStyles",
-  "internalClassName",
   "dangerouslySetInnerHTML",
   "contentEditable",
   "suppressContentEditableWarning",
@@ -48,9 +48,16 @@ export function isForbiddenStyleProp(name: string): boolean {
 
 type StrippedProps<T> = Omit<T, (typeof FORBIDDEN_STYLE_PROPS)[number]>
 
+/**
+ * Drops the forbidden props, and every symbol key: the library's own classes
+ * travel under the `libraryClass` symbol, and a component reads them before
+ * this call, so they never pass on to a part that did not ask for them.
+ */
 export function omitStyleProps<T extends object>(props: T): StrippedProps<T> {
   const keys = Object.keys(props)
-  if (!keys.some(isForbiddenStyleProp)) return props as StrippedProps<T>
+  if (!keys.some(isForbiddenStyleProp) && Object.getOwnPropertySymbols(props).length === 0) {
+    return props as StrippedProps<T>
+  }
   const rest: Record<string, unknown> = {}
   for (const key of keys) {
     if (!isForbiddenStyleProp(key)) rest[key] = (props as Record<string, unknown>)[key]
