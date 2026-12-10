@@ -19,6 +19,7 @@ import { Checkbox } from "../primitives/checkbox"
 import { Input } from "../primitives/input"
 import { NumberInput } from "../primitives/number-input"
 import { RadioGroup } from "../primitives/radio-group"
+import { SegmentedControl } from "../primitives/segmented-control"
 import { Switch } from "../primitives/switch"
 import { Textarea } from "../primitives/textarea"
 
@@ -131,6 +132,34 @@ describe("a native submit stopped on a field", () => {
     await waitFor(() => expect(errors()).toHaveLength(0))
     await user.click(screen.getByRole("button", { name: "Enviar" }))
     expect(onSubmit).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ["RadioGroup sem name", <RadioGroup key="f" label="Plano" required options={options} />],
+    [
+      "RadioGroup com name",
+      <RadioGroup key="f" label="Plano" name="p" required options={options} />,
+    ],
+    [
+      "SegmentedControl sem name",
+      <SegmentedControl key="f" label="Plano" required options={options} />,
+    ],
+    [
+      "SegmentedControl com name",
+      <SegmentedControl key="f" label="Plano" name="p" required options={options} />,
+    ],
+  ])("%s required: stops while empty, then one choice lets the form go", async (_, ui) => {
+    const { onSubmit, user } = setup(ui)
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(errors()).toHaveLength(1)
+    expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-required", "true")
+
+    await user.click(screen.getByRole("radio", { name: "Beta" }))
+    await waitFor(() => expect(errors()).toHaveLength(0))
+    await user.click(screen.getByRole("button", { name: "Enviar" }))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(errors()).toHaveLength(0)
   })
 
   it("on Enter in a field too (implicit submission)", async () => {

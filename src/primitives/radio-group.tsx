@@ -7,6 +7,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { Label } from "./_internal/label"
+import { RequiredProxy } from "./_internal/required-proxy"
 import { omitStyleProps } from "./_internal/strip-style-props"
 import { useControllableState } from "./_internal/use-controllable-state"
 import { useFieldIds } from "./_internal/use-field-ids"
@@ -105,7 +106,10 @@ function RadioGroup({
         // Radix disables each radio; the group says it too, and its name
         // and messages are then read as part of an unavailable control.
         aria-disabled={disabled || undefined}
-        required={required}
+        // Not Radix's `required`: without a `name`, each hidden radio is a
+        // group of its own, and the unchecked ones stay "missing" after a
+        // choice. The proxy below stands for the whole group instead.
+        aria-required={Boolean(required)}
         aria-labelledby={hasLabel ? ids.labelId : undefined}
         aria-describedby={ids.describedBy(
           { description: hasDescription, error: hasError },
@@ -169,6 +173,7 @@ function RadioGroup({
           )
         })}
       </RadioGroupPrimitive.Root>
+      {required && !disabled && value == null ? <RequiredProxy /> : null}
       {hasError ? (
         <p id={ids.errorId} role="alert" className="text-xs text-destructive-text">
           {error}

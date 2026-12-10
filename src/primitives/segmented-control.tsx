@@ -9,6 +9,7 @@ import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlHeight } from "./_internal/control-size"
 import type { LabelPosition } from "./_internal/field-shell"
 import { Label } from "./_internal/label"
+import { RequiredProxy } from "./_internal/required-proxy"
 import { omitStyleProps } from "./_internal/strip-style-props"
 import { useControllableState } from "./_internal/use-controllable-state"
 import { useFieldIds } from "./_internal/use-field-ids"
@@ -118,7 +119,7 @@ function SegmentedControl({
   const showLabel = labelPosition !== "hidden"
   // Nothing drawn around the control: the field takes no box of its own
   // (`contents`), so the control sits in its parent's layout as if alone (a
-  // toolbar, `ml-auto` in its `className`) and still does when an error
+  // toolbar, a `ButtonGroup`) and still does when an error
   // shows up later, with no remount.
   const drawsSomething = showLabel || hasDescription || hasError
   // `null`: no segment chosen (Radix takes `undefined` as "uncontrolled").
@@ -186,7 +187,10 @@ function SegmentedControl({
       // Radix disables each segment; the group says it too.
       aria-disabled={disabled || undefined}
       name={name}
-      required={required}
+      // Not Radix's `required`: without a `name`, each hidden radio is a
+      // group of its own and the unchecked ones stay "missing" after a
+      // choice. The proxy beside the control stands for the whole group.
+      aria-required={Boolean(required)}
       // No `orientation`: with one, Radix drops the arrows of the other axis,
       // and a radio group answers to all four.
       loop
@@ -281,6 +285,7 @@ function SegmentedControl({
         )}
       >
         {control}
+        {required && !disabled && value == null ? <RequiredProxy /> : null}
         {hasDescription ? (
           <p id={ids.descriptionId} className="text-xs text-muted-foreground">
             {description}
