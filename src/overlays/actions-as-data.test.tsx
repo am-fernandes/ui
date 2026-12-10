@@ -1,0 +1,186 @@
+import { act, render, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+import { Card } from "../data/card"
+import { EmptyState } from "../data/empty-state"
+import { Dialog } from "./dialog"
+import { Sheet } from "./sheet"
+
+function deferred() {
+  let resolve!: () => void
+  let reject!: (error: Error) => void
+  const promise = new Promise<void>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe("actions as data in Dialog and Sheet", () => {
+  it("draws the secondary (outline) before the primary (filled) at the end of the footer", () => {
+    render(
+      <Dialog
+        defaultOpen
+        title="Editar lead"
+        primaryAction={{ label: "Salvar", onClick: () => {} }}
+        secondaryAction={{ label: "Cancelar" }}
+      />,
+    )
+    const footer = document.querySelector('[data-slot="dialog-footer"]') as HTMLElement
+    const buttons = within(footer).getAllByRole("button")
+    expect(buttons.map((button) => button.textContent)).toEqual(["Cancelar", "Salvar"])
+    expect(buttons[0]).toHaveClass("border-input")
+    expect(buttons[1]).toHaveClass("bg-primary")
+    expect(footer.querySelector('[data-slot="button-group"]')).toHaveAttribute("data-align", "end")
+  })
+
+  it("a secondary with nothing to do is the Cancelar: it closes", async () => {
+    const onOpenChange = vi.fn()
+    render(
+      <Dialog
+        defaultOpen
+        onOpenChange={onOpenChange}
+        title="Editar lead"
+        secondaryAction={{ label: "Cancelar" }}
+      />,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+
+  it("an async primary spins, then closes when it resolves", async () => {
+    const work = deferred()
+    const onClick = vi.fn(() => work.promise)
+    render(<Dialog defaultOpen title="Aprovar" primaryAction={{ label: "Aprovar", onClick }} />)
+    const approve = screen.getByRole("button", { name: "Aprovar" })
+    await userEvent.click(approve)
+    await userEvent.click(approve)
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(approve).toHaveAttribute("aria-busy", "true")
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+    await act(async () => {
+      work.resolve()
+    })
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+
+  it("a rejected primary keeps the dialog open, ready to try again", async () => {
+    const work = deferred()
+    render(
+      <Dialog
+        defaultOpen
+        title="Aprovar"
+        primaryAction={{ label: "Aprovar", onClick: () => work.promise }}
+      />,
+    )
+    const approve = screen.getByRole("button", { name: "Aprovar" })
+    await userEvent.click(approve)
+    await act(async () => {
+      work.reject(new Error("falhou"))
+      await work.promise.catch(() => {})
+    })
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+    expect(approve).not.toHaveAttribute("aria-busy")
+  })
+
+  it("a secondary with its own work runs it and leaves the panel open", async () => {
+    const limpar = vi.fn()
+    render(
+      <Sheet
+        defaultOpen
+        title="Filtros"
+        primaryAction={{ label: "Aplicar", onClick: () => {} }}
+        secondaryAction={{ label: "Limpar", onClick: limpar }}
+      />,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Limpar" }))
+    expect(limpar).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Aplicar" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+
+  it("tone destructive paints the primary red", () => {
+    render(
+      <Sheet
+        defaultOpen
+        title="Excluir"
+        primaryAction={{ label: "Excluir", tone: "destructive", onClick: () => {} }}
+      />,
+    )
+    expect(screen.getByRole("button", { name: "Excluir" })).toHaveClass("bg-destructive")
+  })
+
+  it("with form, the primary submits that form and the form decides", async () => {
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault())
+    render(
+      <Sheet defaultOpen title="Novo lead" primaryAction={{ label: "Salvar", form: "novo-lead" }}>
+        <form id="novo-lead" onSubmit={onSubmit}>
+          <input aria-label="Nome" />
+        </form>
+      </Sheet>,
+    )
+    const save = screen.getByRole("button", { name: "Salvar" })
+    expect(save).toHaveAttribute("type", "submit")
+    expect(save).toHaveAttribute("form", "novo-lead")
+    await userEvent.click(save)
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+  })
+
+  it("footer and actions together: the actions win, with a warning", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    render(
+      <Dialog
+        defaultOpen
+        title="Editar"
+        footer={<button type="button">Velho</button>}
+        primaryAction={{ label: "Salvar", onClick: () => {} }}
+      />,
+    )
+    expect(screen.queryByRole("button", { name: "Velho" })).toBeNull()
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("[Dialog] got both `footer`"))
+  })
+})
+
+describe("actions as data in Card and EmptyState", () => {
+  it("Card puts them in its footer, at the right", async () => {
+    const onClick = vi.fn()
+    const { container } = render(
+      <Card title="Leads" primaryAction={{ label: "Ver todos", onClick }}>
+        <p>3 novos</p>
+      </Card>,
+    )
+    const footer = container.querySelector('[data-slot="card-footer"]') as HTMLElement
+    await userEvent.click(within(footer).getByRole("button", { name: "Ver todos" }))
+    expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it("EmptyState centres them, and stacks them when compact", () => {
+    const { container, rerender } = render(
+      <EmptyState
+        title="Nenhum lead"
+        primaryAction={{ label: "Novo lead", onClick: () => {} }}
+        secondaryAction={{ label: "Limpar filtros", onClick: () => {} }}
+      />,
+    )
+    const group = () => container.querySelector('[data-slot="button-group"]') as HTMLElement
+    expect(group()).toHaveAttribute("data-align", "center")
+    expect(group()).toHaveAttribute("data-orientation", "auto")
+    rerender(
+      <EmptyState
+        title="Nenhum lead"
+        density="compact"
+        primaryAction={{ label: "Novo lead", onClick: () => {} }}
+      />,
+    )
+    expect(group()).toHaveAttribute("data-orientation", "vertical")
+    expect(screen.getByRole("button", { name: "Novo lead" })).toHaveClass("h-control-sm")
+  })
+})

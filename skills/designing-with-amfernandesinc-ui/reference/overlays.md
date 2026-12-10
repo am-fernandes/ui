@@ -27,7 +27,7 @@ Controle de abertura: sem `open`, o overlay cuida de si (abre pelo `trigger`). C
 
 ```tsx
 import * as React from "react"
-import { Button, CurrencyInput, Dialog, Input, toast } from "@amfernandesinc/ui"
+import { Button, CurrencyInput, Dialog, FormLayout, Input, toast } from "@amfernandesinc/ui"
 
 export function NovaPropostaDialog({ salvar }: { salvar: (dados: { cliente: string; valor: number }) => Promise<void> }) {
   const [open, setOpen] = React.useState(false)
@@ -56,26 +56,21 @@ export function NovaPropostaDialog({ salvar }: { salvar: (dados: { cliente: stri
       trigger={<Button>Nova proposta</Button>}
       title="Nova proposta"
       description="Os valores podem ser ajustados depois."
-      footer={({ close }) => (
-        <>
-          <Button variant="outline" onClick={close}>
-            Cancelar
-          </Button>
-          <Button type="submit" form="nova-proposta" loading={enviando}>
-            Criar proposta
-          </Button>
-        </>
-      )}
+      primaryAction={{ label: "Criar proposta", form: "nova-proposta", loading: enviando }}
+      secondaryAction={{ label: "Cancelar" }}
     >
-      <form id="nova-proposta" onSubmit={enviar} className="grid gap-4">
-        <Input label="Cliente" value={cliente} onChange={(e) => setCliente(e.target.value)} required />
-        <CurrencyInput label="Valor" value={valor} onValueChange={setValor} />
+      <form id="nova-proposta" onSubmit={enviar}>
+        <FormLayout columns={1}>
+          <Input label="Cliente" value={cliente} onChange={(e) => setCliente(e.target.value)} required />
+          <CurrencyInput label="Valor" value={valor} onValueChange={setValor} />
+        </FormLayout>
       </form>
     </Dialog>
   )
 }
 ```
 
+- Ações como dados: `primaryAction` (o botão cheio, à direita; `tone: "destructive"` pinta de vermelho) e `secondaryAction` (contornado, antes dele). A lib desenha os botões, a ordem e o lugar. A principal fecha o modal quando o `onClick` termina, ou quando a Promise resolve, com spinner enquanto espera; se ele lança erro ou a Promise rejeita, o modal fica aberto. Com `form: "id"`, ela envia o formulário do corpo e o `onSubmit` decide. A secundária sem `onClick` é o "Cancelar" (só fecha); com `onClick` ("Limpar"), roda e o modal continua aberto. `footer` fica para o caso raro que não é um par de botões.
 - `dismissible={false}`: Esc e clique fora não fecham (fluxo obrigatório); o X some.
 - `onOpenAutoFocus` para escolher o foco inicial (`event.preventDefault()` e foque o que quiser); por padrão, o primeiro elemento focável do painel.
 - Sem `trigger`, controlado por `open`: o foco volta para onde estava quando abriu.
@@ -86,7 +81,7 @@ export function NovaPropostaDialog({ salvar }: { salvar: (dados: { cliente: stri
 Mesma API do `Dialog`, mais `side` (`"right"` padrão, `"left"`, `"top"`, `"bottom"`) e `size` (`sm`, `md`, `lg`). Bom para detalhe de um item com a lista ainda visível ao fundo.
 
 ```tsx
-import { Button, Sheet } from "@amfernandesinc/ui"
+import { Button, Sheet, Stack } from "@amfernandesinc/ui"
 
 export function FiltrosSheet({ children, aplicar, limpar }: {
   children: React.ReactNode
@@ -99,23 +94,10 @@ export function FiltrosSheet({ children, aplicar, limpar }: {
       title="Filtros"
       side="right"
       size="sm"
-      footer={({ close }) => (
-        <>
-          <Button variant="ghost" onClick={limpar}>
-            Limpar
-          </Button>
-          <Button
-            onClick={() => {
-              aplicar()
-              close()
-            }}
-          >
-            Aplicar
-          </Button>
-        </>
-      )}
+      primaryAction={{ label: "Aplicar", onClick: aplicar }}
+      secondaryAction={{ label: "Limpar", onClick: limpar }}
     >
-      <div className="grid gap-4">{children}</div>
+      <Stack>{children}</Stack>
     </Sheet>
   )
 }

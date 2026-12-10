@@ -430,3 +430,26 @@ export const LongForm: Story = {
     },
   },
 }
+
+export const ActionsAsData: Story = {
+  render: () => (
+    <Dialog
+      trigger={<Button>Aprovar proposta</Button>}
+      title="Aprovar proposta 12?"
+      description="O cliente recebe o contrato por e-mail."
+      primaryAction={{
+        label: "Aprovar",
+        onClick: () => new Promise((resolve) => setTimeout(resolve, 1200)),
+      }}
+      secondaryAction={{ label: "Cancelar" }}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`primaryAction` e `secondaryAction` como dados: a lib desenha os botões na ordem certa, mostra o spinner enquanto a Promise corre e fecha quando ela resolve. A secundária sem `onClick` é o Cancelar.",
+      },
+    },
+  },
+}

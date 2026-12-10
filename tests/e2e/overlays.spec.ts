@@ -1794,3 +1794,20 @@ test.describe("Dialog close button", () => {
     })
   }
 })
+
+test.describe("Dialog actions as data", () => {
+  test("the primary spins while its Promise runs, then the dialog closes", async ({ page }) => {
+    await page.goto("/iframe.html?id=overlays-dialog--actions-as-data&viewMode=story")
+    await page.getByRole("button", { name: "Aprovar proposta" }).click()
+    const dialog = page.getByRole("dialog", { name: "Aprovar proposta 12?" })
+    await expect(dialog).toBeVisible()
+    const buttons = dialog.locator('[data-slot="button-group"] [data-slot="button"]')
+    await expect(buttons).toHaveText(["Cancelar", "Aprovar"])
+    await dialog.getByRole("button", { name: "Aprovar" }).click()
+    await expect(dialog.getByRole("button", { name: "Aprovar" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    )
+    await expect(dialog).toBeHidden({ timeout: 5_000 })
+  })
+})

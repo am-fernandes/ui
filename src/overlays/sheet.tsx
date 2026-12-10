@@ -5,6 +5,12 @@ import { type VariantProps, cva } from "class-variance-authority"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import {
+  type ActionSpec,
+  Actions,
+  type PrimaryActionSpec,
+  useBothWarning,
+} from "../primitives/_internal/actions"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { TYPE_SCALE } from "../primitives/_internal/type-scale"
@@ -95,6 +101,21 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
    * ```
    */
   footer?: ModalFooter
+  /**
+   * The main action, as data: the library draws the filled button (red with
+   * `tone: "destructive"`) at the right of the footer. It closes the modal
+   * when its `onClick` returns or its Promise resolves (with a spinner
+   * meanwhile), and stays open when it throws or rejects. With `form`, it
+   * submits the form in the body and your `onSubmit` decides. Prefer this to
+   * `footer`.
+   */
+  primaryAction?: PrimaryActionSpec
+  /**
+   * The second action, outlined, before the main one. Without `onClick`,
+   * `href` or `form`, it only closes the modal: `{ label: "Cancelar" }`.
+   * With an `onClick` ("Limpar"), it runs it and the modal stays open.
+   */
+  secondaryAction?: ActionSpec
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -131,6 +152,8 @@ function Sheet({
   description,
   children,
   footer,
+  primaryAction,
+  secondaryAction,
   open,
   defaultOpen,
   onOpenChange,
@@ -157,7 +180,18 @@ function Sheet({
   // Opened from a dark part of the page, the modal and its backdrop are dark too.
   const theme = useLayerTheme()
   const composedContentRef = useComposedRefs(contentRef, theme.contentRef, ref)
-  const footerContent = renderModalFooter(footer, () => setOpen(false))
+  const hasActions = primaryAction != null || secondaryAction != null
+  useBothWarning("Sheet", "footer", hasActions && footer != null)
+  const footerContent = hasActions ? (
+    <Actions
+      primary={primaryAction}
+      secondary={secondaryAction}
+      align="end"
+      onClose={() => setOpen(false)}
+    />
+  ) : (
+    renderModalFooter(footer, () => setOpen(false))
+  )
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={setOpen}>

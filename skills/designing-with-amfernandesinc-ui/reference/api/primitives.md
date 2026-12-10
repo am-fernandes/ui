@@ -2,6 +2,60 @@
 
 # API: Primitivos
 
+## `primitives/_internal/actions`
+
+### ActionSpec
+
+`import type { ActionSpec } from "@amfernandesinc/ui"`
+
+An action described as data: the library draws the button, picks its variant and puts it in place. Give `onClick`, `href` or `form`.
+
+```ts
+export interface ActionSpec {
+  /** What it does, as a verb ("Salvar proposta", "Cancelar"). */
+  label: string
+  /**
+   * What it does. Return a Promise (the request behind "Salvar") and the
+   * button shows a spinner and ignores clicks until it settles. In a
+   * `Dialog` or `Sheet`, the main action closes the modal when it returns or
+   * its Promise resolves, and leaves it open when it throws or rejects; a
+   * second action with an `onClick` ("Limpar") leaves it open.
+   */
+  // biome-ignore lint/suspicious/noConfusingVoidType: a handler that returns nothing, or a Promise to wait for
+  onClick?: () => void | Promise<unknown>
+  /** Makes it a link (through the `UIProvider`'s `renderLink`). */
+  href?: string
+  /**
+   * Submits the form with this `id` (`type="submit" form="…"`): the form in
+   * the body of a `Dialog` or `Sheet`. The form's `onSubmit` does the work.
+   */
+  form?: string
+  /** Icon before the label (a lucide-react element). */
+  icon?: React.ReactNode
+  /** Not available now. */
+  disabled?: boolean
+  /** Running, when the work is tracked outside (`formState.isSubmitting`). */
+  loading?: boolean
+}
+```
+
+### PrimaryActionSpec
+
+`import type { PrimaryActionSpec } from "@amfernandesinc/ui"`
+
+The main action of a block: the one filled button.
+
+```ts
+export interface PrimaryActionSpec extends ActionSpec {
+  /**
+   * `destructive` for an action that deletes or cannot be undone: the button
+   * is red.
+   * @default "default"
+   */
+  tone?: "default" | "destructive"
+}
+```
+
 ## `primitives/_internal/scale`
 
 ### Density

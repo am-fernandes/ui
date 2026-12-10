@@ -367,11 +367,11 @@ export function VisitasCard({ visitas, agendar }: { visitas: Visita[]; agendar: 
 
 ## EmptyState
 
-`title` (obrigatório), `description`, `icon` (elemento), `actions`, `density="compact"` (cards, colunas estreitas; a mesma palavra da `DataTable`), `headingLevel` (padrão 3), `announce` (anuncia quando aparece por ação do usuário: busca ou filtro sem resultado; não para conteúdo vazio ao carregar a página).
+`title` (obrigatório), `description`, `icon` (elemento), `primaryAction`/`secondaryAction` (ações como dados; `actions` para o caso raro), `density="compact"` (botões `sm`, empilhados) (cards, colunas estreitas; a mesma palavra da `DataTable`), `headingLevel` (padrão 3), `announce` (anuncia quando aparece por ação do usuário: busca ou filtro sem resultado; não para conteúdo vazio ao carregar a página).
 
 ```tsx
 import { Inbox } from "lucide-react"
-import { Button, EmptyState } from "@amfernandesinc/ui"
+import { EmptyState } from "@amfernandesinc/ui"
 
 export function SemLeads({ novo }: { novo: () => void }) {
   return (
@@ -379,7 +379,7 @@ export function SemLeads({ novo }: { novo: () => void }) {
       icon={<Inbox />}
       title="Nenhum lead ainda"
       description="Os leads dos portais e do site aparecem aqui."
-      actions={<Button onClick={novo}>Cadastrar lead</Button>}
+      primaryAction={{ label: "Cadastrar lead", onClick: novo }}
     />
   )
 }

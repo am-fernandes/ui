@@ -128,6 +128,8 @@ export interface ChartSeries {
 | `description` | `React.ReactNode` | — | — |
 | `headerAction` | `React.ReactNode` | — | — |
 | `footer` | `React.ReactNode` | — | — |
+| `primaryAction` | `PrimaryActionSpec` | — | The card's main action, as data ("Ver todos", "Responder"): the filled button at the right of the footer, with a spinner while its Promise runs. Prefer this to `footer`. |
+| `secondaryAction` | `ActionSpec` | — | A second action, outlined, before the main one. |
 | `padding` | `"default" \| "compact" \| "none"` | `"default"` | Space around the content. `"compact"` for dense dashboards; `"none"` when the content brings its own edges (a DataTable, a list, a chart that should touch the border). Header and footer keep their padding. |
 | `headingLevel` | `HeadingLevel` | `3` | Level of the title's heading, to fit the page outline. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
@@ -145,6 +147,14 @@ export interface CardProps
   description?: React.ReactNode
   headerAction?: React.ReactNode
   footer?: React.ReactNode
+  /**
+   * The card's main action, as data ("Ver todos", "Responder"): the filled
+   * button at the right of the footer, with a spinner while its Promise
+   * runs. Prefer this to `footer`.
+   */
+  primaryAction?: PrimaryActionSpec
+  /** A second action, outlined, before the main one. */
+  secondaryAction?: ActionSpec
   /**
    * Space around the content. `"compact"` for dense dashboards; `"none"`
    * when the content brings its own edges (a DataTable, a list, a chart that
@@ -833,7 +843,9 @@ Placeholder for a content area with no data: icon, title, description and action
 | `title` | `React.ReactNode` | **obrigatória** | Main message: what is empty ("Nenhum lead encontrado"). |
 | `description` | `React.ReactNode` | — | Why it is empty, or what to do next. |
 | `icon` | `React.ReactNode` | — | Decorative icon or illustration above the title (hidden from screen readers). |
-| `actions` | `React.ReactNode` | — | Buttons below the text ("Novo lead", "Limpar filtros"). |
+| `actions` | `React.ReactNode` | — | Buttons below the text ("Novo lead", "Limpar filtros"). Prefer `primaryAction`. |
+| `primaryAction` | `PrimaryActionSpec` | — | What to do about it, as data ("Novo lead"): the filled button under the text, with a spinner while its Promise runs. |
+| `secondaryAction` | `ActionSpec` | — | A second way out, outlined, before the main one ("Limpar filtros"). |
 | `headingLevel` | `HeadingLevel` | `3` | Heading tag of the title, to fit the page outline. Semantic only — the visual size stays the same. |
 | `density` | `Density` | `"default"` | `"compact"`: tighter spacing, a smaller icon and stacked actions, for cards, popovers and narrow columns (the word `DataTable` uses too). |
 | `announce` | `boolean` | `false` | Announce the title and description to screen readers when the empty state appears. Use it when it results from a user action (a search or a filter with no results) — not for content that is empty on page load. As a DataTable's `emptyMessage`: the table's status region speaks only text messages, so an EmptyState there is silent unless it has `announce`. Tie it to the search or filter (`announce={query !== ""}`), so a table that loads empty is not read out. |
@@ -854,8 +866,15 @@ export interface EmptyStateProps
   description?: React.ReactNode
   /** Decorative icon or illustration above the title (hidden from screen readers). */
   icon?: React.ReactNode
-  /** Buttons below the text ("Novo lead", "Limpar filtros"). */
+  /** Buttons below the text ("Novo lead", "Limpar filtros"). Prefer `primaryAction`. */
   actions?: React.ReactNode
+  /**
+   * What to do about it, as data ("Novo lead"): the filled button under the
+   * text, with a spinner while its Promise runs.
+   */
+  primaryAction?: PrimaryActionSpec
+  /** A second way out, outlined, before the main one ("Limpar filtros"). */
+  secondaryAction?: ActionSpec
   /**
    * Heading tag of the title, to fit the page outline. Semantic only — the
    * visual size stays the same.

@@ -3,6 +3,12 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import {
+  type ActionSpec,
+  Actions,
+  type PrimaryActionSpec,
+  useBothWarning,
+} from "../primitives/_internal/actions"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import type { Density, HeadingLevel } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
@@ -15,8 +21,15 @@ export interface EmptyStateProps
   description?: React.ReactNode
   /** Decorative icon or illustration above the title (hidden from screen readers). */
   icon?: React.ReactNode
-  /** Buttons below the text ("Novo lead", "Limpar filtros"). */
+  /** Buttons below the text ("Novo lead", "Limpar filtros"). Prefer `primaryAction`. */
   actions?: React.ReactNode
+  /**
+   * What to do about it, as data ("Novo lead"): the filled button under the
+   * text, with a spinner while its Promise runs.
+   */
+  primaryAction?: PrimaryActionSpec
+  /** A second way out, outlined, before the main one ("Limpar filtros"). */
+  secondaryAction?: ActionSpec
   /**
    * Heading tag of the title, to fit the page outline. Semantic only — the
    * visual size stays the same.
@@ -52,7 +65,9 @@ function EmptyState({
   title,
   description,
   icon,
-  actions,
+  actions: actionsProp,
+  primaryAction,
+  secondaryAction,
   headingLevel = 3,
   density = "default",
   announce = false,
@@ -65,6 +80,19 @@ function EmptyState({
     console.warn('[EmptyState] `compact` was replaced by `density="compact"`.')
   }
   const compact = density === "compact" || legacyCompact === true
+  const hasActionData = primaryAction != null || secondaryAction != null
+  useBothWarning("EmptyState", "actions", hasActionData && actionsProp != null)
+  const actions = hasActionData ? (
+    <Actions
+      primary={primaryAction}
+      secondary={secondaryAction}
+      align="center"
+      orientation={compact ? "vertical" : "auto"}
+      size={compact ? "sm" : "md"}
+    />
+  ) : (
+    actionsProp
+  )
   const Heading = `h${headingLevel}` as const
   const titleRef = React.useRef<HTMLHeadingElement>(null)
   const descriptionRef = React.useRef<HTMLParagraphElement>(null)

@@ -179,14 +179,14 @@ export function LeadsPage({
               density="compact"
               announce
               title="Nenhum lead com esses filtros"
-              actions={
-                <Button variant="outline" size="sm" onClick={limpar}>
-                  Limpar filtros
-                </Button>
-              }
+              secondaryAction={{ label: "Limpar filtros", onClick: limpar }}
             />
           ) : (
-            <EmptyState density="compact" title="Nenhum lead ainda" actions={<Button size="sm" onClick={novo}>Cadastrar lead</Button>} />
+            <EmptyState
+              density="compact"
+              title="Nenhum lead ainda"
+              primaryAction={{ label: "Cadastrar lead", onClick: novo }}
+            />
           )
         }
       />

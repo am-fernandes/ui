@@ -185,6 +185,8 @@ export type CollapsibleProps = CollapsibleBaseProps &
 | `description` | `React.ReactNode` | — | — |
 | `children` | `React.ReactNode` | — | Body content, between the header and the footer. The dialog never grows past the screen: when the body is taller than the room left, it scrolls and title, description and footer stay in place. |
 | `footer` | `ModalFooter` | — | Footer slot (renders flex-end justify with gap-2). Stays at the bottom. Also takes a function, which receives `close`: the way an uncontrolled modal closes from "Cancelar". ```tsx footer={({ close }) => ( <> <Button variant="outline" onClick={close}>Cancelar</Button> <Button type="submit" form="proposta">Salvar</Button> </> )} ``` |
+| `primaryAction` | `PrimaryActionSpec` | — | The main action, as data: the library draws the filled button (red with `tone: "destructive"`) at the right of the footer. It closes the modal when its `onClick` returns or its Promise resolves (with a spinner meanwhile), and stays open when it throws or rejects. With `form`, it submits the form in the body and your `onSubmit` decides. Prefer this to `footer`. |
+| `secondaryAction` | `ActionSpec` | — | The second action, outlined, before the main one. Without `onClick`, `href` or `form`, it only closes the modal: `{ label: "Cancelar" }`. With an `onClick` ("Limpar"), it runs it and the modal stays open. |
 | `open` | `boolean` | — | — |
 | `defaultOpen` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
@@ -231,6 +233,21 @@ export interface DialogProps {
    * ```
    */
   footer?: ModalFooter
+  /**
+   * The main action, as data: the library draws the filled button (red with
+   * `tone: "destructive"`) at the right of the footer. It closes the modal
+   * when its `onClick` returns or its Promise resolves (with a spinner
+   * meanwhile), and stays open when it throws or rejects. With `form`, it
+   * submits the form in the body and your `onSubmit` decides. Prefer this to
+   * `footer`.
+   */
+  primaryAction?: PrimaryActionSpec
+  /**
+   * The second action, outlined, before the main one. Without `onClick`,
+   * `href` or `form`, it only closes the modal: `{ label: "Cancelar" }`.
+   * With an `onClick` ("Limpar"), it runs it and the modal stays open.
+   */
+  secondaryAction?: ActionSpec
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -647,6 +664,8 @@ export type ProgressSize = "sm" | "md"
 | `description` | `React.ReactNode` | — | — |
 | `children` | `React.ReactNode` | — | Body of the panel. It takes the room between the header and the footer and scrolls when its content is taller than that. |
 | `footer` | `ModalFooter` | — | Footer slot, at the bottom of the panel (flex-end, gap-2). Also takes a function, which receives `close`: the way an uncontrolled modal closes from "Cancelar". ```tsx footer={({ close }) => ( <> <Button variant="outline" onClick={close}>Cancelar</Button> <Button type="submit" form="proposta">Salvar</Button> </> )} ``` |
+| `primaryAction` | `PrimaryActionSpec` | — | The main action, as data: the library draws the filled button (red with `tone: "destructive"`) at the right of the footer. It closes the modal when its `onClick` returns or its Promise resolves (with a spinner meanwhile), and stays open when it throws or rejects. With `form`, it submits the form in the body and your `onSubmit` decides. Prefer this to `footer`. |
+| `secondaryAction` | `ActionSpec` | — | The second action, outlined, before the main one. Without `onClick`, `href` or `form`, it only closes the modal: `{ label: "Cancelar" }`. With an `onClick` ("Limpar"), it runs it and the modal stays open. |
 | `open` | `boolean` | — | — |
 | `defaultOpen` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
@@ -696,6 +715,21 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
    * ```
    */
   footer?: ModalFooter
+  /**
+   * The main action, as data: the library draws the filled button (red with
+   * `tone: "destructive"`) at the right of the footer. It closes the modal
+   * when its `onClick` returns or its Promise resolves (with a spinner
+   * meanwhile), and stays open when it throws or rejects. With `form`, it
+   * submits the form in the body and your `onSubmit` decides. Prefer this to
+   * `footer`.
+   */
+  primaryAction?: PrimaryActionSpec
+  /**
+   * The second action, outlined, before the main one. Without `onClick`,
+   * `href` or `form`, it only closes the modal: `{ label: "Cancelar" }`.
+   * With an `onClick` ("Limpar"), it runs it and the modal stays open.
+   */
+  secondaryAction?: ActionSpec
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void

@@ -187,10 +187,11 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (209)
+## Tipos (211)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
+- `ActionSpec` → [primitives.md](./primitives.md)
 - `AlertDialogProps` → [overlays.md](./overlays.md)
 - `AlertDialogTone` → [overlays.md](./overlays.md)
 - `AlertProps` → [overlays.md](./overlays.md)
@@ -308,6 +309,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `PopoverPadding` → [overlays.md](./overlays.md)
 - `PopoverProps` → [overlays.md](./overlays.md)
 - `PopoverWidth` → [overlays.md](./overlays.md)
+- `PrimaryActionSpec` → [primitives.md](./primitives.md)
 - `ProgressProps` → [overlays.md](./overlays.md)
 - `ProgressSize` → [overlays.md](./overlays.md)
 - `RadioGroupItemData` → [primitives.md](./primitives.md)
