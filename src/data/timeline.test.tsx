@@ -149,3 +149,20 @@ describe("Timeline", () => {
     warn.mockRestore()
   })
 })
+
+describe("Timeline text", () => {
+  it("keeps the line breaks of a text someone typed, and leaves an element alone", () => {
+    const { container } = render(
+      <Timeline
+        aria-label="Atividades"
+        items={[
+          { id: "1", content: "Ligou para o cliente.\nRetornar amanhã." },
+          { id: "2", content: <strong>Status mudou</strong> },
+        ]}
+      />,
+    )
+    const contents = container.querySelectorAll('[data-slot="timeline-content"]')
+    expect(contents[0]).toHaveClass("whitespace-pre-wrap")
+    expect(contents[1]).not.toHaveClass("whitespace-pre-wrap")
+  })
+})

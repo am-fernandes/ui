@@ -245,6 +245,15 @@ describe("AppShell", () => {
       expect(screen.queryByRole("button", { name: "Voltar" })).not.toBeInTheDocument()
     })
 
+    it("makes a logo image fill the brand box, without a class in the app", () => {
+      const { aside } = renderShell({
+        defaultCollapsed: false,
+        brand: <img src="/logo.svg" alt="" />,
+      })
+      const mark = aside.querySelector('[data-slot="app-shell-brand-mark"]') as HTMLElement
+      expect(mark).toHaveClass("[&>img]:size-full", "[&>img]:object-contain", "[&>svg]:size-full")
+    })
+
     it("turns the brand into a 'Voltar' button with onBrandClick", async () => {
       const onBrandClick = vi.fn()
       const { aside } = renderShell({

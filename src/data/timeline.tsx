@@ -123,6 +123,8 @@ function Timeline({
               data-slot="timeline-content"
               className={cn(
                 "min-w-0 flex-1 break-words text-sm leading-6",
+                // Text someone typed (a note, a message) keeps its line breaks.
+                typeof item.content === "string" && "whitespace-pre-wrap",
                 vertical && "pt-1",
                 hasNext && (vertical ? "pb-6" : "pr-6"),
               )}

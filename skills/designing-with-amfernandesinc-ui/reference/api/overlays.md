@@ -611,6 +611,7 @@ export type PopoverWidth = "sm" | "md" | "lg" | "auto" | "trigger"
 | `value` | `number \| null` | — | How far it got, from 0 to `max`. `null` or `undefined`: indeterminate (it is running, nobody knows how long it takes), drawn as a moving segment. |
 | `max` | `number` | `100` | The value of "done": 7 for step 3 of 7. |
 | `size` | `ProgressSize` | `"md"` | Track height: `"sm"` 4px (compact rows, uploads), `"md"` 8px (default). |
+| `label` | `string` | — | What is running ("Enviando documentos"), shown above the bar and naming it. Without it, name the bar with `aria-label` or `aria-labelledby`. |
 | `ref` | `React.Ref<React.ComponentRef<typeof ProgressPrimitive.Root>>` | — | — |
 
 Repassa também: props de `@radix-ui/react-progress` (`ProgressProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
@@ -638,6 +639,11 @@ export interface ProgressProps
   max?: number
   /** Track height: `"sm"` 4px (compact rows, uploads), `"md"` 8px (default). @default "md" */
   size?: ProgressSize
+  /**
+   * What is running ("Enviando documentos"), shown above the bar and naming
+   * it. Without it, name the bar with `aria-label` or `aria-labelledby`.
+   */
+  label?: string
   ref?: React.Ref<React.ComponentRef<typeof ProgressPrimitive.Root>>
 }
 ```

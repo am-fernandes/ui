@@ -202,3 +202,17 @@ describe("Collapsible disabled and the trigger props", () => {
     expect(screen.getByRole("button", { name: "Y" })).toBeInTheDocument()
   })
 })
+
+describe("Collapsible body", () => {
+  it("puts 8px between the trigger and the content, inside the part that opens", () => {
+    render(
+      <Collapsible title="Dados do cônjuge" defaultOpen>
+        <p>Nome</p>
+      </Collapsible>,
+    )
+    const body = screen.getByText("Nome").parentElement as HTMLElement
+    expect(body).toHaveAttribute("data-slot", "collapsible-body")
+    expect(body).toHaveClass("pt-2")
+    expect(body.parentElement).toHaveAttribute("data-slot", "collapsible-content")
+  })
+})

@@ -176,6 +176,16 @@ export interface CardProps
 
 ## `data/columns` — `@amfernandesinc/ui/columns`
 
+### actionsColumn
+
+`import { actionsColumn } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/columns"`
+
+The column of a row's actions, at the right edge: its header ("Ações", `labels.actions`) is read by a screen reader and not shown, it does not sort, and it stays out of the exported file. In place of a `header` with a `<span className="sr-only">`.
+
+```ts
+actionsColumn<TData>({ cell }: ActionsColumnOptions<TData>): ColumnDef<TData>
+```
+
 ### dateColumn
 
 `import { dateColumn } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/columns"`
@@ -194,6 +204,20 @@ Column helper that decouples the display format from the underlying value.
 
 ```ts
 formattedColumn<TData, TValue = unknown>(opts: FormattedColumnOptions<TData, TValue>): ColumnDef<TData>
+```
+
+### ActionsColumnOptions
+
+`import type { ActionsColumnOptions } from "@amfernandesinc/ui"`
+
+```ts
+export interface ActionsColumnOptions<TData> {
+  /**
+   * What a row's cell shows: a `DropdownMenu` or an `IconButton`, named
+   * after the row ("Ações de Ana Souza").
+   */
+  cell: (row: TData) => React.ReactNode
+}
 ```
 
 ### ColumnTone
@@ -383,6 +407,7 @@ const defaultDataTableLabels: DataTableLabels = {
   exportPage: "Exportar página atual",
   exportAll: "Exportar todos os dados",
   clearFilters: "Limpar filtros",
+  actions: "Ações",
   exportError: "Não foi possível exportar os dados. Tente de novo.",
   error: "Não foi possível carregar os dados.",
   retry: "Tentar de novo",
@@ -562,6 +587,8 @@ export interface DataTableLabels {
   clearSelection: string
   /** Name of the scrolling box when the table has no `aria-label` / `aria-labelledby`. */
   scrollRegion: string
+  /** Header of the `actionsColumn`, read by a screen reader only. */
+  actions: string
 }
 ```
 

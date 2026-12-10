@@ -104,7 +104,10 @@ function Collapsible({
         data-slot="collapsible-content"
         className="overflow-hidden duration-(--duration-fast) ease-(--ease-standard) data-[state=closed]:animate-collapsible-up data-[state=closed]:ease-(--ease-exit) data-[state=open]:animate-collapsible-down"
       >
-        {children}
+        {/* 8px under the trigger, inside the part that opens and closes. */}
+        <div data-slot="collapsible-body" className="pt-2">
+          {children}
+        </div>
       </CollapsiblePrimitive.Content>
     </CollapsiblePrimitive.Root>
   )

@@ -335,7 +335,11 @@ interface BrandMarkProps {
 }
 
 function BrandMark({ brand, onClick, label, className, withTooltip = false }: BrandMarkProps) {
-  const box = cn("shrink-0 overflow-hidden rounded-element", className)
+  // A logo (`<img>`, `<svg>`) fills the box by itself: no class in the app.
+  const box = cn(
+    "shrink-0 overflow-hidden rounded-element [&>img]:size-full [&>img]:object-contain [&>svg]:size-full",
+    className,
+  )
   if (!onClick) {
     return (
       <span data-slot="app-shell-brand-mark" className={box}>

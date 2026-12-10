@@ -97,8 +97,9 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `useIsMobile` → [hooks.md](./hooks.md)
 - `useTablePagination` → [hooks.md](./hooks.md)
 
-## Funções (50)
+## Funções (51)
 
+- `actionsColumn` → [data.md](./data.md)
 - `addDays` → [helpers.md](./helpers.md)
 - `addMonths` → [helpers.md](./helpers.md)
 - `bytes` → [helpers.md](./helpers.md)
@@ -193,10 +194,11 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (225)
+## Tipos (226)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
+- `ActionsColumnOptions` → [data.md](./data.md)
 - `ActionSpec` → [primitives.md](./primitives.md)
 - `AlertDialogProps` → [overlays.md](./overlays.md)
 - `AlertDialogTone` → [overlays.md](./overlays.md)

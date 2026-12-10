@@ -1,7 +1,7 @@
 "use client"
 
 import * as ProgressPrimitive from "@radix-ui/react-progress"
-import type * as React from "react"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
@@ -32,17 +32,23 @@ export interface ProgressProps
   max?: number
   /** Track height: `"sm"` 4px (compact rows, uploads), `"md"` 8px (default). @default "md" */
   size?: ProgressSize
+  /**
+   * What is running ("Enviando documentos"), shown above the bar and naming
+   * it. Without it, name the bar with `aria-label` or `aria-labelledby`.
+   */
+  label?: string
   ref?: React.Ref<React.ComponentRef<typeof ProgressPrimitive.Root>>
 }
 
-function Progress({ value, max = 100, size = "md", ref, ...rawProps }: ProgressProps) {
+function Progress({ value, max = 100, size = "md", label, ref, ...rawProps }: ProgressProps) {
   const props = omitStyleProps(rawProps)
+  const labelId = React.useId()
   const safeMax = Number.isFinite(max) && max > 0 ? max : 100
   const indeterminate = value == null || Number.isNaN(value)
   const safeValue = indeterminate ? null : Math.max(0, Math.min(safeMax, value))
   const percent = safeValue == null ? 0 : (safeValue / safeMax) * 100
 
-  return (
+  const bar = (
     <ProgressPrimitive.Root
       ref={ref}
       data-slot="progress"
@@ -50,6 +56,7 @@ function Progress({ value, max = 100, size = "md", ref, ...rawProps }: ProgressP
       value={safeValue}
       max={safeMax}
       {...props}
+      {...(label ? { "aria-labelledby": labelId } : {})}
       className={cn(
         "relative w-full overflow-hidden rounded-inner bg-primary/20",
         sizeClasses[size],
@@ -69,6 +76,15 @@ function Progress({ value, max = 100, size = "md", ref, ...rawProps }: ProgressP
         style={indeterminate ? undefined : { transform: `translateX(-${100 - percent}%)` }}
       />
     </ProgressPrimitive.Root>
+  )
+  if (!label) return bar
+  return (
+    <div data-slot="progress-field" className="flex w-full flex-col gap-1">
+      <span id={labelId} data-slot="progress-label" className="text-sm">
+        {label}
+      </span>
+      {bar}
+    </div>
   )
 }
 
