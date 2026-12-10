@@ -172,3 +172,16 @@ describe("ScrollArea", () => {
     expect(screen.getByRole("region", { name: "Comentários" })).toBeInTheDocument()
   })
 })
+
+describe("ScrollArea maxHeight", () => {
+  it("caps the height on the closed scale, so the app needs no box with a height", () => {
+    render(
+      <ScrollArea aria-label="Histórico" maxHeight="sm">
+        <p>Item</p>
+      </ScrollArea>,
+    )
+    const viewport = screen.getByRole("region", { name: "Histórico" })
+    expect(viewport.style.maxHeight).toBe("20rem")
+    expect(viewport).toHaveAttribute("data-max-height", "sm")
+  })
+})

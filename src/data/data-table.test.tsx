@@ -544,22 +544,22 @@ describe("DataTable", () => {
   })
 
   describe("sticky header", () => {
-    it("caps the body at maxHeight and keeps the header in place", () => {
+    it("caps the body at maxHeight, on the closed scale, and keeps the header in place", () => {
       const { container } = render(
-        <DataTable columns={columns} data={data} maxHeight={240} stickyHeader />,
+        <DataTable columns={columns} data={data} maxHeight="sm" stickyHeader />,
       )
       const scroller = container.querySelector('[data-slot="data-table-scroll"]') as HTMLElement
-      expect(scroller.style.maxHeight).toBe("240px")
+      expect(scroller.style.maxHeight).toBe("20rem")
       expect(container.querySelector("thead")).toHaveClass("sticky", "top-0")
     })
 
     it("sticks the header by default once maxHeight is set, and not without it", () => {
       const { container, rerender } = render(
-        <DataTable columns={columns} data={data} maxHeight="50vh" />,
+        <DataTable columns={columns} data={data} maxHeight="lg" />,
       )
       expect(
         (container.querySelector('[data-slot="data-table-scroll"]') as HTMLElement).style.maxHeight,
-      ).toBe("50vh")
+      ).toBe("48rem")
       expect(container.querySelector("thead")).toHaveClass("sticky")
       rerender(<DataTable columns={columns} data={data} />)
       expect(container.querySelector("thead")).not.toHaveClass("sticky")

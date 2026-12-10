@@ -6,11 +6,13 @@ import { cn } from "@/lib/utils"
 import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import {
   ChartFrame,
+  type ChartHeight,
   type ChartLabels,
   ChartLegend,
   type ChartSeries,
   ChartTable,
   ChartTooltip,
+  chartHeightPx,
   defaultChartLabels,
   fillClass,
   strokeClass,
@@ -53,8 +55,12 @@ export interface LineChartProps<T extends Record<string, unknown> = Record<strin
   formatValue?: (value: number) => string
   /** Label of an x value. Defaults to month names for ISO months ("mar.") and "15 de mar." for days. */
   formatX?: (value: T[keyof T & string]) => string
-  /** Height of the plot with its axes, in px. @default 280 */
-  height?: number
+  /**
+   * Height of the plot with its axes, on the closed scale: `sm` 200px (a
+   * card of a dashboard), `md` 280px, `lg` 360px (a report).
+   * @default "md"
+   */
+  height?: ChartHeight
   /** The chart's accessible name, shown above it. */
   title: string
   description?: React.ReactNode
@@ -82,7 +88,7 @@ function LineChart<T extends Record<string, unknown>>({
   area = false,
   formatValue = formatNumber,
   formatX,
-  height = 280,
+  height: heightProp = "md",
   title,
   description,
   showTable = false,
@@ -91,6 +97,7 @@ function LineChart<T extends Record<string, unknown>>({
   loading = false,
   id,
 }: LineChartProps<T>) {
+  const height = chartHeightPx[heightProp]
   checkSeriesCount(series.length, "LineChart")
   const labels = { ...defaultChartLabels, ...useLibraryLabels("chart"), ...labelsProp }
   const autoId = React.useId()

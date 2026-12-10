@@ -17,3 +17,9 @@ export type Density = "default" | "compact"
  * `lg` 24px, `xl` 32px.
  */
 export type Space = "xs" | "sm" | "md" | "lg" | "xl"
+
+/**
+ * Most height of a box that scrolls inside (a table, a list, the hours of a
+ * calendar), on a closed scale: `sm` 320px, `md` 576px, `lg` 768px.
+ */
+export type ScrollHeight = "sm" | "md" | "lg"

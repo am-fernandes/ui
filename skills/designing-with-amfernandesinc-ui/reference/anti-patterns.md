@@ -196,6 +196,7 @@ Mudanças que quebram:
 | `tone` no `AlertDialog` | Troque `confirmVariant="destructive"` por `tone="destructive"`; as outras variantes viram o padrão. |
 | `density="compact"` no `EmptyState` | Troque `compact` por `density="compact"`, a mesma palavra da `DataTable`. |
 | `renderLink` só no `UIProvider` (`LinkProvider` com as peças soltas) | Tire `renderLink` de `Button`/`Badge`/`Token`/`Breadcrumb`/`Pagination`/`AppShell` e passe uma vez em `<UIProvider renderLink={…}>`, dentro do roteador. |
+| Tamanhos em escalas fechadas (`ScrollHeight`, `ChartHeight`) | `DataTable maxHeight` e `Schedule timeGridMaxHeight`: `"sm"` 320 · `"md"` 576 · `"lg"` 768px (a agenda aceita `"none"`). `hourHeight` → `Schedule density="compact"`. `LineChart`/`BarChart` `height`: `"sm"` 200 · `"md"` 280 · `"lg"` 360px. `Sparkline` `width`/`height` → `size="sm" \| "md"`. `Tree indentSize` sai. `--field-label-width` sai do app (o `FormLayout` alinha os rótulos à esquerda). |
 | Atributos HTML numa lista fechada | Sobram `id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, `data-*`, eventos e os de formulário. Saem `hidden` (não renderize), `contentEditable`, `dangerouslySetInnerHTML`, `rows` fora do `Textarea`, `width`/`height` fora da `Image`. |
 
 O passo a passo completo fica na página **Migração 0.10** do Storybook.

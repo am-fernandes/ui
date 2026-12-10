@@ -46,13 +46,22 @@ export interface FormLayoutProps extends ClosedDomProps<React.HTMLAttributes<HTM
 
 /**
  * The grid of a form: fields in columns with a fixed space, wide fields on a
- * row of their own, the buttons at the end. In place of `grid gap-4
+ * row of their own, the buttons at the end. Labels at the left
+ * (`labelPosition="left"`) line up in a 160px column. In place of `grid gap-4
  * sm:grid-cols-2` and `sm:col-span-2` wrappers. Goes inside your `<form>`.
  */
 function FormLayout({ children, columns = 2, actions, ref, ...rawProps }: FormLayoutProps) {
   const props = omitStyleProps(rawProps)
   return (
-    <div ref={ref} {...props} data-slot="form-layout" data-columns={columns} className="@container">
+    <div
+      ref={ref}
+      {...props}
+      data-slot="form-layout"
+      data-columns={columns}
+      // Fields with `labelPosition="left"` line their labels up in a 160px
+      // column, without a width set by the app.
+      className="@container [--field-label-width:10rem]"
+    >
       <div
         data-slot="form-layout-grid"
         className={cn("grid min-w-0 grid-cols-1 gap-4", columnsClass[columns], wideFields)}

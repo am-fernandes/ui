@@ -45,6 +45,7 @@ const SKILL_TERMS: Record<string, string> = {
   "render-link-provider": "`renderLink` só no `UIProvider`",
   "empty-state-density": '`density="compact"` no `EmptyState`',
   "alert-dialog-tone": "`tone` no `AlertDialog`",
+  "closed-sizes": "Tamanhos em escalas fechadas",
 }
 
 const SUMMARY = "0-migracao-0-10"

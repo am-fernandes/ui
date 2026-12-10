@@ -383,7 +383,7 @@ export const StickyHeader: Story = {
         aria-label="Contratos"
         columns={columns}
         data={contratos}
-        maxHeight={280}
+        maxHeight="sm"
         sortableColumns={["numero", "cliente", "vencimento", "valor"]}
         showRowCount
       />
@@ -393,7 +393,7 @@ export const StickyHeader: Story = {
     docs: {
       description: {
         story:
-          "`maxHeight` limita a altura: o corpo rola dentro da caixa e o cabeçalho fica no lugar (`stickyHeader`, ligado por padrão com `maxHeight`).",
+          "`maxHeight` limita a altura na escala fechada (`sm` 320px, `md` 576px, `lg` 768px): o corpo rola dentro da caixa e o cabeçalho fica no lugar (`stickyHeader`, ligado por padrão com `maxHeight`).",
       },
     },
   },

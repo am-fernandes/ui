@@ -252,7 +252,7 @@ test.describe("DataTable: cabeçalho fixo", () => {
     await gotoTable(page, "data-datatable--sticky-header")
     const scroller = page.locator('[data-slot="data-table-scroll"]')
     const box = await scroller.boundingBox()
-    expect(box?.height).toBeLessThanOrEqual(280)
+    expect(box?.height).toBeLessThanOrEqual(320) // maxHeight="sm"
     await scroller.evaluate((el) => {
       el.scrollTop = 200
     })

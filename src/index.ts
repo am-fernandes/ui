@@ -16,12 +16,13 @@ export { Table, type TableColumn, type TableProps } from "./data/table"
 export {
   BarChart,
   type BarChartProps,
+  type ChartHeight,
   type ChartLabels,
   type ChartSeries,
   defaultChartLabels,
 } from "./data/bar-chart"
 export { LineChart, type LineChartProps } from "./data/line-chart"
-export { Sparkline, type SparklineProps } from "./data/sparkline"
+export { Sparkline, type SparklineProps, type SparklineSize } from "./data/sparkline"
 export {
   DataTable,
   defaultDataTableLabels,
@@ -352,7 +353,7 @@ export {
   type ValidationLabels,
 } from "./primitives/_internal/validation-labels"
 export type { ActionSpec, PrimaryActionSpec } from "./primitives/_internal/actions"
-export type { Density, HeadingLevel, Space } from "./primitives/_internal/scale"
+export type { Density, HeadingLevel, ScrollHeight, Space } from "./primitives/_internal/scale"
 
 // Primitives
 export { Avatar, type AvatarProps, type AvatarSize } from "./primitives/avatar"

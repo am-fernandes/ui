@@ -517,7 +517,7 @@ test.describe("Input", () => {
       expect(Math.abs(line - ((box?.y ?? 0) + (box?.height ?? 0) / 2))).toBeLessThanOrEqual(1)
       lefts.push(box?.x ?? 0)
     }
-    // --field-label-width: the boxes start on one column.
+    // FormLayout gives the left labels one column: the boxes start together.
     expect(new Set(lefts).size).toBe(1)
   })
 

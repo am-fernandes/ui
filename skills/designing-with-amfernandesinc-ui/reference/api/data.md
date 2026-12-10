@@ -16,7 +16,7 @@
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | `"horizontal"` for long category names. |
 | `stacked` | `boolean` | `false` | Stacks the series in one bar per category (negatives stack down). |
 | `formatValue` | `(value: number) => string` | `formatNumber` | Format of values in the tooltip and table (money, units). Axis ticks stay compact. |
-| `height` | `number` | `280 (vertical), or 36px per category (horizontal)` | Height of the plot with its axes, in px. |
+| `height` | `ChartHeight` | — | Height of the plot with its axes, on the closed scale: `sm` 200px, `md` 280px, `lg` 360px. Without it: `md` standing, and 36px per category lying down (`orientation="horizontal"`), so every bar has its line. |
 | `title` | `string` | **obrigatória** | The chart's accessible name, shown above it. |
 | `description` | `React.ReactNode` | — | — |
 | `showTable` | `boolean` | `false` | Shows the table of values under the chart (it is always there for screen readers). |
@@ -59,10 +59,11 @@ export interface BarChartProps<T extends Record<string, unknown> = Record<string
   /** Format of values in the tooltip and table (money, units). Axis ticks stay compact. */
   formatValue?: (value: number) => string
   /**
-   * Height of the plot with its axes, in px. @default 280 (vertical), or 36px
-   * per category (horizontal)
+   * Height of the plot with its axes, on the closed scale: `sm` 200px, `md`
+   * 280px, `lg` 360px. Without it: `md` standing, and 36px per category
+   * lying down (`orientation="horizontal"`), so every bar has its line.
    */
-  height?: number
+  height?: ChartHeight
   /** The chart's accessible name, shown above it. */
   title: string
   description?: React.ReactNode
@@ -74,6 +75,16 @@ export interface BarChartProps<T extends Record<string, unknown> = Record<string
   loading?: boolean
   id?: string
 }
+```
+
+### ChartHeight
+
+`import type { ChartHeight } from "@amfernandesinc/ui"`
+
+Height of a chart with its axes, on a closed scale: `sm` 200px, `md` 280px, `lg` 360px.
+
+```ts
+export type ChartHeight = "sm" | "md" | "lg"
 ```
 
 ### ChartLabels
@@ -347,7 +358,7 @@ export interface TruncateOption {
 | `aria-label` | `string` | — | Accessible name of the `<table>` ("Contratos"). Or use `aria-labelledby` / `caption`. |
 | `aria-labelledby` | `string` | — | Id of a visible heading that names the `<table>`. |
 | `caption` | `React.ReactNode` | — | A `<caption>` that names the table and is shown with it (below the rows). |
-| `maxHeight` | `number \| string` | — | Caps the table's height (`320`, `"50vh"`): the body scrolls inside the box and, by default, the header stays in place (`stickyHeader`). |
+| `maxHeight` | `ScrollHeight` | — | Caps the table's height on the closed scale (`sm` 320px, `md` 576px, `lg` 768px): the body scrolls inside the box and, by default, the header stays in place (`stickyHeader`). |
 | `stickyHeader` | `boolean` | — | Keeps the header visible while the body scrolls inside `maxHeight`. Default: on when `maxHeight` is set. |
 | `selectable` | `boolean` | `false` | Adds a checkbox column: one per row (named after the row's first column) and one in the header that selects the rows of the page, with the mixed state when only some are. The selection is a list of row ids (`getRowId`, or the index), so it survives paging, sorting and server pages; selected rows are marked (`data-state="selected"`). |
 | `selectedRowIds` | `string[]` | — | Selected row ids, controlled. |
@@ -658,10 +669,11 @@ export interface DataTableProps<TData>
   /** A `<caption>` that names the table and is shown with it (below the rows). */
   caption?: React.ReactNode
   /**
-   * Caps the table's height (`320`, `"50vh"`): the body scrolls inside the box
-   * and, by default, the header stays in place (`stickyHeader`).
+   * Caps the table's height on the closed scale (`sm` 320px, `md` 576px,
+   * `lg` 768px): the body scrolls inside the box and, by default, the header
+   * stays in place (`stickyHeader`).
    */
-  maxHeight?: number | string
+  maxHeight?: ScrollHeight
   /**
    * Keeps the header visible while the body scrolls inside `maxHeight`.
    * Default: on when `maxHeight` is set.
@@ -1180,7 +1192,7 @@ export interface KpiCardTrend {
 | `area` | `boolean` | `false` | Fills under the line (only with a single visible series). |
 | `formatValue` | `(value: number) => string` | `formatNumber` | Format of values in the tooltip, labels and table. Axis ticks stay compact. |
 | `formatX` | `(value: T[keyof T & string]) => string` | — | Label of an x value. Defaults to month names for ISO months ("mar.") and "15 de mar." for days. |
-| `height` | `number` | `280` | Height of the plot with its axes, in px. |
+| `height` | `ChartHeight` | `"md"` | Height of the plot with its axes, on the closed scale: `sm` 200px (a card of a dashboard), `md` 280px, `lg` 360px (a report). |
 | `title` | `string` | **obrigatória** | The chart's accessible name, shown above it. |
 | `description` | `React.ReactNode` | — | — |
 | `showTable` | `boolean` | `false` | Shows the table of values under the chart (it is always there for screen readers). |
@@ -1207,8 +1219,12 @@ export interface LineChartProps<T extends Record<string, unknown> = Record<strin
   formatValue?: (value: number) => string
   /** Label of an x value. Defaults to month names for ISO months ("mar.") and "15 de mar." for days. */
   formatX?: (value: T[keyof T & string]) => string
-  /** Height of the plot with its axes, in px. @default 280 */
-  height?: number
+  /**
+   * Height of the plot with its axes, on the closed scale: `sm` 200px (a
+   * card of a dashboard), `md` 280px, `lg` 360px (a report).
+   * @default "md"
+   */
+  height?: ChartHeight
   /** The chart's accessible name, shown above it. */
   title: string
   description?: React.ReactNode
@@ -1309,9 +1325,9 @@ Calendar of events with month, week, day and list views. Data-driven: pass `even
 | `minHour` | `number` | `0` | Week/day views: first hour shown. |
 | `maxHour` | `number` | `24` | Week/day views: hour where the grid ends (exclusive). |
 | `scrollToHour` | `number` | `8` | Week/day views: hour the grid scrolls to when it appears. |
-| `hourHeight` | `number` | `48` | Week/day views: height of one hour, in px. |
+| `density` | `Density` | `"default"` | Week/day views: `compact` makes an hour 36px tall instead of 48px, to see more of the day at once. |
 | `maxColumns` | `number` | `3 in the week, 6 in the day` | Week/day views: most events side by side in a day column. When more happen at the same time, the last column shows "+N" with the rest, so the blocks never get too narrow to read. |
-| `timeGridMaxHeight` | `number \| string` | `"36rem"` | Week/day views: most height of the scrolling grid of hours. A number is px. Pass `"none"` to show every hour without an inner scroll. |
+| `timeGridMaxHeight` | `ScrollHeight \| "none"` | `"md"` | Week/day views: most height of the scrolling grid of hours, on the closed scale (`sm` 320px, `md` 576px, `lg` 768px). `"none"` shows every hour without an inner scroll. |
 | `monthMaxEvents` | `number` | `3` | Month view: events shown per day before "+N mais". |
 | `listDays` | `number` | `7` | List view: days shown from `date`. |
 | `loading` | `boolean` | `false` | Shows a spinner with "Carregando…" in the header and marks the body `aria-busy`. |
@@ -1493,8 +1509,12 @@ export interface ScheduleProps {
   maxHour?: number
   /** Week/day views: hour the grid scrolls to when it appears. @default 8 */
   scrollToHour?: number
-  /** Week/day views: height of one hour, in px. @default 48 */
-  hourHeight?: number
+  /**
+   * Week/day views: `compact` makes an hour 36px tall instead of 48px, to see
+   * more of the day at once.
+   * @default "default"
+   */
+  density?: Density
   /**
    * Week/day views: most events side by side in a day column. When more
    * happen at the same time, the last column shows "+N" with the rest, so
@@ -1502,11 +1522,12 @@ export interface ScheduleProps {
    */
   maxColumns?: number
   /**
-   * Week/day views: most height of the scrolling grid of hours. A number is
-   * px. Pass `"none"` to show every hour without an inner scroll.
-   * @default "36rem"
+   * Week/day views: most height of the scrolling grid of hours, on the closed
+   * scale (`sm` 320px, `md` 576px, `lg` 768px). `"none"` shows every hour
+   * without an inner scroll.
+   * @default "md"
    */
-  timeGridMaxHeight?: number | string
+  timeGridMaxHeight?: ScrollHeight | "none"
   /** Month view: events shown per day before "+N mais". @default 3 */
   monthMaxEvents?: number
   /** List view: days shown from `date`. @default 7 */
@@ -1543,6 +1564,7 @@ export type ScheduleView = "month" | "week" | "day" | "list"
 |---|---|---|---|
 | `orientation` | `ScrollAreaOrientation` | `"vertical"` | Which scrollbar(s) to render. Default `"vertical"`. |
 | `fill` | `boolean` | `false` | Fills the height left by a column parent (`min-h-0` and `flex-1`). The parent has to be the one that bounds that height. |
+| `maxHeight` | `ScrollHeight` | — | Caps the height on the closed scale (`sm` 320px, `md` 576px, `lg` 768px): the content scrolls inside. Without it (or `fill`), give the area a parent with a height. |
 | `aria-label` | `string` | — | Names the scrolling area. With a name it becomes a region landmark ("Histórico do lead"), announced when it gets focus. |
 | `aria-labelledby` | `string` | — | Identifies the element (or elements) that labels the current element. |
 | `ref` | `React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.Root>>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
@@ -1590,6 +1612,12 @@ export interface ScrollAreaProps
    */
   fill?: boolean
   /**
+   * Caps the height on the closed scale (`sm` 320px, `md` 576px, `lg` 768px):
+   * the content scrolls inside. Without it (or `fill`), give the area a parent
+   * with a height.
+   */
+  maxHeight?: ScrollHeight
+  /**
    * Names the scrolling area. With a name it becomes a region landmark
    * ("Histórico do lead"), announced when it gets focus.
    */
@@ -1629,8 +1657,7 @@ A tiny trend line for a table cell or a metric card: no axes, no tooltip, the li
 |---|---|---|---|
 | `data` | `number[]` | **obrigatória** | The values, oldest first. A non-finite value breaks the line. |
 | `label` | `string` | **obrigatória** | What the trend says, in words: the accessible name ("Vendas dos últimos 12 meses, de 14 para 22"). A sparkline has no axes or tooltip, so this is the only way a screen reader gets it. |
-| `width` | `number` | `96` | — |
-| `height` | `number` | `28` | — |
+| `size` | `SparklineSize` | `"md"` | `sm` (64×20px) for a table cell, `md` (96×28px) for a card of a dashboard. |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
@@ -1649,11 +1676,21 @@ export interface SparklineProps
    * the only way a screen reader gets it.
    */
   label: string
-  /** @default 96 */
-  width?: number
-  /** @default 28 */
-  height?: number
+  /**
+   * `sm` (64×20px) for a table cell, `md` (96×28px) for a card of a
+   * dashboard.
+   * @default "md"
+   */
+  size?: SparklineSize
 }
+```
+
+### SparklineSize
+
+`import type { SparklineSize } from "@amfernandesinc/ui"`
+
+```ts
+export type SparklineSize = "sm" | "md"
 ```
 
 ## `data/table` — `@amfernandesinc/ui/table`
@@ -1805,7 +1842,6 @@ export interface TimelineProps
 | `onSelectedChange` | `(id: string) => void` | — | Called when a node is selected, with its id. |
 | `onLoadChildren` | `(node: TreeNodeData) => void \| PromiseLike<unknown>` | — | Called when a node with `hasChildren` and no `children` is opened. Load its children and pass them in `data`. Closing the node and opening it again calls it again, so a load that failed can be retried. Return the load's promise to tell a load in progress from one that failed: while it runs, closing and opening the node does not ask a second time (an app that appends what arrives would get every child twice). The Tree only watches it end: show a failure from your own code. |
 | `maxDepth` | `number` | `64` | Maximum recursion depth. Default `64`. |
-| `indentSize` | `number` | `16` | Horizontal indent per nesting level in pixels. Default `16`. |
 | `labels` | `Partial<TreeLabels>` | — | — |
 | `ref` | `React.Ref<HTMLUListElement>` | — | — |
 
@@ -1890,8 +1926,6 @@ export interface TreeProps
   onLoadChildren?: (node: TreeNodeData) => void | PromiseLike<unknown>
   /** Maximum recursion depth. Default `64`. */
   maxDepth?: number
-  /** Horizontal indent per nesting level in pixels. Default `16`. */
-  indentSize?: number
   labels?: Partial<TreeLabels>
 }
 ```

@@ -27,7 +27,8 @@ import { Pagination, type PaginationLabels } from "../navigation/pagination"
 import { DropdownMenu } from "../overlays/dropdown-menu"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { useLibraryLabels } from "../primitives/_internal/library-labels"
-import type { Density } from "../primitives/_internal/scale"
+import type { Density, ScrollHeight } from "../primitives/_internal/scale"
+import { scrollHeightValue } from "../primitives/_internal/scroll-height"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
@@ -287,10 +288,11 @@ export interface DataTableProps<TData>
   /** A `<caption>` that names the table and is shown with it (below the rows). */
   caption?: React.ReactNode
   /**
-   * Caps the table's height (`320`, `"50vh"`): the body scrolls inside the box
-   * and, by default, the header stays in place (`stickyHeader`).
+   * Caps the table's height on the closed scale (`sm` 320px, `md` 576px,
+   * `lg` 768px): the body scrolls inside the box and, by default, the header
+   * stays in place (`stickyHeader`).
    */
-  maxHeight?: number | string
+  maxHeight?: ScrollHeight
   /**
    * Keeps the header visible while the body scrolls inside `maxHeight`.
    * Default: on when `maxHeight` is set.
@@ -1460,7 +1462,9 @@ function DataTable<TData>({
           <Table
             aria-label={ariaLabelProp}
             aria-labelledby={ariaLabelledBy}
-            containerStyle={maxHeight != null ? { maxHeight } : undefined}
+            containerStyle={
+              maxHeight != null ? { maxHeight: scrollHeightValue[maxHeight] } : undefined
+            }
             containerRef={scrollRef}
             containerProps={
               scrolls

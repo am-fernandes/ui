@@ -3,6 +3,7 @@ import { expect, fn, userEvent, within } from "@storybook/test"
 import { EyeIcon, EyeOffIcon, MailIcon, SearchIcon } from "lucide-react"
 import { useState } from "react"
 
+import { FormLayout } from "../forms/form-layout"
 import { Button } from "./button"
 import { Input } from "./input"
 
@@ -85,29 +86,31 @@ export const LabelLeft: Story = {
 
 export const LabelLeftWithMessages: Story = {
   render: () => (
-    <div className="flex w-[28rem] flex-col gap-4 [--field-label-width:7rem]">
-      <Input
-        label="Nome"
-        labelPosition="left"
-        size="sm"
-        description="Como no documento."
-        placeholder="sm"
-      />
-      <Input
-        label="E-mail"
-        labelPosition="left"
-        description="Usado para o login."
-        error="Formato inválido"
-        defaultValue="ana@"
-      />
-      <Input label="Telefone" labelPosition="left" size="lg" error="Obrigatório" />
+    <div className="w-[28rem]">
+      <FormLayout columns={1}>
+        <Input
+          label="Nome"
+          labelPosition="left"
+          size="sm"
+          description="Como no documento."
+          placeholder="sm"
+        />
+        <Input
+          label="E-mail"
+          labelPosition="left"
+          description="Usado para o login."
+          error="Formato inválido"
+          defaultValue="ana@"
+        />
+        <Input label="Telefone" labelPosition="left" size="lg" error="Obrigatório" />
+      </FormLayout>
     </div>
   ),
   parameters: {
     docs: {
       description: {
         story:
-          'Com `labelPosition="left"` o rótulo fica na altura da caixa, não no meio do bloco com descrição e erro. Para alinhar os rótulos de um formulário numa coluna, defina `--field-label-width` num contêiner (aqui `[--field-label-width:7rem]`).',
+          'Com `labelPosition="left"` o rótulo fica na altura da caixa, não no meio do bloco com descrição e erro. Dentro de um `FormLayout`, os rótulos à esquerda se alinham numa coluna de 160px, sem largura definida no app.',
       },
     },
   },

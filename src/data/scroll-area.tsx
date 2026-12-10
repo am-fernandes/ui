@@ -5,6 +5,8 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import type { ScrollHeight } from "../primitives/_internal/scale"
+import { scrollHeightValue } from "../primitives/_internal/scroll-height"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export type ScrollAreaOrientation = "vertical" | "horizontal" | "both"
@@ -27,6 +29,12 @@ export interface ScrollAreaProps
    */
   fill?: boolean
   /**
+   * Caps the height on the closed scale (`sm` 320px, `md` 576px, `lg` 768px):
+   * the content scrolls inside. Without it (or `fill`), give the area a parent
+   * with a height.
+   */
+  maxHeight?: ScrollHeight
+  /**
    * Names the scrolling area. With a name it becomes a region landmark
    * ("Histórico do lead"), announced when it gets focus.
    */
@@ -39,6 +47,7 @@ function ScrollArea({
   children,
   orientation = "vertical",
   fill = false,
+  maxHeight,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
   ref,
@@ -60,6 +69,8 @@ function ScrollArea({
         role={named ? "region" : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledby}
+        data-max-height={maxHeight}
+        style={maxHeight != null ? { maxHeight: scrollHeightValue[maxHeight] } : undefined}
         className="size-full rounded-[inherit] outline-none focus-visible:focus-outline-inset"
       >
         {children}

@@ -7,11 +7,13 @@ import { Tooltip } from "../overlays/tooltip"
 import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import {
   ChartFrame,
+  type ChartHeight,
   type ChartLabels,
   ChartLegend,
   type ChartSeries,
   ChartTable,
   ChartTooltip,
+  chartHeightPx,
   defaultChartLabels,
   fillClass,
   useChartCursor,
@@ -40,7 +42,7 @@ import {
   truncateToWidth,
 } from "./_internal/chart-scale"
 
-export type { ChartLabels, ChartSeries }
+export type { ChartHeight, ChartLabels, ChartSeries }
 export { defaultChartLabels } from "./_internal/chart-frame"
 
 export interface BarChartProps<T extends Record<string, unknown> = Record<string, unknown>> {
@@ -57,10 +59,11 @@ export interface BarChartProps<T extends Record<string, unknown> = Record<string
   /** Format of values in the tooltip and table (money, units). Axis ticks stay compact. */
   formatValue?: (value: number) => string
   /**
-   * Height of the plot with its axes, in px. @default 280 (vertical), or 36px
-   * per category (horizontal)
+   * Height of the plot with its axes, on the closed scale: `sm` 200px, `md`
+   * 280px, `lg` 360px. Without it: `md` standing, and 36px per category
+   * lying down (`orientation="horizontal"`), so every bar has its line.
    */
-  height?: number
+  height?: ChartHeight
   /** The chart's accessible name, shown above it. */
   title: string
   description?: React.ReactNode
@@ -111,7 +114,12 @@ function BarChart<T extends Record<string, unknown>>({
   const rows = data.map((record) => visible.map((s) => readValue(record, s.key)))
   const cursor = useChartCursor(data.length)
 
-  const height = heightProp ?? (horizontal ? Math.max(160, data.length * 36 + AXIS_BAND) : 280)
+  const height =
+    heightProp != null
+      ? chartHeightPx[heightProp]
+      : horizontal
+        ? Math.max(160, data.length * 36 + AXIS_BAND)
+        : chartHeightPx.md
   const narrow = width < 480
   const empty = data.length === 0
 

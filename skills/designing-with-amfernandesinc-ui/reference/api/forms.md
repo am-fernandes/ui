@@ -665,7 +665,7 @@ export interface FilterBarProps extends ClosedDomProps<React.HTMLAttributes<HTML
 
 `import { FormLayout } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/form-layout"`
 
-The grid of a form: fields in columns with a fixed space, wide fields on a row of their own, the buttons at the end. In place of `grid gap-4 sm:grid-cols-2` and `sm:col-span-2` wrappers. Goes inside your `<form>`.
+The grid of a form: fields in columns with a fixed space, wide fields on a row of their own, the buttons at the end. Labels at the left (`labelPosition="left"`) line up in a 160px column. In place of `grid gap-4 sm:grid-cols-2` and `sm:col-span-2` wrappers. Goes inside your `<form>`.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|

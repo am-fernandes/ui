@@ -8,7 +8,8 @@ import * as React from "react"
 import { DEFAULT_TIME_ZONE } from "@/lib/date"
 import { cn } from "@/lib/utils"
 import { useLibraryLabels } from "../primitives/_internal/library-labels"
-import type { HeadingLevel } from "../primitives/_internal/scale"
+import type { Density, HeadingLevel, ScrollHeight } from "../primitives/_internal/scale"
+import { scrollHeightValue } from "../primitives/_internal/scroll-height"
 import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { useHydrated } from "../primitives/_internal/use-hydrated"
 import { Button } from "../primitives/button"
@@ -157,8 +158,12 @@ export interface ScheduleProps {
   maxHour?: number
   /** Week/day views: hour the grid scrolls to when it appears. @default 8 */
   scrollToHour?: number
-  /** Week/day views: height of one hour, in px. @default 48 */
-  hourHeight?: number
+  /**
+   * Week/day views: `compact` makes an hour 36px tall instead of 48px, to see
+   * more of the day at once.
+   * @default "default"
+   */
+  density?: Density
   /**
    * Week/day views: most events side by side in a day column. When more
    * happen at the same time, the last column shows "+N" with the rest, so
@@ -166,11 +171,12 @@ export interface ScheduleProps {
    */
   maxColumns?: number
   /**
-   * Week/day views: most height of the scrolling grid of hours. A number is
-   * px. Pass `"none"` to show every hour without an inner scroll.
-   * @default "36rem"
+   * Week/day views: most height of the scrolling grid of hours, on the closed
+   * scale (`sm` 320px, `md` 576px, `lg` 768px). `"none"` shows every hour
+   * without an inner scroll.
+   * @default "md"
    */
-  timeGridMaxHeight?: number | string
+  timeGridMaxHeight?: ScrollHeight | "none"
   /** Month view: events shown per day before "+N mais". @default 3 */
   monthMaxEvents?: number
   /** List view: days shown from `date`. @default 7 */
@@ -228,9 +234,9 @@ function Schedule({
   minHour = 0,
   maxHour = 24,
   scrollToHour = 8,
-  hourHeight = 48,
+  density = "default",
   maxColumns,
-  timeGridMaxHeight = "36rem",
+  timeGridMaxHeight = "md",
   monthMaxEvents = 3,
   listDays = 7,
   loading = false,
@@ -398,14 +404,14 @@ function Schedule({
         events={visible}
         minHour={minHour}
         maxHour={maxHour}
-        hourHeight={hourHeight}
+        hourHeight={density === "compact" ? 36 : 48}
         scrollToHour={scrollToHour}
         allDayLabel={l.allDay}
         todayLabel={l.today}
         moreLabel={l.more}
         slotHour={scrollToHour}
         timeGridLabel={l.timeGrid}
-        maxHeight={timeGridMaxHeight}
+        maxHeight={timeGridMaxHeight === "none" ? "none" : scrollHeightValue[timeGridMaxHeight]}
         maxColumns={maxColumns ?? (view === "day" ? 6 : 3)}
       />
     )

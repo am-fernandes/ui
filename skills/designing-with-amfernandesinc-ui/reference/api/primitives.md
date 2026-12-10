@@ -78,6 +78,16 @@ Heading tag of a component's title, to fit the page outline. Semantic only: the 
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
 ```
 
+### ScrollHeight
+
+`import type { ScrollHeight } from "@amfernandesinc/ui"`
+
+Most height of a box that scrolls inside (a table, a list, the hours of a calendar), on a closed scale: `sm` 320px, `md` 576px, `lg` 768px.
+
+```ts
+export type ScrollHeight = "sm" | "md" | "lg"
+```
+
 ### Space
 
 `import type { Space } from "@amfernandesinc/ui"`

@@ -33,7 +33,7 @@ interface TimeGridViewProps {
   /** Name of the scrolling grid. */
   timeGridLabel: string
   /** Most height of the scrolling grid. */
-  maxHeight: number | string
+  maxHeight: string
 }
 
 const GUTTER = "3.5rem"

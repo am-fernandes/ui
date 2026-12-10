@@ -64,8 +64,6 @@ export interface TreeProps
   onLoadChildren?: (node: TreeNodeData) => void | PromiseLike<unknown>
   /** Maximum recursion depth. Default `64`. */
   maxDepth?: number
-  /** Horizontal indent per nesting level in pixels. Default `16`. */
-  indentSize?: number
   labels?: Partial<TreeLabels>
 }
 
@@ -194,7 +192,6 @@ function Tree({
   onSelectedChange,
   onLoadChildren,
   maxDepth = DEFAULT_MAX_DEPTH,
-  indentSize = DEFAULT_INDENT,
   labels: labelsProp,
   onKeyDown,
   ref,
@@ -463,10 +460,10 @@ function Tree({
       toggle,
       registerItemRef,
       maxDepth,
-      indentSize,
+      indentSize: DEFAULT_INDENT,
       labels,
     }),
-    [store, activate, toggle, registerItemRef, maxDepth, indentSize, labels],
+    [store, activate, toggle, registerItemRef, maxDepth, labels],
   )
 
   return (

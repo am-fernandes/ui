@@ -42,7 +42,7 @@ export const InMetricCard: Story = {
             <span className="text-3xl font-semibold">22</span>
             <span className="text-xs text-muted-foreground">em dezembro</span>
           </div>
-          <Sparkline {...args} width={112} height={36} />
+          <Sparkline {...args} />
         </div>
       </Card>
     </div>

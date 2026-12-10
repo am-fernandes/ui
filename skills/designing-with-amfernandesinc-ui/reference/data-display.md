@@ -285,7 +285,7 @@ export function UnidadesSelecionaveis({
         </Button>
       )}
       pinnedColumns={{ left: ["bloco"] }}
-      maxHeight={480}
+      maxHeight="md"
     />
   )
 }
@@ -293,7 +293,7 @@ export function UnidadesSelecionaveis({
 
 ### Outros recursos
 
-- `density="compact"` para telas densas; `maxHeight` + `stickyHeader` (ligado por padrão com `maxHeight`).
+- `density="compact"` para telas densas; `maxHeight` (`"sm"` 320 · `"md"` 576 · `"lg"` 768px) + `stickyHeader` (ligado por padrão com `maxHeight`).
 - `rowTone` para destacar linhas: `(linha) => "muted" | "accent" | "default"` (`muted` para inativa ou vencida, `accent` para destaque). Não há classe por linha.
 - `onClearFilters` mostra "Limpar filtros" na barra (os filtros são seus; você decide o que zerar).
 - Barra: `toolbarStart` fica logo depois da busca, e `toolbarEnd` antes de "Limpar filtros" e "Exportar", na mesma linha. Uma tabela com `globalFilter` controlado só mostra a busca com `searchable` (ou `searchableColumns`), e nesse caso pesquisa todas as colunas visíveis quando a lista não é dada.

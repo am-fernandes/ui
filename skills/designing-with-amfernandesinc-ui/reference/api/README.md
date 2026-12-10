@@ -194,7 +194,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (226)
+## Tipos (229)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -230,6 +230,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `CardProps` → [data.md](./data.md)
 - `CEPInputLabels` → [domain.md](./domain.md)
 - `CEPInputProps` → [domain.md](./domain.md)
+- `ChartHeight` → [data.md](./data.md)
 - `ChartLabels` → [data.md](./data.md)
 - `ChartSeries` → [data.md](./data.md)
 - `CheckboxProps` → [primitives.md](./primitives.md)
@@ -343,6 +344,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `ScrollAreaOrientation` → [data.md](./data.md)
 - `ScrollAreaProps` → [data.md](./data.md)
 - `ScrollBarProps` → [data.md](./data.md)
+- `ScrollHeight` → [primitives.md](./primitives.md)
 - `SegmentedControlOption` → [primitives.md](./primitives.md)
 - `SegmentedControlProps` → [primitives.md](./primitives.md)
 - `SelectGroup` → [forms.md](./forms.md)
@@ -367,6 +369,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `SortingState` → [data.md](./data.md)
 - `Space` → [primitives.md](./primitives.md)
 - `SparklineProps` → [data.md](./data.md)
+- `SparklineSize` → [data.md](./data.md)
 - `StackAlign` → [primitives.md](./primitives.md)
 - `StackProps` → [primitives.md](./primitives.md)
 - `StepperLabels` → [navigation.md](./navigation.md)
