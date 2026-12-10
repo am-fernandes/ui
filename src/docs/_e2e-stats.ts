@@ -3,7 +3,7 @@
  * Run `bun run sync:e2e-stats` to refresh.
  *
  * Source: tests/e2e/*.spec.ts + src story files
- * Generated: 2026-12-08T19:49:30.039Z
+ * Generated: 2026-12-10T15:57:40.212Z
  */
 
 export interface E2ESpec {
@@ -12,7 +12,7 @@ export interface E2ESpec {
   describes: number
 }
 
-export const E2E_GENERATED_AT = "2026-12-08T19:49:30.039Z"
+export const E2E_GENERATED_AT = "2026-12-10T15:57:40.212Z"
 
 export const E2E_SPECS: readonly E2ESpec[] = [
   {
@@ -57,18 +57,18 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "forms.spec.ts",
-    tests: 44,
-    describes: 30,
+    tests: 45,
+    describes: 31,
   },
   {
     file: "mobile.spec.ts",
-    tests: 12,
-    describes: 7,
+    tests: 14,
+    describes: 9,
   },
   {
     file: "native-ui.spec.ts",
-    tests: 4,
-    describes: 1,
+    tests: 5,
+    describes: 2,
   },
   {
     file: "navigation.spec.ts",
@@ -82,8 +82,8 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "overlays.spec.ts",
-    tests: 72,
-    describes: 17,
+    tests: 74,
+    describes: 19,
   },
   {
     file: "pagination.spec.ts",
@@ -92,8 +92,8 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "primitives.spec.ts",
-    tests: 47,
-    describes: 16,
+    tests: 49,
+    describes: 17,
   },
   {
     file: "responsive.spec.ts",
@@ -157,10 +157,10 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
 ] as const
 
-export const E2E_TOTAL_TESTS = 540
+export const E2E_TOTAL_TESTS = 548
 
 export const STORYBOOK_STATS = {
-  totalStoryFiles: 70,
+  totalStoryFiles: 74,
   playFunctionFiles: 41,
-  playFunctionsTotal: 48,
+  playFunctionsTotal: 49,
 } as const
