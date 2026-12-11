@@ -511,6 +511,9 @@ test.describe("AlertDialog", () => {
     page,
   }) => {
     await gotoStory(page, "overlays-alertdialog--async-confirm", "Aprovar proposta")
+    // The test holds the page's clock: the story's server answers after 2s,
+    // and a slow run used to spend them before it had tried everything below.
+    await page.clock.install()
     await page.getByRole("button", { name: "Aprovar proposta" }).click()
     const dialog = page.getByRole("alertdialog")
     const confirm = dialog.getByRole("button", { name: "Aprovar", exact: true })
@@ -518,7 +521,10 @@ test.describe("AlertDialog", () => {
     await expect(confirm).toBeVisible()
     await settledBox(confirm)
 
-    // The story's server takes 2s and fails the first time.
+    // The story's server takes 2s and fails the first time. The page's time
+    // stops before the request goes out, and starts again once everything
+    // below has been tried.
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 5_000)
     await confirm.click()
     await expect(confirm).toHaveAttribute("aria-busy", "true")
     await expect(confirm.locator("svg.animate-spin")).toBeVisible()
@@ -531,6 +537,7 @@ test.describe("AlertDialog", () => {
     await cancel.click({ force: true })
     await expect(dialog).toBeVisible()
     await expect(page.getByTestId("request-count")).toHaveText("Pedidos enviados: 1")
+    await page.clock.resume()
 
     // Rejected: still open, the error inside, the buttons active again.
     await expect(dialog.getByRole("alert")).toHaveText("O servidor não respondeu. Tente de novo.")
@@ -1047,6 +1054,9 @@ test.describe("Floating layers inside a modal", () => {
 
   test.describe("touch", () => {
     test.use({ hasTouch: true, viewport: { width: 390, height: 740 } })
+    // The finger is driven through Chromium's DevTools protocol: Playwright
+    // has no way to drag one in WebKit, only to tap.
+    test.skip(({ browserName }) => browserName !== "chromium", "touch drag needs Chromium's CDP")
 
     test("a Combobox list inside a Dialog scrolls with the finger", async ({ page }) => {
       await gotoStory(page, "forms-combobox--inside-dialog", "Abrir dialog")

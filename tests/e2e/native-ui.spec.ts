@@ -78,7 +78,8 @@ test.describe("Native UI in the system's look", () => {
           continue
         }
         for (const r of rules) {
-          if (r instanceof CSSStyleRule && r.selectorText.includes("input:-webkit-autofill")) {
+          // WebKit reads `:-webkit-autofill` back as the standard `:autofill`.
+          if (r instanceof CSSStyleRule && /input:(-webkit-)?autofill/.test(r.selectorText)) {
             found.push({
               fill: r.style.getPropertyValue("-webkit-text-fill-color"),
               transition: r.style.getPropertyValue("transition"),
