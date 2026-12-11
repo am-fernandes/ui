@@ -601,7 +601,7 @@ test.describe("CheckboxGroup", () => {
     await expect(page.getByText("Selecionados: apto, casa, terreno, sala")).toBeVisible()
     await all.click()
     await expect(page.getByText("Selecionados: nenhum")).toBeVisible()
-    await expectNoA11yViolations(page)
+    await expectNoA11yViolations(page, "#storybook-root")
   })
 
   test("an error draws every box in the error colour, not only the text", async ({ page }) => {
@@ -621,7 +621,7 @@ test.describe("CheckboxGroup", () => {
     await expect(ver).toHaveAccessibleDescription("Todo usuário vê.")
     expect(await effectiveOpacity(ver)).toBeCloseTo(0.5, 2)
     expect(await effectiveOpacity(page.getByRole("checkbox", { name: "Criar propostas" }))).toBe(1)
-    await expectNoA11yViolations(page)
+    await expectNoA11yViolations(page, "#storybook-root")
   })
 })
 

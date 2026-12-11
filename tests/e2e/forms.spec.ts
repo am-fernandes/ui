@@ -750,10 +750,10 @@ test.describe("Combobox: alvo do × dos itens", () => {
       [11.5, -11.5],
       [-11.5, 11.5],
       [11.5, 11.5],
-    ]) {
+    ] as const) {
       const hit = await page.evaluate(
         ([x, y]) => document.elementFromPoint(x, y)?.closest("button")?.getAttribute("aria-label"),
-        [cx + dx, cy + dy],
+        [cx + dx, cy + dy] as const,
       )
       expect(hit, `${dx},${dy}`).toBe("Remover Advocacia")
     }

@@ -262,7 +262,7 @@ test.describe("DataTable: cabeçalho fixo", () => {
     expect(Math.abs((headerBox?.y ?? 0) - (box?.y ?? 0))).toBeLessThanOrEqual(2)
     const hit = await page.evaluate(
       ([x, y]) => document.elementFromPoint(x, y)?.closest("th, td")?.tagName,
-      [(headerBox?.x ?? 0) + 4, (headerBox?.y ?? 0) + (headerBox?.height ?? 0) / 2],
+      [(headerBox?.x ?? 0) + 4, (headerBox?.y ?? 0) + (headerBox?.height ?? 0) / 2] as const,
     )
     expect(hit).toBe("TH")
     await expect(page.getByRole("cell", { name: "C-2026-001" })).not.toBeInViewport()
@@ -293,10 +293,10 @@ test.describe("DataTable: colunas fixas", () => {
     // An unpinned column moved, and went under the pinned ones.
     const after = await vencimento.boundingBox()
     expect((before?.x ?? 0) - (after?.x ?? 0)).toBeCloseTo(scrolled, 0)
-    const hit = await page.evaluate(
-      ([x, y]) => document.elementFromPoint(x, y)?.textContent,
-      [(clienteBox?.x ?? 0) + 4, (clienteBox?.y ?? 0) + (clienteBox?.height ?? 0) / 2],
-    )
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.textContent, [
+      (clienteBox?.x ?? 0) + 4,
+      (clienteBox?.y ?? 0) + (clienteBox?.height ?? 0) / 2,
+    ] as const)
     expect(hit).toBe("Empresa A")
   })
 })

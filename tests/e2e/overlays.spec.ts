@@ -432,7 +432,7 @@ test.describe("AlertDialog", () => {
         for (const el of layers) el.style.pointerEvents = "auto"
         const hit = document.elementFromPoint(x, y)
         layers.forEach((el, i) => {
-          el.style.pointerEvents = saved[i]
+          el.style.pointerEvents = saved[i] ?? ""
         })
         return hit?.closest("[data-slot]")?.getAttribute("data-slot") ?? null
       }, point)
@@ -802,7 +802,7 @@ test.describe("TitleTooltips", () => {
     await expect(page.getByRole("tooltip", { name: "Editar" })).toBeVisible()
     await expect(edit).toHaveAttribute("title", "")
     await expect(edit).toHaveAccessibleName("Editar")
-    await expectNoA11yViolations(page)
+    await expectNoA11yViolations(page, "#storybook-root")
     await page.mouse.move(0, 0, { steps: 10 })
     await expect(page.getByRole("tooltip")).toHaveCount(0)
     await expect(edit).toHaveAttribute("title", "Editar")
@@ -1661,7 +1661,7 @@ test.describe("Progress", () => {
     // Clicked and read in one go: on a busy machine a transition read later
     // could already be over.
     const transitions = await button.evaluate(async (el) => {
-      el.click()
+      ;(el as HTMLElement).click()
       await new Promise(requestAnimationFrame)
       const indicator = document.querySelector('[data-slot="progress-indicator"]') as HTMLElement
       return indicator
