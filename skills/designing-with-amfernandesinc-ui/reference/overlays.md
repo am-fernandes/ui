@@ -273,7 +273,7 @@ export function SiglaDoBanco({ sigla, nome }: { sigla: string; nome: string }) {
 
 ## Toasts
 
-`<UIProvider>` na raiz já monta o toaster (um segundo `<Toaster />` não desenha nada). `toast` é o do Sonner fechado: a mensagem é **texto**, e as opções são só `id`, `description` (texto), `duration`, `dismissible`, `action`/`cancel` (`{ label, onClick }`), `onDismiss` e `onAutoClose`. Posição, ícone, cores, raio, estilo dos botões e z-index são da lib: `position`, `icon`, `invert`, `richColors`, `*ButtonStyle`, `className`/`style` e JSX em mensagem, descrição ou ação são descartados (fora de produção, o que não era texto avisa no console). Erros (`toast.error` e o erro de `toast.promise`) ficam até serem fechados.
+`<UIProvider>` na raiz já monta o toaster (um segundo `<Toaster />` não desenha nada). `toast` é o do Sonner fechado: a mensagem é **texto**, e as opções são só `id`, `description` (texto), `duration`, `dismissible`, `action`/`cancel` (`{ label, onClick }`), `onDismiss` e `onAutoClose`. Posição, ícone, cores, raio, estilo dos botões e z-index são da lib: `position`, `icon`, `invert`, `richColors`, `*ButtonStyle`, `className`/`style` e JSX em mensagem, descrição ou ação são descartados (fora de produção, o que não era texto avisa no console). Erros (`toast.error` e o erro de `toast.promise`) ficam até serem fechados. `dismissible: false` tira o X, o arraste e o tempo: o toast fica até o código chamar `toast.dismiss(id)` (sem `cancel`, que não o fecharia). `onDismiss` roda no X, no arraste e no `toast.dismiss`; o `cancel` tem o próprio `onClick`.
 
 ```tsx
 import { toast } from "@amfernandesinc/ui"

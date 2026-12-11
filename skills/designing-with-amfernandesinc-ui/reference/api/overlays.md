@@ -918,13 +918,20 @@ export interface ToastOptions {
   description?: string
   /** Lifetime in ms. Errors stay until closed unless this is given. */
   duration?: number
-  /** `false` keeps the toast until code dismisses it (no swipe, no X). */
+  /**
+   * `false` keeps the toast until code dismisses it (`toast.dismiss(id)`):
+   * no X, no swipe and no timer, unless a `duration` is given. Not with
+   * `cancel`, which could not close it.
+   */
   dismissible?: boolean
   /** The one thing to do about it ("Desfazer", "Tentar de novo"). */
   action?: ToastAction
   /** A secondary button that closes the toast ("Fechar", "Agora não"). */
   cancel?: ToastAction
-  /** Called when the person closes it (X, swipe, `cancel`). */
+  /**
+   * Called when it is closed: the X, a swipe or `toast.dismiss(id)`. Not
+   * after `cancel`, whose own `onClick` already runs.
+   */
   onDismiss?: () => void
   /** Called when it leaves by itself, at the end of `duration`. */
   onAutoClose?: () => void

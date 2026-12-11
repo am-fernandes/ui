@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { Toaster, toast } from "./sonner"
@@ -181,6 +181,31 @@ describe("Toaster", () => {
       await waitPastLifetime()
       expect(screen.getByText("erro-fica")).toBeInTheDocument()
       expect(screen.queryByText("sucesso-sai")).not.toBeInTheDocument()
+    })
+
+    it("dismissible: false has no X and no timer, and stays until toast.dismiss(id)", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      render(<Toaster />)
+      act(() => {
+        toast("Enviando o lote…", {
+          id: "lote",
+          dismissible: false,
+          cancel: { label: "Agora não", onClick: () => {} },
+        })
+      })
+      const message = await screen.findByText("Enviando o lote…")
+      const item = message.closest("[data-sonner-toast]") as HTMLElement
+      expect(within(item).queryByRole("button", { name: "Fechar" })).toBeNull()
+      expect(within(item).queryByRole("button", { name: "Agora não" })).toBeNull()
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("dismissible: false"))
+      await waitPastLifetime()
+      expect(screen.getByText("Enviando o lote…")).toBeInTheDocument()
+      act(() => {
+        toast.dismiss("lote")
+      })
+      await waitFor(() => expect(screen.queryByText("Enviando o lote…")).not.toBeInTheDocument())
+      warn.mockRestore()
     })
 
     it("an explicit duration on toast.error still wins", async () => {

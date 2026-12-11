@@ -235,7 +235,7 @@ function MountedToaster({
       visibleToasts={visibleToasts}
       // sonner forwards className but drops unknown data-* props from the root, so we
       // tag via class instead — tests query for the toaster element below.
-      className="toaster group [&_section]:data-[sonner-toaster]"
+      className="toaster group"
       icons={defaultIcons}
       closeButton={closeButton}
       containerAriaLabel={l.region}
@@ -268,13 +268,20 @@ export interface ToastOptions {
   description?: string
   /** Lifetime in ms. Errors stay until closed unless this is given. */
   duration?: number
-  /** `false` keeps the toast until code dismisses it (no swipe, no X). */
+  /**
+   * `false` keeps the toast until code dismisses it (`toast.dismiss(id)`):
+   * no X, no swipe and no timer, unless a `duration` is given. Not with
+   * `cancel`, which could not close it.
+   */
   dismissible?: boolean
   /** The one thing to do about it ("Desfazer", "Tentar de novo"). */
   action?: ToastAction
   /** A secondary button that closes the toast ("Fechar", "Agora não"). */
   cancel?: ToastAction
-  /** Called when the person closes it (X, swipe, `cancel`). */
+  /**
+   * Called when it is closed: the X, a swipe or `toast.dismiss(id)`. Not
+   * after `cancel`, whose own `onClick` already runs.
+   */
   onDismiss?: () => void
   /** Called when it leaves by itself, at the end of `duration`. */
   onAutoClose?: () => void
@@ -339,7 +346,15 @@ function sanitizeOptions(data: ToastOptions | undefined): ExternalToast | undefi
   const action = actionOf(data.action, "action")
   if (action) clean.action = action
   const cancel = actionOf(data.cancel, "cancel")
-  if (cancel) clean.cancel = cancel
+  if (cancel && data.dismissible === false) {
+    devWarn("`cancel` cannot close a toast with `dismissible: false`; it was dropped.")
+  } else if (cancel) clean.cancel = cancel
+  if (data.dismissible === false) {
+    // Sonner only stops the swipe: its X stayed, doing nothing, and the
+    // toast still left after 4 seconds.
+    clean.closeButton = false
+    clean.duration ??= Number.POSITIVE_INFINITY
+  }
   const { onDismiss, onAutoClose } = data
   if (typeof onDismiss === "function") clean.onDismiss = () => onDismiss()
   if (typeof onAutoClose === "function") clean.onAutoClose = () => onAutoClose()
