@@ -4,7 +4,7 @@ import { Meta } from "@storybook/addon-docs/blocks"
 
 # @amfernandesinc/ui
 
-Design system oficial da AM Fernandes — mais de 70 componentes React acessíveis, theming em OKLCH, tema claro e escuro, fonte Geist self-hosted.
+Design system oficial da AM Fernandes — 81 componentes React acessíveis, theming em OKLCH, tema claro e escuro, fonte Geist self-hosted.
 
 > **Vindo da 0.5?** A 0.6 quebra tokens, layout e datas. Siga a página **Migração 0.6** antes de atualizar.
 >
@@ -77,7 +77,7 @@ import { Button } from "@amfernandesinc/ui/button"
 import { isValidCPF } from "@amfernandesinc/ui/lib/brazil"
 ```
 
-O `exports` map do package expõe 95 entradas — uma para cada componente, mais subpaths utilitários (`lib/brazil`, `lib/currency`, `lib/date`, `lib/format`, `lib/size`, `lib/text`, `lib/url`, `hooks/*`) e os CSS (`styles`, `fonts`). Tanto o barrel quanto os subpaths apontam para os mesmos chunks; o subpath é só uma garantia extra de tree-shaking quando o bundler não consegue eliminar exports não usados via análise estática do barrel.
+O `exports` map do package expõe 98 entradas — uma para cada componente, mais subpaths utilitários (`lib/brazil`, `lib/currency`, `lib/date`, `lib/format`, `lib/size`, `lib/text`, `lib/url`, `hooks/*`) e os CSS (`styles`, `fonts`). Tanto o barrel quanto os subpaths apontam para os mesmos chunks; o subpath é só uma garantia extra de tree-shaking quando o bundler não consegue eliminar exports não usados via análise estática do barrel.
 
 ## Tema escuro
 
@@ -139,13 +139,13 @@ bun run test
 
 | Categoria | Count | Conteúdo |
 |---|---|---|
-| **Primitives** | 20 | Avatar, Badge, Button, ButtonGroup, Checkbox, IconButton, Input, NumberInput, RadioGroup, SegmentedControl, Separator, Skeleton, SkeletonGroup, SkeletonText, Slider, Switch, Textarea, Toggle, Token, Typography |
+| **Primitives** | 25 | Avatar, Badge, Button, ButtonGroup, Checkbox, CheckboxGroup, Grid, IconButton, Inline, Input, NumberInput, RadioGroup, SegmentedControl, Separator, Skeleton, SkeletonGroup, SkeletonText, Slider, Stack, Switch, TextLink, Textarea, Toggle, Token, Typography |
 | **Overlays** | 13 | Alert, AlertDialog, Collapsible, Dialog, DropdownMenu, Popover, Progress, Sheet, Toaster (Sonner), TitleTooltips, Tooltip, Tour, UIProvider |
-| **Navigation** | 7 | Accordion, AppShell, Breadcrumb, CommandPalette, Pagination, Stepper, Tabs |
-| **Forms** | 6 | Calendar, Combobox, DateInput, DateRangePicker, Select, TimePicker |
-| **Data** | 13 | BarChart, Card, DataTable, EmptyState, Image, LineChart, Schedule, ScrollArea, ScrollBar, Sparkline, Timeline, Tree, Video |
+| **Navigation** | 8 | Accordion, AppShell, Breadcrumb, CommandPalette, PageLayout, Pagination, Stepper, Tabs |
+| **Forms** | 9 | Calendar, Combobox, DateInput, DateRangePicker, FilterBar, FormLayout, FormRow, Select, TimePicker |
+| **Data** | 17 | BarChart, Card, DataTable, DescriptionList, EmptyState, Image, KpiCard, LineChart, List, Schedule, ScrollArea, ScrollBar, Sparkline, Table, Timeline, Tree, Video |
 | **Domain** | 9 | CEPInput, CNPJInput, CPFInput, CurrencyInput, FileUpload, InputOTP, MultiInput, PercentageInput, PhoneInput |
-| **Hooks** | — | `useIsMobile`, `useAppShell`, `useTablePagination`, `useComboboxOptions`, `createTheme`/`themeInitScript`, BRL, bytes, validadores brasileiros |
+| **Hooks** | — | `useIsMobile`, `useAppShell`, `useTablePagination`, `useComboboxOptions`, `useCopyToClipboard`, `useDebounce`, `createTheme`/`themeInitScript`, BRL, bytes, validadores brasileiros |
 | **Foundations** | — | Cores, tipografia, espaçamento, iconografia, motion, z-index |
 
 Navegue pela sidebar à esquerda para ver cada componente, suas props e variantes. A aba **Hooks** documenta os helpers/hooks não-componentes expostos pelo barrel.
@@ -184,4 +184,4 @@ Para apps internas que já usam cópias shadcn locais:
 
 **Como agrupo Cancelar + Salvar sem `flex gap-2`?** Use `<ButtonGroup align="end">`. Voltar à esquerda e ações à direita: `align="between"`. Ver **Primitives / ButtonGroup**.
 
-**Como contribuir?** Veja [`CONTRIBUTING.md`](https://github.com/amfernandesinc/ui/blob/main/CONTRIBUTING.md) na raiz do repo. Para mudanças urgentes, contate o time interno.
+**Como contribuir?** Veja [`CONTRIBUTING.md`](https://github.com/am-fernandes/ui/blob/main/CONTRIBUTING.md) na raiz do repo. Para mudanças urgentes, contate o time interno.

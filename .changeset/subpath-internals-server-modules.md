@@ -1,5 +1,5 @@
 ---
-"@amfernandesinc/ui": patch
+"@amfernandesinc/ui": major
 ---
 
 **Subpaths sem peças internas, e `Breadcrumb` de novo utilizável num Server Component.**
