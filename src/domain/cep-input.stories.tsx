@@ -32,7 +32,7 @@ const meta = {
           "- `onComplete` — chamado com os oito dígitos quando o CEP fica completo por uma edição (oitavo dígito digitado ou CEP colado). É o gancho da consulta de endereço.",
           "- `loading` — mostra um indicador dentro do campo enquanto a consulta roda; o campo continua editável.",
           "- `labels` — textos do componente (`defaultCEPInputLabels`).",
-          "- Demais props do `<input>` (exceto `value`, `onChange`, `type`) são repassadas.",
+          "- Do `<input>`, aceita só uma lista fechada: os atributos globais (`id`, `aria-*`, `data-*`, eventos `on*`) e os de campo (`placeholder`, `autoComplete`, `required`, `form`…).",
           "",
           "**Validação:** o componente é apenas um formatador. Para validar o tamanho use `isValidCEP` de `@amfernandesinc/ui/lib/brazil`.",
           "",

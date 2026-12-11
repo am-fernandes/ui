@@ -31,7 +31,7 @@ const meta = {
           "- `name` — nome no formulário nativo. O form recebe o valor **sem máscara**, por um input oculto.",
           "- `size` — altura do campo: `sm` (32px), `md` (40px, padrão) ou `lg` (44px), a mesma de botões e selects do mesmo tamanho.",
           "- `readOnly` — somente leitura: o valor fica legível, recebe foco e é enviado, mas não é editável. Use em tela de consulta, no lugar de `disabled`.",
-          "- Demais props do `<input>` (exceto `value`, `onChange`, `type`) são repassadas.",
+          "- Do `<input>`, aceita só uma lista fechada: os atributos globais (`id`, `aria-*`, `data-*`, eventos `on*`) e os de campo (`placeholder`, `autoComplete`, `required`, `form`…).",
           "",
           "**Validação:** o componente é apenas um formatador. Para validar o DV use `isValidCNPJ` de `@amfernandesinc/ui/lib/brazil`.",
           "",

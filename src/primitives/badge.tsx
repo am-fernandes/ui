@@ -31,8 +31,8 @@ const dotColor: Record<BadgeVariant, string> = {
   outline: "before:bg-muted-foreground",
 }
 
-// `counter`: a compact circular/pill counter over an icon (at least 12px text,
-// 20px tall, stays on one line).
+// `counter`: a compact circular/pill count, for the badge of an AppShell item or
+// a tab (at least 12px text, 20px tall, stays on one line).
 const counterBase = "h-5 min-w-5 justify-center rounded-full px-1 py-0 text-xs tabular-nums"
 
 export interface BadgeProps extends ClosedDomProps<React.HTMLAttributes<HTMLSpanElement>> {

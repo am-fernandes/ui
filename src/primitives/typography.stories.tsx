@@ -28,11 +28,14 @@ const meta: Meta<typeof Typography> = {
           "**API:**",
           "- `variant` — estilo tipográfico.",
           "- `as` — sobrescreve o elemento HTML renderizado.",
-          "- `tone` — `inherit` (padrão) · `muted` · `destructive`.",
+          "- `tone` — `inherit` · `muted` · `destructive`. Sem `tone`, a cor segue a variante: todas herdam a cor em volta, menos `caption`, que sai `muted`. `inherit` força herdar, até no `caption`.",
           "- `align` — `start` · `center` · `end`.",
           "- `weight` — `normal` · `medium` · `semibold`.",
           "- `tabular` — números monoespaçados (`tabular-nums`).",
+          "- `mono` — Geist Mono, para o que se lê caractere por caractere: um ID, um número de contrato, um hash, um código.",
           "- `truncate` — uma linha com reticências.",
+          "- `loading` — o texto ainda carrega: as palavras dos `children` viram barras de skeleton, com a fonte e o tamanho da variante.",
+          '- `htmlFor` — com `as="label"`, o `id` do controle que o texto nomeia.',
           "- Não há `className` / `style`.",
           "",
           "**Exemplo:**",
@@ -88,10 +91,10 @@ const meta: Meta<typeof Typography> = {
     tone: {
       control: "inline-radio",
       options: ["inherit", "muted", "destructive"],
-      description: "Cor do texto.",
+      description:
+        "Cor do texto. Sem `tone`, segue a variante (`caption` sai `muted`); `inherit` força herdar a cor em volta.",
       table: {
         type: { summary: '"inherit" | "muted" | "destructive"' },
-        defaultValue: { summary: '"inherit"' },
       },
     },
     align: {

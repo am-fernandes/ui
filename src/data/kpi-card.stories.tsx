@@ -5,13 +5,14 @@ import { KpiCard } from "./kpi-card"
 const meta: Meta<typeof KpiCard> = {
   title: "Data/KpiCard",
   component: KpiCard,
+  tags: ["autodocs"],
   parameters: {
     docs: {
       description: {
         component: [
           "Um indicador de painel: o que se mede (o título), o número no tamanho `title`, a linha do histórico e uma nota. Vários vão numa `Grid columns={4}`.",
           "",
-          "- `value` já formatado (`formatBRL`, `formatCount`, `formatPercent`).",
+          '- `value` já formatado: `formatBRL`; percentual com `toBRLMoney(n)` + `" %"`.',
           "- `trend.label` é o que o leitor de tela recebe da linha: escreva a tendência em palavras.",
         ].join("\n"),
       },

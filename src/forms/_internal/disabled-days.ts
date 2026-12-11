@@ -7,11 +7,13 @@ import { todayIn } from "./date-only"
 
 /** Preset matchers that translate to a date-fns predicate at render time. */
 export type DisabledDayPreset = "past" | "future" | "weekends" | "weekdays" | "today"
+/** A preset, a date, a list mixing dates and presets, or a predicate. */
 export type DisabledDays =
   | Date
   | Date[]
   | DisabledDayPreset
   | DisabledDayPreset[]
+  | Array<Date | DisabledDayPreset>
   | ((date: Date) => boolean)
 
 export function resolveDisabledDays(

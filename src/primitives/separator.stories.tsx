@@ -26,7 +26,7 @@ const meta: Meta<typeof Separator> = {
           '- `decorative` — quando `true` (default), é puramente visual; com `false`, expõe `role="separator"` para tecnologias assistivas.',
           "- Não há `className` / `style` — o espaço em volta vem do `gap` do `Stack` em que ele está.",
           "",
-          '**Cuidado:** com `orientation="vertical"` o container precisa ter altura definida (`h-*` ou `flex` com align-items).',
+          '**Vertical:** com `orientation="vertical"`, o separador vai entre os itens de um `Inline` e estica até a altura da linha, sem um container de altura definida.',
           "",
           "**Exemplo:**",
           "",

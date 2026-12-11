@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import type { ColumnDef } from "@tanstack/react-table"
 import { FileText, Inbox, Plus, SearchX } from "lucide-react"
 import * as React from "react"
+import { fn } from "storybook/test"
 
 import { frame } from "../../.storybook/frame"
-import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
 import { Stack } from "../primitives/stack"
 import { Card } from "./card"
@@ -23,6 +23,7 @@ const meta = {
           "Placeholder para uma área sem dados: ícone, título, descrição e ações.",
           "",
           "- `title` diz **o que** está vazio; `description` diz **por quê** ou **o que fazer**.",
+          "- Ações como dados: `primaryAction` (o botão cheio) e `secondaryAction` (contornado, antes dele). `actions` fica para o caso raro que não é um par de botões.",
           "- `headingLevel` muda só a tag do título (h1–h6), para encaixar na hierarquia da página.",
           '- `density="compact"` para cards, popovers e colunas estreitas (ações empilhadas).',
           "- `announce` lê o estado vazio no leitor de tela quando ele aparece por uma ação do usuário (busca, filtro). Não use em conteúdo que já carrega vazio.",
@@ -35,7 +36,7 @@ const meta = {
     icon: <Inbox />,
     title: "Nenhuma proposta ainda",
     description: "As propostas criadas a partir dos leads aparecem aqui.",
-    actions: <Button icon={<Plus />}>Nova proposta</Button>,
+    primaryAction: { label: "Nova proposta", icon: <Plus />, onClick: fn() },
   },
 } satisfies Meta<typeof EmptyState>
 export default meta
@@ -44,7 +45,12 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 export const TitleOnly: Story = {
-  args: { icon: undefined, description: undefined, actions: undefined, title: "Sem anotações" },
+  args: {
+    icon: undefined,
+    description: undefined,
+    primaryAction: undefined,
+    title: "Sem anotações",
+  },
 }
 
 export const Compact: Story = {
@@ -53,12 +59,8 @@ export const Compact: Story = {
     icon: <FileText />,
     title: "Nenhum documento",
     description: "Envie o RG e o comprovante de renda.",
-    actions: (
-      <>
-        <Button>Enviar documento</Button>
-        <Button variant="outline">Pedir ao cliente</Button>
-      </>
-    ),
+    primaryAction: { label: "Enviar documento", onClick: fn() },
+    secondaryAction: { label: "Pedir ao cliente", onClick: fn() },
   },
   decorators: [
     (Story) => (
@@ -91,11 +93,7 @@ function SearchExample() {
           icon={<SearchX />}
           title="Nenhum lead encontrado"
           description={`Nada corresponde a “${query}”.`}
-          actions={
-            <Button variant="outline" onClick={() => setQuery("")}>
-              Limpar busca
-            </Button>
-          }
+          secondaryAction={{ label: "Limpar busca", onClick: () => setQuery("") }}
         />
       )}
     </Stack>

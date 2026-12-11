@@ -184,7 +184,7 @@ const meta: Meta<typeof AppShell> = {
           "`useAppShell()` devolve `{ collapsed, isMobile, closeMenu, toggle }` para o footer, a navbar e a página adaptarem o próprio conteúdo (`toggle` recolhe ou expande, para um atalho de teclado).",
           "",
           'Altura: `height="viewport"` (padrão, `h-dvh`) ou `height="container"` (`h-full`) sob outra barra fixa. Não há `className`.',
-          "- **Loading** — `loading` skeletoniza o shell inteiro (menu, marca e a faixa da conta). `accountLoading` skeletoniza só a faixa da conta, quando só o usuário ainda não chegou.",
+          "- **Loading** — `loading` skeletoniza as peças do shell: os itens do menu, os botões de recolher e de menu do celular, o `brandText` dado como texto e a faixa da conta. A marca (`brand`), o `footer` e a `navbar` são seus. `accountLoading` skeletoniza só a faixa da conta, quando só o usuário ainda não chegou.",
           "- **Roteador** — o `renderLink` do `UIProvider` vale para os itens do menu (e para `Button`, `Breadcrumb` e todo link da lib).",
           "- **Tema** — com `UIProvider theme={false}` (`next-themes` dono da classe), o shell não desenha o seletor no pé do menu; `themeToggle` traz de volta.",
           "Preferível montar `<UIProvider>` na raiz: o shell herda o tema automaticamente.",
@@ -364,7 +364,7 @@ export const Loading: Story = {
     docs: {
       description: {
         story:
-          "`loading` troca as peças do shell por skeletons, fora da ordem do Tab: o botão de recolher, o botão de menu do celular, cada item (bloco do ícone e barra da largura do rótulo) e o `brandText` em texto. A conta segue `account`/`accountLoading` em separado. Marca, `footer`, `navbar` e a página são seus: passe skeletons neles também, e a página dentro de um `SkeletonGroup`.",
+          "`loading` troca as peças do shell por skeletons, fora da ordem do Tab: o botão de recolher, o botão de menu do celular, cada item (bloco do ícone e barra da largura do rótulo) e o `brandText` em texto. A faixa da conta também vira skeleton, como com `accountLoading`. Marca, `footer`, `navbar` e a página são seus: passe skeletons neles também, e a página dentro de um `SkeletonGroup`.",
       },
     },
   },
@@ -552,6 +552,7 @@ export const UnderTitleBar: Story = {
     brandText: "Nexus",
     defaultCollapsed: false,
     navbar: <NavbarContent />,
+    height: "container",
   },
   // The window around the shell: a 32px title bar over the 640px frame, and
   // the shell (`height="container"`) in the 608px left under it.
@@ -569,7 +570,7 @@ export const UnderTitleBar: Story = {
     docs: {
       description: {
         story:
-          "O shell ocupa a altura da tela (`h-dvh`), também quando a página desenha uma barra acima dele.",
+          'Sob uma barra fixa (a barra de título do Electron, um aviso global), passe `height="container"`: o shell preenche a caixa que sobra embaixo dela (`h-full`), em vez da altura da tela (`h-dvh`).',
       },
     },
   },

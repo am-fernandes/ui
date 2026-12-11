@@ -21,7 +21,7 @@ const meta = {
           "",
           "**Props principais:**",
           "- `length` — número de slots.",
-          "- `value` / `onValueChange` — par controlado obrigatório.",
+          "- `value` / `onValueChange` — modo controlado; sem `value`, o campo guarda o próprio código a partir de `defaultValue`.",
           "- `onComplete` — disparado quando todos os slots estão preenchidos.",
           "- `pattern` — regex em string para aceitar caracteres. Default `REGEXP_ONLY_DIGITS`.",
           "- `label`, `description`, `error`, `required`, `labelPosition` — slots do `FieldShell`.",

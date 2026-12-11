@@ -29,6 +29,9 @@ const meta: Meta<typeof Button> = {
           "**API:**",
           "- `variant` — `default | destructive | outline | secondary | ghost | link`.",
           "- `size` — `sm` (32px), `md` (40px, padrão) ou `lg` (44px). É a altura da caixa inteira, igual à de um `Input`, `IconButton` ou `Toggle` do mesmo tamanho.",
+          "- `children` — o rótulo, só texto (ou números, como em `Cliques: {n}`).",
+          "- `icon` — ícone ao lado do rótulo (ex.: `<PlusIcon />` do `lucide-react`), com tamanho, espaço e `aria-hidden` da lib.",
+          '- `iconPosition` — `start` (padrão) ou `end`, para "Continuar →" e gatilhos de menu.',
           "- `width` — `fit` (padrão) abraça o rótulo; `full` ocupa a largura do container (`w-full min-w-0`), sem `flex-1`.",
           "- `truncate` — uma linha só com reticências; o texto completo aparece no tooltip da lib quando está cortado. Botões nunca quebram em várias linhas.",
           "- `loading` — spinner no lugar do rótulo, sem mudar a largura; o botão mantém o foco, ignora cliques e é anunciado como ocupado.",
@@ -36,7 +39,7 @@ const meta: Meta<typeof Button> = {
           "- `disabled` — desabilita o botão.",
           "- `href` — o botão vira link (`<a>`, ou o `Link` do roteador com o `renderLink` do `UIProvider`). Não existe `asChild` nem `className`.",
           '- `type` — `"button"` por padrão: dentro de um `<form>` o botão não envia nada. Use `type="submit"` no botão que envia.',
-          "- Repassa os demais atributos HTML de `<button>` (`onClick`, `aria-*`, etc).",
+          "- Do `<button>`, aceita só uma lista fechada: os atributos globais (`id`, `aria-*`, `data-*`, eventos `on*` como `onClick`) e os de formulário (`name`, `value`, `form*`); com `href`, também `target` e `rel`.",
           "",
           "**Exemplo:**",
           "",
@@ -97,8 +100,8 @@ const meta: Meta<typeof Button> = {
     },
     children: {
       control: "text",
-      description: "Conteúdo (texto, ícone ou ambos).",
-      table: { type: { summary: "ReactNode" } },
+      description: "Rótulo: só texto ou números. O ícone vai em `icon`.",
+      table: { type: { summary: "ButtonText" } },
     },
     width: {
       control: "select",
@@ -243,7 +246,7 @@ export const WithIcons: Story = {
     docs: {
       description: {
         story:
-          "Ícones (leading ou trailing) recebem `size-4` automaticamente via CSS do componente. Use `lucide-react`. Só o ícone, sem texto: `IconButton`, que exige o nome acessível.",
+          'O ícone vai em `icon`, não nos `children` (que são só texto); a lib cuida do tamanho, do espaço e do `aria-hidden`. `iconPosition="end"` põe o ícone depois do rótulo. Use `lucide-react`. Só o ícone, sem texto: `IconButton`, que exige o nome acessível.',
       },
     },
   },

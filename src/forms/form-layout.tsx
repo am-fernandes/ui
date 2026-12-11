@@ -38,7 +38,9 @@ export interface FormLayoutProps extends ClosedDomProps<React.HTMLAttributes<HTM
   /**
    * The form's buttons, in the last row at the right: the secondary one
    * (`outline`, `ghost`) before the main one. On a phone they stack, full
-   * width. In a `Dialog` or `Sheet`, give them to its `footer` instead.
+   * width. In a `Dialog` or `Sheet`, leave it out: give the modal a
+   * `primaryAction` with `form` (the `id` of your `<form>`) and a
+   * `secondaryAction`, and its footer draws them.
    */
   actions?: React.ReactNode
   ref?: React.Ref<HTMLDivElement>

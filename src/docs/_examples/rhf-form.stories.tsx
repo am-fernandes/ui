@@ -37,6 +37,7 @@ type FormValues = {
 
 const meta: Meta = {
   title: "Form Integration/RHF Form",
+  tags: ["autodocs"],
   decorators: [frame({ width: 420 })],
   parameters: {
     layout: "centered",
@@ -77,7 +78,7 @@ function RhfForm() {
   return (
     <Stack gap="lg">
       {/* noValidate: sem ele o navegador barra o envio antes do react-hook-form,
-            e as mensagens nos campos são as do navegador, não as das regras. */}
+            e os campos mostram as mensagens da validação nativa da lib, não as das regras. */}
       <form noValidate onSubmit={handleSubmit(onSubmit)}>
         <FormLayout
           columns={1}
@@ -212,7 +213,7 @@ export const EnvioVazio: Story = {
     docs: {
       description: {
         story:
-          "Com `noValidate` no `<form>`, enviar vazio mostra as mensagens das regras do react-hook-form em cada campo e leva o foco ao primeiro inválido. Sem `noValidate`, o navegador barra o envio antes do react-hook-form: os campos mostram a mensagem do navegador (no visual da lib, sem o balão), não a das regras.",
+          'Com `noValidate` no `<form>`, enviar vazio mostra as mensagens das regras do react-hook-form em cada campo e leva o foco ao primeiro inválido. Sem `noValidate`, o navegador barra o envio antes do react-hook-form: os campos mostram a mensagem da validação nativa da lib ("Preencha este campo.", sem o balão), não a das regras.',
       },
     },
   },

@@ -97,7 +97,7 @@ import {
 
 ### `locale`: nomes de dias e meses
 
-`labels` cobre os textos fixos. Onde o componente escreve nomes de dias e meses, o idioma vem de outra prop: `Schedule` aceita `locale` (BCP 47, padrão `"pt-BR"`), e os nomes e a ordem das datas saem do `Intl` do navegador. Os gráficos formatam números em pt-BR por padrão; para outro formato, passe `formatValue` e `formatX`.
+`labels` cobre os textos fixos. Onde o componente escreve nomes de dias e meses, o idioma vem de outra prop: `Schedule` aceita `locale` (BCP 47, padrão `"pt-BR"`), e os nomes e a ordem das datas saem do `Intl` do navegador. Os gráficos formatam números em pt-BR por padrão; para outro formato, passe `formatValue` (`BarChart` e `LineChart`) e, só no `LineChart`, `formatX` para o eixo X.
 
 ## Pattern de uso
 

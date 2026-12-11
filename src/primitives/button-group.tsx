@@ -58,8 +58,8 @@ export interface ButtonGroupProps
  * closed alignment. Spans the container so placement is decided by `align`
  * instead of wrappers (`justify-self-start`, `ml-auto`, `flex justify-end`).
  *
- * Mid step between “controls with no className” and a full Polaris/Braid layout
- * system (`Stack` / `Inline`): closes action clustering only. Not a
+ * Closes action clustering only: the rest of the layout comes from `Stack`,
+ * `Inline`, `Grid`, `PageLayout`, `FormLayout` and `FilterBar`. Not a
  * `SegmentedControl` — mutually exclusive options stay there.
  */
 function ButtonGroup({

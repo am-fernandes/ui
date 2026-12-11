@@ -20,7 +20,7 @@ const meta = {
           "",
           "- `data: number[]`, do mais antigo ao mais recente.",
           '- `label` é obrigatório: é tudo o que o leitor de tela recebe, então diga a tendência em palavras ("Vendas dos últimos 12 meses, de 14 para 22").',
-          "- `width` e `height` fixos (96 × 28 por padrão). Para ler os valores, use um `LineChart`.",
+          '- `size`: `"sm"` (64 × 20, célula de tabela) ou `"md"` (96 × 28, padrão, card de métrica). Para ler os valores, use um `LineChart`.',
         ].join("\n"),
       },
     },
@@ -65,6 +65,7 @@ export const InTableCell: Story = {
             header: "Vendas em 12 meses",
             cell: (linha) => (
               <Sparkline
+                size="sm"
                 data={linha.dados}
                 label={`Vendas de ${linha.nome} nos últimos 12 meses, de ${linha.dados[0]} para ${linha.dados[11]}`}
               />

@@ -20,13 +20,14 @@ const estados = [
 
 const meta: Meta = {
   title: "Form Integration/Native Form",
+  tags: ["autodocs"],
   decorators: [frame({ width: 420 })],
   parameters: {
     layout: "centered",
     docs: {
       description: {
         component:
-          'Formulário nativo, sem `noValidate` e sem biblioteca de formulário: `required`, `type="email"` e `pattern` nos campos da lib. Ao enviar, o navegador barra o envio e cada campo mostra a mensagem dele como erro da lib, sem o balão, e o foco vai para o primeiro campo barrado. A mensagem some quando o valor fica válido.',
+          'Formulário nativo, sem `noValidate` e sem biblioteca de formulário: `required`, `type="email"` e `pattern` nos campos da lib. Ao enviar, o navegador barra o envio e cada campo barrado mostra o erro da lib, sem o balão, com a mensagem da lib em pt-BR ("Preencha este campo.", "Escolha uma opção."; troque em `<UIProvider labels={{ validation }}>`). O foco vai para o primeiro campo barrado, e a mensagem some quando o valor fica válido.',
       },
     },
   },
@@ -77,7 +78,7 @@ export const Default: Story = {
 }
 
 export const EnvioVazio: Story = {
-  name: "Envio vazio mostra a mensagem do navegador no campo",
+  name: "Envio vazio mostra a mensagem da lib no campo",
   render: () => <NativeForm />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)

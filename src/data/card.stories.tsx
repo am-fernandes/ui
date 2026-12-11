@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { ArrowUpRightIcon, BoxIcon, MoreHorizontalIcon } from "lucide-react"
+import { fn } from "storybook/test"
 
 import { frame } from "../../.storybook/frame"
 import { Avatar } from "../primitives/avatar"
@@ -22,32 +23,30 @@ const meta: Meta<typeof Card> = {
     docs: {
       description: {
         component: [
-          "Container retangular flat com slots opcionais — `title`, `description`, `headerAction` e `footer`. Quando nenhum slot é setado, vira um container puro (`p-6` + borda + sombra).",
+          "Container retangular flat com slots opcionais — `title`, `description`, `headerAction`, as ações (`primaryAction` / `secondaryAction`) e `footer`. Quando nenhum slot é setado, vira um container puro (`p-6` + borda).",
           "",
           "**Props:**",
           "- `title?: ReactNode` — título no header (renderiza como `<h3>`).",
           "- `description?: ReactNode` — texto secundário no header.",
           "- `headerAction?: ReactNode` — slot à direita do header (badges, menus, ações rápidas).",
-          "- `footer?: ReactNode` — slot inferior, alinhado à direita (CTAs). Prefira `ButtonGroup` nas ações.",
+          "- `primaryAction` / `secondaryAction` — as ações como dados: o botão cheio à direita do rodapé (com spinner enquanto a Promise corre) e o contornado antes dele.",
+          "- `footer?: ReactNode` — rodapé livre, alinhado à direita, para o que não é um par de ações. Prefira `primaryAction` / `secondaryAction`.",
           '- `padding?: "default" | "compact" | "none"` — respiro do corpo (`none` para tabela edge-to-edge).',
-          "- `headingLevel?: 2–6` — nível do `<h*>` do título (padrão 3).",
+          "- `headingLevel?: 1–6` — nível do `<h*>` do título (padrão 3).",
+          "- `loading?: boolean` — linhas de skeleton no lugar do conteúdo; título e ações ficam.",
           "- `children` — conteúdo principal (body).",
           "- Encaminha atributos HTML de `<div>` (`id`, `role`, `aria-*`, `onClick`, …) **exceto** `className` / `style`.",
           "",
           "**Exemplo:**",
           "",
           "```tsx",
-          'import { Card, Button, ButtonGroup } from "@amfernandesinc/ui"',
+          'import { Card } from "@amfernandesinc/ui"',
           "",
           "<Card",
           '  title="Renovação de contrato"',
           '  description="Vencimento em 12 dias"',
-          "  footer={",
-          '    <ButtonGroup aria-label="Ações">',
-          '      <Button variant="outline">Cancelar</Button>',
-          "      <Button>Salvar</Button>",
-          "    </ButtonGroup>",
-          "  }",
+          '  primaryAction={{ label: "Renovar", onClick: renovar }}',
+          '  secondaryAction={{ label: "Ver contrato", href: "/contratos/c-2026-001" }}',
           ">",
           "  Conteúdo do card...",
           "</Card>",
@@ -72,9 +71,21 @@ const meta: Meta<typeof Card> = {
       description: "Slot à direita do header. Aceita badges, botões de menu, etc.",
       table: { type: { summary: "ReactNode" } },
     },
+    primaryAction: {
+      control: false,
+      description:
+        "A ação principal como dados (`label`, `onClick` ou `href`, `icon`, `tone`): o botão cheio à direita do rodapé, com spinner enquanto a Promise corre.",
+      table: { type: { summary: "PrimaryActionSpec" } },
+    },
+    secondaryAction: {
+      control: false,
+      description: "Uma segunda ação, contornada, antes da principal.",
+      table: { type: { summary: "ActionSpec" } },
+    },
     footer: {
       control: false,
-      description: "Slot inferior, alinhado à direita (`justify-end`). Ideal para CTAs.",
+      description:
+        "Rodapé livre, alinhado à direita. Para um par de ações, prefira `primaryAction` / `secondaryAction`.",
       table: { type: { summary: "ReactNode" } },
     },
     children: {
@@ -124,18 +135,15 @@ export const WithFooter: Story = {
         Você pode reverter essa ação a qualquer momento na aba de auditoria.
       </Typography>
     ),
-    footer: (
-      <>
-        <Button variant="outline">Cancelar</Button>
-        <Button>Publicar</Button>
-      </>
-    ),
+    primaryAction: { label: "Publicar", onClick: fn() },
+    secondaryAction: { label: "Cancelar", onClick: fn() },
   },
   decorators: [frame({ width: 480 })],
   parameters: {
     docs: {
       description: {
-        story: "Pattern clássico de form/modal: corpo de explicação + CTAs no rodapé.",
+        story:
+          "Corpo de explicação + ações no rodapé: `primaryAction` e `secondaryAction` como dados, a secundária antes da principal.",
       },
     },
   },

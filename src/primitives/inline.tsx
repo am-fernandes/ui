@@ -33,8 +33,9 @@ export interface InlineProps extends ClosedDomProps<React.HTMLAttributes<HTMLDiv
   /** Where the items sit along the row. @default "start" */
   align?: InlineAlign
   /**
-   * Where the items sit across. `end` lines up the boxes of fields with
-   * labels in a row of filters (their labels on top, their boxes at the bottom).
+   * Where the items sit across the row. `end` lines up their bottoms, e.g. a
+   * button next to a taller block. Fields side by side go in `FilterBar` or
+   * `FormLayout`, not here: a field takes the whole width of the row.
    * @default "center"
    */
   alignY?: InlineAlignY

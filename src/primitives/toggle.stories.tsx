@@ -31,7 +31,7 @@ const meta: Meta<typeof Toggle> = {
           "- `pressed` / `defaultPressed` — `boolean`.",
           "- `onPressedChange` — `(pressed: boolean) => void`.",
           "- `variant` — `default | info | success | warning | destructive`.",
-          '- `size` — `sm` (32px), `md` (40px, padrão) ou `lg` (44px): a altura da caixa inteira, a mesma de um `Button` ou `Input` do mesmo tamanho. `"default"` é o nome antigo de `md`, depreciado.',
+          "- `size` — `sm` (32px), `md` (40px, padrão) ou `lg` (44px): a altura da caixa inteira, a mesma de um `Button` ou `Input` do mesmo tamanho.",
           "- `disabled` — padrão.",
           "",
           "**Exemplo**",
@@ -64,11 +64,10 @@ const meta: Meta<typeof Toggle> = {
     },
     size: {
       control: "inline-radio",
-      options: ["sm", "md", "lg", "default"],
-      description:
-        'Altura da caixa, borda incluída: 32, 40 ou 44px, as mesmas do `Button`. `"default"` é o nome antigo de `md` e continua aceito.',
+      options: ["sm", "md", "lg"],
+      description: "Altura da caixa, borda incluída: 32, 40 ou 44px, as mesmas do `Button`.",
       table: {
-        type: { summary: "'sm' | 'md' | 'lg' | 'default'" },
+        type: { summary: "'sm' | 'md' | 'lg'" },
         defaultValue: { summary: "'md'" },
       },
     },

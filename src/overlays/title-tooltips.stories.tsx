@@ -19,14 +19,14 @@ const meta: Meta<typeof TitleTooltips> = {
     docs: {
       description: {
         component: [
-          'Mostra o `title` de qualquer elemento no tooltip da lib, no lugar do tooltip do navegador: mesmo visual, atraso e posição do `Tooltip`. Monte **uma vez**, na raiz do app, ao lado do `<Toaster />`. O app continua escrevendo só `title="…"`.',
+          'Mostra o `title` de qualquer elemento no tooltip da lib, no lugar do tooltip do navegador: mesmo visual, atraso e posição do `Tooltip`. O `UIProvider` já o monta na raiz (desligue com `titleTooltips={false}`); sem ele, monte **uma vez**, na raiz do app, ao lado do `<Toaster />`. O app continua escrevendo só `title="…"`.',
           "",
           "- Sob o ponteiro, o `title` fica vazio (o navegador não mostra nada) e o texto vai para `aria-label` (quando era o único nome, como num botão só de ícone) ou `aria-description`. Volta quando o ponteiro sai.",
           "- Abre também no foco pelo teclado, o que o do navegador nunca faz.",
           "- Campos (`input`, `select`, `textarea`), `iframe`, `object`, `embed` e `option` ficam com o nativo: o navegador usa o `title` deles para outra coisa (a mensagem de validação, o nome da página embutida). `data-native-title` num elemento ou ancestral também mantém o nativo.",
           "- No toque não aparece, como o do navegador: o que é essencial não pode ficar só no tooltip.",
           "",
-          "**Exemplo:**",
+          "**Exemplo, sem o `UIProvider`:**",
           "",
           "```tsx",
           'import { TitleTooltips, Toaster } from "@amfernandesinc/ui"',

@@ -137,7 +137,7 @@ const meta = {
           "",
           "- O marcador é o avatar de quem agiu (`actorName`, `avatarUrl`) ou um ícone (`icon`), que o substitui.",
           "- Sem `actorName`, o avatar é o de `labels.system` (“Sistema”).",
-          "- `content` quebra linha e nunca é cortado. Quebras escritas pelo usuário pedem `whitespace-pre-wrap` no elemento do texto.",
+          "- `content` quebra linha e nunca é cortado. Um `content` em texto (string) mantém as quebras de linha que o usuário escreveu.",
           "- A ordem de `items` é a ordem na tela; o último fica sem conector.",
           '- `orientation="horizontal"` põe os eventos lado a lado, dividindo a largura. Use com poucos eventos e textos curtos.',
           "- Para o progresso de um fluxo em etapas, use `Stepper`.",

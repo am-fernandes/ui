@@ -19,13 +19,13 @@ const meta = {
       description: {
         component: [
           "Wrapper sobre `react-day-picker` v9 com defaults da AM Fernandes (locale **pt-BR** fixo, chevrons `ghost`, tokens do design system). Não há `className` nem `buttonVariant` — a navegação é da lib.",
-          "Repassa as props do `DayPicker` e adiciona um helper `disabledDays` com **presets declarativos**.",
+          "Repassa ao `DayPicker` só uma lista fechada de props (seleção, meses, dias desligados ou marcados, `labels`, `aria-*` e `data-*`) e adiciona um helper `disabledDays` com **presets declarativos**.",
           "",
           "**Props principais:**",
           "- `mode: 'single' | 'range' | 'multiple'` — discriminated union do react-day-picker.",
           "- `selected` / `onSelect` — controle externo (tipo depende de `mode`).",
           "- `numberOfMonths` — quantos meses renderizar lado a lado (útil em `range`).",
-          "- `disabledDays` — `Date | Date[] | 'past' | 'future' | 'today' | 'weekends' | 'weekdays' | preset[] | (d: Date) => boolean`. Tem precedência sobre `disabled` do react-day-picker.",
+          "- `disabledDays` — `Date | 'past' | 'future' | 'today' | 'weekends' | 'weekdays' | Array<Date | preset> | (d: Date) => boolean`. Tem precedência sobre `disabled` do react-day-picker.",
           "- `today` — dia de referência (padrão: hoje em `America/Sao_Paulo`).",
           "",
           "**Exemplo de uso:**",
@@ -213,10 +213,14 @@ export const DisabledMixed: Story = {
     const today = new Date()
     const holiday1 = addDays(today, 5)
     const holiday2 = addDays(today, 9)
-    const mixedDisabled = ["past", holiday1, holiday2] as unknown as Date[]
     return (
       <Stack>
-        <Calendar mode="single" selected={date} onSelect={setDate} disabledDays={mixedDisabled} />
+        <Calendar
+          mode="single"
+          selected={date}
+          onSelect={setDate}
+          disabledDays={["past", holiday1, holiday2]}
+        />
         <Typography variant="caption" as="p" tabular>
           Bloqueado: dias passados + {holiday1.toLocaleDateString("pt-BR")} +{" "}
           {holiday2.toLocaleDateString("pt-BR")}.

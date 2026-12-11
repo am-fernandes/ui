@@ -31,9 +31,14 @@ const meta: Meta<typeof UIProvider> = {
           "- **`theme`** — store (`defaultTheme` / `createTheme({ storageKey })`) ou `false` para não instalar tema.",
           "- **`toaster`** — `true` (padrão), objeto de props do `Toaster` (`richColors`, `closeButton`, `labels`), ou `false`.",
           "- **`titleTooltips`** — `true` (padrão) ou `false` (volta o `title` nativo).",
+          '- **`themeStorageKey`** — chave onde a escolha claro/escuro fica salva (padrão `"amf-ui:theme"`), para o app que já a salvava com a própria chave: a forma simples de `theme`. Use a mesma no `themeInitScript`. Ignorada quando `theme` é dado.',
+          "- **`renderLink`** — o link do seu roteador para todo link da lib (`TextLink`, `Button`/`Badge`/`Token` com `href`, `Breadcrumb`, `Pagination`, os itens do `AppShell`): o clique navega sem recarregar a página. Sem ele, os links são `<a>` comuns.",
+          "- **`labels`** — textos do app inteiro, uma chave por componente (`validation`, `dataTable`, `pagination`…). O `labels` do próprio componente ainda vence.",
           "- **`children`** — a árvore do app.",
           "",
           "Não há `className` / `style`.",
+          "",
+          "O `LinkProvider` (exportado) dá o `renderLink` só aos links da lib dentro dele. O `UIProvider` já o monta; use-o sozinho só se você monta as peças do provider soltas.",
           "",
           "## Exemplo",
           "",
@@ -43,6 +48,11 @@ const meta: Meta<typeof UIProvider> = {
           "export function Providers({ children }: { children: React.ReactNode }) {",
           "  return <UIProvider>{children}</UIProvider>",
           "}",
+          "",
+          "// Com o link do React Router:",
+          "<UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}>",
+          "  {children}",
+          "</UIProvider>",
           "",
           "// Com next-themes dono da classe dark:",
           "<UIProvider theme={false} toaster={{ richColors: true }}>",
@@ -73,6 +83,23 @@ const meta: Meta<typeof UIProvider> = {
         type: { summary: "boolean" },
         defaultValue: { summary: "true" },
       },
+    },
+    themeStorageKey: {
+      control: false,
+      description:
+        "Chave onde a escolha claro/escuro fica salva. A mesma do `themeInitScript`. Ignorada quando `theme` é dado.",
+      table: { type: { summary: "string" }, defaultValue: { summary: '"amf-ui:theme"' } },
+    },
+    renderLink: {
+      control: false,
+      description: "O link do seu roteador, para todo link da lib. Sem ele, `<a>` comum.",
+      table: { type: { summary: "(props: RenderLinkProps) => ReactElement" } },
+    },
+    labels: {
+      control: false,
+      description:
+        "Textos do app inteiro, uma chave por componente (`validation`, `dataTable`…). O `labels` do componente ainda vence.",
+      table: { type: { summary: "UIProviderLabels" } },
     },
   },
 }
@@ -115,11 +142,7 @@ export const WithoutTheme: Story = {
           <Typography variant="caption" mono>
             &lt;html&gt;
           </Typography>
-          . O AppShell deve receber{" "}
-          <Typography variant="caption" mono>
-            themeToggle=false
-          </Typography>
-          .
+          . O AppShell já esconde o seletor de tema dele.
         </Typography>
         <Button onClick={() => toast("Toaster continua ativo")}>Toast</Button>
       </Stack>

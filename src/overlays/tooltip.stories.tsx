@@ -127,7 +127,7 @@ export const Sides: Story = {
 export const OnIconButton: Story = {
   render: () => (
     <Inline>
-      <Tooltip content="Ajuda">
+      <Tooltip content="Abrir a central de ajuda">
         <IconButton variant="ghost" tooltip={false} icon={<HelpCircleIcon />} label="Ajuda" />
       </Tooltip>
       <Tooltip content="Mais informações">
@@ -142,7 +142,7 @@ export const OnIconButton: Story = {
     docs: {
       description: {
         story:
-          'Uso canônico: explicar a função de ícones em `size="icon"`. Sempre preserve `aria-label` no botão — o tooltip é complementar, não substituto da acessibilidade.',
+          "O `IconButton` já mostra o seu `label` (que também é o nome acessível do botão) num tooltip. Envolva-o num `Tooltip`, com `tooltip={false}`, só quando o texto da dica for diferente do `label`.",
       },
     },
   },

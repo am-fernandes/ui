@@ -506,7 +506,7 @@ export type ButtonWidth = "fit" | "full"
 
 `import { ButtonGroup } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/button-group"`
 
-Lays out `Button` / `IconButton` (and similar actions) with a fixed gap and closed alignment. Spans the container so placement is decided by `align` instead of wrappers (`justify-self-start`, `ml-auto`, `flex justify-end`). Mid step between “controls with no className” and a full Polaris/Braid layout system (`Stack` / `Inline`): closes action clustering only. Not a `SegmentedControl` — mutually exclusive options stay there.
+Lays out `Button` / `IconButton` (and similar actions) with a fixed gap and closed alignment. Spans the container so placement is decided by `align` instead of wrappers (`justify-self-start`, `ml-auto`, `flex justify-end`). Closes action clustering only: the rest of the layout comes from `Stack`, `Inline`, `Grid`, `PageLayout`, `FormLayout` and `FilterBar`. Not a `SegmentedControl` — mutually exclusive options stay there.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
@@ -899,7 +899,7 @@ Items side by side that wrap to the next line when there is no room, with a fixe
 | `children` | `React.ReactNode` | **obrigatória** | — |
 | `gap` | `Space` | `"sm"` | Space between the items: `xs` 4px, `sm` 8px, `md` 16px, `lg` 24px, `xl` 32px. The same space separates the lines when the row wraps. |
 | `align` | `InlineAlign` | `"start"` | Where the items sit along the row. |
-| `alignY` | `InlineAlignY` | `"center"` | Where the items sit across. `end` lines up the boxes of fields with labels in a row of filters (their labels on top, their boxes at the bottom). |
+| `alignY` | `InlineAlignY` | `"center"` | Where the items sit across the row. `end` lines up their bottoms, e.g. a button next to a taller block. Fields side by side go in `FilterBar` or `FormLayout`, not here: a field takes the whole width of the row. |
 | `as` | `"div" \| "section"` | `"div"` | `section` for a named part of the page (a row of filters): give it `aria-label` or `aria-labelledby`. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
@@ -937,8 +937,9 @@ export interface InlineProps extends ClosedDomProps<React.HTMLAttributes<HTMLDiv
   /** Where the items sit along the row. @default "start" */
   align?: InlineAlign
   /**
-   * Where the items sit across. `end` lines up the boxes of fields with
-   * labels in a row of filters (their labels on top, their boxes at the bottom).
+   * Where the items sit across the row. `end` lines up their bottoms, e.g. a
+   * button next to a taller block. Fields side by side go in `FilterBar` or
+   * `FormLayout`, not here: a field takes the whole width of the row.
    * @default "center"
    */
   alignY?: InlineAlignY

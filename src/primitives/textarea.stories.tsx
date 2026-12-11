@@ -27,11 +27,11 @@ const meta: Meta<typeof Textarea> = {
           "- `required` — marca como obrigatório.",
           "- `maxLength` — limita caracteres e mostra o contador `atual/limite`. O contador entra na descrição do campo (lido quando o campo recebe foco, não a cada tecla) e o limite atingido é anunciado uma vez.",
           "- `labels` — textos do contador para o leitor de tela (`characterCount`, `limitReached`).",
-          "- `autoResize` — ajusta altura automaticamente ao conteúdo (`resize-none overflow-hidden`).",
+          "- `autoResize` — a altura acompanha o conteúdo, e a alça de redimensionar some.",
           "- `size` — `sm`, `md` (padrão) ou `lg`: altura mínima e padding. Com `rows={1}` a caixa mede 32, 40 ou 44px, a altura de um `Input` do mesmo tamanho.",
           "- `disabled`, `readOnly` — estados de leitura.",
           "- `value`, `defaultValue`, `onChange` — controlled/uncontrolled.",
-          "- Repassa todos os atributos HTML de `<textarea>` (`rows`, `placeholder`, etc).",
+          "- Do `<textarea>`, aceita só uma lista fechada: os atributos globais (`id`, `aria-*`, `data-*`, eventos `on*`), os de campo (`name`, `placeholder`, `autoComplete`…) e `rows`.",
           "",
           "**Exemplo:**",
           "",
@@ -192,7 +192,7 @@ export const AutoResize: Story = {
     docs: {
       description: {
         story:
-          "`autoResize` desabilita `resize`/`overflow` e ajusta `style.height` ao `scrollHeight` toda vez que o valor muda.",
+          "Com `autoResize`, a alça de redimensionar some e a altura acompanha o conteúdo a cada mudança do valor.",
       },
     },
   },

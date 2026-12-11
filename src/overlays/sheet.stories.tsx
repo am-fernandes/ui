@@ -30,7 +30,8 @@ const meta: Meta<typeof Sheet> = {
           "- `title: ReactNode` — obrigatório (a11y).",
           "- `description?: ReactNode` — texto secundário.",
           "- `children?: ReactNode` — body.",
-          "- `footer?: ReactNode | ({ close }) => ReactNode` — rodapé (`mt-auto`, justify-end). Prefira `ButtonGroup` nas ações.",
+          '- `primaryAction` / `secondaryAction` — as ações como dados: a lib desenha os botões à direita do rodapé, mostra o spinner enquanto a Promise corre e fecha o painel. Com `form: "id"`, a principal envia o `<form>` do corpo e o seu `onSubmit` decide. A secundária sem `onClick` é o Cancelar.',
+          "- `footer?: ReactNode | ({ close }) => ReactNode` — rodapé livre (`mt-auto`, justify-end), para o caso raro que não é um par de ações. Prefira `primaryAction` / `secondaryAction`.",
           "- `side?: 'top' | 'right' | 'bottom' | 'left'` — borda de origem. Default `'right'`.",
           "- `size?: 'sm' | 'md' | 'lg'` — largura dos painéis laterais (320 / 384 / 672px). Sem `xl`/`full`.",
           "- `closeLabel?: string` — `aria-label` do X. Default `'Fechar'`.",
@@ -41,13 +42,15 @@ const meta: Meta<typeof Sheet> = {
           "**Exemplo:**",
           "",
           "```tsx",
-          'import { Sheet, Button, ButtonGroup } from "@amfernandesinc/ui"',
+          'import { Sheet, Button } from "@amfernandesinc/ui"',
           "",
           "<Sheet",
           "  trigger={<Button>Abrir filtros</Button>}",
           '  title="Filtros"',
           '  side="right"',
           '  size="md"',
+          '  primaryAction={{ label: "Aplicar", onClick: aplicar }}',
+          '  secondaryAction={{ label: "Cancelar" }}',
           ">",
           "  {/* form fields */}",
           "</Sheet>",
@@ -164,7 +167,7 @@ export const WithFooter: Story = {
         <Button variant="outline" onClick={close}>
           Cancelar
         </Button>
-        <Button>Salvar</Button>
+        <Button onClick={close}>Salvar</Button>
       </ButtonGroup>
     ),
   },
@@ -248,7 +251,11 @@ export const BottomLong: Story = {
         ))}
       </Stack>
     ),
-    footer: <Button variant="outline">Fechar</Button>,
+    footer: ({ close }) => (
+      <Button variant="outline" onClick={close}>
+        Fechar
+      </Button>
+    ),
   },
   parameters: {
     docs: {

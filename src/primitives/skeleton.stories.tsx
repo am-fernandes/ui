@@ -14,6 +14,7 @@ import { Typography } from "./typography"
 const meta: Meta<typeof Skeleton> = {
   title: "Primitives/Skeleton",
   component: Skeleton,
+  subcomponents: { SkeletonGroup, SkeletonText },
   tags: ["autodocs"],
   parameters: {
     layout: "centered",
@@ -25,8 +26,12 @@ const meta: Meta<typeof Skeleton> = {
           '**Acessibilidade:** ponha os blocos de uma área que carrega dentro de um `SkeletonGroup`. Ele é o único `role="status"` da área e diz "Carregando…" uma vez ao leitor de tela, em vez de um status vazio por bloco. O texto vem de `labels.loading` (padrão em `defaultSkeletonLabels`).',
           "",
           "**API:**",
-          "- `width` / `height` — escala fechada (`3`…`96`, frações, `full`).",
-          "- `shape` — `rect` (padrão) ou `circle` (avatar).",
+          "- `variant` — o que o bloco representa, no tamanho da lib: `text` (uma linha de texto), `title`, `avatar` (círculo de 40px), `control` (um campo, 40px), `button` ou `block` (gráfico, imagem, 160px).",
+          '- `lines` — com `variant="text"`, quantas linhas; a última sai mais curta, como o fim de um parágrafo.',
+          "- `width` / `height` — escala fechada (`3`…`96`, frações, `full`); sobrescrevem o tamanho da `variant`.",
+          '- `shape` — `rect` (padrão) ou `circle` (padrão com `variant="avatar"`).',
+          "",
+          "**Junto com o `Skeleton`** (as props de cada um estão na tabela abaixo):",
           '- `SkeletonGroup` — um `role="status"` por área; `labels.loading` (pt-BR).',
           "- `SkeletonText` — barra na largura do texto futuro (dentro de `Typography`).",
           "- Não há `className` / `style` — o conjunto se arruma com `Stack` e `Inline`.",
@@ -51,6 +56,19 @@ const meta: Meta<typeof Skeleton> = {
     },
   },
   argTypes: {
+    variant: {
+      control: "select",
+      options: ["text", "title", "avatar", "control", "button", "block"],
+      description: "O que o bloco representa, no tamanho da lib. `width`/`height` o sobrescrevem.",
+      table: {
+        type: { summary: '"text" | "title" | "avatar" | "control" | "button" | "block"' },
+      },
+    },
+    lines: {
+      control: "number",
+      description: 'Com `variant="text"`, quantas linhas; a última sai mais curta.',
+      table: { type: { summary: "number" }, defaultValue: { summary: "1" } },
+    },
     width: {
       control: "select",
       options: [...skeletonSizes],
@@ -133,7 +151,7 @@ export const Text: Story = {
     docs: {
       description: {
         story:
-          "`SkeletonText`: o próprio texto, transparente, sobre o fundo do skeleton. A barra tem a largura do texto e quebra onde ele quebraria, sem largura à mão. É um `<span>`, então cabe dentro de `<p>`, título, rótulo e botão; use dentro do mesmo elemento do texto real (a mesma variante de `Typography`).",
+          "`SkeletonText`: o próprio texto, escondido (não transparente), sobre o fundo do skeleton. A barra tem a largura do texto e quebra onde ele quebraria, sem largura à mão. É um `<span>`, então cabe dentro de `<p>`, título, rótulo e botão; use dentro do mesmo elemento do texto real (a mesma variante de `Typography`).",
       },
     },
   },
@@ -142,7 +160,7 @@ export const Text: Story = {
 export const AvatarRow: Story = {
   render: () => (
     <SkeletonGroup>
-      <Skeleton width="12" height="12" />
+      <Skeleton variant="avatar" />
       <Stack gap="sm">
         <Skeleton height="4" width="48" />
         <Skeleton height="4" width="32" />

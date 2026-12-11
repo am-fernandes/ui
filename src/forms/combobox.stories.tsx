@@ -415,7 +415,7 @@ export const LongList: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Lista grande (50 itens) — list interna do `cmdk` é scrollável com `max-h-[300px]`.",
+        story: "Lista grande (50 itens) — a lista rola por dentro, com no máximo 300 px de altura.",
       },
     },
   },
@@ -464,7 +464,7 @@ export const UncontrolledInForm: Story = {
     docs: {
       description: {
         story:
-          'Sem `value`, o campo guarda a própria escolha a partir de `defaultValue`. Com `name`, um `<input type="hidden">` leva o valor bruto ao formulário nativo (no modo múltiplo, os valores separados por vírgula), e o reset do formulário volta ao padrão.',
+          'Sem `value`, o campo guarda a própria escolha a partir de `defaultValue`. Com `name`, um `<input type="hidden">` leva o valor bruto ao formulário nativo (no modo múltiplo, um input por valor, com o mesmo `name`: leia com `FormData.getAll`), e o reset do formulário volta ao padrão.',
       },
     },
   },

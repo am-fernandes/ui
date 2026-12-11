@@ -98,6 +98,11 @@ export interface ScrollBarProps
   ref?: React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>>
 }
 
+/**
+ * One of the bars ScrollArea draws. ScrollArea already renders them from its
+ * `orientation` ("vertical", "horizontal" or "both"), so an app does not need
+ * this: a ScrollBar given as a child lands inside the scrolled content.
+ */
 function ScrollBar({ orientation = "vertical", ref, ...props }: ScrollBarProps) {
   return (
     <ScrollAreaPrimitive.ScrollAreaScrollbar

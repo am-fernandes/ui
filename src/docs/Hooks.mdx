@@ -10,14 +10,15 @@ Além dos componentes, `@amfernandesinc/ui` exporta um conjunto pequeno e estáv
 
 | Símbolo | Tipo | O que faz |
 |---|---|---|
-| `useIsMobile` | hook | `true` quando a viewport é menor que 768 px (reativo a resize) |
+| `useIsMobile` | hook | `true` abaixo do breakpoint `md:` (48rem, 768 px na fonte padrão), reativo a resize |
 | `useAppShell` | hook | estado do `AppShell` (`collapsed`, `isMobile`, `closeMenu`, `toggle`) para navbar, footer e página |
 | `useTablePagination` | hook | volta à página 0 quando as dependências de filtro mudam, para o `DataTable` |
 | `useDebounce` | hook | atrasa atualização de um valor até que o input pare por `delay` ms |
-| `useCopyToClipboard` | hook | copia texto para a área de transferência com feedback via toast |
+| `useCopyToClipboard` | hook | copia texto para a área de transferência com feedback via toast; devolve `copy` e `copied` |
 | `useComboboxOptions` | hook | converte `Array<{ id, nome }>` em `ComboboxOption[]` memoizado |
-| `createTheme` | function | cria um store de tema com `storageKey`, `toggleTheme`, `setPreference`, `usePreference`, `useIsDark`, `installTheme` e `uninstallTheme` |
+| `createTheme` | function | cria um store de tema (`createTheme({ storageKey })`) com `toggleTheme`, `setPreference`, `usePreference`, `useIsDark`, `installTheme` e `uninstallTheme` |
 | `defaultTheme` | const | store padrão na chave `amf-ui:theme`, usado pelo `UIProvider`/`AppShell` |
+| `DEFAULT_THEME_STORAGE_KEY` | const | a chave do `defaultTheme`: `"amf-ui:theme"` |
 | `themeInitScript` | function | gera o script que aplica o tema antes da primeira pintura (SSR/SPA) |
 | `submitForm`, `reportFormValidity` | function | disparam a validação nativa com as mensagens da lib no lugar do balão |
 | `toCents`, `fromCents` | function | conversão float ↔ centavos inteiros |
@@ -25,9 +26,14 @@ Além dos componentes, `@amfernandesinc/ui` exporta um conjunto pequeno e estáv
 | `formatBRL` | function | float → string `"R$ 1.234,56"` |
 | `toBRLMoney` | function | float/string/null → `"1.234,56"` (sem `R$`) |
 | `parseMaskedValue` | function | `"1.234,56"` → `1234.56` |
+| `parseBRNumber` | function | lê um número escrito por um brasileiro (colado de planilha, e-mail, PDF): `"R$ 1.234,5"` → `1234.5`; sem número, `null` |
 | `percentOfTotal`, `percentFromValue` | function | cálculos percentuais centavos-safe |
 | `bytes`, `kb`, `mb`, `gb` | function | conversão ergonômica para bytes (binário) |
 | `formatCount` | function | formata contadores capando em `max` (`"9999+"`) |
+| `normalizeText` | function | tira acentos e caixa: `"João Álvares"` → `"joao alvares"` |
+| `matchesSearch` | function | `true` quando o termo aparece no texto, sem diferenciar acento nem caixa |
+| `compareText` | function | comparador para ordenar texto em português (ignora acento e caixa, "Bloco 2" antes de "Bloco 10"); serve em `array.sort(compareText)` |
+| `DEFAULT_TIME_ZONE` | const | fuso padrão dos helpers de data: `"America/Sao_Paulo"` |
 | `formatDate` | function | formata Date/string no fuso de São Paulo: `brl`, `brl-full`, `us`, `time`, `iso` |
 | `parseDate` | function | cria o instante da meia-noite de São Paulo a partir de string |
 | `isValidDate` | function | verifica se o valor é data válida |
@@ -37,7 +43,12 @@ Além dos componentes, `@amfernandesinc/ui` exporta um conjunto pequeno e estáv
 | `isPast`, `isFuture` | function | predicados relativos ao momento atual |
 | `isValidCPF`, `isValidCNPJ`, `isValidCEP`, `isValidPhone` | function | validadores brasileiros (DV oficial p/ CPF/CNPJ) |
 | `formatCPF`, `formatCNPJ`, `formatPhone`, `formatCEP` | function | formatadores para exibição |
+| `isAllowedUrl` | function | `true` quando a URL usa um protocolo da lista passada; `javascript:` é sempre recusado |
+| `DEFAULT_ALLOWED_LINK_PROTOCOLS`, `DEFAULT_ALLOWED_RESOURCE_PROTOCOLS` | const | listas padrão de protocolos: links (`http:`, `https:`, `mailto:`, `tel:`) e mídia de `Image`, `Video`, `Avatar` (`http:`, `https:`) |
 | `dateColumn`, `formattedColumn` | function | colunas prontas da `DataTable` (data, formato, `tone`, `mono`) |
+| `actionsColumn` | function | coluna das ações da linha na `DataTable`, à direita: cabeçalho só para leitor de tela, sem ordenação, fora do arquivo exportado |
+| `getPaginationItems` | function | as páginas que a `Pagination` mostra, com reticências: `getPaginationItems(5, 10)` → `[1, "start-ellipsis", 4, 5, 6, "end-ellipsis", 10]` |
+| `getScheduleRange` | function | o período (`{ start, end }`, fim exclusivo) que uma visão da `Schedule` mostra, o mesmo do `onRangeChange`: para buscar os eventos antes do primeiro render |
 | `defaultDataTableLabels` etc. | const | defaults pt-BR dos componentes com prop `labels` |
 | `REGEXP_ONLY_DIGITS` | const | regex `/^\d+$/` (re-export de `input-otp`) |
 | `toast` | function | API imperativa de toasts; erros ficam abertos e opções de estilo são descartadas |
@@ -70,7 +81,7 @@ import {
 
 ### `useIsMobile`
 
-Retorna `true` quando a viewport está abaixo do breakpoint mobile (768 px). Reativo a redimensionamento via `matchMedia` listener.
+Retorna `true` quando a viewport está abaixo do breakpoint `md:` do Tailwind (`48rem`, 768 px com a fonte padrão do navegador). Reativo a redimensionamento via `matchMedia` listener.
 
 **Signature:**
 
@@ -91,9 +102,9 @@ function ResponsiveNav() {
 
 **Notas:**
 
-- SSR-safe: retorna `false` no primeiro render (server + hidratação), atualiza no client após o `useEffect` rodar.
+- SSR-safe: `false` no servidor e durante a hidratação. No navegador, o valor já é certo no primeiro render (`useSyncExternalStore`): o que só existe de um lado do breakpoint não monta antes do lado errado.
 - Listener é registrado uma vez por mount e removido no unmount.
-- Threshold fixo em 768 px (matches `max-width: 767px`). Para customizar, use `window.matchMedia` direto em um hook próprio.
+- Query fixa: `not all and (min-width: 48rem)`, a mesma do CSS. Em `rem`, ela segue a fonte da pessoa: com texto de 20 px, o corte vai para 960 px. Para customizar, use `window.matchMedia` direto em um hook próprio.
 
 ---
 
@@ -106,7 +117,7 @@ Lê o estado do `AppShell` de dentro dele: na `navbar`, no `footer` ou na págin
 ```ts
 function useAppShell(): {
   collapsed: boolean // menu no trilho de 64px (sempre false dentro do menu mobile)
-  isMobile: boolean  // viewport abaixo de 768 px
+  isMobile: boolean  // viewport abaixo de 48rem (o `md:`), como useIsMobile
   closeMenu: () => void // fecha o menu mobile
   toggle: () => void // recolhe/expande o menu desktop
 }
@@ -136,7 +147,7 @@ function Versao() {
 
 - Lança erro se for chamado fora de um `<AppShell>`.
 - Dentro do menu mobile, `collapsed` é sempre `false`: o footer aparece no layout expandido.
-- `isMobile` vem de `useIsMobile` — `false` no primeiro render (SSR), atualiza depois do mount.
+- `isMobile` vem de `useIsMobile`: `false` no servidor e na hidratação, certo desde o primeiro render no navegador.
 - Prefira `account` / `accountLoading` do `AppShell` para a faixa fixa da conta; o exemplo acima é só para conteúdo livre no `footer`.
 
 ---
@@ -213,18 +224,28 @@ Copia texto para a área de transferência via `navigator.clipboard.writeText`. 
 **Signature:**
 
 ```ts
-function useCopyToClipboard(): { copy: (text: string) => Promise<void> }
+interface UseCopyToClipboardOptions {
+  successMessage?: string | false // toast depois de copiar; false não mostra nada. Padrão: "Copiado!"
+  errorMessage?: string | false // toast quando a cópia falha; false não mostra nada. Padrão: "Erro ao copiar"
+  resetAfter?: number // por quantos ms `copied` fica true. Padrão: 2000
+}
+
+function useCopyToClipboard(options?: UseCopyToClipboardOptions): {
+  copy: (text: string) => Promise<boolean> // true quando copiou
+  copied: boolean // true por `resetAfter` ms depois de uma cópia
+}
 ```
 
 **Exemplo:**
 
 ```tsx
+import { Check, Copy } from "lucide-react"
 import { Button, useCopyToClipboard } from "@amfernandesinc/ui"
 
 function CopiableCode({ value }: { value: string }) {
-  const { copy } = useCopyToClipboard()
+  const { copy, copied } = useCopyToClipboard()
   return (
-    <Button variant="outline" onClick={() => copy(value)}>
+    <Button variant="outline" icon={copied ? <Check /> : <Copy />} onClick={() => copy(value)}>
       Copiar
     </Button>
   )
@@ -233,9 +254,9 @@ function CopiableCode({ value }: { value: string }) {
 
 **Notas:**
 
-- `navigator.clipboard` exige HTTPS ou `localhost`. Em HTTP, `copy` vai chamar `toast.error`.
-- A função `copy` é estável entre renders (memoizada com `useCallback`).
-- O toast de sucesso usa o texto `"Copiado!"` e o de erro `"Erro ao copiar"`.
+- `navigator.clipboard` só existe em HTTPS ou `localhost`. Em HTTP simples, o hook usa o comando de cópia do navegador; só se ele também falhar, `copy` devolve `false` e mostra o toast de erro.
+- A função `copy` é estável entre renders (memoizada com `useCallback`). As opções podem vir inline: o hook as lê por ref.
+- O toast de erro fica aberto até ser fechado, como todo erro do `toast` da lib.
 
 ---
 
@@ -476,7 +497,8 @@ addMonths("2024-11-01T00:00:00Z", 3)  // 2025-02-01T00:00:00.000Z
 ```ts
 compareDates("2024-01-01", "2024-12-31")                           // número negativo (a < b)
 diffInDays("2024-01-10T00:00:00Z", "2024-01-01T00:00:00Z")        // 9
-isSameDay("2024-06-15T00:00Z", "2024-06-15T23:59Z")               // true
+isSameDay("2024-06-15T10:00Z", "2024-06-15T22:00Z")               // true (07:00 e 19:00 em São Paulo)
+isSameDay("2024-06-15T00:00Z", "2024-06-15T23:59Z")               // false: 00:00Z ainda é 14/06 em São Paulo
 ```
 
 `compareDates` é compatível com `Array.sort()`.

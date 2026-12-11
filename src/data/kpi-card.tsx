@@ -23,7 +23,7 @@ export interface KpiCardProps
   extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title" | "children"> {
   /** What is measured: "Vendas do mês", the card's heading. */
   label: string
-  /** The number, already formatted (`formatBRL`, `formatCount`, `formatPercent`). */
+  /** The number, already formatted: `formatBRL`; a percentage as `toBRLMoney(n)` + `" %"`. */
   value: string
   /** A line under the number: the period, the comparison ("+12% sobre março"). */
   description?: string

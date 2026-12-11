@@ -428,7 +428,7 @@ export interface DataTableProps<TData>
   /** With `error`, renders a `labels.retry` ("Tentar de novo") button that calls it. */
   onRetry?: () => void
   /**
-   * Render an "Exportar para Excel" ghost button on the right side of the toolbar.
+   * Render an "Exportar para Excel" outlined button on the right side of the toolbar.
    * Clicking opens a menu (`DropdownMenu`) with the scopes the table can fill (filtered, current page, all rows).
    * Pass `true` to enable with defaults or an object to customize filename / sheet
    * name / row mapping.

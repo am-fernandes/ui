@@ -102,7 +102,7 @@ const meta: Meta<typeof ButtonGroup> = {
           '| Coluna de ações num painel alto | `orientation="vertical"` |',
           '| Toolbar que fica em linha até no celular | `orientation="horizontal"` |',
           "| Opções mutuamente exclusivas (filtro, visão) | **`SegmentedControl`**, não `ButtonGroup` |",
-          "| Layout geral da página (stacks, colunas) | Tailwind no app — ou, no futuro, primitivos tipo Polaris |",
+          "| Layout geral da página (stacks, colunas) | `Stack`, `Inline`, `Grid`, `PageLayout`, `FormLayout`, `FilterBar` |",
           "",
           "---",
           "",
@@ -480,9 +480,9 @@ export const PhilosophyPolaris: Story = {
     <Stack>
       <Typography variant="subtitle">O que fechamos com ButtonGroup</Typography>
       <Typography variant="body" tone="muted">
-        Controles sem escape hatch + padrões de ação fechados. Ainda <em>não</em> é um sistema
-        Stack/Inline/Columns: o restante do layout (grids de formulário, páginas, cards) continua
-        com Tailwind no app.
+        Controles sem escape hatch + padrões de ação fechados. O restante do layout também vem de
+        componentes: Stack, Inline e Grid para os blocos, PageLayout para a página, FormLayout para
+        formulários e FilterBar para filtros.
       </Typography>
       <Frame label="Padrão fechado (ações)">
         <ButtonGroup align="between">
@@ -494,7 +494,7 @@ export const PhilosophyPolaris: Story = {
         </ButtonGroup>
       </Frame>
       <Typography variant="caption">
-        Se um dia a lib adotar primitivos estilo Polaris/Braid (`Stack`, `Inline`), o{" "}
+        Mesmo com Stack e Inline na lib, o{" "}
         <Typography variant="caption" mono>
           ButtonGroup
         </Typography>{" "}
@@ -512,11 +512,11 @@ export const PhilosophyPolaris: Story = {
         story: [
           "### Mapa mental",
           "",
-          "1. **Hoje (AMF UI):** componentes fechados + `ButtonGroup` para ações + Tailwind para o resto.",
-          "2. **Amanhã (opcional):** `FormLayout` / `Toolbar` / `FilterBar` como outros padrões de produto.",
-          "3. **Polaris/Braid completo:** só se a empresa quiser dona do *ritmo de página* inteiro — outro produto, outra curva.",
+          "1. **Controles:** componentes fechados, sem `className` / `style` / `asChild`.",
+          "2. **Ações:** `ButtonGroup` para toolbars e rodapés de formulário e de dialog.",
+          "3. **Layout:** `Stack`, `Inline` e `Grid` para os blocos; `PageLayout`, `FormLayout` e `FilterBar` para a estrutura da tela.",
           "",
-          "`ButtonGroup` é o experimento D da proposta arquitetural: máximo de valor no ponto que mais gera wrapper, mínimo de superfície de API.",
+          "O app não escreve `flex` / `gap`: `className` é erro de lint (`lint/amf-ui.grit`).",
         ].join("\n"),
       },
     },

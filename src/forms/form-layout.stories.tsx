@@ -14,6 +14,8 @@ import { Select } from "./select"
 const meta: Meta<typeof FormLayout> = {
   title: "Forms/FormLayout",
   component: FormLayout,
+  subcomponents: { FormRow },
+  tags: ["autodocs"],
   parameters: {
     docs: {
       description: {
@@ -22,7 +24,7 @@ const meta: Meta<typeof FormLayout> = {
           "",
           "- **Colunas pela largura do formulário**, não da tela: 2 a partir de 512px, 3 a partir de 768px. Num `Dialog`, fica em uma coluna mesmo num monitor largo.",
           "- `Textarea` e `FileUpload` ocupam a linha inteira sozinhos; `FormRow` faz o mesmo com qualquer coisa.",
-          "- `actions`: secundária antes da principal. Num `Dialog`/`Sheet`, os botões vão no `footer`.",
+          "- `actions`: os botões do formulário, a secundária antes da principal. Num `Dialog`/`Sheet`, deixe `actions` de fora: passe ao modal um `primaryAction` com `form` (o `id` do seu `<form>`) e um `secondaryAction`.",
         ].join("\n"),
       },
     },

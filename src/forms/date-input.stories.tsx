@@ -26,7 +26,7 @@ const meta = {
           "",
           "**Props principais:**",
           "- `value` — string ISO (`YYYY-MM-DD`) ou vazio.",
-          "- `onValueChange(value)` — recebe nova string ISO ou `''` ao limpar (`onChange` segue funcionando, obsoleto).",
+          "- `onValueChange(value)` — recebe nova string ISO ou `''` ao limpar.",
           "- `placeholder` — texto exibido com o campo vazio.",
           "- `disabled` — desabilita o campo e o botão do calendário.",
           "- `labels` — textos do botão e do erro de data inválida.",
@@ -107,7 +107,7 @@ const meta = {
     },
     label: {
       control: "text",
-      description: "Rótulo renderizado pelo componente. Use em vez de `<Label>` externo.",
+      description: "Rótulo renderizado pelo componente, já ligado ao campo.",
       table: { type: { summary: "ReactNode" } },
     },
     onValueChange: { control: false, table: { category: "Eventos" } },

@@ -75,7 +75,8 @@ export interface DateRangePickerProps {
   numberOfMonths?: number
   /**
    * Days that cannot be picked: a preset ("past" | "future" | "weekends" |
-   * "weekdays" | "today"), a Date / Date[], or a predicate. For example,
+   * "weekdays" | "today"), a Date, a list mixing dates and presets, or a
+   * predicate. For example,
    * `disabledDays="future"` for a period that already happened.
    */
   disabledDays?: DisabledDays

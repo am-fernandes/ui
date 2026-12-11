@@ -388,7 +388,7 @@ export interface TruncateOption {
 | `loading` | `boolean` | `false` | When `true`, the body renders skeleton rows in place of data: as many as the current page size (5 without pagination). The row count and the export button skeleton-ize, the pager is unavailable, and `labels.loading` is announced through the table's status region. `aria-busy` is set on the wrapper. |
 | `error` | `React.ReactNode` | — | The data failed to load. Shown in the body (as an alert) instead of the rows or the empty message, so a failed request does not read as "Nenhum resultado". `true` shows `labels.error`. Ignored while `loading`. |
 | `onRetry` | `() => void` | — | With `error`, renders a `labels.retry` ("Tentar de novo") button that calls it. |
-| `downloadable` | `boolean \| DataTableDownloadable<TData>` | — | Render an "Exportar para Excel" ghost button on the right side of the toolbar. Clicking opens a menu (`DropdownMenu`) with the scopes the table can fill (filtered, current page, all rows). Pass `true` to enable with defaults or an object to customize filename / sheet name / row mapping. |
+| `downloadable` | `boolean \| DataTableDownloadable<TData>` | — | Render an "Exportar para Excel" outlined button on the right side of the toolbar. Clicking opens a menu (`DropdownMenu`) with the scopes the table can fill (filtered, current page, all rows). Pass `true` to enable with defaults or an object to customize filename / sheet name / row mapping. |
 | `onClearFilters` | `() => void` | — | Render a "Limpar filtros" button on the toolbar (left of the export button). The lib doesn't own the filter state, so the parent decides what to reset in the callback. |
 | `clearFiltersDisabled` | `boolean` | — | Disable the clear-filters button (e.g. when no filters are active). |
 | `toolbarStart` | `React.ReactNode` | — | Content of the toolbar, on the same row, right after the search box (at the start of the toolbar when there is no search box). Alone, it also shows the toolbar. |
@@ -812,7 +812,7 @@ export interface DataTableProps<TData>
   /** With `error`, renders a `labels.retry` ("Tentar de novo") button that calls it. */
   onRetry?: () => void
   /**
-   * Render an "Exportar para Excel" ghost button on the right side of the toolbar.
+   * Render an "Exportar para Excel" outlined button on the right side of the toolbar.
    * Clicking opens a menu (`DropdownMenu`) with the scopes the table can fill (filtered, current page, all rows).
    * Pass `true` to enable with defaults or an object to customize filename / sheet
    * name / row mapping.
@@ -1128,7 +1128,7 @@ One indicator of a dashboard: what it measures, the number in the title size, an
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `label` | `string` | **obrigatória** | What is measured: "Vendas do mês", the card's heading. |
-| `value` | `string` | **obrigatória** | The number, already formatted (`formatBRL`, `formatCount`, `formatPercent`). |
+| `value` | `string` | **obrigatória** | The number, already formatted: `formatBRL`; a percentage as `toBRLMoney(n)` + `" %"`. |
 | `description` | `string` | — | A line under the number: the period, the comparison ("+12% sobre março"). |
 | `trend` | `KpiCardTrend` | — | A small line of the history at the right of the number. |
 | `headingLevel` | `HeadingLevel` | `3` | The heading level of `label`; match it to the page (2 right under the `h1`). |
@@ -1146,7 +1146,7 @@ export interface KpiCardProps
   extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title" | "children"> {
   /** What is measured: "Vendas do mês", the card's heading. */
   label: string
-  /** The number, already formatted (`formatBRL`, `formatCount`, `formatPercent`). */
+  /** The number, already formatted: `formatBRL`; a percentage as `toBRLMoney(n)` + `" %"`. */
   value: string
   /** A line under the number: the period, the comparison ("+12% sobre março"). */
   description?: string
@@ -1572,6 +1572,8 @@ Repassa também: props de `@radix-ui/react-scroll-area` (`ScrollAreaProps`); os 
 ### ScrollBar
 
 `import { ScrollBar } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/scroll-area"`
+
+One of the bars ScrollArea draws. ScrollArea already renders them from its `orientation` ("vertical", "horizontal" or "both"), so an app does not need this: a ScrollBar given as a child lands inside the scrolled content.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|

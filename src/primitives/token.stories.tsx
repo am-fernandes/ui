@@ -36,7 +36,7 @@ const meta = {
           "Chip compacto para metadados, filtros e seleções — com 9 cores categóricas, removível, clicável ou link.",
           "",
           "- **Token × Badge** — o `Badge` é um rótulo de **status** em cor sólida (“Aprovado”, “Pendente”). O `Token` é um chip **claro** de categoria, filtro ou seleção, que dá para clicar e remover.",
-          "- `onRemove` mostra o × (nome acessível “Remover {label}”). `onClick` torna o chip inteiro um botão; `href` / `target` / `rel`, um link.",
+          '- `onRemove` mostra o × (nome acessível “Remover {label}”). `onClick` torna o chip inteiro um botão; `href` / `target`, um link (com `target="_blank"`, o `rel="noopener noreferrer"` entra sozinho).',
           "- **Roteador:** o `renderLink` do `UIProvider` troca o `<a>` pelo `<Link>` do seu roteador, sem recarregar a página: `<UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}>`. O `onClick` recebe o evento, então `event.preventDefault()` também segura o link.",
           "- O clique e o × são irmãos, nunca aninhados: a área clicável cobre o chip todo e o × fica por cima.",
           "- Cores: `gray` (padrão), `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`. Texto ≥ 7,3:1 sobre o fundo.",
@@ -158,7 +158,7 @@ export const LongLabel: Story = {
     docs: {
       description: {
         story:
-          "Um rótulo que não cabe é cortado com reticências e mostra o texto inteiro no `title`, ao passar o mouse.",
+          "Um rótulo que não cabe é cortado com reticências e mostra o texto inteiro no tooltip da lib, ao passar o mouse; num token clicável ou link, também no foco pelo teclado.",
       },
     },
   },

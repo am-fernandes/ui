@@ -31,9 +31,9 @@ const meta = {
           "- `size` — altura do campo: `sm` (32px), `md` (40px, padrão) ou `lg` (44px).",
           "- `readOnly` — somente leitura: o valor fica legível, recebe foco e é enviado, mas não é editável.",
           "- `disabled` — desabilita a edição e aplica estilo desativado.",
-          "- Demais props do `<input>` nativo (exceto `value`, `onChange`, `type`, `className`, `style`) são repassadas (`id`, `aria-*`, …).",
+          "- Do `<input>` nativo, aceita só uma lista fechada: os atributos globais (`id`, `aria-*`, `data-*`, eventos `on*`) e os de campo (`placeholder`, `autoComplete`, `required`, `form`…).",
           "",
-          "**Rótulo:** prefira a prop `label` (renderizada internamente pelo `FieldShell` como `<label htmlFor>`) em vez de um `<Label>` externo.",
+          "**Rótulo:** use a prop `label`, renderizada internamente pelo `FieldShell` como `<label htmlFor>`.",
           "",
           "**Exemplo de uso:**",
           "",
@@ -81,7 +81,7 @@ const meta = {
     label: {
       control: "text",
       description:
-        "Rótulo renderizado pelo próprio componente via `FieldShell`. Use em vez de `<Label>` externo.",
+        "Rótulo renderizado pelo próprio componente via `FieldShell`, já ligado ao campo.",
       table: { type: { summary: "ReactNode" } },
     },
   },

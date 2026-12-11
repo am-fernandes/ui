@@ -171,25 +171,25 @@ const meta = {
     docs: {
       description: {
         component: [
-          "Tabela rica baseada em [`@tanstack/react-table`](https://tanstack.com/table/latest) e nos primitives `Table*` do DS. Suporta busca global escopada (`searchableColumns`), ordenação por coluna, paginação opcional e props controladas para uso server-side.",
+          "Tabela rica baseada em [`@tanstack/react-table`](https://tanstack.com/table/latest). Suporta busca global escopada (`searchableColumns`), ordenação por coluna, paginação opcional e props controladas para uso server-side.",
           "",
           "**Props:**",
           '- `columns: ColumnDef<TData>[]` — definição das colunas (tipo do `@tanstack/react-table`, reexportado pela lib: `import type { ColumnDef } from "@amfernandesinc/ui"`).',
           "- `data: TData[]` — array de linhas. `TData` é o seu tipo de domínio.",
-          '- `searchableColumns?: string[]` — ids das colunas incluídas na busca global (`id` ou `accessorKey`, chave aninhada como `cliente.nome` inclusive). Sem isso, o campo de busca não aparece. A busca ignora acento e caixa e compara o texto que a célula mostra (`meta.searchText`, preenchido por `dateColumn` e `formattedColumn`): `joao` acha "João", `123.456` acha "123.456.789-01".',
+          '- `searchableColumns?: string[]` — ids das colunas incluídas na busca global (`id` ou `accessorKey`, chave aninhada como `cliente.nome` inclusive). Sem isso, o campo de busca só aparece com `searchable`, que pesquisa todas as colunas visíveis. A busca ignora acento e caixa e compara o texto que a célula mostra (`meta.searchText`, preenchido por `dateColumn` e `formattedColumn`): `joao` acha "João", `123.456` acha "123.456.789-01".',
           "- `sortableColumns?: string[]` — `accessorKey`s das colunas com header ordenável. Sem isso, **nenhum** header é ordenável — mesma semântica opt-in de `searchableColumns`.",
           "- `searchPlaceholder?: string` — placeholder do input de busca (default `Buscar...`).",
           "- `emptyMessage?: ReactNode` — conteúdo exibido quando `data` filtrado fica vazio (default `Nenhum resultado.`).",
-          "- `pagination?: { pageSize?: number; pageSizeOptions?: number[] }` — habilita paginação. Quando `pageSizeOptions` é informado (ex.: `[10, 20, 50, 100]`), o footer mostra um `<select>` 'Linhas por página' que ao mudar reseta o cursor pra página 1 e propaga via `onPaginationChange`. Sem `pageSize` explícito, o tamanho inicial vira `pageSizeOptions[0]`.",
+          "- `pagination?: { pageSize?: number; pageSizeOptions?: number[] }` — habilita paginação. Quando `pageSizeOptions` é informado (ex.: `[10, 20, 50, 100]`), o footer mostra o `Select` 'Linhas por página' da lib, que ao mudar reseta o cursor pra página 1 e propaga via `onPaginationChange`. Sem `pageSize` explícito, o tamanho inicial vira `pageSizeOptions[0]`.",
           "- O rodapé usa a `Pagination` da lib: números de página, faixa (`11–20 de 243`) e o seletor de tamanho. A tabela volta à página 1 quando a busca, um filtro ou a ordenação mudam (`autoResetPage`, padrão `true`; `false` no modo servidor), não quando chega um novo array `data` com a mesma visão.",
           "- `showRowCount?: boolean` — mostra a contagem de registros no footer.",
           "- `globalFilter` / `onGlobalFilterChange` — filtro de busca controlado.",
           "- `pageIndex` / `onPaginationChange` / `rowCount` / `pageCount` / `manualPagination` — paginação server-side. `rowCount` é o total no servidor: o rodapé o mostra e a contagem de páginas sai dele.",
-          "- `labels?: { search?, empty?, rowCount?(filtered, total) => string }` — sobrescreve os textos default.",
+          "- `labels?: Partial<DataTableLabels>` — os textos da tabela (busca, vazio, contagem, paginação, exportação, erro). A lista completa está em Foundations/i18n; para o app inteiro, use os `labels` do `UIProvider`.",
           "- `onRowClick?: (row, event) => void` — torna cada linha clicável. A linha continua linha; o teclado chega à ação por um `<button>` que envolve o conteúdo da primeira célula. Clique ou tecla em controle dentro da linha (botão, link, campo, menu) não dispara `onRowClick`.",
           '- `rowTone?: (row, index) => "default" | "muted" | "accent" | undefined` — superfície semântica por linha (`muted` para inativas/vencidas, `accent` para destaque). Sem `className` por linha.',
-          "- `loading?: boolean` — exibe estado skeleton: linhas (count = `pagination.pageSize ?? 5`, células = `columns.length`), input de busca, contagem e botões de paginação. Wrapper recebe `aria-busy`.",
-          "- `downloadable?: boolean | { filename?, sheetName?, rowToRecord? }` — botão `Exportar para Excel` (ghost) à direita; abre um menu (`DropdownMenu`, com setas e Escape) com os escopos: dados filtrados, página atual, todos. Gera `.xlsx` com `write-excel-file`, carregado só no primeiro export (ou `.csv` para o Excel brasileiro, se o nome terminar em `.csv`).",
+          "- `loading?: boolean` — exibe estado skeleton: linhas (count = `pagination.pageSize ?? 5`, células = `columns.length`), contagem e botão de exportar. A busca continua utilizável (o ícone pulsa) e a paginação fica desabilitada. Wrapper recebe `aria-busy`.",
+          "- `downloadable?: boolean | { filename?, sheetName?, rowToRecord? }` — botão `Exportar para Excel` (outline) à direita; abre um menu (`DropdownMenu`, com setas e Escape) com os escopos: dados filtrados, página atual, todos. Gera `.xlsx` com `write-excel-file`, carregado só no primeiro export (ou `.csv` para o Excel brasileiro, se o nome terminar em `.csv`).",
           "- `aria-label` / `aria-labelledby` / `caption` — nome acessível da `<table>` (a `caption` também aparece, sob as linhas).",
           '- Alinhamento: `meta: { align: "right" }` numa coluna alinha cabeçalho, células e rodapé; `formattedColumn` com números (dinheiro, quantidade) já alinha à direita.',
           "",
@@ -267,7 +267,7 @@ const meta = {
     searchableColumns: {
       control: "object",
       description:
-        "`accessorKey`s das colunas incluídas na busca global. Quando omitido, o input de busca não é renderizado.",
+        "`accessorKey`s das colunas incluídas na busca global. Quando omitido, o input de busca só aparece com `searchable`.",
       table: { type: { summary: "string[]" } },
     },
     searchPlaceholder: {
@@ -289,7 +289,7 @@ const meta = {
     pagination: {
       control: "object",
       description:
-        "Habilita paginação. `pageSize` define o tamanho inicial. `pageSizeOptions` (opcional) renderiza um `<select>` no footer com tamanhos pré-definidos — trocar reseta para a página 1 e propaga via `onPaginationChange` (funciona em client- e server-side). Quando `pageSizeOptions` é definido e `pageSize` não, o tamanho inicial vira `pageSizeOptions[0]`.",
+        "Habilita paginação. `pageSize` define o tamanho inicial. `pageSizeOptions` (opcional) renderiza o `Select` da lib no footer com tamanhos pré-definidos — trocar reseta para a página 1 e propaga via `onPaginationChange` (funciona em client- e server-side). Quando `pageSizeOptions` é definido e `pageSize` não, o tamanho inicial vira `pageSizeOptions[0]`.",
       table: { type: { summary: "{ pageSize?: number; pageSizeOptions?: number[] }" } },
     },
     showRowCount: {
@@ -300,7 +300,8 @@ const meta = {
     },
     manualPagination: {
       control: "boolean",
-      description: "Pagina é controlada externamente (server-side). Exige `pageCount`.",
+      description:
+        "Paginação controlada pelo servidor. Informe `rowCount` (o total de linhas) ou `pageCount`; sem os dois, o total fica desconhecido.",
       table: { type: { summary: "boolean" } },
     },
     labels: {
@@ -393,7 +394,7 @@ export const StickyHeader: Story = {
     docs: {
       description: {
         story:
-          "`maxHeight` limita a altura na escala fechada (`sm` 320px, `md` 576px, `lg` 768px): o corpo rola dentro da caixa e o cabeçalho fica no lugar (`stickyHeader`, ligado por padrão com `maxHeight`).",
+          "`maxHeight` limita a altura na escala fechada (`xs` 192px, `sm` 320px, `md` 576px, `lg` 768px): o corpo rola dentro da caixa e o cabeçalho fica no lugar (`stickyHeader`, ligado por padrão com `maxHeight`).",
       },
     },
   },
@@ -679,7 +680,7 @@ export const PaginatedWithPageSizeSelector: Story = {
     docs: {
       description: {
         story: [
-          "Passe `pagination.pageSizeOptions` para renderizar um `<select>` 'Linhas por página' no footer.",
+          "Passe `pagination.pageSizeOptions` para renderizar o `Select` 'Linhas por página' no footer.",
           "Trocar a opção reseta o cursor pra página 1 (de forma atômica via `setPagination`) e propaga via `onPaginationChange`. Funciona em client- e server-side.",
           "",
           "```tsx",
@@ -1189,7 +1190,7 @@ export const WithDownload: Story = {
       <Stack gap="sm">
         <Typography variant="caption" as="p">
           <strong>Toolbar com busca + download</strong> — busca à esquerda, botão `Exportar para
-          Excel` (ghost) à direita. Clique pra abrir o menu com os escopos.
+          Excel` (outline) à direita. Clique pra abrir o menu com os escopos.
         </Typography>
         <DataTable
           columns={columns}
@@ -1223,7 +1224,7 @@ export const WithDownload: Story = {
     docs: {
       description: {
         story: [
-          "Passe `downloadable` para expor um botão `Exportar para Excel` (variante ghost, ícone Download) à direita do toolbar.",
+          "Passe `downloadable` para expor um botão `Exportar para Excel` (variante outline, ícone Download) à direita do toolbar.",
           "",
           "O click abre um menu (`DropdownMenu`) com até 3 itens:",
           "1. **Exportar dados filtrados** — todas as linhas que passam pela busca (`getFilteredRowModel`), ignorando paginação.",
@@ -1452,9 +1453,9 @@ export const Loading: Story = {
 
       <Stack gap="sm">
         <Typography variant="caption" as="p">
-          <strong>Com busca + paginação</strong> — o input de busca também vira skeleton; o número
-          de linhas vem de `pagination.pageSize` (aqui 8); botões de página ficam disabled; contagem
-          no footer também é skeleton.
+          <strong>Com busca + paginação</strong> — o input de busca continua utilizável (o ícone
+          pulsa); o número de linhas vem de `pagination.pageSize` (aqui 8); a paginação fica
+          desabilitada; a contagem no footer vira skeleton.
         </Typography>
         <DataTable
           columns={columns}
@@ -1476,8 +1477,8 @@ export const Loading: Story = {
           "",
           "- Renderiza tantas linhas skeleton quanto o tamanho de página atual (5 sem paginação), cada uma com `columns.length` células (larguras variando entre 5 valores pra parecer natural).",
           '- Anuncia `labels.loading` ("Carregando dados…") pela região de status da tabela, que fica no DOM desde o início.',
-          "- Se `searchableColumns` estiver definido, troca o `<Input>` de busca por um skeleton equivalente — sem perda de layout.",
-          "- Footer: contagem (`showRowCount`) e indicador de página viram skeletons; botões prev/next ficam disabled.",
+          "- O campo de busca continua montado e utilizável (quem digita não perde o foco); só o ícone de busca pulsa.",
+          "- Footer: a contagem (`showRowCount`) vira skeleton e a paginação fica desabilitada. O botão de exportar (`downloadable`) também vira skeleton.",
           "- Cabeçalho permanece — colunas são conhecidas estaticamente.",
           '- `aria-busy="true"` no wrapper externo para assistive tech anunciar uma única vez.',
           "",

@@ -21,7 +21,6 @@ const meta: Meta<typeof Breadcrumb> = {
           '- `maxItems?: number` — mostra no máximo esse número de passos: o primeiro, um botão "…" com os ocultos e os últimos.',
           "- Links do roteador: o `renderLink` do `UIProvider` desenha os links com o `<Link>` do seu roteador, sem recarregar a página.",
           '- `labels?: Partial<BreadcrumbLabels>` — `navigation` (nome do `<nav>`, padrão "Trilha de navegação") e `showHidden` (nome do botão "…").',
-          "- `ariaLabel?: string` — obsoleto; use `labels.navigation`.",
           "",
           "Um passo do meio sem `href` aparece como texto simples; só o atual fica em destaque.",
           "",

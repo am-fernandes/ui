@@ -11,11 +11,11 @@ A AM Fernandes adota **Geist** como fonte oficial — uma variable font da Verce
 
 | Critério | Geist | Inter | Roboto |
 |---|---|---|---|
-| Variable font | ✅ `wght 100..900` fluido | ✅ apenas wght | ❌ pesos discretos |
+| Variable font | ✅ existe (`wght 100..900`); a lib carrega 4 pesos estáticos, 400 a 700 | ✅ apenas wght | ❌ pesos discretos |
 | Métricas para UI | ✅ desenhada para produtos web/devtools | ⚠️ aceitável | ⚠️ datada (2011) |
 | Latin Extended (pt-BR) | ✅ | ✅ | ✅ |
 | License | ✅ SIL OFL (free, redistribuível) | ✅ SIL OFL | ✅ Apache 2.0 |
-| Peso final | 1 arquivo variável (~32 kB woff2 subset) | 1 arquivo | 5+ arquivos |
+| Peso final | 4 arquivos woff2 (400, 500, 600, 700), ~13 kB cada no subset latin | 1 arquivo | 5+ arquivos |
 | Stack | usada pelo shadcn/ui, Vercel, Next.js docs | clássica do Material/early shadcn | datada |
 
 **Conclusão:** Geist é a escolha contemporânea — alinhada com o ecossistema shadcn/ui que a lib referencia, com glyphs desenhados para code+UI e fallback gracioso na stack de sistema quando o webfont não carrega.
@@ -24,7 +24,7 @@ Disponível via `--font-sans` (CSS) e na classe Tailwind `font-sans`. **Self-hos
 
 ## Variantes
 
-O componente `Typography` é a API recomendada — seis variantes que cobrem a hierarquia editorial padrão de uma app:
+O componente `Typography` é a API recomendada — sete variantes que cobrem a hierarquia editorial padrão de uma app:
 
 <div style={{ display: "flex", flexDirection: "column", gap: 24, padding: 16 }}>
   <div>
@@ -102,7 +102,9 @@ Cada variante mapeia para um elemento semântico padrão (`heading→h1`, `title
 Componentes que usam mono internamente (sem o consumer precisar setar nada):
 
 - **`InputOTP`** — slots de código renderizados em Geist Mono para alinhamento perfeito por dígito.
-- **`CurrencyInput`**, **`PercentageInput`**, **`TimePicker`** — usam `font-variant-numeric: tabular-nums` (a Geist Mono fornece glyphs de largura fixa para dígitos), garantindo que valores numéricos não "dancem" enquanto o usuário digita ou ao trocar de valor.
+- **`DropdownMenu`** — o atalho de teclado à direita de um item.
+
+**`CurrencyInput`**, **`PercentageInput`** e **`TimePicker`** ficam na Geist, com `font-variant-numeric: tabular-nums`: todos os dígitos têm a mesma largura, então os valores não "dançam" enquanto o usuário digita ou ao trocar de valor.
 
 Para um ID, um número de contrato, um hash ou um código, `Typography` com `mono`. Numa coluna da `DataTable`, `formattedColumn({ mono: true })`.
 

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { Card } from "../data/card"
+import { FilterBar } from "../forms/filter-bar"
 import { Badge } from "./badge"
 import { Inline } from "./inline"
 import { Input } from "./input"
@@ -10,21 +12,79 @@ import { Typography } from "./typography"
 const meta: Meta<typeof Stack> = {
   title: "Primitives/Stack",
   component: Stack,
+  tags: ["autodocs"],
   parameters: {
     docs: {
       description: {
         component: [
-          "`Stack` empilha blocos com espaço fixo, no lugar de `space-y-*` e `flex flex-col gap-*`. `Inline` põe itens lado a lado, quebrando de linha, no lugar de `flex flex-wrap gap-*`.",
+          "Blocos um sob o outro, com espaço fixo entre eles, no lugar de `space-y-*` e `flex flex-col gap-*`.",
           "",
-          "Escala fechada de `gap`: `xs` 4px · `sm` 8px · `md` 16px · `lg` 24px · `xl` 32px. Para ações, `ButtonGroup`; para a página, `PageLayout`; para campos, `FormLayout`.",
+          "- `gap` na escala fechada: `xs` 4px · `sm` 8px · `md` 16px (padrão) · `lg` 24px (seções de uma página) · `xl` 32px.",
+          "- `align`: `stretch` (padrão) estica cada bloco na largura toda (cards, campos); `start`, `center` e `end` deixam cada bloco com a sua largura.",
+          '- `as="section"` para uma parte da página com nome: dê `aria-labelledby` (o `id` do título) ou `aria-label`.',
+          "",
+          "Para itens lado a lado, `Inline`; para blocos em colunas, `Grid`; para ações, `ButtonGroup`; para a página inteira, `PageLayout`; para campos, `FormLayout`.",
         ].join("\n"),
       },
+    },
+  },
+  argTypes: {
+    gap: {
+      control: "inline-radio",
+      options: ["xs", "sm", "md", "lg", "xl"],
+      description:
+        "Espaço entre os blocos: `xs` 4px, `sm` 8px, `md` 16px, `lg` 24px (seções de uma página), `xl` 32px.",
+      table: {
+        type: { summary: '"xs" | "sm" | "md" | "lg" | "xl"' },
+        defaultValue: { summary: '"md"' },
+      },
+    },
+    align: {
+      control: "inline-radio",
+      options: ["stretch", "start", "center", "end"],
+      description:
+        "Onde os blocos ficam na largura: `stretch` estica cada um na largura toda (cards, campos); os outros deixam cada bloco com a sua largura.",
+      table: {
+        type: { summary: '"stretch" | "start" | "center" | "end"' },
+        defaultValue: { summary: '"stretch"' },
+      },
+    },
+    as: {
+      control: "inline-radio",
+      options: ["div", "section"],
+      description:
+        "`section` para uma parte da página com nome: dê `aria-labelledby` (o `id` do título) ou `aria-label`.",
+      table: { type: { summary: '"div" | "section"' }, defaultValue: { summary: '"div"' } },
+    },
+    children: {
+      control: false,
+      description: "Os blocos, de cima para baixo.",
+      table: { type: { summary: "ReactNode" } },
     },
   },
 }
 
 export default meta
 type Story = StoryObj<typeof Stack>
+
+export const Playground: Story = {
+  args: { gap: "md", align: "stretch" },
+  render: (args) => (
+    <Stack {...args}>
+      <Card padding="compact">Dados do cliente</Card>
+      <Card padding="compact">Propostas</Card>
+      <Card padding="compact">Documentos</Card>
+    </Stack>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Troque `gap` e `align`: com `align="stretch"` os cards ocupam a largura toda; com os outros, cada card fica com a largura do seu conteúdo.',
+      },
+    },
+  },
+}
 
 export const Gaps: Story = {
   render: () => (
@@ -46,22 +106,22 @@ export const FilterRow: Story = {
     <Stack gap="lg">
       <Inline gap="sm">
         <Typography variant="section" as="h2">
-          Proposta 12
+          Corretores
         </Typography>
-        <Badge variant="success">Aprovada</Badge>
+        <Badge variant="success">12 ativos</Badge>
       </Inline>
-      <Inline as="section" aria-label="Filtros" gap="md" alignY="end">
+      <FilterBar aria-label="Filtros">
         <Input label="Nome" size="sm" />
         <Input label="Cidade" size="sm" />
         <Input label="CRECI" size="sm" />
-      </Inline>
+      </FilterBar>
     </Stack>
   ),
   parameters: {
     docs: {
       description: {
         story:
-          'Um título ao lado do status (`alignY="center"`, o padrão) e uma linha de filtros com rótulo (`alignY="end"`, as caixas alinhadas embaixo).',
+          'Duas partes de uma seção, a 24px (`gap="lg"`): o título ao lado do status, num `Inline`, e a linha de filtros, num `FilterBar`. Um campo ocupa a largura toda da linha: num `Inline`, cada um desceria para uma linha própria.',
       },
     },
   },

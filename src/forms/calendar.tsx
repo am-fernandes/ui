@@ -76,7 +76,7 @@ type CaptionLayout = "label" | "dropdown" | "dropdown-months" | "dropdown-years"
 
 export type CalendarProps = OpenDayPickerProps<React.ComponentProps<typeof DayPicker>> & {
   /**
-   * Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate.
+   * Disable specific days. Accepts a Date, a preset string, a list mixing dates and presets, or a custom predicate.
    * Takes precedence over `disabled` if both are provided.
    */
   disabledDays?: DisabledDays

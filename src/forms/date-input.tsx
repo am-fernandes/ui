@@ -104,7 +104,7 @@ export interface DateInputProps {
   /**
    * Forwarded to the underlying Calendar's `disabledDays` — accepts a
    * preset ("past" | "future" | "weekends" | "weekdays" | "today"), a
-   * Date / Date[], or a custom predicate. Use this to lock the picker
+   * Date, a list mixing dates and presets, or a custom predicate. Use this to lock the picker
    * to a valid range (e.g. `disabledDays="future"` for birthdates or
    * event entry dates).
    */

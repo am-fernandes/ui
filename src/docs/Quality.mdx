@@ -104,7 +104,7 @@ export const SpecsTable = () => (
 ## Cobertura por componente (vitest)
 
 A tabela abaixo mostra **lines / statements / functions / branches** por arquivo. Helpers `_internal/` somam ao total mas ficam fora da tabela.
-Verde ≥ 90 %, laranja ≥ 75 %, vermelho menor que 75 %.
+A partir de 90 %, texto comum; de 75 % a 90 %, em negrito; abaixo de 75 %, em negrito e na cor de erro.
 
 export const CoverageTable = () => {
   const grouped = COVERAGE_ROWS.reduce((acc, row) => {
@@ -228,11 +228,11 @@ exclude: ["src/**/*.stories.tsx", "src/**/*.test.tsx", "src/docs/**", "src/index
 
 ### O que NÃO testamos
 
-- **Firefox** — o Playwright roda em Chromium e, nos specs de formulários, overlays, primitivos, UI nativa, iPhone e iPad, também em WebKit (job "E2E WebKit" do CI). O Storybook test-runner e o visual ficam só no Chromium. Firefox não está no CI.
+- **Firefox** — o Playwright roda em Chromium e, nos specs de formulários, overlays, primitivos, UI nativa, iPhone e iPad, também em WebKit (job "E2E WebKit" do CI). As stories como testes (`@storybook/addon-vitest`) e o visual ficam só no Chromium. Firefox não está no CI.
 - **Outros frameworks** — o pacote instalado é testado num app Vite e num Next.js com App Router (job "Consumer apps", ver abaixo). Remix, Astro e afins não estão no CI.
 - **Implementação interna** — testes asseram comportamento, não tipo de hook, não classes intermediárias.
 
-> **Visual regression JÁ está coberta:** `tests/e2e/visual.spec.ts` mantém 95 baselines (85 no tema claro, 10 no escuro) via `toHaveScreenshot` (Google Fonts bloqueado em cada teste para determinismo). Layout responsivo é coberto em E2E pelos projects `mobile-chromium` (Pixel 5) e `tablet-chromium` (iPad gen 7).
+> **Visual regression JÁ está coberta:** `tests/e2e/visual.spec.ts` mantém 97 baselines (87 no tema claro, 10 no escuro) via `toHaveScreenshot` (Google Fonts bloqueado em cada teste para determinismo). Layout responsivo é coberto em E2E pelos projects `mobile-chromium` (Pixel 5) e `tablet-chromium` (iPad gen 7).
 
 ### Stubs do jsdom
 
@@ -259,6 +259,7 @@ bun run test:coverage       # gera coverage/ + lcov + html
 # Stories como testes (Vitest no Chromium; não precisa do Storybook rodando)
 bun run test:storybook      # render, play e axe nos dois temas, em todas as stories
                             # também pelo botão de testes na barra lateral do Storybook
+bun run test:storybook:ci   # o mesmo vitest run --project=storybook, o que o job "Storybook tests" do CI chama
 
 # E2E (Playwright)
 bun run test:e2e            # CI mode (auto-starts Storybook dev)
@@ -307,7 +308,7 @@ Para visual diff em múltiplos viewports da mesma story, use o project-level tes
 ```bash
 bun run test:e2e:mobile     # roda mobile.spec.ts no Pixel 5
 bun run test:e2e:tablet     # roda tablet.spec.ts no iPad
-bun run test:visual         # 95 baselines em desktop (claro e escuro)
+bun run test:visual         # 97 baselines em desktop (claro e escuro)
 ```
 
 ### Limitação conhecida

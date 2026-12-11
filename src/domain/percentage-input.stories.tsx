@@ -27,12 +27,12 @@ const meta = {
           "- `max` — teto do percentual (padrão 100). Acima dele o campo mostra o erro e barra o envio nativo.",
           "- `min` — piso do percentual, com o mesmo erro. Com `min` negativo o campo aceita percentual negativo.",
           "- `decimals` — casas decimais: `2` (padrão, `12,50`), `1` (`12,5`) ou `0` (`12`).",
-          "- `label` — rótulo renderizado pelo próprio componente via `FieldShell`. Prefira esta prop em vez de um `<Label>` externo.",
+          "- `label` — rótulo renderizado pelo próprio componente via `FieldShell`, já ligado ao campo.",
           "- `name` — nome no formulário nativo. O form recebe o número (`12.5`), por um input oculto.",
           "- `size` — altura do campo: `sm` (32px), `md` (40px, padrão) ou `lg` (44px).",
           "- `readOnly` — somente leitura: o valor fica legível, recebe foco e é enviado, mas não é editável.",
           "- `disabled` — desabilita a edição.",
-          "- Demais props do `<input>` nativo (exceto `value`, `onChange`, `type`, `className`, `style`) são repassadas (`id`, `aria-*`, …).",
+          "- Do `<input>` nativo, aceita só uma lista fechada: os atributos globais (`id`, `aria-*`, `data-*`, eventos `on*`) e os de campo (`placeholder`, `autoComplete`, `required`, `form`…).",
           "",
           "**Exemplo de uso:**",
           "",
@@ -61,7 +61,7 @@ const meta = {
     label: {
       control: "text",
       description:
-        "Rótulo renderizado pelo próprio componente via `FieldShell`. Use em vez de `<Label>` externo.",
+        "Rótulo renderizado pelo próprio componente via `FieldShell`, já ligado ao campo.",
       table: { type: { summary: "ReactNode" } },
     },
     onValueChange: {

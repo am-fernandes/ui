@@ -170,7 +170,7 @@ Numa tela, os três aparecem juntos: o card é `container`, o campo e os botões
 | **element** · 6px | Button, IconButton, Toggle, Tooltip (uma linha só: um raio maior a aproximaria de uma pílula), Input, Textarea, inputs brasileiros (CPF, CNPJ, CEP, telefone, valor, percentual), MultiInput, TimePicker, InputOTP (o grupo), gatilhos de Combobox, DateInput e DateRangePicker, seletor de itens por página, itens do DropdownMenu, do Combobox e da CommandPalette, itens do menu do AppShell, linhas da Tree, gatilho do Collapsible, etapas clicáveis do Stepper, área de upload do FileUpload, ícone do EmptyState |
 | **inner** · 4px | Badge e Token (peças baixas: um raio maior as aproximaria de uma pílula), caixa do Checkbox, abas (dentro do trilho), segmentos do SegmentedControl, chips dentro do Combobox e do MultiInput (e o × deles), × do Token, dias, setas e grade de mês e ano do Calendar, eventos do Schedule e o "+N mais", selo "Hoje" da lista do Schedule, indicador do Combobox múltiplo, Skeleton, botão de fechar do Dialog e do Sheet, barras (Progress, linha do Stepper, barra de rolagem) |
 
-**Círculos não são nível de raio.** Radio, Avatar, Switch, os pontos e marcadores do Schedule e os marcadores do Stepper são círculos por forma, e só eles usam `rounded-full`.
+**Círculos não são nível de raio.** Radio, Avatar, Switch, o polegar e o trilho do Slider, o ponto e o contador do Badge, o Skeleton redondo (`shape="circle"`), os pontos e marcadores do Schedule e os marcadores do Stepper e da Timeline são redondos por forma e usam `rounded-full`, fora da escala.
 
 export const cornerGap = (outer, gap, inner) => {
   // Gap between the two curves, measured on the 45° diagonal of the corner.

@@ -32,7 +32,8 @@ const meta: Meta<typeof Dialog> = {
           "- `title: ReactNode` — obrigatório (a11y).",
           "- `description?: ReactNode` — texto secundário.",
           "- `children?: ReactNode` — body.",
-          "- `footer?: ReactNode | ({ close }) => ReactNode` — rodapé (a lib já alinha à direita com gap). Prefira `ButtonGroup` para as ações.",
+          '- `primaryAction` / `secondaryAction` — as ações como dados: a lib desenha os botões à direita do rodapé, mostra o spinner enquanto a Promise corre e fecha o modal. Com `form: "id"`, a principal envia o `<form>` do corpo e o seu `onSubmit` decide. A secundária sem `onClick` é o Cancelar.',
+          "- `footer?: ReactNode | ({ close }) => ReactNode` — rodapé livre, para o caso raro que não é um par de ações. Prefira `primaryAction` / `secondaryAction`.",
           "- `size?: 'sm' | 'md' | 'lg' | 'xl'` — largura máxima. Default `'md'`.",
           "- `padding?: 'default' | 'compact' | 'none'` — espaço interno, a mesma escala do `Card`: 24px, 16px (`compact`, confirmação curta ou formulário denso) ou nada (`none`, conteúdo edge-to-edge: mapa, tabela).",
           "- `dismissible?: boolean` — quando `false`, Escape/click fora não fecham e o X some. Default `true`.",
@@ -45,20 +46,23 @@ const meta: Meta<typeof Dialog> = {
           "**Exemplo:**",
           "",
           "```tsx",
-          'import { Dialog, Button, ButtonGroup, Input } from "@amfernandesinc/ui"',
+          'import { Dialog, Button, FormLayout, Input } from "@amfernandesinc/ui"',
           "",
           "<Dialog",
+          "  open={open}",
+          "  onOpenChange={setOpen}",
           "  trigger={<Button>Editar perfil</Button>}",
           '  title="Editar perfil"',
           '  description="Atualize seu nome e e-mail."',
-          "  footer={({ close }) => (",
-          '    <ButtonGroup aria-label="Ações">',
-          '      <Button variant="outline" onClick={close}>Cancelar</Button>',
-          '      <Button type="submit">Salvar</Button>',
-          "    </ButtonGroup>",
-          "  )}",
+          '  primaryAction={{ label: "Salvar", form: "perfil" }}',
+          '  secondaryAction={{ label: "Cancelar" }}',
           ">",
-          '  <Input label="Nome" />',
+          "  {/* salvar envia os dados e fecha com setOpen(false) */}",
+          '  <form id="perfil" onSubmit={salvar}>',
+          "    <FormLayout>",
+          '      <Input label="Nome" />',
+          "    </FormLayout>",
+          "  </form>",
           "</Dialog>",
           "```",
         ].join("\n"),
@@ -129,18 +133,30 @@ export const WithFooter: Story = {
     title: "Editar perfil",
     description: "Clique em Salvar para confirmar.",
     children: (
-      <FormLayout>
-        <Input label="Nome" placeholder="João da Silva" />
-      </FormLayout>
+      <form id="perfil" onSubmit={(event) => event.preventDefault()}>
+        <FormLayout>
+          <Input label="Nome" placeholder="João da Silva" />
+        </FormLayout>
+      </form>
     ),
     footer: ({ close }) => (
       <ButtonGroup aria-label="Ações do formulário">
         <Button variant="outline" onClick={close}>
           Cancelar
         </Button>
-        <Button type="submit">Salvar</Button>
+        <Button type="submit" form="perfil">
+          Salvar
+        </Button>
       </ButtonGroup>
     ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`footer` como função recebe `close`, para o "Cancelar" de um diálogo não controlado. Para um par de ações como este, prefira `primaryAction` / `secondaryAction` (veja Actions As Data).',
+      },
+    },
   },
 }
 
@@ -239,13 +255,13 @@ export const NonDismissible: Story = {
         setup, sessão expirada). O X também some automaticamente.
       </Typography>
     ),
-    footer: <Button>Entendi</Button>,
+    primaryAction: { label: "Entendi" },
   },
   parameters: {
     docs: {
       description: {
         story:
-          "`dismissible={false}` bloqueia Escape, clique no overlay e remove o botão X. O modal só fecha via lógica explícita (botão no footer + `open`/`onOpenChange`).",
+          "`dismissible={false}` bloqueia Escape, clique no overlay e remove o botão X. O modal só fecha pelas ações do rodapé: aqui, o `primaryAction` “Entendi” (ou por `open`/`onOpenChange`).",
       },
     },
   },

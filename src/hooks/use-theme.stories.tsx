@@ -34,6 +34,7 @@ function ThemePicker() {
 
 const meta = {
   title: "Hooks/createTheme",
+  tags: ["autodocs"],
   decorators: [frame({ width: 320 })],
   parameters: {
     layout: "centered",
@@ -41,7 +42,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Tema claro e escuro guardado por app. `createTheme({ storageKey })` aplica a escolha salva no boot (`installTheme()`) e grava cada troca (`setPreference`). A história desliga o seletor de tema da toolbar, para que só o seletor mude a classe `dark`.",
+          "Tema claro e escuro guardado por app. `createTheme({ storageKey })` cria o store; passe-o ao `<UIProvider theme={theme}>`, que aplica a escolha salva ao montar e tira os listeners ao desmontar (o app não chama `installTheme()`). `setPreference` grava cada troca. Para só mudar a chave, `<UIProvider themeStorageKey>` basta. A história, fora de um `UIProvider` com este store, instala-o ela mesma e desliga o seletor de tema da toolbar, para que só o seletor mude a classe `dark`.",
       },
     },
   },

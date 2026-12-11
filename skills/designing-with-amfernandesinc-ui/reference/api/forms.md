@@ -15,7 +15,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
-| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, a preset string, a list mixing dates and presets, or a custom predicate. Takes precedence over `disabled` if both are provided. |
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
@@ -26,7 +26,7 @@ Repassa também: props de `react-day-picker` (`PropsBase`, `PropsSingle`).
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
-| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, a preset string, a list mixing dates and presets, or a custom predicate. Takes precedence over `disabled` if both are provided. |
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
@@ -37,7 +37,7 @@ Repassa também: props de `react-day-picker` (`PropsBase`, `PropsSingleRequired`
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
-| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, a preset string, a list mixing dates and presets, or a custom predicate. Takes precedence over `disabled` if both are provided. |
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
@@ -48,7 +48,7 @@ Repassa também: props de `react-day-picker` (`PropsBase`, `PropsMulti`).
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
-| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, a preset string, a list mixing dates and presets, or a custom predicate. Takes precedence over `disabled` if both are provided. |
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
@@ -59,7 +59,7 @@ Repassa também: props de `react-day-picker` (`PropsBase`, `PropsMultiRequired`)
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
-| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, a preset string, a list mixing dates and presets, or a custom predicate. Takes precedence over `disabled` if both are provided. |
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
@@ -70,7 +70,7 @@ Repassa também: props de `react-day-picker` (`PropsBase`, `PropsRange`).
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
-| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, a preset string, a list mixing dates and presets, or a custom predicate. Takes precedence over `disabled` if both are provided. |
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
@@ -81,7 +81,7 @@ Repassa também: props de `react-day-picker` (`PropsBase`, `PropsRangeRequired`)
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `captionLayout` | `CaptionLayout` | `"label"` | Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. `"label"` (default): the month name opens the year and month panels. `"dropdown"`: react-day-picker's native selects. |
-| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate. Takes precedence over `disabled` if both are provided. |
+| `disabledDays` | `DisabledDays` | — | Disable specific days. Accepts a Date, a preset string, a list mixing dates and presets, or a custom predicate. Takes precedence over `disabled` if both are provided. |
 | `labels` | `Partial<Labels> & Partial<CalendarLabels>` | — | Texts read by screen readers: react-day-picker's (`labelNext`, `labelDayButton`…, Portuguese by default) and the quick navigation's (`chooseYear`, `chooseMonth`, `backToYears`, defaults in `defaultCalendarLabels`). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
@@ -124,7 +124,7 @@ export interface CalendarLabels {
 ```ts
 export type CalendarProps = OpenDayPickerProps<React.ComponentProps<typeof DayPicker>> & {
   /**
-   * Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate.
+   * Disable specific days. Accepts a Date, a preset string, a list mixing dates and presets, or a custom predicate.
    * Takes precedence over `disabled` if both are provided.
    */
   disabledDays?: DisabledDays
@@ -158,12 +158,15 @@ export type DisabledDayPreset = "past" | "future" | "weekends" | "weekdays" | "t
 
 `import type { DisabledDays } from "@amfernandesinc/ui"`
 
+A preset, a date, a list mixing dates and presets, or a predicate.
+
 ```ts
 export type DisabledDays =
   | Date
   | Date[]
   | DisabledDayPreset
   | DisabledDayPreset[]
+  | Array<Date | DisabledDayPreset>
   | ((date: Date) => boolean)
 ```
 
@@ -355,7 +358,7 @@ A date field: type it (`dd/mm/aaaa`, the separators come by themselves) or pick 
 | `error` | `string` | — | Error message. While it is set, it replaces the field's own message for an invalid date. |
 | `labelPosition` | `LabelPosition` | — | — |
 | `required` | `boolean` | — | — |
-| `disabledDays` | `DisabledDays` | — | Forwarded to the underlying Calendar's `disabledDays` — accepts a preset ("past" \| "future" \| "weekends" \| "weekdays" \| "today"), a Date / Date[], or a custom predicate. Use this to lock the picker to a valid range (e.g. `disabledDays="future"` for birthdates or event entry dates). |
+| `disabledDays` | `DisabledDays` | — | Forwarded to the underlying Calendar's `disabledDays` — accepts a preset ("past" \| "future" \| "weekends" \| "weekdays" \| "today"), a Date, a list mixing dates and presets, or a custom predicate. Use this to lock the picker to a valid range (e.g. `disabledDays="future"` for birthdates or event entry dates). |
 | `min` | `string` | — | First date allowed (ISO). Days before it are off in the calendar, and a typed date before it is reported as `""` and shown as an error when the field is left. |
 | `max` | `string` | — | Last date allowed (ISO), as `min`. |
 | `name` | `string` | — | Name of the field in a native form. The form receives the ISO date (what `onValueChange` reports), carried by a hidden input; the visible input, which shows `dd/mm/aaaa`, has no name. A text that is not a valid date makes the field invalid for the browser, so a native submit (Enter included) stops on it with the field's message. |
@@ -439,7 +442,7 @@ export interface DateInputProps {
   /**
    * Forwarded to the underlying Calendar's `disabledDays` — accepts a
    * preset ("past" | "future" | "weekends" | "weekdays" | "today"), a
-   * Date / Date[], or a custom predicate. Use this to lock the picker
+   * Date, a list mixing dates and presets, or a custom predicate. Use this to lock the picker
    * to a valid range (e.g. `disabledDays="future"` for birthdates or
    * event entry dates).
    */
@@ -508,7 +511,7 @@ export interface DateInputProps {
 | `onValueChange` | `(value: DateRangeValue) => void` | — | Called when the period is confirmed or cleared. |
 | `placeholder` | `string` | — | The trigger with no period chosen. Defaults to `labels.placeholder`. |
 | `numberOfMonths` | `number` | `2` | — |
-| `disabledDays` | `DisabledDays` | — | Days that cannot be picked: a preset ("past" \| "future" \| "weekends" \| "weekdays" \| "today"), a Date / Date[], or a predicate. For example, `disabledDays="future"` for a period that already happened. |
+| `disabledDays` | `DisabledDays` | — | Days that cannot be picked: a preset ("past" \| "future" \| "weekends" \| "weekdays" \| "today"), a Date, a list mixing dates and presets, or a predicate. For example, `disabledDays="future"` for a period that already happened. |
 | `min` | `string` | — | First day that can be picked (ISO). The calendar does not go before its month. |
 | `max` | `string` | — | Last day that can be picked (ISO). The calendar does not go past its month. |
 | `id` | `string` | — | — |
@@ -583,7 +586,8 @@ export interface DateRangePickerProps {
   numberOfMonths?: number
   /**
    * Days that cannot be picked: a preset ("past" | "future" | "weekends" |
-   * "weekdays" | "today"), a Date / Date[], or a predicate. For example,
+   * "weekdays" | "today"), a Date, a list mixing dates and presets, or a
+   * predicate. For example,
    * `disabledDays="future"` for a period that already happened.
    */
   disabledDays?: DisabledDays
@@ -682,7 +686,7 @@ The grid of a form: fields in columns with a fixed space, wide fields on a row o
 |---|---|---|---|
 | `children` | `React.ReactNode` | **obrigatória** | The fields, each one a cell. A `FormRow` takes a whole row. |
 | `columns` | `FormLayoutColumns` | `2` | How many columns the fields fill when the form has room. They follow the form's own width, not the screen's: 2 from 512px, 3 from 768px; under that, one column. A `Textarea` or a `FileUpload` takes a whole row. |
-| `actions` | `React.ReactNode` | — | The form's buttons, in the last row at the right: the secondary one (`outline`, `ghost`) before the main one. On a phone they stack, full width. In a `Dialog` or `Sheet`, give them to its `footer` instead. |
+| `actions` | `React.ReactNode` | — | The form's buttons, in the last row at the right: the secondary one (`outline`, `ghost`) before the main one. On a phone they stack, full width. In a `Dialog` or `Sheet`, leave it out: give the modal a `primaryAction` with `form` (the `id` of your `<form>`) and a `secondaryAction`, and its footer draws them. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
@@ -726,7 +730,9 @@ export interface FormLayoutProps extends ClosedDomProps<React.HTMLAttributes<HTM
   /**
    * The form's buttons, in the last row at the right: the secondary one
    * (`outline`, `ghost`) before the main one. On a phone they stack, full
-   * width. In a `Dialog` or `Sheet`, give them to its `footer` instead.
+   * width. In a `Dialog` or `Sheet`, leave it out: give the modal a
+   * `primaryAction` with `form` (the `id` of your `<form>`) and a
+   * `secondaryAction`, and its footer draws them.
    */
   actions?: React.ReactNode
   ref?: React.Ref<HTMLDivElement>

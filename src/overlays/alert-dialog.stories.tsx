@@ -21,7 +21,7 @@ const meta: Meta<typeof AlertDialog> = {
     docs: {
       description: {
         component: [
-          "Modal de confirmação destrutiva. Sempre tem dois botões (`Cancelar` + ação principal) e não fecha em clique fora — é intencional, garante decisão consciente.",
+          'Modal de confirmação: excluir, cancelar um contrato (`tone="destructive"`), mas também publicar ou enviar (`tone="default"`, o padrão). Sempre tem dois botões (`Cancelar` + ação principal) e não fecha em clique fora — é intencional, garante decisão consciente.',
           "",
           "**Props principais:**",
           "- `trigger?: ReactNode` — elemento que abre o modal. Omita para uso controlado.",

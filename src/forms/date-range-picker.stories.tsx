@@ -21,11 +21,11 @@ const meta = {
         component: [
           "Seletor de **intervalo de datas** com popover de `Calendar` mostrando dois meses lado a lado por default.",
           "Valor é um objeto `{ from, to }` com strings ISO (`YYYY-MM-DD`). Exibição em pt-BR (`DD/MM/AAAA — DD/MM/AAAA`).",
-          "O popover **fecha automaticamente** quando ambos extremos são definidos; possui botão **Limpar** para resetar.",
+          "Os cliques no calendário marcam o período, mas ele só vale ao clicar em **Confirmar**, que fecha o popover; **Limpar** esvazia o período. Fechar sem confirmar descarta a escolha.",
           "",
           "**Props principais:**",
           "- `value: { from: string; to: string }` — extremos em ISO ou vazios.",
-          "- `onValueChange(value)` — recebe `{ from, to }` atualizado.",
+          "- `onValueChange(value)` — recebe `{ from, to }` ao confirmar ou limpar, não a cada clique.",
           "- `numberOfMonths` — quantos meses renderizar (default `2`).",
           "- `label`, `description`, `error`, `required`, `labelPosition`, `disabled` — wiring de `FieldShell`.",
           "- `placeholder` — texto exibido quando `from` e `to` estão vazios.",
