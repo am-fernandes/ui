@@ -16,7 +16,11 @@
  *   - aria-invalid / aria-describedby / aria-required
  *   - visual de campo (`field-states`, `rounded-element`, altura por `controlHeight`)
  *   - estados de erro (`field-error`) e somente leitura (`fieldReadOnlyClass`)
- *   - textos trocáveis por `labels`, com padrão pt-BR
+ *   - props fechadas (`ClosedDomProps`): sem `className`, `style` nem
+ *     atributos fora da lista da lib; `omitStyleProps` descarta o que vier
+ *     à força em runtime
+ *   - textos trocáveis por `labels`, com padrão pt-BR, e pelo `UIProvider`
+ *     (`useLibraryLabels`; a chave nova entra em `UIProviderLabels`)
  *   - ref encaminhado para o <input>
  *   - displayName setado
  *
@@ -28,11 +32,13 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { controlHeight, controlPaddingX } from "../primitives/_internal/control-size"
+import type { ClosedDomProps, FieldDomProp } from "../primitives/_internal/dom-props"
 import {
   FieldShell,
   type LabelPosition,
   fieldReadOnlyClass,
 } from "../primitives/_internal/field-shell"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
 
 export interface ComponentLabels {
@@ -43,7 +49,10 @@ export const defaultComponentLabels: ComponentLabels = {
   placeholder: "Digite aqui",
 }
 
-export interface ComponentProps extends React.InputHTMLAttributes<HTMLInputElement> {
+// A lista fechada de atributos: os globais da lib (`id`, `aria-*`, `data-*`,
+// eventos…) mais os de formulário (`FieldDomProp`). Nada de `className`.
+export interface ComponentProps
+  extends ClosedDomProps<React.InputHTMLAttributes<HTMLInputElement>, FieldDomProp> {
   /** Texto da label. Quando omitido, o `FieldShell` não renderiza nada. */
   label?: React.ReactNode
   /** Posição da label. `up` (default) | `left` | `hidden` (sr-only). */
@@ -59,21 +68,21 @@ export interface ComponentProps extends React.InputHTMLAttributes<HTMLInputEleme
   ref?: React.Ref<HTMLInputElement>
 }
 
-function Component({
-  id,
-  label,
-  labelPosition,
-  description,
-  error,
-  required,
-  disabled,
-  readOnly,
-  className,
-  labels,
-  placeholder,
-  ref,
-  ...props
-}: ComponentProps) {
+function Component(rawProps: ComponentProps) {
+  const {
+    id,
+    label,
+    labelPosition,
+    description,
+    error,
+    required,
+    disabled,
+    readOnly,
+    labels,
+    placeholder,
+    ref,
+    ...props
+  } = omitStyleProps(rawProps)
   const ids = useFieldIds(id)
   const texts = { ...defaultComponentLabels, ...labels }
   const isReadOnly = Boolean(readOnly) && !disabled
@@ -112,7 +121,6 @@ function Component({
           controlHeight.md,
           controlPaddingX.md,
           hasError && "border-destructive-text field-error",
-          className,
         )}
         {...props}
         placeholder={isReadOnly ? undefined : (placeholder ?? texts.placeholder)}
