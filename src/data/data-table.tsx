@@ -33,13 +33,14 @@ import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
 import { Skeleton, type SkeletonSize } from "../primitives/skeleton"
-import { InsideRowActionContext, columnMeta, valueToText } from "./_internal/column-meta"
+import { columnMeta, valueToText } from "./_internal/column-meta"
 import {
   SELECTION_COLUMN_ID,
   type SelectionContextValue,
   SelectionProvider,
   selectionColumn,
 } from "./_internal/data-table-selection"
+import { InsideRowActionContext } from "./_internal/inside-row-action"
 import { tableStyles } from "./_internal/table-styles"
 import {
   type ExportSheet,

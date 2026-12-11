@@ -32,9 +32,9 @@ import type { StepperLabels } from "../navigation/stepper"
 import { LibraryLabelsContext } from "../primitives/_internal/library-labels"
 import {
   type ValidationLabels,
-  ValidationLabelsContext,
   defaultValidationLabels,
 } from "../primitives/_internal/validation-labels"
+import { ValidationLabelsContext } from "../primitives/_internal/validation-labels-context"
 import type { ButtonLabels } from "../primitives/button"
 import type { NumberInputLabels } from "../primitives/number-input"
 import type { SkeletonLabels } from "../primitives/skeleton"

@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest"
 // Component. There React has no hooks and no `createContext`: a module that
 // reaches one (itself or through an import that is not a client module)
 // fails on import, before anything renders. `Breadcrumb` did, once it read
-// the router link from a context.
+// the router link from a context; the barrel did, through the validation
+// texts and the DataTable column helpers, each with a context beside it.
 const root = join(__dirname, "..", "..")
 const src = join(root, "src")
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
@@ -29,11 +30,14 @@ function resolve(from: string, specifier: string): string | null {
   return null
 }
 
-/** Runtime imports (not `import type`) of the library's own modules. */
+/**
+ * Runtime imports and re-exports (not `import type`, not `export type`) of
+ * the library's own modules.
+ */
 function imports(file: string, source: string): string[] {
   const found: string[] = []
   for (const match of source.matchAll(
-    /^import\s+(?!type\s)[^;]*?from\s+"((?:\.{1,2}\/|@\/)[^"]+)"/gm,
+    /^(?:import|export)\s+(?!type\s)[^;]*?from\s+"((?:\.{1,2}\/|@\/)[^"]+)"/gm,
   )) {
     const target = resolve(file, match[1] as string)
     if (target) found.push(target)
@@ -62,15 +66,15 @@ function clientChain(entry: string): string[] | null {
 
 const serverEntries = Object.values(pkg.exports)
   .map((target) => (typeof target === "object" ? target.import : undefined))
-  .filter((js): js is string => js?.endsWith(".js") === true && js !== "./dist/index.js")
+  .filter((js): js is string => js?.endsWith(".js") === true)
   .map((js) => resolve(join(src, "index.ts"), js.replace("./dist/", "./").replace(/\.js$/, "")))
   .filter((file): file is string => file !== null && !isClient(readFileSync(file, "utf8")))
   .map((file) => relative(root, file))
 
 describe("modules usable in a Server Component", () => {
-  it("are found (lib helpers, Timeline)", () => {
+  it("are found (the barrel, lib helpers, Timeline)", () => {
     expect(serverEntries).toEqual(
-      expect.arrayContaining(["src/lib/date.ts", "src/data/timeline.tsx"]),
+      expect.arrayContaining(["src/index.ts", "src/lib/date.ts", "src/data/timeline.tsx"]),
     )
   })
 

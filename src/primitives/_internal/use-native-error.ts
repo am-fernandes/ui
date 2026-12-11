@@ -2,7 +2,8 @@
 
 import * as React from "react"
 
-import { ValidationLabelsContext, validationMessageOf } from "./validation-labels"
+import { validationMessageOf } from "./validation-labels"
+import { ValidationLabelsContext } from "./validation-labels-context"
 
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 

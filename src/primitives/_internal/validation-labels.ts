@@ -1,5 +1,3 @@
-import * as React from "react"
-
 /**
  * The words under a field the browser stopped a submit on, one per kind of
  * failure. The library's, in pt-BR, the same in every browser; the app swaps
@@ -54,9 +52,6 @@ export const defaultValidationLabels: ValidationLabels = {
   stepMismatch: "Use um dos valores permitidos.",
   badInput: "Digite um valor válido.",
 }
-
-export const ValidationLabelsContext =
-  React.createContext<ValidationLabels>(defaultValidationLabels)
 
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 

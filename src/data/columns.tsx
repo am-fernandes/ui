@@ -6,11 +6,8 @@ import * as React from "react"
 import { DEFAULT_TIME_ZONE, formatDate } from "@/lib/date"
 import { cn } from "@/lib/utils"
 import { Tooltip, type TooltipProps } from "../overlays/tooltip"
-import {
-  InsideRowActionContext,
-  type InternalColumnMeta,
-  valueToText,
-} from "./_internal/column-meta"
+import { type InternalColumnMeta, valueToText } from "./_internal/column-meta"
+import { InsideRowActionContext } from "./_internal/inside-row-action"
 
 export type DateColumnShowTime = boolean | "auto"
 
