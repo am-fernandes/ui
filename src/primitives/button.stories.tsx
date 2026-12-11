@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, fn, userEvent, within } from "@storybook/test"
 import { ArrowRightIcon, DownloadIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
+import { expect, fn, userEvent, within } from "storybook/test"
 
 import { frame } from "../../.storybook/frame"
 import { Table } from "../data/table"

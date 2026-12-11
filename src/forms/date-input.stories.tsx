@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
+import { expect, userEvent, within } from "storybook/test"
 
 import { frame } from "../../.storybook/frame"
 import { Button } from "../primitives/button"

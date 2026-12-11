@@ -9,7 +9,7 @@ import { E2E_SPECS, E2E_TOTAL_TESTS, E2E_GENERATED_AT, STORYBOOK_STATS } from ".
 A lib é coberta por **três camadas complementares** de teste, cada uma exercitando o código em um nível diferente:
 
 1. **Unit + integration tests** — `vitest` + `jsdom` + `@testing-library/react`. Foco em lógica, ARIA, eventos sintéticos.
-2. **Storybook test runner** — Playwright/Chromium roda **todas as stories** em browser real para smoke-test de renderização + `play` functions com asserções.
+2. **Stories como testes** — o `@storybook/addon-vitest` roda **todas as stories** num Chromium real (Vitest em modo browser): render sem `console.error`, as `play` functions com asserções e o axe nos dois temas.
 3. **End-to-end specs** — Playwright em browser real contra a Storybook viva. Foco em flows que precisam de viewport, portais, hover real, focus trap.
 
 Esta página agrega métricas dessas três camadas. Os números são auto-sincronizados de:
@@ -161,27 +161,28 @@ export const CoverageTable = () => {
 | Camada | Ferramenta | Roda em | O que cobre |
 |---|---|---|---|
 | **Unit** | vitest + jsdom + @testing-library/react | DOM simulado | Lógica, ARIA, eventos sintéticos, controlled state, validação de props |
-| **Storybook test runner** | @storybook/test-runner (Playwright internamente) | Chromium real, headless | Render de todas as stories sem erro no console (`--failOnConsole`), as `play` functions com asserções, e o axe (WCAG 2.1 AA) em cada story no tema claro e no escuro |
+| **Stories** | @storybook/addon-vitest (Vitest em modo browser, com Playwright) | Chromium real, headless | Render de todas as stories sem `console.error`, as `play` functions com asserções, e o axe (WCAG 2.1 AA) em cada story no tema claro e no escuro |
 | **E2E** | @playwright/test | Chromium real; WebKit (o motor do Safari) nos specs de formulários, overlays, primitivos, UI nativa, iPhone e iPad | Focus trap, hover, drag-and-drop, layout responsivo, atalho de teclado em browser |
 
 ### Stack detalhada
 
 | Camada | Ferramenta | Versão |
 |---|---|---|
-| Runner unit | [`vitest`](https://vitest.dev) | ^3 |
+| Runner unit | [`vitest`](https://vitest.dev) | ^5 |
 | Ambiente DOM | [`jsdom`](https://github.com/jsdom/jsdom) | ^25 |
 | Render & query | [`@testing-library/react`](https://testing-library.com/react) | 16.x |
-| Cobertura | `@vitest/coverage-v8` | ^3 |
+| Cobertura | `@vitest/coverage-v8` | ^5 |
 | E2E runner | [`@playwright/test`](https://playwright.dev) | ^1.60 |
-| Storybook runner | [`@storybook/test-runner`](https://storybook.js.org/docs/writing-tests/test-runner) | ^0.24 |
-| Asserções em play fn | [`@storybook/test`](https://storybook.js.org/docs/writing-tests/component-testing) | ^8.6 |
+| Stories como testes | [`@storybook/addon-vitest`](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon) | ^11 |
+| Asserções em play fn | [`storybook/test`](https://storybook.js.org/docs/writing-tests/interaction-testing), que vem com o `storybook` | ^11 |
 | Browsers | Chromium e WebKit (bundled) | — |
 
 Configs:
-- `vitest.config.ts` — runner unit + coverage exclude
+- `vitest.config.ts` — dois projetos: `unit` (jsdom e cobertura) e `storybook` (as stories no Chromium)
 - `vitest.setup.ts` — polyfills do jsdom (matchMedia, ResizeObserver, IntersectionObserver, scrollIntoView, URL.createObjectURL)
 - `playwright.config.ts` — projetos Chromium (desktop, Pixel 5, iPad) e WebKit (Safari desktop, iPhone 13, iPad) + webServer auto-start do storybook em modo dev
-- `.storybook/test-runner.ts` — o axe depois de cada story, no claro e no escuro, com as regras que a story ajustar em `parameters.a11y`
+- `.storybook/preview.tsx` e `.storybook/a11y-dark-pass.ts` — o axe depois de cada story, no claro (o `@storybook/addon-a11y`) e no escuro, com as regras que a story ajustar em `parameters.a11y`
+- `.storybook/vitest.setup.ts` — a story que registra um `console.error` falha
 
 ### Provider de cobertura (v8 vs Istanbul)
 
@@ -202,7 +203,7 @@ exclude: ["src/**/*.stories.tsx", "src/**/*.test.tsx", "src/docs/**", "src/index
 
 ### Princípios (F.I.R.S.T.)
 
-- **Fast** — a suíte vitest roda em paralelo; o Storybook test runner cobre todas as stories e os specs E2E rodam contra o Storybook estático.
+- **Fast** — a suíte vitest roda em paralelo; o projeto `storybook` do Vitest cobre todas as stories e os specs E2E rodam contra o Storybook estático.
 - **Independent** — sem ordem implícita; cada `it()` / `test()` é isolado.
 - **Repeatable** — sem `Date.now()` real, sem rede, sem timers vazando entre testes.
 - **Self-validating** — passa ou falha, sem inspeção manual de logs.
@@ -251,14 +252,13 @@ Em `vitest.setup.ts` polyfilamos APIs que o jsdom não implementa nativamente:
 
 ```bash
 # Unit (vitest)
-bun run test                # roda tudo uma vez
+bun run test                # roda os testes unitários uma vez
 bun run test:watch          # modo watch
 bun run test:coverage       # gera coverage/ + lcov + html
 
-# Storybook test runner (precisa do storybook rodando em :6006)
-bun run storybook           # em outro terminal
-bun run test:storybook      # roda todas as stories como Playwright tests
-bun run test:storybook:ci   # constrói storybook estático + serve + roda — para CI
+# Stories como testes (Vitest no Chromium; não precisa do Storybook rodando)
+bun run test:storybook      # render, play e axe nos dois temas, em todas as stories
+                            # também pelo botão de testes na barra lateral do Storybook
 
 # E2E (Playwright)
 bun run test:e2e            # CI mode (auto-starts Storybook dev)
@@ -326,6 +326,6 @@ Os números de specs, testes, stories e `play` functions estão no resumo acima,
 
 | Camada | Onde roda |
 |---|---|
-| Storybook test runner: renderiza cada story em Chromium, roda as `play` functions e o axe (WCAG 2.1 AA) no claro e no escuro | CI, job "Storybook tests" |
+| Stories como testes (`@storybook/addon-vitest`): renderiza cada story em Chromium, roda as `play` functions e o axe (WCAG 2.1 AA) no claro e no escuro | CI, job "Storybook tests" |
 | Specs E2E por componente em `tests/e2e/`: teclado, foco, medidas, `FormData`, 360px, cores forçadas, axe | CI, job "E2E" (desktop, Pixel 5 e iPad) |
 | Regressão visual com `toHaveScreenshot` em `tests/e2e/visual.spec.ts` | CI, job "Visual regression" |

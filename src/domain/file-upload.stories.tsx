@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { userEvent, within } from "@storybook/test"
 import { useEffect, useState } from "react"
+import { userEvent, within } from "storybook/test"
 
 import { mb } from "@/lib/size"
 import { frame } from "../../.storybook/frame"

@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test"
  *
  * Test layers:
  *   - `tests/e2e/`        — dedicated specs (focus traps, drag-and-drop, browser-only flows)
- *   - `@storybook/test-runner` (separate config) — smoke-tests every story
+ *   - `@storybook/addon-vitest` (the `storybook` project in vitest.config.ts) — every story as a test
  *
  * Projects:
  *   - `chromium`         — Desktop Chrome; runs every spec EXCEPT the viewport-

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, fn, userEvent, waitFor, within } from "@storybook/test"
 import { useState } from "react"
+import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 
 import { frame } from "../../.storybook/frame"
 import { Dialog } from "../overlays/dialog"

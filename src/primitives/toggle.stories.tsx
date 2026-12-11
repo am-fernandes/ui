@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import { AlertTriangle, CheckCircle, Eye, Info as InfoIcon, Star } from "lucide-react"
 import { useState } from "react"
+import { expect, userEvent, within } from "storybook/test"
 
 import { Inline } from "./inline"
 import { Stack } from "./stack"

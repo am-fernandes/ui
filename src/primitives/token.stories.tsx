@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import { Building2, CalendarDays, MapPin, Tag } from "lucide-react"
 import * as React from "react"
+import { expect, userEvent, within } from "storybook/test"
 
 import type { RenderLinkProps } from "@/lib/render-link"
 import { LinkProvider } from "@/lib/render-link"

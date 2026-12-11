@@ -43,6 +43,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      # Vitest 5 e Storybook 11 pedem Node 22.12 ou mais novo.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - run: bun install --frozen-lockfile
       - run: bun run test:coverage
       - name: Enforce 95% coverage threshold
@@ -87,6 +91,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      # Vitest 5 e Storybook 11 pedem Node 22.12 ou mais novo.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - run: bun install --frozen-lockfile
       - run: bun run build-storybook
       - name: Upload storybook-static
@@ -107,6 +115,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      # Vitest 5 e Storybook 11 pedem Node 22.12 ou mais novo.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - run: bun install --frozen-lockfile
       - name: Install Playwright Chromium
         run: bunx playwright install --with-deps chromium
@@ -132,6 +144,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      # Vitest 5 e Storybook 11 pedem Node 22.12 ou mais novo.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - run: bun install --frozen-lockfile
       - name: Install Playwright Chromium
         run: bunx playwright install --with-deps chromium
@@ -158,6 +174,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      # Vitest 5 e Storybook 11 pedem Node 22.12 ou mais novo.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - run: bun install --frozen-lockfile
       - name: Install Playwright WebKit
         run: bunx playwright install --with-deps webkit
@@ -204,8 +224,13 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      # Vitest 5 e Storybook 11 pedem Node 22.12 ou mais novo.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - run: bun install --frozen-lockfile
       - name: Install Playwright Chromium
         run: bunx playwright install --with-deps chromium
-      - run: bun run build-storybook
+      # O @storybook/addon-vitest transforma cada story em teste e roda no
+      # Chromium, sem build nem servidor do Storybook.
       - run: bun run test:storybook:ci

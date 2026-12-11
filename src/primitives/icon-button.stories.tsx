@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, waitFor, within } from "@storybook/test"
 import {
   Bell,
   Bold,
@@ -12,6 +11,7 @@ import {
   Trash2,
   Underline,
 } from "lucide-react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 
 import * as React from "react"
 

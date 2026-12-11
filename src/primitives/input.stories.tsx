@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, fn, userEvent, within } from "@storybook/test"
 import { EyeIcon, EyeOffIcon, MailIcon, SearchIcon } from "lucide-react"
 import { useState } from "react"
+import { expect, fn, userEvent, within } from "storybook/test"
 
 import { StoryFrame, frame } from "../../.storybook/frame"
 import { FormLayout } from "../forms/form-layout"

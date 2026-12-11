@@ -9,7 +9,7 @@ Toda a documentação aqui é a regra prática — se algo diverge do que está 
 
 `@amfernandesinc/ui` é o design system interno da **AM Fernandes & Associados** (incorporadora). Empacota componentes React/TypeScript prontos para uso em todas as apps internas (ex.: `requerimento-contratos-pf`, `assistencia-tecnica`) e substitui as cópias locais de shadcn/ui por uma fonte única versionada.
 
-- **Stack**: React 19, TypeScript, Tailwind CSS v4 (`@theme inline`), Radix UI, Storybook 10, Vitest, Playwright, Biome.
+- **Stack**: React 19, TypeScript, Tailwind CSS v4 (`@theme inline`), Radix UI, Storybook 11, Vitest 5, Playwright, Biome.
 - **Runtime**: Bun.
 - **Distribuição**: npm público (`@amfernandesinc/ui`). Cada componente tem um subpath export em `package.json`.
 - **Mantenedores**: equipe de engenharia AM Fernandes. PRs externos só após convite.
@@ -61,7 +61,7 @@ Estas decisões são deliberadas. Não as questione num PR sem antes abrir issue
 - **Disabled.** `opacity-50` no shell + `cursor-default` no controle, sem reação a hover ou clique. Não duplique opacidade dentro do `FieldShell` (ver commit `944211f`).
 - **Motion tokens (do Astryx).** `--duration-fast` (175ms), `--duration-medium-min/medium/medium-max` (310/410/550ms) e `--duration-exit` para toda saída, com `--ease-standard` na entrada e `--ease-exit` na saída. Overlays usam as combinações de `src/overlays/_internal/animations.ts`.
 - **Z-index tokens.** `--z-overlay` (40), `--z-modal` (50), `--z-popover` (60), `--z-tooltip` (70), `--z-toast` (80). Nunca use `z-[999...]`.
-- **WCAG AA** é o mínimo, nos dois temas. Contraste dos tokens em `bun run audit:contrast` (`scripts/contrast-audit.ts`); o test-runner do Storybook roda o axe em cada story no claro e no escuro.
+- **WCAG AA** é o mínimo, nos dois temas. Contraste dos tokens em `bun run audit:contrast` (`scripts/contrast-audit.ts`); `bun run test:storybook` roda o axe em cada story no claro e no escuro.
 - **pt-BR nas strings, trocáveis.** Todo texto visível ou lido pelo leitor de tela sai de `labels` (com `defaultXLabels` exportado) ou de uma prop de texto, com padrão pt-BR. Nada de texto fixo no JSX. Ver Foundations/i18n.
 
 ---

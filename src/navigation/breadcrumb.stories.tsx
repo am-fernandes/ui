@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, within } from "@storybook/test"
+import { expect, within } from "storybook/test"
 
 import { LinkProvider } from "@/lib/render-link"
 import { RouterLink as Link } from "../../.storybook/stand-ins"

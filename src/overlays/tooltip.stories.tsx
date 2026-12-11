@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, waitFor, within } from "@storybook/test"
 import { HelpCircleIcon, InfoIcon, TrashIcon } from "lucide-react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 
 import { frame } from "../../.storybook/frame"
 import { Button } from "../primitives/button"

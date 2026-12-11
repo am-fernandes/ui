@@ -59,6 +59,7 @@ interface SliderBaseProps {
 }
 
 export interface SliderSingleProps extends SliderBaseProps {
+  /** Two thumbs, a minimum and a maximum, when `true`. One thumb by default. */
   range?: false
   value?: number
   defaultValue?: number

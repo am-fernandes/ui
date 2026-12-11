@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import { Trash2 } from "lucide-react"
 import { useState } from "react"
+import { expect, userEvent, within } from "storybook/test"
 
 import { frame } from "../../.storybook/frame"
 import { IconButton } from "../primitives/icon-button"

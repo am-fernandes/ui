@@ -1465,7 +1465,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `range` | `false` | — | — |
+| `range` | `false` | — | Two thumbs, a minimum and a maximum, when `true`. One thumb by default. |
 | `value` | `number` | — | — |
 | `defaultValue` | `number` | — | — |
 | `onValueChange` | `(value: number) => void` | — | — |
@@ -1582,6 +1582,7 @@ export interface SliderRangeProps extends SliderBaseProps {
 
 ```ts
 export interface SliderSingleProps extends SliderBaseProps {
+  /** Two thumbs, a minimum and a maximum, when `true`. One thumb by default. */
   range?: false
   value?: number
   defaultValue?: number
