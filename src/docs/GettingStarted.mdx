@@ -25,7 +25,7 @@ Design system oficial da AM Fernandes — mais de 70 componentes React acessíve
 - **Acessibilidade ≥ WCAG AA.** Contraste, foco visível, ARIA correta, suporte a `prefers-reduced-motion`.
 - **Cursor pointer em tudo clicável.** Botões, links, rows interativas, tabs — sempre `cursor: pointer` (não `default`).
 - **Sem escape hatch.** Componentes não aceitam `className`, `style` nem `asChild`. Aparência vem de props semânticas em escalas fechadas (`tone`, `width`, `size`, `density`, `padding`, `maxHeight`, `aspectRatio`…), nunca de um valor solto em px ou cor.
-- **O layout também é da lib.** A página é `PageLayout`; blocos empilhados e lado a lado, `Stack` e `Inline` (`gap` na escala `Space`); colunas, `Grid` (pela largura do próprio bloco); formulário, `FormLayout`; filtros, `FilterBar`; ações, `ButtonGroup`. Registros são `List`, `Table`, `DescriptionList` e `KpiCard`. O app monta componentes e não escreve classe: o lint do app avisa em cada `className`, dizendo qual componente usar.
+- **O layout também é da lib.** A página é `PageLayout`; blocos empilhados e lado a lado, `Stack` e `Inline` (`gap` na escala `Space`); colunas, `Grid` (pela largura do próprio bloco); formulário, `FormLayout`; filtros, `FilterBar`; ações, `ButtonGroup`. Registros são `List`, `Table`, `DescriptionList` e `KpiCard`. O app monta componentes e não escreve classe: o lint do app dá erro em cada `className`, dizendo qual componente usar.
 - **Um `UIProvider` na raiz.** Tema + `<Toaster />` + `<TitleTooltips />` (desligáveis). No `AppShell`, `loading` põe o shell inteiro (conta inclusive) em skeleton; `accountLoading` só a faixa da conta, quando só o usuário ainda não chegou.
 
 ## Instalação
@@ -115,7 +115,7 @@ export function Demo() {
 
 ## Lint do app
 
-Os tipos já recusam `className`, `style` e `asChild` nos componentes. O resto, o pacote pega com dois plugins do Biome 2: `amf-ui.grit` no código (`className` e `style` em qualquer elemento, `<table>`, `<dl>`, `<h1>`–`<h6>`, `<a>`, `<button>` e `<input>` nativos, `clsx`, reestilizar a lib por seletor, importar de `dist/` ou `sonner` direto) e `amf-ui-css.grit` no CSS (redefinir um token, reestilizar por `[data-slot]`). Cada mensagem diz qual componente usar. Uma área que a lib ainda não cobre fica com `biome-ignore lint/plugin: <motivo>`, à vista.
+Os tipos já recusam `className`, `style` e `asChild` nos componentes. O resto, o pacote pega com dois plugins do Biome 2: `amf-ui.grit` no código (`className` e `style` em qualquer elemento, `<table>`, `<dl>`, `<h1>`–`<h6>`, `<a>`, `<button>` e `<input>` nativos, `clsx`, reestilizar a lib por seletor, importar de `dist/` ou `sonner` direto) e `amf-ui-css.grit` no CSS (redefinir um token, reestilizar por `[data-slot]`). `className`, `style`, o seletor e o token redefinido são erro; o resto, aviso. Cada mensagem diz qual componente usar. Uma área que a lib ainda não cobre fica com `biome-ignore lint/plugin: <motivo>`, à vista; uma tela antiga ainda por migrar, com `// biome-ignore-all lint/plugin: <motivo>` no topo do arquivo.
 
 ```json
 {

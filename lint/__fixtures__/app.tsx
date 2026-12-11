@@ -17,8 +17,8 @@ export function Tela() {
       <div className="[&_button]:bg-red-500 flex" /> {/* erro */}
       <div className="*:rounded-none" /> {/* erro */}
       <div className="[&>[data-slot=button]]:h-12" /> {/* erro */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3" /> {/* aviso */}
-      <div className={clsx("flex", twMerge("gap-2"))} /> {/* aviso */}
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3" /> {/* erro */}
+      <div className={clsx("flex", twMerge("gap-2"))} /> {/* erro */}
       <div style={{ height: 320 }} /> {/* erro */}
       <Grid columns={4}>
         <Button onClick={() => toast("ok")}>Salvar</Button>

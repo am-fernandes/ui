@@ -10,7 +10,10 @@
 //
 // Uma área que a lib ainda não cobre (um mapa, um editor) marca cada linha:
 //   {/* biome-ignore lint/plugin: mapa de unidades, sem componente na lib */}
-// A exceção fica visível e é um pedido de componente para a lib.
+// Uma tela que ainda não migrou marca o arquivo inteiro, na primeira linha:
+//   // biome-ignore-all lint/plugin: tela da 0.9, migra no PR das propostas
+// A exceção fica visível (procure `biome-ignore`) e é um pedido de
+// componente para a lib, ou uma migração por fazer.
 language js
 
 or {
@@ -30,8 +33,8 @@ or {
     not $attr <: or { r"className=.*\[&.*", r"className=.*\*:.*", r"className=.*data-slot.*" },
     register_diagnostic(
       span=$attr,
-      message="Layout e visual vêm da lib: `Stack`, `Inline`, `Grid`, `PageLayout`, `FormLayout`, `FilterBar` para a posição; `Typography` para o texto; `Card`, `List`, `Table`, `DescriptionList`, `KpiCard` para os blocos. Área sem componente na lib: `biome-ignore lint/plugin: <motivo>`.",
-      severity="warn"
+      message="Layout e visual vêm da lib: `Stack`, `Inline`, `Grid`, `PageLayout`, `FormLayout`, `FilterBar` para a posição; `Typography` para o texto; `Card`, `List`, `Table`, `DescriptionList`, `KpiCard` para os blocos. Área sem componente na lib: `biome-ignore lint/plugin: <motivo>`; tela que ainda não migrou: `biome-ignore-all lint/plugin: <motivo>` no topo do arquivo.",
+      severity="error"
     )
   },
   // Um valor solto (px, cor) num estilo em linha fura todas as escalas.

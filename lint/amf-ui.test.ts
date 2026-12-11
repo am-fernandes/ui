@@ -62,6 +62,13 @@ describe("app lint plugins (lint/amf-ui.grit, lint/amf-ui-css.grit)", () => {
     expect(found.warn.sort((a, b) => a - b)).toEqual(expected(fixture, "aviso"))
   }, 150_000)
 
+  it("a file marked biome-ignore-all, a screen still to migrate, is left out", () => {
+    const fixture = path.join(fixtures, "legado.tsx")
+    const { output, found } = lint(fixture)
+    expect(output, output).toContain("Checked 1 file")
+    expect(found).toEqual({ error: [], warn: [] })
+  }, 150_000)
+
   it("reports each marked line of the CSS fixture, and nothing else", () => {
     const fixture = path.join(fixtures, "app.css")
     const { output, found } = lint(fixture)

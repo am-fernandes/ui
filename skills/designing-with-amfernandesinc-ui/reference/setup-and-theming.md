@@ -256,6 +256,7 @@ export function LinkComoBotao({ href, children }: { href: string; children: Butt
 Uma área que a lib ainda não cobre (um mapa, um editor de texto rico, um tipo de gráfico que não existe) é um pedido para a lib. Enquanto ele não chega, o app desenha só essa área, e o lint aponta cada linha dela. Marque a linha com o motivo, para a exceção ficar visível e ser encontrada depois:
 
 - `{/* biome-ignore lint/plugin: mapa de unidades, sem componente na lib */}` antes do elemento.
+- Uma tela inteira que ainda não migrou (da 0.9, na migração): `// biome-ignore-all lint/plugin: tela da 0.9, migra depois` na primeira linha do arquivo. Tire quando a tela migrar; nunca numa tela nova.
 - Só os tokens da lib, nunca uma cor do Tailwind (`text-gray-500`) ou um valor solto (`#1a73e8`, `13px`). Pares de cor: `bg-background`/`text-foreground` (página), `bg-card`/`text-card-foreground` com `border-border-strong` (painel), `text-muted-foreground` (apoio), `bg-primary`/`text-primary-foreground`, `bg-destructive`/`text-destructive-foreground`, `success`/`warning`/`info` com `-foreground`, `border-border` (divisória). Raio: `rounded-inner` 4px (peça dentro de um controle), `rounded-element` 6px (controle), `rounded-container` 10px (painel). Altura de controle: `h-control-sm`/`md`/`lg`. Clicável: `state-layer` e `focus-visible:focus-outline`. Camadas: abaixo de `z-(--z-overlay)` (40). Movimento: `duration-(--duration-fast) ease-(--ease-standard)`, com `motion-safe:`.
 - Nunca redefina um token (`--primary`, `--radius-*`, `@theme { --color-* }`): o plugin de CSS recusa, e, fora de produção, o `UIProvider` avisa no console com o nome de cada token que o app mudou em `:root`, `.dark` ou `body`.
 
@@ -273,10 +274,10 @@ Os tipos já recusam `className`, `style` e `asChild` nos componentes. O que ele
 }
 ```
 
-- **Erro no código:** `style` em linha; reestilizar a lib por seletor no wrapper (`[&_button]:…`, `*:…`, `[data-slot=…]`); importar de `@amfernandesinc/ui/dist`, `/src` ou `_internal`; o escopo antigo `@am-fernandes/ui`; `sonner` direto (use `toast` da lib).
-- **Aviso no código:** `className` em qualquer elemento (a mensagem diz qual componente usar); `clsx`, `tailwind-merge` e `class-variance-authority`; `<table>` (→ `Table`/`DataTable`), `<dl>` (→ `DescriptionList`), `<h1>`–`<h6>` (→ `PageLayout`/`Card`/`Typography`), `<a>` (→ `TextLink`/`Button href`/`List`); `<button>`, `<input>` (fora `type="hidden"`), `<select>` e `<textarea>` nativos; `@radix-ui/react-*`, `react-day-picker`, `cmdk` e `input-otp` direto.
+- **Erro no código:** `className` em qualquer elemento (a mensagem diz qual componente usar); `style` em linha; reestilizar a lib por seletor no wrapper (`[&_button]:…`, `*:…`, `[data-slot=…]`); importar de `@amfernandesinc/ui/dist`, `/src` ou `_internal`; o escopo antigo `@am-fernandes/ui`; `sonner` direto (use `toast` da lib).
+- **Aviso no código:** `clsx`, `tailwind-merge` e `class-variance-authority`; `<table>` (→ `Table`/`DataTable`), `<dl>` (→ `DescriptionList`), `<h1>`–`<h6>` (→ `PageLayout`/`Card`/`Typography`), `<a>` (→ `TextLink`/`Button href`/`List`); `<button>`, `<input>` (fora `type="hidden"`), `<select>` e `<textarea>` nativos; `@radix-ui/react-*`, `react-day-picker`, `cmdk` e `input-otp` direto.
 - **Erro no CSS:** redefinir um token da lib, ou criar um no mesmo espaço de nomes (`:root { --primary }`, `.dark { --background }`, `@theme { --color-marca, --radius-* }`); reestilizar um componente por `[data-slot]`.
 
-Uma linha marcada com `biome-ignore lint/plugin: <motivo>` fica fora, com o motivo à vista (veja "Fora da lib", acima). Um app sem nenhum aviso é um app que só monta componentes da lib.
+Uma linha marcada com `biome-ignore lint/plugin: <motivo>`, ou um arquivo com `biome-ignore-all`, fica fora, com o motivo à vista (veja "Fora da lib", acima). Um app sem nenhum aviso é um app que só monta componentes da lib.
 
 Precisa do Biome 2 (plugins GritQL). Com ESLint, as mesmas regras viram revisão: procure essas strings no app.
