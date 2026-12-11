@@ -2,7 +2,7 @@
 
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { type VariantProps, cva } from "class-variance-authority"
-import type * as React from "react"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -177,6 +177,13 @@ function Sheet({
 }: SheetProps) {
   const [isOpen, setOpen] = useModalOpen({ open, defaultOpen, onOpenChange })
   const closeLabel = useCloseLabel(closeLabelProp)
+  // While the main action works, the modal stays open: the X, Escape, a
+  // click outside and the secondary action wait for it, as in AlertDialog.
+  const [busy, setBusy] = React.useState(false)
+  const handleOpenChange = (next: boolean) => {
+    if (!next && busy) return
+    setOpen(next)
+  }
   // Without a `trigger`, focus goes back to where it was when the panel opened.
   const returnFocus = useReturnFocus({
     open: isOpen,
@@ -197,13 +204,14 @@ function Sheet({
       secondary={secondaryAction}
       align="end"
       onClose={() => setOpen(false)}
+      onBusyChange={setBusy}
     />
   ) : (
     renderModalFooter(footer, () => setOpen(false))
   )
 
   return (
-    <DialogPrimitive.Root open={isOpen} onOpenChange={setOpen}>
+    <DialogPrimitive.Root open={isOpen} onOpenChange={handleOpenChange}>
       {trigger ? (
         <DialogPrimitive.Trigger asChild ref={theme.anchorRef}>
           {asTriggerElement(trigger)}
@@ -274,7 +282,7 @@ function Sheet({
               </div>
             ) : null}
             {dismissible && !hideCloseButton ? (
-              <ModalCloseButton label={closeLabel} slot="sheet-close" />
+              <ModalCloseButton label={closeLabel} slot="sheet-close" disabled={busy} />
             ) : null}
           </OverlayContainerProvider>
         </DialogPrimitive.Content>

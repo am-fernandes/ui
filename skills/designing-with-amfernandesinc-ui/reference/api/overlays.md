@@ -2,6 +2,47 @@
 
 # API: Overlays e feedback
 
+## `overlays/_internal/content-props`
+
+### OverlayContentProps
+
+`import type { OverlayContentProps } from "@amfernandesinc/ui"`
+
+Attributes for an overlay's content panel: `id`, `data-*`, `aria-*`, `title`, `lang` and handlers, the same closed list as every component (`ClosedDomProps`). Spread before the overlay's own props, so what the overlay needs to work (its `data-slot`, its handlers, its classes) wins.
+
+```ts
+export type OverlayContentProps = Omit<
+  ClosedDomProps<React.ComponentPropsWithoutRef<"div">>,
+  "children" | "dir"
+> & { [key: `data-${string}`]: string | undefined }
+```
+
+## `overlays/_internal/modal-state`
+
+### ModalFooter
+
+`import type { ModalFooter } from "@amfernandesinc/ui"`
+
+What the footer of a modal (Dialog, Sheet) can be.
+
+```ts
+export type ModalFooter = React.ReactNode | ((helpers: ModalFooterHelpers) => React.ReactNode)
+```
+
+### ModalFooterHelpers
+
+`import type { ModalFooterHelpers } from "@amfernandesinc/ui"`
+
+```ts
+export interface ModalFooterHelpers {
+  /**
+   * Closes the modal, as the X does: `onOpenChange(false)` is called and
+   * focus goes back. For "Cancelar" in an uncontrolled modal.
+   */
+  close: () => void
+}
+```
+
 ## `overlays/alert` — `@amfernandesinc/ui/alert`
 
 ### Alert

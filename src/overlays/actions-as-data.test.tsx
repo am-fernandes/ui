@@ -70,6 +70,60 @@ describe("actions as data in Dialog and Sheet", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
   })
 
+  for (const Modal of [Dialog, Sheet]) {
+    it(`${Modal.displayName}: while the primary works, the X, Escape and the secondary wait for it`, async () => {
+      const work = deferred()
+      const onOpenChange = vi.fn()
+      render(
+        <Modal
+          defaultOpen
+          onOpenChange={onOpenChange}
+          title="Aprovar"
+          primaryAction={{ label: "Aprovar", onClick: () => work.promise }}
+          secondaryAction={{ label: "Cancelar" }}
+        />,
+      )
+      await userEvent.click(screen.getByRole("button", { name: "Aprovar" }))
+      // The X is an IconButton: aria-disabled, still focusable.
+      const close = screen.getByRole("button", { name: "Fechar" })
+      expect(close).toHaveAttribute("aria-disabled", "true")
+      expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled()
+      await userEvent.click(close)
+      await userEvent.keyboard("{Escape}")
+      expect(screen.getByRole("dialog")).toBeInTheDocument()
+      expect(onOpenChange).not.toHaveBeenCalled()
+      await act(async () => {
+        work.resolve()
+      })
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+      expect(onOpenChange).toHaveBeenCalledWith(false)
+    })
+  }
+
+  it("a primary with loading keeps the modal open too, and it closes again once done", async () => {
+    const { rerender } = render(
+      <Dialog
+        defaultOpen
+        title="Salvar"
+        primaryAction={{ label: "Salvar", form: "f", loading: true }}
+        secondaryAction={{ label: "Cancelar" }}
+      />,
+    )
+    await userEvent.keyboard("{Escape}")
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+    rerender(
+      <Dialog
+        defaultOpen
+        title="Salvar"
+        primaryAction={{ label: "Salvar", form: "f" }}
+        secondaryAction={{ label: "Cancelar" }}
+      />,
+    )
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeEnabled()
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+
   it("a rejected primary keeps the dialog open, ready to try again", async () => {
     const work = deferred()
     render(

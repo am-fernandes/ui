@@ -198,7 +198,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (243)
+## Tipos (246)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -328,10 +328,13 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `LinkProviderProps` → [helpers.md](./helpers.md)
 - `ListItemData` → [data.md](./data.md)
 - `ListProps` → [data.md](./data.md)
+- `ModalFooter` → [overlays.md](./overlays.md)
+- `ModalFooterHelpers` → [overlays.md](./overlays.md)
 - `MultiInputLabels` → [domain.md](./domain.md)
 - `MultiInputProps` → [domain.md](./domain.md)
 - `NumberInputLabels` → [primitives.md](./primitives.md)
 - `NumberInputProps` → [primitives.md](./primitives.md)
+- `OverlayContentProps` → [overlays.md](./overlays.md)
 - `PageLayoutAvatar` → [navigation.md](./navigation.md)
 - `PageLayoutBack` → [navigation.md](./navigation.md)
 - `PageLayoutProps` → [navigation.md](./navigation.md)

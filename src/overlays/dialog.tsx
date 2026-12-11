@@ -1,7 +1,7 @@
 "use client"
 
 import * as DialogPrimitive from "@radix-ui/react-dialog"
-import type * as React from "react"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -147,6 +147,13 @@ function Dialog({
   const showCloseButton = dismissible && !hideCloseButton
   const [isOpen, setOpen] = useModalOpen({ open, defaultOpen, onOpenChange })
   const closeLabel = useCloseLabel(closeLabelProp)
+  // While the main action works, the modal stays open: the X, Escape, a
+  // click outside and the secondary action wait for it, as in AlertDialog.
+  const [busy, setBusy] = React.useState(false)
+  const handleOpenChange = (next: boolean) => {
+    if (!next && busy) return
+    setOpen(next)
+  }
   // Without a `trigger`, focus goes back to where it was when the dialog opened.
   const returnFocus = useReturnFocus({
     open: isOpen,
@@ -167,6 +174,7 @@ function Dialog({
       secondary={secondaryAction}
       align="end"
       onClose={() => setOpen(false)}
+      onBusyChange={setBusy}
     />
   ) : (
     renderModalFooter(footer, () => setOpen(false))
@@ -174,7 +182,7 @@ function Dialog({
   const painted = readLibraryClass(libraryProps)
 
   return (
-    <DialogPrimitive.Root open={isOpen} onOpenChange={setOpen}>
+    <DialogPrimitive.Root open={isOpen} onOpenChange={handleOpenChange}>
       {trigger ? (
         <DialogPrimitive.Trigger asChild data-slot="dialog-trigger" ref={theme.anchorRef}>
           {asTriggerElement(trigger)}
@@ -251,6 +259,7 @@ function Dialog({
             {showCloseButton ? (
               <ModalCloseButton
                 label={closeLabel}
+                disabled={busy}
                 slot="dialog-close"
                 compact={padding === "compact"}
               />
@@ -266,3 +275,5 @@ Dialog.displayName = "Dialog"
 
 export { Dialog }
 export { type DialogLabels, defaultDialogLabels } from "./_internal/modal-close"
+export type { OverlayContentProps } from "./_internal/content-props"
+export type { ModalFooter, ModalFooterHelpers } from "./_internal/modal-state"

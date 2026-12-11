@@ -43,15 +43,25 @@ export function ModalCloseButton({
   label,
   slot,
   compact = false,
+  disabled = false,
 }: {
   label: string
   slot: string
   compact?: boolean
+  /** While the main action works: the modal stays open until it ends. */
+  disabled?: boolean
 }) {
   return (
     <span className={compact ? "absolute right-2 top-3" : "absolute right-4 top-5"}>
       <DialogPrimitive.Close asChild>
-        <IconButton data-slot={slot} icon={<XIcon />} label={label} size="sm" tooltip={false} />
+        <IconButton
+          data-slot={slot}
+          icon={<XIcon />}
+          label={label}
+          size="sm"
+          tooltip={false}
+          disabled={disabled}
+        />
       </DialogPrimitive.Close>
     </span>
   )

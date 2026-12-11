@@ -60,6 +60,7 @@ function ActionButton({
   size,
   onDone,
   onEmpty,
+  onPendingChange,
 }: {
   action: ActionSpec
   variant: "default" | "destructive" | "outline"
@@ -68,6 +69,8 @@ function ActionButton({
   onDone?: () => void
   /** On a click when there is no `onClick`, `href` or `form`: a "Cancelar". */
   onEmpty?: () => void
+  /** While the Promise of `onClick` runs. */
+  onPendingChange?: (pending: boolean) => void
 }) {
   const [pending, setPending] = React.useState(false)
   // A double click lands before React renders `pending`.
@@ -83,6 +86,8 @@ function ActionButton({
   latestDone.current = onDone
   const latestEmpty = React.useRef(onEmpty)
   latestEmpty.current = onEmpty
+  const latestPending = React.useRef(onPendingChange)
+  latestPending.current = onPendingChange
 
   const handleClick = () => {
     if (pendingRef.current) return
@@ -100,10 +105,12 @@ function ActionButton({
     }
     pendingRef.current = true
     setPending(true)
+    latestPending.current?.(true)
     const settle = (done: boolean) => {
       pendingRef.current = false
       if (!mountedRef.current) return
       setPending(false)
+      latestPending.current?.(false)
       if (done) latestDone.current?.()
     }
     // A rejection is the app's to show (a toast, an Alert in the body).
@@ -142,6 +149,11 @@ export interface ActionsProps {
    * an action with nothing to do (the "Cancelar").
    */
   onClose?: () => void
+  /**
+   * While the main action is busy (its Promise runs, or `loading`): the
+   * secondary action is disabled meanwhile, and a modal keeps itself open.
+   */
+  onBusyChange?: (busy: boolean) => void
 }
 
 /**
@@ -155,12 +167,27 @@ export function Actions({
   orientation,
   size = "md",
   onClose,
+  onBusyChange,
 }: ActionsProps) {
+  const [pending, setPending] = React.useState(false)
+  const busy = pending || primary?.loading === true
+  const latestBusy = React.useRef(onBusyChange)
+  latestBusy.current = onBusyChange
+  React.useEffect(() => {
+    latestBusy.current?.(busy)
+  }, [busy])
+  // Closed or removed mid-work: the modal is not left believing it is busy.
+  React.useEffect(() => () => latestBusy.current?.(false), [])
   if (primary == null && secondary == null) return null
   return (
     <ButtonGroup align={align} orientation={orientation}>
       {secondary != null ? (
-        <ActionButton action={secondary} variant="outline" size={size} onEmpty={onClose} />
+        <ActionButton
+          action={busy ? { ...secondary, disabled: true } : secondary}
+          variant="outline"
+          size={size}
+          onEmpty={onClose}
+        />
       ) : null}
       {primary != null ? (
         <ActionButton
@@ -169,6 +196,7 @@ export function Actions({
           size={size}
           onDone={onClose}
           onEmpty={onClose}
+          onPendingChange={setPending}
         />
       ) : null}
     </ButtonGroup>

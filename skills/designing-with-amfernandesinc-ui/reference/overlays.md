@@ -70,7 +70,7 @@ export function NovaPropostaDialog({ salvar }: { salvar: (dados: { cliente: stri
 }
 ```
 
-- Ações como dados: `primaryAction` (o botão cheio, à direita; `tone: "destructive"` pinta de vermelho) e `secondaryAction` (contornado, antes dele). A lib desenha os botões, a ordem e o lugar. A principal fecha o modal quando o `onClick` termina, ou quando a Promise resolve, com spinner enquanto espera; se ele lança erro ou a Promise rejeita, o modal fica aberto. Com `form: "id"`, ela envia o formulário do corpo e o `onSubmit` decide. A secundária sem `onClick` é o "Cancelar" (só fecha); com `onClick` ("Limpar"), roda e o modal continua aberto. `footer` fica para o caso raro que não é um par de botões.
+- Ações como dados: `primaryAction` (o botão cheio, à direita; `tone: "destructive"` pinta de vermelho) e `secondaryAction` (contornado, antes dele). A lib desenha os botões, a ordem e o lugar. A principal fecha o modal quando o `onClick` termina, ou quando a Promise resolve, com spinner enquanto espera; se ele lança erro ou a Promise rejeita, o modal fica aberto. Enquanto ela trabalha (a Promise corre, ou `loading: true`), o modal não fecha: o X, o Esc, o clique fora e a secundária esperam. Com `form: "id"`, ela envia o formulário do corpo e o `onSubmit` decide. A secundária sem `onClick` é o "Cancelar" (só fecha); com `onClick` ("Limpar"), roda e o modal continua aberto. `footer` fica para o caso raro que não é um par de botões.
 - `dismissible={false}`: Esc e clique fora não fecham (fluxo obrigatório); o X some.
 - `onOpenAutoFocus` para escolher o foco inicial (`event.preventDefault()` e foque o que quiser); por padrão, o primeiro elemento focável do painel.
 - Sem `trigger`, controlado por `open`: o foco volta para onde estava quando abriu.

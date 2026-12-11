@@ -370,6 +370,8 @@ export {
   type ValidationLabels,
 } from "./primitives/_internal/validation-labels"
 export type { ActionSpec, PrimaryActionSpec } from "./primitives/_internal/actions"
+export type { OverlayContentProps } from "./overlays/_internal/content-props"
+export type { ModalFooter, ModalFooterHelpers } from "./overlays/_internal/modal-state"
 export type { ControlSize } from "./primitives/_internal/control-size"
 export type { LabelPosition } from "./primitives/_internal/field-shell"
 export type {
