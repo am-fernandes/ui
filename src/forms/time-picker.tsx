@@ -192,6 +192,11 @@ function TimeField({
   readOnly,
   ref,
 }: TimeFieldProps) {
+  // A click that focuses the box selects its two digits, so typing replaces
+  // them. Safari puts the caret where the mouse went up, after the focus:
+  // the selection went, and "3" on "09" left "09". The mouseup of that click
+  // keeps it.
+  const focusedByPress = React.useRef(false)
   return (
     <input
       ref={ref}
@@ -211,7 +216,14 @@ function TimeField({
       onBlur={onBlur}
       onKeyDown={onKeyDown}
       onPaste={onPaste}
+      onMouseDown={(e) => {
+        focusedByPress.current = e.currentTarget.ownerDocument.activeElement !== e.currentTarget
+      }}
       onFocus={(e) => e.target.select()}
+      onMouseUp={(e) => {
+        if (focusedByPress.current) e.preventDefault()
+        focusedByPress.current = false
+      }}
       disabled={disabled}
       readOnly={readOnly}
       className={fieldClasses}
