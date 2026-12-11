@@ -1,14 +1,21 @@
+import path from "node:path"
+
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type * as React from "react"
 import { beforeAll, describe, expect, it, vi } from "vitest"
 
+import { componentsWithProp } from "../../scripts/lib/component-props"
+import { createProgram } from "../../scripts/lib/skill-api"
+import { CEPInput } from "../domain/cep-input"
+import { CNPJInput } from "../domain/cnpj-input"
 import { CPFInput } from "../domain/cpf-input"
 import { CurrencyInput } from "../domain/currency-input"
 import { FileUpload } from "../domain/file-upload"
 import { InputOTP } from "../domain/input-otp"
 import { MultiInput } from "../domain/multi-input"
 import { PercentageInput } from "../domain/percentage-input"
+import { PhoneInput } from "../domain/phone-input"
 import { Combobox } from "../forms/combobox"
 import { DateInput } from "../forms/date-input"
 import { DateRangePicker } from "../forms/date-range-picker"
@@ -56,6 +63,13 @@ const fields: [string, React.ReactElement, string?][] = [
   ["NumberInput", <NumberInput key="f" label="Campo" name="f" required />],
   ["CurrencyInput", <CurrencyInput key="f" label="Campo" name="f" required emptyValue="null" />],
   ["CPFInput", <CPFInput key="f" label="Campo" name="f" required />],
+  ["CNPJInput", <CNPJInput key="f" label="Campo" name="f" required />],
+  ["CEPInput", <CEPInput key="f" label="Campo" name="f" required />],
+  ["PhoneInput", <PhoneInput key="f" label="Campo" name="f" required />],
+  [
+    "PercentageInput",
+    <PercentageInput key="f" label="Campo" name="f" required emptyValue="null" />,
+  ],
   ["DateInput", <DateInput key="f" label="Campo" name="f" required />],
   // Only hidden inputs inside: an empty period stopped nothing.
   ["DateRangePicker", <DateRangePicker key="f" label="Campo" name="f" required />],
@@ -67,6 +81,11 @@ const fields: [string, React.ReactElement, string?][] = [
   ["Checkbox", <Checkbox key="f" label="Campo" name="f" required />, CHECK],
   ["Switch", <Switch key="f" label="Campo" name="f" required />, CHECK],
   ["RadioGroup", <RadioGroup key="f" label="Campo" name="f" required options={options} />, CHOICE],
+  [
+    "SegmentedControl",
+    <SegmentedControl key="f" label="Campo" name="f" required options={options} />,
+    CHOICE,
+  ],
   [
     "CheckboxGroup",
     <CheckboxGroup key="f" label="Campo" name="f" required options={options} />,
@@ -528,4 +547,21 @@ describe("the library's validation messages", () => {
     // What the app did not swap stays the library's.
     expect(plan).toHaveTextContent(CHOICE)
   })
+})
+
+/**
+ * Takes `required` but is not a form field: in `Calendar` it means a chosen
+ * day cannot be unchosen (react-day-picker). `FileUpload` has tests of its own above.
+ */
+const NOT_VALIDATED = ["Calendar", "FileUpload"]
+
+describe("native validation coverage", () => {
+  it("every exported component that takes `required` is checked here", () => {
+    const root = path.join(__dirname, "..", "..")
+    const withRequired = componentsWithProp(createProgram(root), root, "required")
+    const checked = new Set([...fields.map(([name]) => name), ...NOT_VALIDATED])
+    expect(withRequired.filter((name) => !checked.has(name))).toEqual([])
+    // An exemption that no longer takes `required` is dead weight.
+    expect(NOT_VALIDATED.filter((name) => !withRequired.includes(name))).toEqual([])
+  }, 120_000)
 })
