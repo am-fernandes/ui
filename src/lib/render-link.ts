@@ -18,8 +18,9 @@ export interface RenderLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorEl
 /**
  * Troca o `<a>` da lib pelo link do seu roteador, sem recarregar a página.
  * Dado uma vez, no `UIProvider` (ou no `LinkProvider`), vale para todo link
- * da lib: `TextLink`, `Button`/`Badge`/`Token` com `href`, `Breadcrumb`,
- * `Pagination` e os itens do `AppShell`.
+ * da lib: `TextLink`, `Button`/`Badge`/`Token` com `href`, `Breadcrumb`
+ * (inclusive as etapas escondidas), `Pagination`, o `back` do `PageLayout`,
+ * os itens com `href` do `DropdownMenu` e os itens do `AppShell`.
  *
  * ```tsx
  * // React Router

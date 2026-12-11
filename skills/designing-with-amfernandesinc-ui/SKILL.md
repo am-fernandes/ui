@@ -313,7 +313,7 @@ Todo texto embutido vem de um objeto `labels` com padrão pt-BR (`defaultDataTab
 - Barrel (`import { Button } from "@amfernandesinc/ui"`) ou subpath (`"@amfernandesinc/ui/button"`, `"@amfernandesinc/ui/lib/date"`): mesmo código, os dois são tree-shakeable.
 - Componentes já têm `"use client"`: em Next.js App Router podem ser importados de Server Components; handlers e estado ficam num componente seu com `"use client"`. Os helpers de `lib/*` funcionam no servidor.
 - Ícones: `lucide-react`, sem classe nem tamanho: o componente dimensiona. Props de componente pedem o **elemento** (`<Button icon={<Plus />}>Novo</Button>`, `<IconButton icon={<Trash2 />} />`, `leadingIcon={<Search />}`, `Alert`/`EmptyState` `icon`); `Badge`, `Token` e os dados (`items` do `AppShell`, `DropdownMenu`, `CommandPalette`, nós da `Tree`, eventos da `Timeline`, opções de `RadioGroup`/`SegmentedControl`) pedem o **componente** (`icon: Trash2`).
-- Links da lib (`Button`/`Badge`/`Token` com `href`, `AppShell`, `Breadcrumb`, `Pagination`): o `<Link>` do seu roteador entra uma vez, em `<UIProvider renderLink={…}>`. Nenhum componente aceita `renderLink`.
+- Links da lib (`TextLink`, `Button`/`Badge`/`Token` com `href`, `AppShell`, `Breadcrumb`, `Pagination`, `PageLayout` `back`, `DropdownMenu` com `href`): o `<Link>` do seu roteador entra uma vez, em `<UIProvider renderLink={…}>`. Nenhum componente aceita `renderLink`.
 
 ## Acessibilidade que é sua
 

@@ -4,6 +4,7 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 import { Check, ChevronRight, Circle } from "lucide-react"
 import * as React from "react"
 
+import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
@@ -217,6 +218,9 @@ function entryKey(entry: DropdownMenuEntry, index: number) {
 }
 
 function ActionRow({ item }: { item: DropdownMenuActionItem }) {
+  // A link item goes through the app's router link, as every link of the
+  // library does (a hidden Breadcrumb step is one of these).
+  const renderLink = useRenderLink()
   const Icon = item.icon
   const destructive = item.variant === "destructive"
   const className = cn(rowClass, destructive && "text-destructive-text")
@@ -250,13 +254,12 @@ function ActionRow({ item }: { item: DropdownMenuActionItem }) {
         className={className}
         onSelect={keepOpenHandler(item.keepOpen, item.onSelect)}
       >
-        <a
-          href={item.href}
-          target={item.target}
-          rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
-        >
-          {content}
-        </a>
+        {renderLinkElement(renderLink, {
+          href: item.href as string,
+          target: item.target,
+          rel: item.target === "_blank" ? "noopener noreferrer" : undefined,
+          children: content,
+        })}
       </DropdownMenuPrimitive.Item>
     )
   }

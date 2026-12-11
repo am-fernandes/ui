@@ -4,6 +4,7 @@ import { Copy, MoreHorizontal, Pencil, Trash2 } from "lucide-react"
 import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { LinkProvider, type RenderLinkProps } from "@/lib/render-link"
 import { Button } from "../primitives/button"
 import { IconButton } from "../primitives/icon-button"
 import { DropdownMenu, type DropdownMenuEntry, type DropdownMenuProps } from "./dropdown-menu"
@@ -133,6 +134,24 @@ describe("DropdownMenu", () => {
       expect(link.tagName).toBe("A")
       expect(link).toHaveAttribute("href", "/propostas/1")
       expect(link).not.toHaveAttribute("rel")
+    })
+
+    it("renders href items through the app's renderLink", async () => {
+      const renderLink = vi.fn(({ href, ...props }: RenderLinkProps) => (
+        <a data-router-link={href} href={href} {...props} />
+      ))
+      render(
+        <LinkProvider renderLink={renderLink}>
+          <DropdownMenu
+            trigger={<Button>Ações</Button>}
+            items={[{ label: "Abrir proposta", href: "/propostas/1" }]}
+          />
+        </LinkProvider>,
+      )
+      const menu = await openMenu()
+      const link = within(menu).getByRole("menuitem", { name: "Abrir proposta" })
+      expect(link).toHaveAttribute("data-router-link", "/propostas/1")
+      expect(renderLink).toHaveBeenCalled()
     })
 
     it("adds rel=noopener for target=_blank", async () => {

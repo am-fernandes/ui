@@ -4,7 +4,7 @@ Todos os componentes de navegação são dirigidos por dados (`items`, `steps`, 
 
 ## Roteadores: `renderLink` no `UIProvider`
 
-Um lugar só: `<UIProvider renderLink={…}>` na raiz. Vale para `Button`, `Badge` e `Token` com `href`, `Breadcrumb`, `Pagination` e os itens do `AppShell`; nenhum componente aceita `renderLink` como prop. A lib entrega ao link tudo que um `<a>` recebe (`href`, `className`, `aria-current`, `onClick` da lib, `children`, `ref`). Repasse **todas** as props.
+Um lugar só: `<UIProvider renderLink={…}>` na raiz. Vale para `TextLink`, `Button`, `Badge` e `Token` com `href`, `Breadcrumb` (inclusive as etapas escondidas), `Pagination`, o `back` do `PageLayout`, os itens com `href` do `DropdownMenu` e os itens do `AppShell`; nenhum componente aceita `renderLink` como prop. A lib entrega ao link tudo que um `<a>` recebe (`href`, `className`, `aria-current`, `onClick` da lib, `children`, `ref`). Repasse **todas** as props.
 
 ```tsx
 // fora da verificação: depende de react-router e next

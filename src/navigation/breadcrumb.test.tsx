@@ -139,6 +139,31 @@ describe("Breadcrumb", () => {
     }
   })
 
+  it("the hidden steps of a collapsed trail go through renderLink too", async () => {
+    const renderLink = vi.fn(({ href, ...props }: RenderLinkProps) => (
+      <a data-router-link={href} href={href} {...props} />
+    ))
+    render(
+      <LinkProvider renderLink={renderLink}>
+        <Breadcrumb
+          maxItems={3}
+          items={[
+            { label: "Início", href: "/" },
+            { label: "Empreendimentos", href: "/empreendimentos" },
+            { label: "Residencial Aurora", href: "/empreendimentos/aurora" },
+            { label: "1204" },
+          ]}
+        />
+      </LinkProvider>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Mostrar itens ocultos da trilha" }))
+    const menu = await screen.findByRole("menu")
+    expect(within(menu).getByRole("menuitem", { name: "Empreendimentos" })).toHaveAttribute(
+      "data-router-link",
+      "/empreendimentos",
+    )
+  })
+
   it("does not collapse when the trail fits maxItems", () => {
     render(<Breadcrumb maxItems={4} items={[{ label: "A", href: "/a" }, { label: "B" }]} />)
     expect(screen.queryByRole("button")).toBeNull()
