@@ -214,9 +214,9 @@ function Sheet({
           {...omitStyleProps(contentProps ?? {})}
           ref={composedContentRef}
           data-slot="sheet-content"
-          // Without a description Radix still points here, at an id no element
-          // has: leave the attribute out.
-          {...(description ? {} : { "aria-describedby": undefined })}
+          // Without a description Radix may still point at an id no element
+          // has: keep only the app's own description, if it gave one.
+          {...(description ? {} : { "aria-describedby": contentProps?.["aria-describedby"] })}
           data-side={side}
           data-size={size}
           className={cn(sheetVariants({ side, size }), theme.className)}

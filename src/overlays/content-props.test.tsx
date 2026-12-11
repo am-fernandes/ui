@@ -137,3 +137,59 @@ describe("overlay content: ref and contentProps", () => {
     })
   }
 })
+
+describe("overlay content: the app's aria-describedby", () => {
+  const modals: Array<{
+    name: string
+    render: (description?: string) => React.ReactElement
+  }> = [
+    {
+      name: "Dialog",
+      render: (description) => (
+        <Dialog
+          open
+          title="Proposta"
+          description={description}
+          contentProps={{ "data-testid": "x", "aria-describedby": "ajuda-do-app" }}
+        />
+      ),
+    },
+    {
+      name: "AlertDialog",
+      render: (description) => (
+        <AlertDialog
+          open
+          title="Excluir?"
+          description={description}
+          onConfirm={() => {}}
+          contentProps={{ "data-testid": "x", "aria-describedby": "ajuda-do-app" }}
+        />
+      ),
+    },
+    {
+      name: "Sheet",
+      render: (description) => (
+        <Sheet
+          open
+          title="Filtros"
+          description={description}
+          contentProps={{ "data-testid": "x", "aria-describedby": "ajuda-do-app" }}
+        />
+      ),
+    },
+  ]
+
+  for (const m of modals) {
+    it(`${m.name}: kept without a description, and joined to the description when there is one`, () => {
+      const { unmount } = render(m.render())
+      expect(screen.getByTestId("x")).toHaveAttribute("aria-describedby", "ajuda-do-app")
+      unmount()
+      render(m.render("Revise antes de enviar."))
+      const ids = screen.getByTestId("x").getAttribute("aria-describedby")?.split(" ") ?? []
+      expect(ids).toContain("ajuda-do-app")
+      const own = ids.filter((id) => id !== "ajuda-do-app")
+      expect(own).toHaveLength(1)
+      expect(document.getElementById(own[0]!)).toHaveTextContent("Revise antes de enviar.")
+    })
+  }
+})

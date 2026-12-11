@@ -181,9 +181,9 @@ function AlertDialog({
           {...omitStyleProps(contentProps ?? {})}
           ref={composedContentRef}
           data-slot="alert-dialog-content"
-          // Without a description Radix still points here, at an id no element
-          // has: leave the attribute out.
-          {...(description ? {} : { "aria-describedby": undefined })}
+          // Without a description Radix may still point at an id no element
+          // has: keep only the app's own description, if it gave one.
+          {...(description ? {} : { "aria-describedby": contentProps?.["aria-describedby"] })}
           className={cn(dialogContentBase, "max-w-lg", theme.className)}
           onCloseAutoFocus={returnFocus}
           // Escape is the keyboard's "Cancelar", so it calls `onCancel` too

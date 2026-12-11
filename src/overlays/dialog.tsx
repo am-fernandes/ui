@@ -185,9 +185,9 @@ function Dialog({
           {...omitStyleProps(contentProps ?? {})}
           ref={composedContentRef}
           data-slot="dialog-content"
-          // Without a description Radix still points here, at an id no element
-          // has: leave the attribute out.
-          {...(description ? {} : { "aria-describedby": undefined })}
+          // Without a description Radix may still point at an id no element
+          // has: keep only the app's own description, if it gave one.
+          {...(description ? {} : { "aria-describedby": contentProps?.["aria-describedby"] })}
           className={cn(
             dialogContentBase,
             SIZE_CLASSES[size],
