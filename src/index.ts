@@ -164,7 +164,6 @@ export {
   type AppShellLabels,
   type AppShellProps,
   type AppShellState,
-  type SidebarItem,
 } from "./navigation/app-shell"
 export {
   Breadcrumb,
@@ -418,7 +417,7 @@ export { Stack, type StackAlign, type StackProps } from "./primitives/stack"
 export { Grid, type GridColumns, type GridProps } from "./primitives/grid"
 export {
   RadioGroup,
-  type RadioGroupItemData,
+  type RadioGroupOption,
   type RadioGroupProps,
 } from "./primitives/radio-group"
 export {

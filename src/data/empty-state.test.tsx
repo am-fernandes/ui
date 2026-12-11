@@ -74,17 +74,6 @@ describe("EmptyState", () => {
     expect(container.querySelector('[data-slot="empty-state-actions"]')).toHaveClass("flex-col")
   })
 
-  it("still reads a 0.9 `compact` at runtime, with a warning", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
-    const legacy = { compact: true } as Record<string, unknown>
-    const { container } = render(<EmptyState title="Vazio" {...legacy} />)
-    const root = container.querySelector('[data-slot="empty-state"]')
-    expect(root).toHaveAttribute("data-density", "compact")
-    expect(root).not.toHaveAttribute("compact")
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('density="compact"'))
-    warn.mockRestore()
-  })
-
   it("announces title and description after it appears when announce is set", () => {
     vi.useFakeTimers()
     render(<EmptyState announce title="Nenhum resultado" description="Nada para “zzz”." />)

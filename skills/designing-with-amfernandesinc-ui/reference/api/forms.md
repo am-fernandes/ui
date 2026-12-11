@@ -341,7 +341,6 @@ A date field: type it (`dd/mm/aaaa`, the separators come by themselves) or pick 
 | `value` | `string` | — | The date as an ISO string (`"yyyy-MM-dd"`), or `""` for no date, controlled. It is the date the text shows: the typed ISO once the text is a whole valid date, the day picked in the calendar, and `""` while the text is empty, incomplete or not a date the field takes (as a native `<input type="date">`). The text stays on screen to be fixed. Leave it out to let the field keep its own date, starting from `defaultValue`. |
 | `defaultValue` | `string` | — | Initial date (ISO) of an uncontrolled field. |
 | `onValueChange` | `(value: string) => void` | — | Called with the new ISO date, or `""`. |
-| `onChange` | `(value: string) => void` | — | — |
 | `disabled` | `boolean` | — | — |
 | `placeholder` | `string` | `"dd/mm/aaaa"` | — |
 | `label` | `React.ReactNode` | — | — |
@@ -418,8 +417,6 @@ export interface DateInputProps {
   defaultValue?: string
   /** Called with the new ISO date, or `""`. */
   onValueChange?: (value: string) => void
-  /** @deprecated Use `onValueChange`; it receives the same value. */
-  onChange?: (value: string) => void
   disabled?: boolean
   /** @default "dd/mm/aaaa" */
   placeholder?: string
@@ -867,7 +864,6 @@ export interface SelectProps {
 | `value` | `string` | — | The time as `"HH:MM"`, or `""` while it is incomplete. |
 | `defaultValue` | `string` | — | Initial time (`"HH:MM"`) of an uncontrolled picker, used without `value`. |
 | `onValueChange` | `(value: string) => void` | — | Called on every edit that changes the time: with `"HH:MM"` once both fields hold a valid time, and with `""` while one is empty, incomplete or out of range (the digits stay on screen to be fixed). |
-| `onChange` | `(value: string) => void` | — | — |
 | `disabled` | `boolean` | — | — |
 | `id` | `string` | — | — |
 | `aria-label` | `string` | — | — |
@@ -933,8 +929,6 @@ export interface TimePickerProps {
    * or out of range (the digits stay on screen to be fixed).
    */
   onValueChange?: (value: string) => void
-  /** @deprecated Use `onValueChange`; it receives the same value. */
-  onChange?: (value: string) => void
   disabled?: boolean
   id?: string
   "aria-label"?: string

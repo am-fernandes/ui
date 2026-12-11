@@ -14,12 +14,12 @@ const VALUES = [
 
 describe("RadioGroup", () => {
   it("renders one radio per value", () => {
-    render(<RadioGroup label="Plano" values={VALUES} />)
+    render(<RadioGroup label="Plano" options={VALUES} />)
     expect(screen.getAllByRole("radio")).toHaveLength(3)
   })
 
   it("names the group after its label", () => {
-    render(<RadioGroup label="Plano" values={VALUES} />)
+    render(<RadioGroup label="Plano" options={VALUES} />)
     const group = screen.getByRole("radiogroup", { name: "Plano" })
     expect(group).toHaveAttribute("data-slot", "radio-group")
     // The name of a group is tied by aria-labelledby: a <label for> cannot
@@ -38,14 +38,14 @@ describe("RadioGroup", () => {
             Plano <em>anual</em>
           </>
         }
-        values={VALUES}
+        options={VALUES}
       />,
     )
     expect(screen.getByRole("radiogroup", { name: "Plano anual" })).toBeInTheDocument()
   })
 
   it("is named by the consumer's aria-label when there is no label", () => {
-    render(<RadioGroup aria-label="Plano de assinatura" values={VALUES} />)
+    render(<RadioGroup aria-label="Plano de assinatura" options={VALUES} />)
     const group = screen.getByRole("radiogroup", { name: "Plano de assinatura" })
     expect(group).not.toHaveAttribute("aria-labelledby")
   })
@@ -54,7 +54,7 @@ describe("RadioGroup", () => {
     render(
       <>
         <h2 id="titulo">Escolha o plano</h2>
-        <RadioGroup label="Plano" aria-labelledby="titulo" values={VALUES} />
+        <RadioGroup label="Plano" aria-labelledby="titulo" options={VALUES} />
       </>,
     )
     expect(screen.getByRole("radiogroup", { name: "Escolha o plano" })).toBeInTheDocument()
@@ -62,9 +62,9 @@ describe("RadioGroup", () => {
 
   describe("required", () => {
     it("says so on the group, not only with the asterisk", () => {
-      const { rerender } = render(<RadioGroup label="Plano" values={VALUES} />)
+      const { rerender } = render(<RadioGroup label="Plano" options={VALUES} />)
       expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-required", "false")
-      rerender(<RadioGroup label="Plano" values={VALUES} required />)
+      rerender(<RadioGroup label="Plano" options={VALUES} required />)
       expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-required", "true")
     })
 
@@ -72,7 +72,7 @@ describe("RadioGroup", () => {
       const onSubmit = vi.fn((event: React.FormEvent<HTMLFormElement>) => event.preventDefault())
       const { container } = render(
         <form onSubmit={onSubmit}>
-          <RadioGroup label="Plano" name="plano" values={VALUES} required />
+          <RadioGroup label="Plano" name="plano" options={VALUES} required />
           <button type="submit">Enviar</button>
         </form>,
       )
@@ -93,7 +93,7 @@ describe("RadioGroup", () => {
       const { container } = render(
         <>
           <form id="plano-form" />
-          <RadioGroup label="Plano" name="plano" form="plano-form" values={VALUES} required />
+          <RadioGroup label="Plano" name="plano" form="plano-form" options={VALUES} required />
         </>,
       )
       const form = container.querySelector("form") as HTMLFormElement
@@ -106,7 +106,7 @@ describe("RadioGroup", () => {
     it("does not block the form when it is not required", () => {
       const { container } = render(
         <form>
-          <RadioGroup label="Plano" name="plano" values={VALUES} />
+          <RadioGroup label="Plano" name="plano" options={VALUES} />
         </form>,
       )
       expect((container.querySelector("form") as HTMLFormElement).checkValidity()).toBe(true)
@@ -114,32 +114,32 @@ describe("RadioGroup", () => {
   })
 
   it("renders the group label and error", () => {
-    render(<RadioGroup label="Plano" error="Escolha um" values={VALUES} />)
+    render(<RadioGroup label="Plano" error="Escolha um" options={VALUES} />)
     expect(screen.getByText("Plano")).toBeInTheDocument()
     expect(screen.getByRole("alert")).toHaveTextContent("Escolha um")
   })
 
   it("selects on click and fires onValueChange", async () => {
     const onChange = vi.fn()
-    render(<RadioGroup label="Plano" values={VALUES} onValueChange={onChange} />)
+    render(<RadioGroup label="Plano" options={VALUES} onValueChange={onChange} />)
     await userEvent.click(screen.getByRole("radio", { name: "Pro" }))
     expect(onChange).toHaveBeenCalledWith("pro")
   })
 
   it("disables individual items via item.disabled", () => {
-    render(<RadioGroup label="Plano" values={VALUES} />)
+    render(<RadioGroup label="Plano" options={VALUES} />)
     expect(screen.getByRole("radio", { name: "Team" })).toBeDisabled()
   })
 
   it("renders item icon when provided", () => {
     const { container } = render(
-      <RadioGroup label="Plano" values={[{ value: "f", label: "Free", icon: ZapIcon }]} />,
+      <RadioGroup label="Plano" options={[{ value: "f", label: "Free", icon: ZapIcon }]} />,
     )
     expect(container.querySelector("svg")).toBeInTheDocument()
   })
 
   it("supports horizontal orientation", () => {
-    const { container } = render(<RadioGroup label="X" values={VALUES} orientation="horizontal" />)
+    const { container } = render(<RadioGroup label="X" options={VALUES} orientation="horizontal" />)
     expect(container.querySelector('[data-slot="radio-group"]')).toHaveAttribute(
       "data-orientation",
       "horizontal",
@@ -153,7 +153,7 @@ describe("RadioGroup", () => {
       const user = userEvent.setup()
       render(
         <form data-testid="form">
-          <RadioGroup label="Plano" name="plano" values={VALUES} defaultValue="free" />
+          <RadioGroup label="Plano" name="plano" options={VALUES} defaultValue="free" />
         </form>,
       )
       const form = screen.getByTestId("form") as HTMLFormElement
@@ -174,7 +174,7 @@ describe("RadioGroup", () => {
         <form data-testid="form">
           <RadioGroup
             label="Plano"
-            values={VALUES}
+            options={VALUES}
             defaultValue="free"
             onValueChange={onValueChange}
           />
@@ -190,7 +190,7 @@ describe("RadioGroup", () => {
       const user = userEvent.setup()
       render(
         <form data-testid="form">
-          <RadioGroup label="Plano" name="plano" values={VALUES} />
+          <RadioGroup label="Plano" name="plano" options={VALUES} />
         </form>,
       )
       const form = screen.getByTestId("form") as HTMLFormElement
@@ -201,23 +201,11 @@ describe("RadioGroup", () => {
     })
   })
 
-  // `values` here, `options` in SegmentedControl: the same list under two names.
-  describe("options", () => {
-    it("takes the choices from options", () => {
-      render(<RadioGroup label="Plano" options={VALUES} />)
-      expect(screen.getAllByRole("radio")).toHaveLength(3)
-      expect(screen.getByRole("radio", { name: "Pro" })).toBeInTheDocument()
-    })
-
-    it("still takes them from the deprecated values", () => {
-      render(<RadioGroup label="Plano" values={VALUES} />)
-      expect(screen.getAllByRole("radio")).toHaveLength(3)
-    })
-
-    it("prefers options when both are given", () => {
-      render(<RadioGroup label="Plano" options={VALUES.slice(0, 1)} values={VALUES} />)
-      expect(screen.getAllByRole("radio")).toHaveLength(1)
-    })
+  // `options`, as in SegmentedControl and CheckboxGroup: one name for a choice list.
+  it("takes the choices from options", () => {
+    render(<RadioGroup label="Plano" options={VALUES} />)
+    expect(screen.getAllByRole("radio")).toHaveLength(3)
+    expect(screen.getByRole("radio", { name: "Pro" })).toBeInTheDocument()
   })
 
   // With an error only the text below was red; the radios looked fine. The

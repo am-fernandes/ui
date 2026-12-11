@@ -74,12 +74,8 @@ function EmptyState({
   ref,
   ...rawProps
 }: EmptyStateProps) {
-  // `compact` (a boolean before 1.0) became `density="compact"`.
-  const { compact: legacyCompact, ...props } = rawProps as typeof rawProps & { compact?: unknown }
-  if (process.env.NODE_ENV !== "production" && legacyCompact !== undefined) {
-    console.warn('[EmptyState] `compact` was replaced by `density="compact"`.')
-  }
-  const compact = density === "compact" || legacyCompact === true
+  const props = rawProps
+  const compact = density === "compact"
   const hasActionData = primaryAction != null || secondaryAction != null
   useBothWarning("EmptyState", "actions", hasActionData && actionsProp != null)
   const actions = hasActionData ? (

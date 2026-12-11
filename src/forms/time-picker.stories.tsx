@@ -95,7 +95,6 @@ const meta = {
       table: { type: { summary: "string" }, defaultValue: { summary: "'Horário'" } },
     },
     onValueChange: { control: false, table: { category: "Eventos" } },
-    onChange: { control: false, table: { category: "Eventos", disable: true } },
   },
 } satisfies Meta<typeof TimePicker>
 

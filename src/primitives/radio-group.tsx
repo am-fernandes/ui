@@ -15,7 +15,7 @@ import { useFieldIds } from "./_internal/use-field-ids"
 import { useFormReset } from "./_internal/use-form-reset"
 import { useNativeError } from "./_internal/use-native-error"
 
-export interface RadioGroupItemData {
+export interface RadioGroupOption {
   value: string
   label: React.ReactNode
   disabled?: boolean
@@ -36,9 +36,7 @@ export interface RadioGroupProps
   error?: string
   orientation?: "vertical" | "horizontal"
   /** The choices, in order. */
-  options?: RadioGroupItemData[]
-  /** @deprecated Use `options`, the name every choice list in the library has. */
-  values?: RadioGroupItemData[]
+  options: RadioGroupOption[]
   /** The id of the `<form>` the field goes with, when it sits outside it. */
   form?: string
   id?: string
@@ -53,8 +51,7 @@ function RadioGroup({
   required,
   disabled,
   orientation = "vertical",
-  options: optionsProp,
-  values,
+  options,
   value: valueProp,
   defaultValue,
   onValueChange,
@@ -65,7 +62,6 @@ function RadioGroup({
 }: RadioGroupProps) {
   const ids = useFieldIds(id)
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
-  const options = optionsProp ?? values ?? []
   // `null`: no option chosen. Radix takes `undefined` as "uncontrolled".
   // Going back to "no choice" on a reset is not reported: `onValueChange`
   // only ever receives an option.

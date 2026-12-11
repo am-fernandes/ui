@@ -98,17 +98,8 @@ function AlertDialog({
   onCloseAutoFocus,
   ref,
   contentProps,
-  ...legacy
 }: AlertDialogProps) {
-  // `confirmVariant` (before 1.0) took any Button variant; it became `tone`.
-  const { confirmVariant } = legacy as { confirmVariant?: unknown }
-  if (process.env.NODE_ENV !== "production" && confirmVariant !== undefined) {
-    console.warn(
-      '[AlertDialog] `confirmVariant` was replaced by `tone` ("default" | "destructive").',
-    )
-  }
-  const tone: AlertDialogTone =
-    toneProp ?? (confirmVariant === "destructive" ? "destructive" : "default")
+  const tone: AlertDialogTone = toneProp ?? "default"
   const [isOpen, handleOpenChange] = useModalOpen({ open, defaultOpen, onOpenChange })
   // Without a `trigger`, focus goes back to where it was when the dialog opened.
   const returnFocus = useReturnFocus({

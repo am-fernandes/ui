@@ -11,7 +11,6 @@ import {
   AppShell,
   type AppShellItem,
   type AppShellProps,
-  type SidebarItem,
   defaultAppShellLabels,
   useAppShell,
 } from "./app-shell"
@@ -1517,12 +1516,6 @@ describe("AppShell", () => {
       })
       expect(within(aside).getByRole("button", { name: "Fechar trilho" })).toBeInTheDocument()
     })
-  })
-
-  it("keeps the deprecated SidebarItem type assignable to AppShellItem", () => {
-    const legacy: SidebarItem = { id: "a", label: "A", href: "#a" }
-    const { aside } = renderShell({ defaultCollapsed: false, items: [legacy] })
-    expect(within(aside).getByText("A")).toBeInTheDocument()
   })
 })
 

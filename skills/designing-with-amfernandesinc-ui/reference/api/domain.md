@@ -295,7 +295,6 @@ type CurrencyInputProps = CurrencyInputZeroProps | CurrencyInputNullProps
 const defaultFileUploadLabels: ResolvedFileUploadLabels = {
   dropzoneSingle: "Arraste um arquivo ou clique para selecionar",
   dropzoneMultiple: "Arraste arquivos ou clique para selecionar",
-  dropzoneAriaLabel: "Selecionar arquivos",
   cameraButton: "Capturar foto",
   cameraDialogTitle: "Capturar foto",
   cameraDialogDescription: 'Posicione o documento ou objeto na câmera e toque em "Tirar foto".',
@@ -388,11 +387,6 @@ export interface FileUploadLabels {
   dropzoneSingle: string
   /** Default label inside the dropzone when `multiple={true}`. */
   dropzoneMultiple: string
-  /**
-   * @deprecated No longer used: the dropzone is named by its visible label,
-   * whatever it holds (`aria-labelledby`).
-   */
-  dropzoneAriaLabel: string
   /** Camera trigger button label. */
   cameraButton: string
   /** Camera dialog title. */

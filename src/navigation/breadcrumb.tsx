@@ -50,24 +50,15 @@ export interface BreadcrumbProps extends ClosedDomProps<React.ComponentPropsWith
    */
   maxItems?: number
   labels?: Partial<BreadcrumbLabels>
-  /** @deprecated Use `labels={{ navigation }}`. */
-  ariaLabel?: string
   ref?: React.Ref<HTMLElement>
 }
 
 type Entry = { kind: "item"; item: BreadcrumbItemData; index: number } | { kind: "hidden" }
 
-function Breadcrumb({
-  items,
-  maxItems,
-  labels: labelsProp,
-  ariaLabel,
-  ref,
-  ...props
-}: BreadcrumbProps) {
+function Breadcrumb({ items, maxItems, labels: labelsProp, ref, ...props }: BreadcrumbProps) {
   const renderLink = useRenderLink()
   const labels = { ...defaultBreadcrumbLabels, ...useLibraryLabels("breadcrumb"), ...labelsProp }
-  const navigationLabel = labelsProp?.navigation ?? ariaLabel ?? labels.navigation
+  const navigationLabel = labels.navigation
 
   const collapse = maxItems != null && maxItems >= 2 && items.length > maxItems
   const tailCount = collapse ? maxItems - 1 : items.length

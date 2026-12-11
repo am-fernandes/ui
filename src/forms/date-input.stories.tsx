@@ -111,7 +111,6 @@ const meta = {
       table: { type: { summary: "ReactNode" } },
     },
     onValueChange: { control: false, table: { category: "Eventos" } },
-    onChange: { control: false, table: { category: "Eventos", disable: true } },
   },
 } satisfies Meta<typeof DateInput>
 

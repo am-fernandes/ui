@@ -230,13 +230,11 @@ describe("DateInput", () => {
     expect(screen.queryByRole("grid")).toBeNull()
   })
 
-  it("reports through onValueChange, and still through the deprecated onChange", async () => {
+  it("reports the ISO date through onValueChange", async () => {
     const onValueChange = vi.fn()
-    const onChange = vi.fn()
-    render(<DateInput label="Data" value="" onValueChange={onValueChange} onChange={onChange} />)
+    render(<DateInput label="Data" value="" onValueChange={onValueChange} />)
     await userEvent.type(input(), "01022024")
     expect(onValueChange).toHaveBeenCalledWith("2024-02-01")
-    expect(onChange).toHaveBeenCalledWith("2024-02-01")
   })
 
   it("without value, it keeps its own date, starting from defaultValue", async () => {

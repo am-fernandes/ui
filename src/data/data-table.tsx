@@ -127,12 +127,6 @@ export interface DataTableLabels {
   /** Render the row-count line, given filtered + total counts. */
   rowCount: (filtered: number, total: number) => string
   /**
-   * "Página X de Y". The footer now shows the page numbers of `Pagination`;
-   * this names its compact indicator only.
-   * @deprecated Use `pagination.pageOf`.
-   */
-  pageIndicator: (pageIndex: number, pageCount: number) => string
-  /**
    * Any other text of the footer's `Pagination` ("Paginação", "Primeira
    * página", the "11–20 de 243" range…). `paginationPrevious`,
    * `paginationNext` and `pageSize` above name its controls.
@@ -180,10 +174,6 @@ function defaultRowCount(filtered: number, total: number): string {
   return `${numberFormatter.format(filtered)} de ${totalStr} registros`
 }
 
-function defaultPageIndicator(pageIndex: number, pageCount: number): string {
-  return `Página ${numberFormatter.format(pageIndex + 1)} de ${numberFormatter.format(pageCount)}`
-}
-
 export const defaultDataTableLabels: DataTableLabels = {
   search: "Buscar...",
   searchAriaLabel: "Buscar na tabela",
@@ -193,7 +183,6 @@ export const defaultDataTableLabels: DataTableLabels = {
   paginationNext: "Próxima página",
   pageSize: "Linhas por página",
   rowCount: defaultRowCount,
-  pageIndicator: defaultPageIndicator,
   pagination: {},
   sortBy: (headerText) => `Ordenar por ${headerText}`,
   exportTrigger: "Exportar para Excel",
@@ -1754,7 +1743,6 @@ function DataTable<TData>({
                 previous: mergedLabels.paginationPrevious,
                 next: mergedLabels.paginationNext,
                 pageSize: mergedLabels.pageSize,
-                pageOf: (page, total) => mergedLabels.pageIndicator(page - 1, total),
                 ...mergedLabels.pagination,
               }}
             />

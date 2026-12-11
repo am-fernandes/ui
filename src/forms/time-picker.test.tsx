@@ -392,13 +392,11 @@ describe("TimePicker", () => {
     expect(screen.getByLabelText("Minutos")).toHaveAttribute("aria-required", "true")
   })
 
-  it("reports through onValueChange, and still through the deprecated onChange", () => {
+  it("reports the time through onValueChange", () => {
     const onValueChange = vi.fn()
-    const onChange = vi.fn()
-    render(<TimePicker value="10:00" onValueChange={onValueChange} onChange={onChange} />)
+    render(<TimePicker value="10:00" onValueChange={onValueChange} />)
     setInputValue(screen.getByLabelText("Minutos") as HTMLInputElement, "45")
     expect(onValueChange).toHaveBeenLastCalledWith("10:45")
-    expect(onChange).toHaveBeenLastCalledWith("10:45")
   })
 
   it("without value, starts from defaultValue and goes back to it when its form is reset", async () => {

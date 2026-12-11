@@ -50,6 +50,7 @@ const SKILL_TERMS: Record<string, string> = {
   "app-lint-sem-classe": "Lint do app sem classe",
   "closed-overlay-placement": "Proporção, distância e espera fechadas",
   "subpath-internals-server-modules": "Subpaths só com o que a raiz exporta",
+  "sem-apis-obsoletas": "Sem APIs obsoletas",
 }
 
 const SUMMARY = "0-migracao-1-0"

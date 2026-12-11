@@ -1092,20 +1092,19 @@ export interface NumberInputProps
 | `description` | `React.ReactNode` | — | — |
 | `error` | `string` | — | — |
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | — |
-| `options` | `RadioGroupItemData[]` | — | The choices, in order. |
-| `values` | `RadioGroupItemData[]` | — | — |
+| `options` | `RadioGroupOption[]` | **obrigatória** | The choices, in order. |
 | `form` | `string` | — | The id of the `<form>` the field goes with, when it sits outside it. |
 | `id` | `string` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
 Repassa também: props de `@radix-ui/react-radio-group` (`RadioGroupProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
-### RadioGroupItemData
+### RadioGroupOption
 
-`import type { RadioGroupItemData } from "@amfernandesinc/ui"`
+`import type { RadioGroupOption } from "@amfernandesinc/ui"`
 
 ```ts
-export interface RadioGroupItemData {
+export interface RadioGroupOption {
   value: string
   label: React.ReactNode
   disabled?: boolean
@@ -1132,9 +1131,7 @@ export interface RadioGroupProps
   error?: string
   orientation?: "vertical" | "horizontal"
   /** The choices, in order. */
-  options?: RadioGroupItemData[]
-  /** @deprecated Use `options`, the name every choice list in the library has. */
-  values?: RadioGroupItemData[]
+  options: RadioGroupOption[]
   /** The id of the `<form>` the field goes with, when it sits outside it. */
   form?: string
   id?: string

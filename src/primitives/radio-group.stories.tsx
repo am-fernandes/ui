@@ -17,7 +17,7 @@ const meta: Meta<typeof RadioGroup> = {
     docs: {
       description: {
         component: [
-          "RadioGroup data-driven. Passe `options: RadioGroupItemData[]` (o nome antigo, `values`, ainda funciona e está obsoleto).",
+          "RadioGroup data-driven. Passe `options: RadioGroupOption[]`, o mesmo nome do `SegmentedControl` e do `CheckboxGroup`.",
           "",
           "Cada item: `value`, `label`, opcional `icon`, `disabled`.",
           "",

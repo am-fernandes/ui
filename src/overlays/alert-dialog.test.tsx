@@ -301,20 +301,6 @@ describe("AlertDialog", () => {
     expect(screen.getByRole("button", { name: "Confirmar" })).toHaveClass("bg-primary")
   })
 
-  it("still reads a 0.9 confirmVariant at runtime, with a warning; a ghost one is the default", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
-    const legacy = (variant: string) => ({ confirmVariant: variant }) as Record<string, unknown>
-    const { unmount } = render(
-      <AlertDialog open title="X" onConfirm={() => {}} {...legacy("destructive")} />,
-    )
-    expect(screen.getByRole("button", { name: "Confirmar" })).toHaveClass("bg-destructive")
-    unmount()
-    render(<AlertDialog open title="X" onConfirm={() => {}} {...legacy("ghost")} />)
-    expect(screen.getByRole("button", { name: "Confirmar" })).toHaveClass("bg-primary")
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("`tone`"))
-    warn.mockRestore()
-  })
-
   it("uses custom labels", () => {
     render(
       <AlertDialog

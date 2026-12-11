@@ -126,7 +126,7 @@ export function LeadPage({ lead, editar }: { lead: { nome: string; origem: strin
 
 ## Breadcrumb
 
-`items: { label, href, onClick, isCurrentPage }[]`; o último sem `href` é a página atual. `maxItems` recolhe o meio num "…" com menu. `ariaLabel` (padrão dos `labels`).
+`items: { label, href, onClick, isCurrentPage }[]`; o último sem `href` é a página atual. `maxItems` recolhe o meio num "…" com menu. O nome do `<nav>` vem de `labels.navigation`.
 
 ```tsx
 import { Breadcrumb } from "@amfernandesinc/ui"

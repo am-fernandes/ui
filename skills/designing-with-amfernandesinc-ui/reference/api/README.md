@@ -195,7 +195,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (232)
+## Tipos (231)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -337,7 +337,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `PrimaryActionSpec` → [primitives.md](./primitives.md)
 - `ProgressProps` → [overlays.md](./overlays.md)
 - `ProgressSize` → [overlays.md](./overlays.md)
-- `RadioGroupItemData` → [primitives.md](./primitives.md)
+- `RadioGroupOption` → [primitives.md](./primitives.md)
 - `RadioGroupProps` → [primitives.md](./primitives.md)
 - `RenderLink` → [helpers.md](./helpers.md)
 - `RenderLinkProps` → [helpers.md](./helpers.md)
@@ -358,7 +358,6 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `SelectProps` → [forms.md](./forms.md)
 - `SeparatorProps` → [primitives.md](./primitives.md)
 - `SheetProps` → [overlays.md](./overlays.md)
-- `SidebarItem` → [navigation.md](./navigation.md)
 - `SkeletonGroupProps` → [primitives.md](./primitives.md)
 - `SkeletonLabels` → [primitives.md](./primitives.md)
 - `SkeletonProps` → [primitives.md](./primitives.md)

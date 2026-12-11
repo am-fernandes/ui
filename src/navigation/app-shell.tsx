@@ -28,12 +28,6 @@ import { useStoredBoolean, writeStoredBoolean } from "./_internal/stored-boolean
 
 export type { AppShellItem }
 
-/**
- * @deprecated Use `AppShellItem`. Kept as an alias so `type SidebarItem`
- * imports keep compiling while apps migrate from `<Sidebar>` to `<AppShell>`.
- */
-export type SidebarItem = AppShellItem
-
 export type AppShellHeight = "viewport" | "container"
 
 export interface AppShellLabels {

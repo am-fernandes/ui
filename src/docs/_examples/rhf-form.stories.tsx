@@ -140,7 +140,7 @@ function RhfForm() {
                 label="Data de nascimento"
                 required
                 value={field.value ?? ""}
-                onChange={field.onChange}
+                onValueChange={field.onChange}
                 error={fieldState.error?.message}
               />
             )}

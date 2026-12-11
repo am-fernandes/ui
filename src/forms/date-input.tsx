@@ -89,8 +89,6 @@ export interface DateInputProps {
   defaultValue?: string
   /** Called with the new ISO date, or `""`. */
   onValueChange?: (value: string) => void
-  /** @deprecated Use `onValueChange`; it receives the same value. */
-  onChange?: (value: string) => void
   disabled?: boolean
   /** @default "dd/mm/aaaa" */
   placeholder?: string
@@ -165,7 +163,6 @@ function DateInput({
   value,
   defaultValue,
   onValueChange,
-  onChange,
   disabled,
   placeholder = "dd/mm/aaaa",
   label,
@@ -241,7 +238,6 @@ function DateInput({
     if (next === current) return
     if (!isControlled) setInternal(next)
     onValueChange?.(next)
-    onChange?.(next)
   }
 
   const inputRef = React.useRef<HTMLInputElement | null>(null)

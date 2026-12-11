@@ -61,8 +61,6 @@ export interface TimePickerProps {
    * or out of range (the digits stay on screen to be fixed).
    */
   onValueChange?: (value: string) => void
-  /** @deprecated Use `onValueChange`; it receives the same value. */
-  onChange?: (value: string) => void
   disabled?: boolean
   id?: string
   "aria-label"?: string
@@ -236,7 +234,6 @@ function TimePicker({
   value,
   defaultValue,
   onValueChange,
-  onChange,
   disabled,
   id,
   "aria-label": ariaLabel,
@@ -311,7 +308,6 @@ function TimePicker({
     setSynced(next)
     reported.current = next
     onValueChange?.(next)
-    onChange?.(next)
   }
   // The time last reported (or received): every edit reports what the two
   // fields now hold, once it differs. An hour left incomplete or out of range

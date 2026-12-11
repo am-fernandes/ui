@@ -295,7 +295,7 @@ describe("DataTable", () => {
           loading: "Loading data…",
           paginationPrevious: "Previous page",
           paginationNext: "Next page",
-          pageIndicator: (idx, total) => `Page ${idx + 1} / ${total}`,
+          pagination: { pageOf: (page, total) => `Page ${page} / ${total}` },
           sortBy: (h) => `Sort by ${h}`,
           exportTrigger: "Export to Excel",
         }}

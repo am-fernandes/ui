@@ -77,15 +77,12 @@ describe("Breadcrumb", () => {
     expect(middle.tagName).toBe("SPAN")
   })
 
-  it("names the nav in Portuguese by default, from labels, or from the deprecated ariaLabel", () => {
+  it("names the nav in Portuguese by default, or from labels", () => {
     const items = [{ label: "Home", href: "/" }, { label: "Last" }]
     const { container, rerender } = render(<Breadcrumb items={items} />)
     expect(container.querySelector("nav")?.getAttribute("aria-label")).toBe("Trilha de navegação")
 
-    rerender(<Breadcrumb ariaLabel="Trilha" items={items} />)
-    expect(container.querySelector("nav")?.getAttribute("aria-label")).toBe("Trilha")
-
-    rerender(<Breadcrumb ariaLabel="Trilha" labels={{ navigation: "Caminho" }} items={items} />)
+    rerender(<Breadcrumb labels={{ navigation: "Caminho" }} items={items} />)
     expect(container.querySelector("nav")?.getAttribute("aria-label")).toBe("Caminho")
   })
 

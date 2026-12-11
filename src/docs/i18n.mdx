@@ -121,7 +121,7 @@ export const dataTableLabelsEnUS: DataTableLabels = {
     filtered === total
       ? `${total} record${total === 1 ? "" : "s"}`
       : `${filtered} of ${total} records`,
-  pageIndicator: (pageIndex, pageCount) => `Page ${pageIndex + 1} of ${pageCount}`,
+  pagination: { pageOf: (page, total) => `Page ${page} of ${total}` },
   sortBy: (header) => `Sort by ${header}`,
   exportTrigger: "Export to Excel",
   exportFiltered: "Export filtered data",

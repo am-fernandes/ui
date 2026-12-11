@@ -381,14 +381,6 @@ export interface AppShellState {
 }
 ```
 
-### SidebarItem
-
-`import type { SidebarItem } from "@amfernandesinc/ui"`
-
-```ts
-export type SidebarItem = AppShellItem
-```
-
 ## `navigation/breadcrumb` — `@amfernandesinc/ui/breadcrumb`
 
 ### Breadcrumb
@@ -400,7 +392,6 @@ export type SidebarItem = AppShellItem
 | `items` | `BreadcrumbItemData[]` | **obrigatória** | — |
 | `maxItems` | `number` | — | Show at most this many entries: the first one, a "…" button and the last `maxItems - 1`. The "…" opens a menu with the hidden entries, as plain links. No limit by default. |
 | `labels` | `Partial<BreadcrumbLabels>` | — | — |
-| `ariaLabel` | `string` | — | — |
 | `ref` | `React.Ref<HTMLElement>` | — | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
@@ -467,8 +458,6 @@ export interface BreadcrumbProps extends ClosedDomProps<React.ComponentPropsWith
    */
   maxItems?: number
   labels?: Partial<BreadcrumbLabels>
-  /** @deprecated Use `labels={{ navigation }}`. */
-  ariaLabel?: string
   ref?: React.Ref<HTMLElement>
 }
 ```

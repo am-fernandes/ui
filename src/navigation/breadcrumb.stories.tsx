@@ -70,11 +70,6 @@ const meta: Meta<typeof Breadcrumb> = {
         defaultValue: { summary: '{ navigation: "Trilha de navegação", … }' },
       },
     },
-    ariaLabel: {
-      control: "text",
-      description: "Obsoleto: use `labels.navigation`.",
-      table: { type: { summary: "string" } },
-    },
   },
 }
 export default meta

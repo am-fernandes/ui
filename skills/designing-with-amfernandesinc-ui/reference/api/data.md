@@ -410,7 +410,6 @@ const defaultDataTableLabels: DataTableLabels = {
   paginationNext: "Próxima página",
   pageSize: "Linhas por página",
   rowCount: defaultRowCount,
-  pageIndicator: defaultPageIndicator,
   pagination: {},
   sortBy: (headerText) => `Ordenar por ${headerText}`,
   exportTrigger: "Exportar para Excel",
@@ -558,12 +557,6 @@ export interface DataTableLabels {
   pageSize: string
   /** Render the row-count line, given filtered + total counts. */
   rowCount: (filtered: number, total: number) => string
-  /**
-   * "Página X de Y". The footer now shows the page numbers of `Pagination`;
-   * this names its compact indicator only.
-   * @deprecated Use `pagination.pageOf`.
-   */
-  pageIndicator: (pageIndex: number, pageCount: number) => string
   /**
    * Any other text of the footer's `Pagination` ("Paginação", "Primeira
    * página", the "11–20 de 243" range…). `paginationPrevious`,

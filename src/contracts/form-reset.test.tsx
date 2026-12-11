@@ -140,9 +140,11 @@ const cases: FieldCase[] = [
   },
   {
     name: "RadioGroup",
-    uncontrolled: () => <RadioGroup label="Plano" name="campo" values={options} defaultValue="a" />,
+    uncontrolled: () => (
+      <RadioGroup label="Plano" name="campo" options={options} defaultValue="a" />
+    ),
     controlled: () => (
-      <RadioGroup label="Plano" name="campo" values={options} value="a" onValueChange={noop} />
+      <RadioGroup label="Plano" name="campo" options={options} value="a" onValueChange={noop} />
     ),
     edit: async (user) => user.click(screen.getByRole("radio", { name: "Bravo" })),
     sent: { initial: "campo=a", edited: "campo=b" },
