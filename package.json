@@ -327,9 +327,21 @@
       "types": "./dist/domain/phone-input.d.ts",
       "import": "./dist/domain/phone-input.js"
     },
+    "./hooks/use-copy-to-clipboard": {
+      "types": "./dist/hooks/use-copy-to-clipboard.d.ts",
+      "import": "./dist/hooks/use-copy-to-clipboard.js"
+    },
+    "./hooks/use-debounce": {
+      "types": "./dist/hooks/use-debounce.d.ts",
+      "import": "./dist/hooks/use-debounce.js"
+    },
     "./hooks/use-is-mobile": {
       "types": "./dist/hooks/use-is-mobile.d.ts",
       "import": "./dist/hooks/use-is-mobile.js"
+    },
+    "./hooks/use-table-pagination": {
+      "types": "./dist/hooks/use-table-pagination.d.ts",
+      "import": "./dist/hooks/use-table-pagination.js"
     },
     "./hooks/use-theme": {
       "types": "./dist/hooks/use-theme.d.ts",

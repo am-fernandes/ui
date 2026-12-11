@@ -34,3 +34,21 @@ describe("package.json: subpaths dos helpers", () => {
     })
   })
 })
+
+// Every public hook has its subpath too, as the components do.
+const hooks = readdirSync(join(root, "src", "hooks"))
+  .filter((file) => /^use-[\w-]*\.ts$/.test(file) && !file.includes(".test."))
+  .map((file) => file.replace(/\.ts$/, ""))
+
+describe("package.json: subpaths dos hooks", () => {
+  it("encontra os hooks", () => {
+    expect(hooks).toEqual(expect.arrayContaining(["use-theme", "use-debounce"]))
+  })
+
+  it.each(hooks)("./hooks/%s aponta para o arquivo compilado", (name) => {
+    expect(pkg.exports[`./hooks/${name}`]).toEqual({
+      types: `./dist/hooks/${name}.d.ts`,
+      import: `./dist/hooks/${name}.js`,
+    })
+  })
+})
