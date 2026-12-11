@@ -87,7 +87,7 @@ Ponha a classe `dark` no `<html>` (ou em qualquer ancestral da parte que deve fi
 <html lang="pt-BR" class="dark">
 ```
 
-O `<UIProvider>` já segue o sistema operacional e guarda a escolha da pessoa (chave `amf-ui:theme`), e o `AppShell` desenha o seletor. Se o app já usa `next-themes` (`<ThemeProvider attribute="class">`), passe `theme={false}` ao `UIProvider` e deixe a classe com ele. No Storybook, o seletor **Claro / Escuro** fica na barra de ferramentas.
+O `<UIProvider>` já segue o sistema operacional e guarda a escolha da pessoa (chave `amf-ui:theme`), e o `AppShell` desenha o seletor. Se o app já usa `next-themes` (`<ThemeProvider attribute="class">`), passe `theme={false}` ao `UIProvider` e deixe a classe com ele. No Storybook, o botão **Claro / Escuro** (o pincel) fica na barra de ferramentas: troca as stories e as páginas de documentação, e a escolha vale até você trocar de novo.
 
 Nas suas próprias telas, use os tokens e não cores fixas: assim elas acompanham o tema. A página é `bg-background`; o que fica sobre ela (um painel, uma barra de filtros) é `bg-card` com `border-border-strong`; texto de apoio é `text-muted-foreground`. Se precisar de um ajuste só no escuro, a variante `dark:` do Tailwind já está configurada.
 

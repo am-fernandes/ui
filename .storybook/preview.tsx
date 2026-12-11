@@ -4,10 +4,13 @@ import type { Preview } from "@storybook/react-vite"
 import "../src/styles/fonts.css"
 import "../src/styles/tokens.css"
 import { whiteOnWarningContrast } from "./a11y-exceptions"
+import { ThemedDocsContainer } from "./docs-container"
 
 const preview: Preview = {
   parameters: {
     a11y: { config: { rules: [whiteOnWarningContrast] } },
+    // The docs pages follow the toolbar's Claro/Escuro too, not only the stories.
+    docs: { container: ThemedDocsContainer },
     options: {
       storySort: {
         order: [

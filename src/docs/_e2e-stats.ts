@@ -3,7 +3,7 @@
  * Run `bun run sync:e2e-stats` to refresh.
  *
  * Source: tests/e2e/*.spec.ts + src story files
- * Generated: 2026-12-11T12:48:07.609Z
+ * Generated: 2026-12-11T14:04:06.858Z
  */
 
 export interface E2ESpec {
@@ -12,7 +12,7 @@ export interface E2ESpec {
   describes: number
 }
 
-export const E2E_GENERATED_AT = "2026-12-11T12:48:07.609Z"
+export const E2E_GENERATED_AT = "2026-12-11T14:04:06.858Z"
 
 export const E2E_SPECS: readonly E2ESpec[] = [
   {
@@ -34,6 +34,11 @@ export const E2E_SPECS: readonly E2ESpec[] = [
     file: "data-table.spec.ts",
     tests: 22,
     describes: 15,
+  },
+  {
+    file: "docs-theme.spec.ts",
+    tests: 3,
+    describes: 1,
   },
   {
     file: "domain.spec.ts",
@@ -172,7 +177,7 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
 ] as const
 
-export const E2E_TOTAL_TESTS = 567
+export const E2E_TOTAL_TESTS = 570
 
 export const STORYBOOK_STATS = {
   totalStoryFiles: 81,
