@@ -144,7 +144,36 @@ export const ManySteps: Story = {
     docs: {
       description: {
         story:
-          "Com muitas etapas, o limiar para virar resumo cresce junto (~8rem por etapa). Um rótulo cortado mostra o texto inteiro no `title` ao passar o mouse.",
+          "Com muitas etapas, o limiar para virar resumo cresce junto (~8rem por etapa). Um rótulo cortado mostra o texto inteiro no tooltip, pelo mouse ou pelo teclado.",
+      },
+    },
+  },
+}
+
+const manySteps: StepperStep[] = [
+  { label: "Lead" },
+  { label: "Simulação" },
+  { label: "Dados do comprador" },
+  { label: "Documentos do cônjuge e comprovantes" },
+  { label: "Análise de crédito" },
+  { label: "Proposta" },
+  { label: "Contrato" },
+  { label: "Assinatura" },
+  { label: "Entrega das chaves" },
+]
+
+function ManyClickableStepper() {
+  const [active, setActive] = React.useState(3)
+  return <Stepper steps={manySteps} activeStep={active} onStepClick={setActive} />
+}
+
+export const ManyStepsClickable: Story = {
+  render: () => <ManyClickableStepper />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Etapas clicáveis com rótulo cortado: o botão da etapa é a parada do Tab, e o foco do teclado nele mostra o texto inteiro.",
       },
     },
   },

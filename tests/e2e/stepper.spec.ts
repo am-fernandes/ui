@@ -120,6 +120,26 @@ test.describe("Stepper", () => {
     await expect(page.getByRole("group", { name: "Progresso" })).toContainText("Etapa 4 de 9")
   })
 
+  test("a cut label inside a step button: the button is the tab stop and its focus shows the text", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await gotoStepper(page, "navigation-stepper--many-steps-clickable")
+    const list = page.getByRole("list", { name: "Progresso" })
+    const step = list.getByRole("button", { name: /Documentos do cônjuge e comprovantes/ })
+    // Nothing focusable inside a button (nested-interactive).
+    await expect(list.locator("button [tabindex]")).toHaveCount(0)
+    await list.getByRole("button").nth(2).focus()
+    await page.keyboard.press("Tab")
+    await expect(step).toBeFocused()
+    // The previous step's label is cut too: its tooltip is on its way out.
+    const tip = page.getByRole("tooltip", { name: "Documentos do cônjuge e comprovantes" })
+    await expect(tip).toBeVisible()
+    await page.keyboard.press("Tab")
+    await expect(tip).toHaveCount(0)
+    await expectNoA11yViolations(page, '[data-slot="stepper"]')
+  })
+
   test("the threshold follows the container, not the viewport", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 })
     await gotoStepper(page, "navigation-stepper--narrow-container")

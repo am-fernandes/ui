@@ -168,10 +168,17 @@ function StepperLabel({
   step,
   state,
   labels,
+  inButton = false,
 }: {
   step: StepperStep
   state: StepState
   labels: StepperLabels
+  /**
+   * Inside the step's button: the label cannot be a tab stop of its own (a
+   * button holds no focusable content), so the button's keyboard focus opens
+   * the tooltip of a cut label.
+   */
+  inButton?: boolean
 }) {
   const ref = React.useRef<HTMLSpanElement | null>(null)
   const [truncated, setTruncated] = React.useState(false)
@@ -194,6 +201,23 @@ function StepperLabel({
     return () => observer.disconnect()
   }, [])
 
+  const latestOpenChange = React.useRef(handleTipOpenChange)
+  latestOpenChange.current = handleTipOpenChange
+  React.useEffect(() => {
+    const button = inButton ? ref.current?.closest("button") : null
+    if (!button) return
+    const show = () => {
+      if (button.matches(":focus-visible")) latestOpenChange.current(true)
+    }
+    const hide = () => latestOpenChange.current(false)
+    button.addEventListener("focus", show)
+    button.addEventListener("blur", hide)
+    return () => {
+      button.removeEventListener("focus", show)
+      button.removeEventListener("blur", hide)
+    }
+  }, [inButton])
+
   // A label cut by the ellipsis shows its full text in the library's Tooltip,
   // never in the browser's native `title`.
   return (
@@ -210,11 +234,12 @@ function StepperLabel({
         data-slot="stepper-label"
         onPointerEnter={measure}
         // Only a truncated label needs a tab stop; the full text stays in the
-        // DOM for screen readers either way.
-        tabIndex={truncated ? 0 : undefined}
+        // DOM for screen readers either way. Inside the step's button, the
+        // button is the tab stop.
+        tabIndex={truncated && !inButton ? 0 : undefined}
         className={cn(
           "max-w-full truncate text-sm font-medium",
-          truncated && "cursor-help focus-visible:focus-outline",
+          truncated && !inButton && "cursor-help focus-visible:focus-outline",
           state === "upcoming" && !step.status ? "text-muted-foreground" : "text-foreground",
         )}
       >
@@ -253,6 +278,7 @@ function Stepper({
   const canChoose = (index: number) => isButton(index) && !steps[index]?.disabled
 
   const renderStepBody = (step: StepperStep, index: number, state: StepState) => {
+    const inButton = Boolean(onStepClick) && isButton(index)
     const textAlign = vertical ? "items-start text-left" : "items-center text-center"
     const text = (
       <span
@@ -262,7 +288,7 @@ function Stepper({
           vertical ? "pt-1" : "w-full px-1",
         )}
       >
-        <StepperLabel step={step} state={state} labels={l} />
+        <StepperLabel step={step} state={state} labels={l} inButton={inButton} />
         {step.optional ? <span className="text-xs text-muted-foreground">{l.optional}</span> : null}
         {step.description ? (
           <span className="text-xs text-muted-foreground">{step.description}</span>
