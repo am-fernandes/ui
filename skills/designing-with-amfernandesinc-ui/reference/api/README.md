@@ -151,7 +151,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `toBRLMoney` → [helpers.md](./helpers.md)
 - `toCents` → [helpers.md](./helpers.md)
 
-## Constantes (40)
+## Constantes (41)
 
 - `DEFAULT_ALLOWED_LINK_PROTOCOLS` → [helpers.md](./helpers.md)
 - `DEFAULT_ALLOWED_RESOURCE_PROTOCOLS` → [helpers.md](./helpers.md)
@@ -163,6 +163,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `defaultCalendarLabels` → [forms.md](./forms.md)
 - `defaultCEPInputLabels` → [domain.md](./domain.md)
 - `defaultChartLabels` → [data.md](./data.md)
+- `defaultCheckboxGroupLabels` → [primitives.md](./primitives.md)
 - `defaultComboboxLabels` → [forms.md](./forms.md)
 - `defaultCommandPaletteLabels` → [navigation.md](./navigation.md)
 - `defaultCurrencyInputLabels` → [domain.md](./domain.md)
@@ -194,7 +195,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (231)
+## Tipos (232)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -234,6 +235,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `ChartHeight` → [data.md](./data.md)
 - `ChartLabels` → [data.md](./data.md)
 - `ChartSeries` → [data.md](./data.md)
+- `CheckboxGroupLabels` → [primitives.md](./primitives.md)
 - `CheckboxGroupOption` → [primitives.md](./primitives.md)
 - `CheckboxGroupProps` → [primitives.md](./primitives.md)
 - `CheckboxProps` → [primitives.md](./primitives.md)

@@ -614,10 +614,35 @@ Several choices out of a short list ("Interesses: Apartamento, Casa, Terreno"): 
 | `name` | `string` | — | Sends each checked option in a native form, as `name=value`. |
 | `form` | `string` | — | The id of the `<form>` the values go with, when the group is outside it. |
 | `selectAll` | `React.ReactNode` | — | A box above the options that checks or clears them all, with this text ("Todas as permissões"). Shows the mixed state while only some are checked; the options are indented under it. It is not sent in the form. |
+| `labels` | `Partial<CheckboxGroupLabels>` | — | Texts of the group. Defaults in `defaultCheckboxGroupLabels`. |
 | `id` | `string` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### defaultCheckboxGroupLabels
+
+`import { defaultCheckboxGroupLabels } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/checkbox-group"`
+
+```ts
+const defaultCheckboxGroupLabels: CheckboxGroupLabels = {
+  required: "obrigatório",
+}
+```
+
+### CheckboxGroupLabels
+
+`import type { CheckboxGroupLabels } from "@amfernandesinc/ui"`
+
+```ts
+export interface CheckboxGroupLabels {
+  /**
+   * Read with the group's name when it is `required`: a group cannot be
+   * `aria-required`, so its name says it.
+   */
+  required: string
+}
+```
 
 ### CheckboxGroupOption
 
@@ -670,6 +695,8 @@ export interface CheckboxGroupProps
    * checked; the options are indented under it. It is not sent in the form.
    */
   selectAll?: React.ReactNode
+  /** Texts of the group. Defaults in `defaultCheckboxGroupLabels`. */
+  labels?: Partial<CheckboxGroupLabels>
   id?: string
   ref?: React.Ref<HTMLDivElement>
 }
@@ -1067,6 +1094,7 @@ export interface NumberInputProps
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | — |
 | `options` | `RadioGroupItemData[]` | — | The choices, in order. |
 | `values` | `RadioGroupItemData[]` | — | — |
+| `form` | `string` | — | The id of the `<form>` the field goes with, when it sits outside it. |
 | `id` | `string` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
@@ -1107,6 +1135,8 @@ export interface RadioGroupProps
   options?: RadioGroupItemData[]
   /** @deprecated Use `options`, the name every choice list in the library has. */
   values?: RadioGroupItemData[]
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   id?: string
   ref?: React.Ref<HTMLDivElement>
 }
@@ -1135,6 +1165,7 @@ A row of mutually exclusive options with exactly one selected — an input, not 
 | `iconOnly` | `boolean` | `false` | Show only the icons; each label becomes the accessible name and a tooltip. |
 | `disabled` | `boolean` | — | — |
 | `name` | `string` | — | Form field name. Renders a hidden input, so the choice is submitted with the form. |
+| `form` | `string` | — | The id of the `<form>` the field goes with, when it sits outside it. |
 | `required` | `boolean` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
@@ -1193,6 +1224,8 @@ export interface SegmentedControlProps
   disabled?: boolean
   /** Form field name. Renders a hidden input, so the choice is submitted with the form. */
   name?: string
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   required?: boolean
   ref?: React.Ref<HTMLDivElement>
 }
@@ -1901,6 +1934,7 @@ export interface TokenProps
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `as` | `TypographyAs` | — | Override the rendered element. Defaults to a semantic tag per variant. |
+| `htmlFor` | `string` | — | With `as="label"`: the `id` of the control the text names. Ignored on any other element. |
 | `tone` | `TypographyTone` | — | Colour of the text. Omit to keep the variant's natural tone (every variant inherits the surrounding colour except `caption`, which is muted). Pass `"inherit"` to explicitly inherit surrounding colour even on `caption`. |
 | `align` | `TypographyAlign` | `the element's own` | Horizontal alignment. |
 | `weight` | `TypographyWeight` | — | Override the font weight within the system scale (`400`, `500`, `600`). |
@@ -1951,6 +1985,11 @@ export interface TypographyProps
     VariantProps<typeof typographyVariants> {
   /** Override the rendered element. Defaults to a semantic tag per variant. */
   as?: TypographyAs
+  /**
+   * With `as="label"`: the `id` of the control the text names. Ignored on
+   * any other element.
+   */
+  htmlFor?: string
   /**
    * Colour of the text. Omit to keep the variant's natural tone (every variant
    * inherits the surrounding colour except `caption`, which is muted). Pass

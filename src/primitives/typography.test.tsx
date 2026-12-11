@@ -117,6 +117,24 @@ describe("Typography", () => {
     expect(screen.getByText("dv").tagName).toBe("DIV")
   })
 
+  it("as a label, names its control with htmlFor; elsewhere htmlFor is dropped", () => {
+    const { rerender } = render(
+      <>
+        <Typography as="label" htmlFor="cidade">
+          Cidade
+        </Typography>
+        <input id="cidade" />
+      </>,
+    )
+    expect(screen.getByRole("textbox", { name: "Cidade" })).toBeInTheDocument()
+    rerender(
+      <Typography as="span" htmlFor="cidade">
+        Cidade
+      </Typography>,
+    )
+    expect(screen.getByText("Cidade")).not.toHaveAttribute("for")
+  })
+
   it("paints tone, align, weight, tabular and truncate without a className", () => {
     render(
       <Typography variant="body" tone="muted" align="center" weight="medium" tabular truncate>

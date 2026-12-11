@@ -282,6 +282,7 @@ type CurrencyInputProps = CurrencyInputZeroProps | CurrencyInputNullProps
 | `labels` | `Partial<FileUploadLabels>` | — | Override individual UI strings. Defaults are pt-BR. |
 | `id` | `string` | — | `id` of the dropzone button, for a `<label htmlFor>` or a link to the field. |
 | `name` | `string` | — | Name of the field in a native form: a hidden `<input type="file">` carries the files of the list, so `FormData` gets them under this name. `items` are not sent: they are already on the server. |
+| `form` | `string` | — | The id of the `<form>` the files go with, when the field sits outside it. |
 | `required` | `boolean` | `false` | The list cannot be empty (chosen files or `items`). A native form is not sent while it is: the message in `labels.requiredError` shows under the dropzone and the focus goes to it. |
 | `ref` | `React.Ref<HTMLButtonElement>` | — | The dropzone button: it takes the focus (`ref.current.focus()`), as React Hook Form does on an error. |
 | `onBlur` | `(event: React.FocusEvent<HTMLElement>) => void` | — | Called when the focus leaves the field: the dropzone and the buttons of the list. |
@@ -548,6 +549,8 @@ export interface FileUploadProps {
    * `items` are not sent: they are already on the server.
    */
   name?: string
+  /** The id of the `<form>` the files go with, when the field sits outside it. */
+  form?: string
   /**
    * The list cannot be empty (chosen files or `items`). A native form is not
    * sent while it is: the message in `labels.requiredError` shows under the
@@ -603,6 +606,7 @@ export type FileUploadRejectionReason = "type" | "size" | "max-files"
 | `disabled` | `boolean` | — | — |
 | `readOnly` | `boolean` | `false` | Shows the code without letting it change (typing, pasting or deleting). It still takes focus, can be copied, and is sent with the form. |
 | `name` | `string` | — | Name of the field in a native form, which receives the code as typed. |
+| `form` | `string` | — | The id of the `<form>` the field goes with, when it sits outside it. |
 | `onBlur` | `React.FocusEventHandler<HTMLInputElement>` | — | Called when the focus leaves the code. |
 | `id` | `string` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | — |
@@ -646,6 +650,8 @@ export interface InputOTPProps {
   readOnly?: boolean
   /** Name of the field in a native form, which receives the code as typed. */
   name?: string
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   /** Called when the focus leaves the code. */
   onBlur?: React.FocusEventHandler<HTMLInputElement>
   id?: string
@@ -686,6 +692,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `maxItems` | `number` | — | Maximum number of tokens. The ones already in the list always stay: new tokens enter while there is room and the rest are refused, with `onReject("max-items")`. When nothing fits, the typed text stays in the field. |
 | `onReject` | `(reason: "max-items" \| "invalid") => void` | — | Called when input is rejected (e.g. invalid numeric token, exceeds maxItems). |
 | `name` | `string` | — | Name of the field in a native form: a hidden input carries the list joined by commas (`"urgente,fiscal"`, `"10,35"`). |
+| `form` | `string` | — | The id of the `<form>` the field goes with, when it sits outside it. |
 | `onBlur` | `(event: React.FocusEvent<HTMLElement>) => void` | — | Called when the focus leaves the field (the text input and the items' remove buttons), after any typed text became an item. |
 | `ref` | `React.Ref<HTMLInputElement>` | — | The text input: it takes the focus, as React Hook Form does on an error. |
 
@@ -714,6 +721,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `maxItems` | `number` | — | Maximum number of tokens. The ones already in the list always stay: new tokens enter while there is room and the rest are refused, with `onReject("max-items")`. When nothing fits, the typed text stays in the field. |
 | `onReject` | `(reason: "max-items" \| "invalid") => void` | — | Called when input is rejected (e.g. invalid numeric token, exceeds maxItems). |
 | `name` | `string` | — | Name of the field in a native form: a hidden input carries the list joined by commas (`"urgente,fiscal"`, `"10,35"`). |
+| `form` | `string` | — | The id of the `<form>` the field goes with, when it sits outside it. |
 | `onBlur` | `(event: React.FocusEvent<HTMLElement>) => void` | — | Called when the focus leaves the field (the text input and the items' remove buttons), after any typed text became an item. |
 | `ref` | `React.Ref<HTMLInputElement>` | — | The text input: it takes the focus, as React Hook Form does on an error. |
 

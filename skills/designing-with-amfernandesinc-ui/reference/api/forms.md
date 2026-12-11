@@ -353,6 +353,7 @@ A date field: type it (`dd/mm/aaaa`, the separators come by themselves) or pick 
 | `min` | `string` | — | First date allowed (ISO). Days before it are off in the calendar, and a typed date before it is reported as `""` and shown as an error when the field is left. |
 | `max` | `string` | — | Last date allowed (ISO), as `min`. |
 | `name` | `string` | — | Name of the field in a native form. The form receives the ISO date (what `onValueChange` reports), carried by a hidden input; the visible input, which shows `dd/mm/aaaa`, has no name. A text that is not a valid date makes the field invalid for the browser, so a native submit (Enter included) stops on it with the field's message. |
+| `form` | `string` | — | The id of the `<form>` the field goes with, when it sits outside it. |
 | `onBlur` | `(event: React.FocusEvent<HTMLElement>) => void` | — | Called when the focus leaves the field as a whole, after an invalid date was turned into `""`. Moving between the text, the calendar button and the open calendar does not count. |
 | `readOnly` | `boolean` | `false` | Shows the date without letting it be edited: it stays readable, takes focus, can be copied and is submitted with the form; the calendar button goes away. For a view-only screen; `disabled` is for a field that does not apply. |
 | `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or input of that size. |
@@ -455,6 +456,8 @@ export interface DateInputProps {
    * included) stops on it with the field's message.
    */
   name?: string
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   /**
    * Called when the focus leaves the field as a whole, after an invalid date
    * was turned into `""`. Moving between the text, the calendar button and

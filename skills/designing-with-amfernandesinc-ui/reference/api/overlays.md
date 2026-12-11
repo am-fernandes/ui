@@ -1166,6 +1166,7 @@ export interface UIProviderLabels {
   button?: Partial<ButtonLabels>
   calendar?: Partial<CalendarDayPickerLabels> & Partial<CalendarLabels>
   cepInput?: Partial<CEPInputLabels>
+  checkboxGroup?: Partial<CheckboxGroupLabels>
   /** `BarChart` and `LineChart`. */
   chart?: Partial<ChartLabels>
   combobox?: Partial<ComboboxLabels>

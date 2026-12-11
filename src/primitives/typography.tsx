@@ -73,6 +73,11 @@ export interface TypographyProps
   /** Override the rendered element. Defaults to a semantic tag per variant. */
   as?: TypographyAs
   /**
+   * With `as="label"`: the `id` of the control the text names. Ignored on
+   * any other element.
+   */
+  htmlFor?: string
+  /**
    * Colour of the text. Omit to keep the variant's natural tone (every variant
    * inherits the surrounding colour except `caption`, which is muted). Pass
    * `"inherit"` to explicitly inherit surrounding colour even on `caption`.
@@ -113,6 +118,7 @@ function Typography({
   mono = false,
   truncate = false,
   loading = false,
+  htmlFor,
   ref,
   ...rawProps
 }: TypographyProps) {
@@ -136,6 +142,7 @@ function Typography({
   )
   const elementProps = {
     ...props,
+    htmlFor: Element === "label" ? htmlFor : undefined,
     "data-slot": "typography",
     "data-tone": tone,
     "data-align": align,
