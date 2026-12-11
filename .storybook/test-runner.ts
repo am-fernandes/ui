@@ -5,7 +5,8 @@ import { checkA11y, configureAxe, injectAxe } from "axe-playwright"
  * Storybook test-runner config.
  *
  * Runs every story in Chromium and asserts:
- *   - the story renders without console errors
+ *   - the story renders without console errors (`--failOnConsole`, in the
+ *     scripts: a `console.error` fails the story)
  *   - any `play` function defined in the story passes
  *   - axe-core has zero WCAG 2.1 AA violations (severity serious/critical),
  *     in the light theme and again in the dark one

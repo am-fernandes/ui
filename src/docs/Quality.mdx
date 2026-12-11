@@ -161,7 +161,7 @@ export const CoverageTable = () => {
 | Camada | Ferramenta | Roda em | O que cobre |
 |---|---|---|---|
 | **Unit** | vitest + jsdom + @testing-library/react | DOM simulado | Lógica, ARIA, eventos sintéticos, controlled state, validação de props |
-| **Storybook test runner** | @storybook/test-runner (Playwright internamente) | Chromium real, headless | Smoke render de todas as stories + `play` functions com asserções |
+| **Storybook test runner** | @storybook/test-runner (Playwright internamente) | Chromium real, headless | Render de todas as stories sem erro no console (`--failOnConsole`), as `play` functions com asserções, e o axe (WCAG 2.1 AA) em cada story no tema claro e no escuro |
 | **E2E** | @playwright/test | Chromium real; WebKit (o motor do Safari) nos specs de formulários, overlays, primitivos, UI nativa, iPhone e iPad | Focus trap, hover, drag-and-drop, layout responsivo, atalho de teclado em browser |
 
 ### Stack detalhada
@@ -181,7 +181,7 @@ Configs:
 - `vitest.config.ts` — runner unit + coverage exclude
 - `vitest.setup.ts` — polyfills do jsdom (matchMedia, ResizeObserver, IntersectionObserver, scrollIntoView, URL.createObjectURL)
 - `playwright.config.ts` — projetos Chromium (desktop, Pixel 5, iPad) e WebKit (Safari desktop, iPhone 13, iPad) + webServer auto-start do storybook em modo dev
-- `.storybook/test-runner.ts` — hooks placeholder para futuras checagens a11y/visuais
+- `.storybook/test-runner.ts` — o axe depois de cada story, no claro e no escuro, com as regras que a story ajustar em `parameters.a11y`
 
 ### Provider de cobertura (v8 vs Istanbul)
 
