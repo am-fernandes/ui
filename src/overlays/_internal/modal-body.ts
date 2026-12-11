@@ -47,12 +47,16 @@ export function modalBodyClass(contentClassName?: string) {
  * `scroll-margin` there, and the top or bottom of the ring was cut. After the
  * browser's own scroll, this one moves the body the rest of the way, to the
  * same 8px the other browsers leave. Where the control already has that room,
- * nothing moves. A control taller than the body keeps its top in view.
+ * nothing moves. A control taller than the body keeps its top in view. A
+ * layer opened from the body (portaled elsewhere) is not the body's to move.
  */
 export function keepFocusRingInView(event: React.FocusEvent<HTMLElement>) {
   const body = event.currentTarget
   const control = event.target
-  if (control === body) return
+  // React's focus event also bubbles from a portal (a Popover, a Select, a
+  // calendar or a Dialog opened from the body): only what is inside the body
+  // scrolls it.
+  if (control === body || !body.contains(control)) return
   const view = body.ownerDocument.defaultView
   view?.requestAnimationFrame(() => {
     if (body.ownerDocument.activeElement !== control) return

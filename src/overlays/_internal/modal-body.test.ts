@@ -66,6 +66,17 @@ describe("keepFocusRingInView", () => {
     expect(focus(body)).toBe(0)
   })
 
+  it("does nothing for a focus in a layer opened from the body, portaled elsewhere", () => {
+    const { body, focus } = setup({ top: 400, height: 30 })
+    // The popover's button: React bubbles its focus to the body's onFocus,
+    // but it lives outside the body in the DOM.
+    const popoverButton = document.createElement("button")
+    popoverButton.getBoundingClientRect = () => ({ top: 400, bottom: 430 }) as DOMRect
+    document.body.append(popoverButton)
+    expect(body.contains(popoverButton)).toBe(false)
+    expect(focus(popoverButton)).toBe(0)
+  })
+
   it("does nothing when the focus has moved on by the next frame", () => {
     const { field, focus } = setup({ top: 99, height: 38 })
     const other = document.createElement("button")
