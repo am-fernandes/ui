@@ -8,6 +8,14 @@ import { type Page, expect, test } from "@playwright/test"
 
 test.describe.configure({ timeout: 90_000 })
 
+// A guarda só roda fora de produção, e o e2e do CI abre o Storybook
+// estático, que é um build de produção: lá ela não existe, e estes testes
+// não teriam o que ver. Eles rodam contra o dev server (`bun run test:e2e`).
+test.skip(
+  Boolean(process.env.STORYBOOK_STATIC),
+  "a guarda de tokens só roda fora de produção, e o Storybook estático é de produção",
+)
+
 async function open(page: Page, theme?: "Escuro") {
   const warnings: string[] = []
   page.on("console", (message) => {
