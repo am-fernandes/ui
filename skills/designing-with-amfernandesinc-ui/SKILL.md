@@ -69,7 +69,7 @@ A lib publica dois plugins GritQL. No `biome.json` do app:
 }
 ```
 
-- **Erro no código:** `className` e `style` em qualquer elemento; `<table>`, `<dl>`, `<h1>`–`<h6>`, `<a>`, `<button>`, `<input>` (fora `type="hidden"`), `<select>` e `<textarea>` escritos à mão; `clsx`, `tailwind-merge` e `class-variance-authority`; `sonner` direto; importar de `@amfernandesinc/ui/dist`, `/src` ou `_internal`. Cada mensagem diz qual componente usar.
+- **Erro no código:** `className` e `style` em qualquer elemento; `<table>`, `<dl>`, `<h1>`–`<h6>`, `<a>`, `<button>`, `<input>` (fora `type="hidden"`), `<select>` e `<textarea>` escritos à mão; `clsx`, `tailwind-merge` e `class-variance-authority`; `sonner` direto; importar de `@amfernandesinc/ui/dist`, `/src` ou `_internal`; `{...register()}` em `Checkbox` ou `Switch`. Cada mensagem diz qual componente usar.
 - **Erro no CSS:** redefinir um token da lib ou criar um no mesmo espaço de nomes (`:root { --primary }`, `@theme { --color-marca }`), e reestilizar a lib por seletor (`[data-slot]`, as classes e utilitários da lib).
 - **Aviso:** importar direto o que a lib embrulha (`@radix-ui/react-*`, `react-day-picker`, `cmdk`, `input-otp`).
 - **Fora da regra, com motivo:** uma área que a lib não cobre leva `// biome-ignore lint/plugin: <motivo>` na linha do atributo ou do elemento recusado (dentro da tag, logo antes do atributo, quando o elemento ocupa várias linhas); uma tela que ainda não migrou leva `// biome-ignore-all lint/plugin: <motivo>` na primeira linha do arquivo. Nunca para "ficar mais bonito".
@@ -214,7 +214,7 @@ Todo campo (`Input`, `Textarea`, `Select`, `Combobox`, `NumberInput`, `CurrencyI
 - `readOnly` (mostra, recebe foco, vai no formulário): os campos de caixa e o `FileUpload`. `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`, `SegmentedControl` e `Slider` não têm: para travar, `disabled`, ou mostre o valor como texto num `DescriptionList`.
 - `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`, `Slider` e `FileUpload` têm altura própria e o rótulo num lugar fixo: sem `labelPosition` nem `size`.
 
-A lib **não valida**: quem decide o erro é o app. Com react-hook-form, campos de `onChange(event)` (`Input`, `Textarea`, `Checkbox`, `Switch` simples) usam `register`; todos os outros entregam o valor e usam `Controller`. Com react-hook-form, use `noValidate` no `<form>`, para valerem as suas regras e mensagens. Num formulário nativo sem `noValidate`, um envio barrado pelo navegador mostra a mensagem dele no erro do campo, sem o balão, e leva o foco ao primeiro campo. Veja [`reference/forms.md`](reference/forms.md).
+A lib **não valida**: quem decide o erro é o app. Com react-hook-form, `Input` e `Textarea`, que entregam um evento de input, usam `register`; todos os outros entregam o valor e usam `Controller`, inclusive `Checkbox` e `Switch`: são botões, e com `register` o formulário enviaria o valor inicial. Com react-hook-form, use `noValidate` no `<form>`, para valerem as suas regras e mensagens. Num formulário nativo sem `noValidate`, um envio barrado pelo navegador mostra a mensagem dele no erro do campo, sem o balão, e leva o foco ao primeiro campo. Veja [`reference/forms.md`](reference/forms.md).
 
 ```tsx
 import { Controller, useForm } from "react-hook-form"

@@ -51,6 +51,7 @@ const SKILL_TERMS: Record<string, string> = {
   "closed-overlay-placement": "Proporção, distância e espera fechadas",
   "subpath-internals-server-modules": "Subpaths só com o que a raiz exporta",
   "sem-apis-obsoletas": "Sem APIs obsoletas",
+  "lint-register-checkbox": "`register` em `Checkbox`/`Switch`",
 }
 
 const SUMMARY = "0-migracao-1-0"

@@ -79,6 +79,12 @@ or {
     $el <: r"<a[\s/>][\s\S]*",
     register_diagnostic(span=$el, message="Use `TextLink` (link no meio de um texto), `Button href` (ação) ou `List` com `href`: passam pelo roteador do `UIProvider` e têm o foco do sistema.", severity="error")
   },
+  // `register` liga o campo pelo `onChange` de um input. Checkbox e Switch são
+  // botões (Radix) e não o disparam: o formulário enviaria o valor inicial.
+  or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
+    $el <: r"<(?:Checkbox|Switch)\s[\s\S]*\{\s*\.\.\.\s*register\([\s\S]*",
+    register_diagnostic(span=$el, message="`register` não liga `Checkbox` nem `Switch`: eles não disparam o `onChange` de um input, e o formulário enviaria o valor inicial. Use `Controller` com `checked={field.value}` e `onCheckedChange={field.onChange}`.", severity="error")
+  },
   or { JsModuleSource(), `require($_)`, JsImportCallExpression() } as $imp where {
     $imp <: contains r"[\"']@amfernandesinc/ui/(?:dist/|src/|[^\"']*_internal)[^\"']*[\"']",
     register_diagnostic(

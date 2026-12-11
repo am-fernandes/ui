@@ -273,7 +273,7 @@ Os tipos já recusam `className`, `style` e `asChild` nos componentes. O que ele
 }
 ```
 
-- **Erro no código:** `className` em qualquer elemento (a mensagem diz qual componente usar); `style` em linha; reestilizar a lib por seletor no wrapper (`[&_button]:…`, `*:…`, `[data-slot=…]`); importar de `@amfernandesinc/ui/dist`, `/src` ou `_internal`; o escopo antigo `@am-fernandes/ui`; `sonner` direto (use `toast` da lib); `clsx`, `tailwind-merge` e `class-variance-authority`; `<table>` (→ `Table`/`DataTable`), `<dl>` (→ `DescriptionList`), `<h1>`–`<h6>` (→ `PageLayout`/`Card`/`Typography`), `<a>` (→ `TextLink`/`Button href`/`List`); `<button>`, `<input>` (fora `type="hidden"`), `<select>` e `<textarea>` nativos.
+- **Erro no código:** `className` em qualquer elemento (a mensagem diz qual componente usar); `style` em linha; reestilizar a lib por seletor no wrapper (`[&_button]:…`, `*:…`, `[data-slot=…]`); importar de `@amfernandesinc/ui/dist`, `/src` ou `_internal`; o escopo antigo `@am-fernandes/ui`; `sonner` direto (use `toast` da lib); `clsx`, `tailwind-merge` e `class-variance-authority`; `<table>` (→ `Table`/`DataTable`), `<dl>` (→ `DescriptionList`), `<h1>`–`<h6>` (→ `PageLayout`/`Card`/`Typography`), `<a>` (→ `TextLink`/`Button href`/`List`); `<button>`, `<input>` (fora `type="hidden"`), `<select>` e `<textarea>` nativos; `{...register()}` em `Checkbox` ou `Switch` (→ `Controller`).
 - **Aviso no código:** `@radix-ui/react-*`, `react-day-picker`, `cmdk` e `input-otp` direto (a lib já os embrulha).
 - **Erro no CSS:** redefinir um token da lib, ou criar um no mesmo espaço de nomes (`:root { --primary }`, `.dark { --background }`, `@theme { --color-marca, --radius-* }`); reestilizar um componente por `[data-slot]`.
 

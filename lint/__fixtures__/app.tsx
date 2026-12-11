@@ -1,6 +1,6 @@
 // Fixture of lint/amf-ui.grit: every line marked `erro` or `aviso` must be
 // reported, and nothing else. Not part of the package build.
-import { Button, Grid, Stack, TextLink, toast } from "@amfernandesinc/ui"
+import { Button, Checkbox, Grid, Stack, Switch, TextLink, toast } from "@amfernandesinc/ui"
 import { Input } from "@amfernandesinc/ui/input"
 import { chunk } from "@amfernandesinc/ui/dist/chunk-1.js" // erro
 import { useFieldIds } from "@amfernandesinc/ui/src/primitives/_internal/use-field-ids" // erro
@@ -20,6 +20,10 @@ const cx = require("clsx") // erro
 const tm = import('tailwind-merge') // erro
 const palavra = "clsx"
 
+declare function register(name: string): object
+declare const aceito: boolean
+declare function setAceito(value: boolean): void
+
 export function Tela() {
   return (
     <Stack>
@@ -32,7 +36,13 @@ export function Tela() {
       <Grid columns={4}>
         <Button onClick={() => toast("ok")}>Salvar</Button>
       </Grid>
-      <Input label="Nome" />
+      <Input label="Nome" {...register("nome")} />
+      <Checkbox label="Aceito" {...register("aceito")} /> {/* erro */}
+      <Switch // erro
+        label="Ligado"
+        {...register("ligado")}
+      />
+      <Checkbox label="Aceito" checked={aceito} onCheckedChange={setAceito} />
       <TextLink href="/ajuda">Ajuda</TextLink>
       <button type="button">nativo</button> {/* erro */}
       <input name="q" /> {/* erro */}

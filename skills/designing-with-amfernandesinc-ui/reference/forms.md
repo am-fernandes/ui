@@ -48,8 +48,8 @@ Todos aceitam modo não controlado (`defaultValue`/`defaultChecked`) e controlad
 
 Regras:
 
-1. **`noValidate` no `<form>`.** `required` nos campos marca o campo para o navegador; sem `noValidate`, o navegador barra o envio antes do react-hook-form, e os campos mostram a mensagem do navegador (no visual da lib), não as das suas regras.
-2. **`register`** para os campos de `onChange(event)`: `Input`, `Textarea`, e `Checkbox`/`Switch` simples. **`Controller`** para todos os outros (entregam o valor, não um evento).
+1. **`noValidate` no `<form>`.** `required` nos campos marca o campo para o navegador; sem `noValidate`, o navegador barra o envio antes do react-hook-form, e os campos mostram a mensagem de validação da lib ("Preencha este campo."), não as das suas regras.
+2. **`register`** só para `Input` e `Textarea`, que entregam um evento de input. **`Controller`** para todos os outros, que entregam o valor. Inclusive `Checkbox` e `Switch`: são botões, não disparam o `onChange` de um input, e com `register` o formulário enviaria o valor inicial (o lint do app acusa).
 3. **`defaultValues` sempre**, com o vazio do tipo: `""` para texto, datas e selects; `null` para `NumberInput` (e `CurrencyInput`/`PercentageInput` com `emptyValue="null"`); `0` para `CurrencyInput` padrão; `[]` para listas; `{ from: "", to: "" }` para período.
 4. Erro: `error={errors.campo?.message}` com `register`, `error={fieldState.error?.message}` no `Controller`.
 5. Repasse `onBlur={field.onBlur}` para o `mode: "onBlur"`/`"onTouched"` funcionar.
