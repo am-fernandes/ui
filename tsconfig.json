@@ -19,5 +19,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", ".storybook", "bun-env.d.ts"]
+  "include": ["src", ".storybook", "bun-env.d.ts", "tests/e2e", "scripts", "playwright.config.ts"]
 }

@@ -5,7 +5,9 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
+import { useLibraryLabels } from "./_internal/library-labels"
 import { useFieldIds } from "./_internal/use-field-ids"
+import { useNativeError } from "./_internal/use-native-error"
 
 export interface SliderLabels {
   /** Added to the name of the first thumb of a range ("Preço mínimo"). */
@@ -53,12 +55,11 @@ interface SliderBaseProps {
   form?: string
   labels?: Partial<SliderLabels>
   id?: string
-  /** Class of the field (label, track, marks, messages). */
-  className?: string
   ref?: React.Ref<HTMLSpanElement>
 }
 
 export interface SliderSingleProps extends SliderBaseProps {
+  /** Two thumbs, a minimum and a maximum, when `true`. One thumb by default. */
   range?: false
   value?: number
   defaultValue?: number
@@ -95,7 +96,7 @@ function Slider(props: SliderProps) {
     label,
     "aria-label": ariaLabel,
     description,
-    error,
+    error: errorProp,
     disabled,
     min = 0,
     max = 100,
@@ -107,12 +108,12 @@ function Slider(props: SliderProps) {
     form,
     labels: labelsProp,
     id,
-    className,
     ref,
   } = props
   const range = props.range === true
-  const labels = { ...defaultSliderLabels, ...labelsProp }
+  const labels = { ...defaultSliderLabels, ...useLibraryLabels("slider"), ...labelsProp }
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const rootRef = React.useRef<HTMLSpanElement>(null)
   const composedRef = useComposedRefs(rootRef, ref)
 
@@ -188,9 +189,10 @@ function Slider(props: SliderProps) {
 
   return (
     <div
+      ref={fieldRef}
       data-slot="slider-field"
       data-disabled={disabled ? "true" : undefined}
-      className={cn("flex w-full flex-col gap-1.5", disabled && "opacity-50", className)}
+      className={cn("flex w-full flex-col gap-1.5", disabled && "opacity-50")}
     >
       {hasLabel || showValue ? (
         <div className="flex items-baseline justify-between gap-3">

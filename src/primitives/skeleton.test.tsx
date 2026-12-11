@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
-import { Skeleton, SkeletonGroup, defaultSkeletonLabels } from "./skeleton"
+import { Skeleton, SkeletonGroup, SkeletonText, defaultSkeletonLabels } from "./skeleton"
 
 describe("Skeleton", () => {
   it("renders a div with animate-pulse class", () => {
@@ -24,12 +24,17 @@ describe("Skeleton", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
   })
 
-  it("merges consumer className (override wins for conflicting tw classes)", () => {
-    render(<Skeleton className="rounded-none" data-testid="sk" />)
+  it("sizes the block from the closed scale and supports circle shape", () => {
+    const { rerender } = render(<Skeleton width="32" height="11" data-testid="sk" />)
     const el = screen.getByTestId("sk")
-    expect(el).toHaveClass("rounded-none")
-    expect(el).not.toHaveClass("rounded-inner")
-    expect(el).toHaveClass("animate-pulse")
+    expect(el).toHaveClass("h-11", "w-32", "rounded-inner", "animate-pulse")
+    expect(el).toHaveAttribute("data-width", "32")
+    expect(el).toHaveAttribute("data-height", "11")
+    expect(el).toHaveAttribute("data-shape", "rect")
+
+    rerender(<Skeleton shape="circle" width="12" height="12" data-testid="sk" />)
+    expect(el).toHaveClass("rounded-full", "h-12", "w-12")
+    expect(el).toHaveAttribute("data-shape", "circle")
   })
 })
 
@@ -39,7 +44,7 @@ describe("SkeletonGroup", () => {
       <SkeletonGroup>
         {Array.from({ length: 16 }, (_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: placeholders have no id
-          <Skeleton key={i} className="h-4" />
+          <Skeleton key={i} height="4" width="full" />
         ))}
       </SkeletonGroup>,
     )
@@ -54,9 +59,49 @@ describe("SkeletonGroup", () => {
   it("takes the words from labels", async () => {
     render(
       <SkeletonGroup labels={{ loading: "Carregando propostas…" }}>
-        <Skeleton className="h-4" />
+        <Skeleton height="4" width="full" />
       </SkeletonGroup>,
     )
     expect(await screen.findByText("Carregando propostas…")).toBeInTheDocument()
+  })
+})
+
+describe("SkeletonText", () => {
+  it("is the text itself, hidden, on the skeleton's fill: the bar has the text's width", () => {
+    render(<SkeletonText data-testid="t">Contratos</SkeletonText>)
+    const el = screen.getByTestId("t")
+    expect(el.tagName).toBe("SPAN")
+    expect(el).toHaveTextContent("Contratos")
+    expect(el).toHaveAttribute("aria-hidden", "true")
+    expect(el).toHaveAttribute("data-slot", "skeleton-text")
+    expect(el).toHaveClass("animate-pulse", "bg-primary/10", "forced-colors:bg-[GrayText]")
+    // One rounded bar per line when the text wraps.
+    expect(el).toHaveClass("box-decoration-clone")
+    // Hidden, not transparent: no 1:1 contrast for a checker, nothing for
+    // forced colours to paint back.
+    expect(el.firstElementChild).toHaveClass("invisible")
+  })
+
+  // A <div> inside a <p> is invalid HTML: the server HTML and the hydrated
+  // page disagreed when the description of a Card was a Skeleton.
+  it("goes inside a paragraph and a heading", () => {
+    const { container } = render(
+      <>
+        <p>
+          <SkeletonText>Descrição do card</SkeletonText>
+        </p>
+        <h2>
+          <SkeletonText>Título</SkeletonText>
+        </h2>
+      </>,
+    )
+    expect(container.querySelector("p > span[data-slot='skeleton-text']")).not.toBeNull()
+    expect(container.querySelector("h2 > span[data-slot='skeleton-text']")).not.toBeNull()
+  })
+
+  it("takes a ref", () => {
+    const ref = { current: null as HTMLSpanElement | null }
+    render(<SkeletonText ref={ref}>Vértice</SkeletonText>)
+    expect(ref.current).toBeInstanceOf(HTMLSpanElement)
   })
 })

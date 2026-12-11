@@ -82,14 +82,6 @@ describe("Card", () => {
     expect(card.getAttribute("data-foo")).toBe("bar")
   })
 
-  it("merges custom className with the base styles", () => {
-    const { container } = render(<Card className="custom-class">x</Card>)
-    const card = container.querySelector('[data-slot="card"]') as HTMLElement
-    expect(card.className).toContain("custom-class")
-    // Default styles still applied.
-    expect(card.className).toContain("rounded-container")
-  })
-
   it("forwards ref", () => {
     let captured: HTMLDivElement | null = null
     render(

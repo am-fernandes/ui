@@ -3,13 +3,16 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import {
   ChartFrame,
+  type ChartHeight,
   type ChartLabels,
   ChartLegend,
   type ChartSeries,
   ChartTable,
   ChartTooltip,
+  chartHeightPx,
   defaultChartLabels,
   fillClass,
   strokeClass,
@@ -52,8 +55,12 @@ export interface LineChartProps<T extends Record<string, unknown> = Record<strin
   formatValue?: (value: number) => string
   /** Label of an x value. Defaults to month names for ISO months ("mar.") and "15 de mar." for days. */
   formatX?: (value: T[keyof T & string]) => string
-  /** Height of the plot with its axes, in px. @default 280 */
-  height?: number
+  /**
+   * Height of the plot with its axes, on the closed scale: `sm` 200px (a
+   * card of a dashboard), `md` 280px, `lg` 360px (a report).
+   * @default "md"
+   */
+  height?: ChartHeight
   /** The chart's accessible name, shown above it. */
   title: string
   description?: React.ReactNode
@@ -64,7 +71,6 @@ export interface LineChartProps<T extends Record<string, unknown> = Record<strin
   emptyMessage?: React.ReactNode
   loading?: boolean
   id?: string
-  className?: string
 }
 
 const TOP = 12
@@ -82,7 +88,7 @@ function LineChart<T extends Record<string, unknown>>({
   area = false,
   formatValue = formatNumber,
   formatX,
-  height = 280,
+  height: heightProp = "md",
   title,
   description,
   showTable = false,
@@ -90,10 +96,10 @@ function LineChart<T extends Record<string, unknown>>({
   emptyMessage,
   loading = false,
   id,
-  className,
 }: LineChartProps<T>) {
+  const height = chartHeightPx[heightProp]
   checkSeriesCount(series.length, "LineChart")
-  const labels = { ...defaultChartLabels, ...labelsProp }
+  const labels = { ...defaultChartLabels, ...useLibraryLabels("chart"), ...labelsProp }
   const autoId = React.useId()
   const baseId = id ?? autoId
   const titleId = `${baseId}-title`
@@ -250,11 +256,11 @@ function LineChart<T extends Record<string, unknown>>({
       announcement={
         loading ? labels.loading : active != null && cursor.fromKeyboard ? describe(active) : ""
       }
-      className={className}
     >
       <span id={hintId} hidden>
         {labels.keyboardHint}
       </span>
+      {/* biome-ignore lint/a11y/noSvgWithoutTitle: named by aria-labelledby (the visible title); a <title> would also open the browser's tooltip over the chart's. */}
       <svg
         role="img"
         // Focusable: the arrows move through the points, showing each value.
@@ -270,8 +276,6 @@ function LineChart<T extends Record<string, unknown>>({
         onBlur={cursor.clear}
         onPointerLeave={cursor.clear}
       >
-        {/* role="img" makes everything inside presentational; the title names it. */}
-        <title>{title}</title>
         <g>
           {scale.ticks.map((tick) => {
             const at = Math.round(y(tick)) + 0.5

@@ -1,3 +1,5 @@
+import type * as React from "react"
+
 /**
  * The scrolling body shared by Dialog, AlertDialog and Sheet.
  *
@@ -11,7 +13,8 @@
  * Sideways it goes all the way to the edge of the modal, which also puts the
  * scrollbar there instead of next to the fields. Above and below it takes
  * 6px from the gap. `scroll-py-2` stops a control that focus scrolls into
- * view 8px short of the edge, for the same ring.
+ * view 8px short of the edge, for the same ring. Safari ignores it there
+ * (`keepFocusRingInView` makes up for it).
  *
  * Keep the class strings literal: Tailwind finds them by scanning the source.
  */
@@ -36,4 +39,33 @@ const INLINE_PADDING = /(?:^|[\s:!])p[xselr]?-/
 export function modalBodyClass(contentClassName?: string) {
   const customPadding = contentClassName != null && INLINE_PADDING.test(contentClassName)
   return `${modalBodyBase} ${customPadding ? modalBodyGutter : modalBodyBleed}`
+}
+
+/**
+ * `onFocus` of the scrolling body. Safari scrolls a control that takes the
+ * focus only to the edge of the body: it ignores `scroll-padding` and
+ * `scroll-margin` there, and the top or bottom of the ring was cut. After the
+ * browser's own scroll, this one moves the body the rest of the way, to the
+ * same 8px the other browsers leave. Where the control already has that room,
+ * nothing moves. A control taller than the body keeps its top in view. A
+ * layer opened from the body (portaled elsewhere) is not the body's to move.
+ */
+export function keepFocusRingInView(event: React.FocusEvent<HTMLElement>) {
+  const body = event.currentTarget
+  const control = event.target
+  // React's focus event also bubbles from a portal (a Popover, a Select, a
+  // calendar or a Dialog opened from the body): only what is inside the body
+  // scrolls it.
+  if (control === body || !body.contains(control)) return
+  const view = body.ownerDocument.defaultView
+  view?.requestAnimationFrame(() => {
+    if (body.ownerDocument.activeElement !== control) return
+    const room = Number.parseFloat(view.getComputedStyle(body).scrollPaddingTop) || 0
+    const port = body.getBoundingClientRect()
+    const box = control.getBoundingClientRect()
+    const above = box.top - (port.top + room)
+    const below = box.bottom - (port.bottom - room)
+    if (above < 0) body.scrollTop += above
+    else if (below > 0) body.scrollTop += Math.min(below, above)
+  })
 }

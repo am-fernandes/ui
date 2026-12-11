@@ -7,13 +7,13 @@ A lib é uma biblioteca de UI, não um framework de formulário: não há `<Form
 | Prop | O que faz |
 |---|---|
 | `label` | Rótulo visível e nome acessível. Sem rótulo visível, use `aria-label` (ou `labelPosition="hidden"`, que mantém o rótulo para o leitor de tela). |
-| `labelPosition` | `"up"` (padrão), `"left"` (alinhado ao controle, bom em formulários largos), `"hidden"`. |
+| `labelPosition` | `"up"` (padrão), `"left"` (alinhado ao controle, bom em formulários largos), `"hidden"`. Nos campos de caixa (do `Input` ao `TimePicker`, `MultiInput`, `InputOTP`, `SegmentedControl`); `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`, `Slider` e `FileUpload` têm o rótulo num lugar fixo. |
 | `description` | Ajuda abaixo do campo, ligada por `aria-describedby`. Formato esperado, exemplo, limite. |
 | `error` | String do erro. Pinta a borda, marca `aria-invalid`, mostra a mensagem com `role="alert"`. `undefined` ou `""` = sem erro. |
-| `required` | Asterisco, obrigatório para o navegador e o leitor de tela. |
+| `required` | Asterisco, obrigatório para o navegador e o leitor de tela. Todos, menos o `Slider`, que sempre tem valor. |
 | `disabled` | Indisponível e **fora** do `FormData`. |
-| `readOnly` | Mostra o valor, recebe foco, dá para copiar, **vai** no `FormData`, não edita. Use para dados que o usuário vê mas não pode mudar. |
-| `size` | `"sm"` 32px, `"md"` 40px (padrão), `"lg"` 44px. Campos e botões do mesmo tamanho alinham. |
+| `readOnly` | Mostra o valor, recebe foco, dá para copiar, **vai** no `FormData`, não edita. Use para dados que o usuário vê mas não pode mudar. Nos campos de caixa e no `FileUpload`; `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`, `SegmentedControl` e `Slider` não têm (use `disabled`, ou mostre o valor num `DescriptionList`). |
+| `size` | `"sm"` 32px, `"md"` 40px (padrão), `"lg"` 44px. Campos e botões do mesmo tamanho alinham. Nos campos de caixa (o `InputOTP` não tem); os de marcar e o `FileUpload` têm altura própria. |
 | `name`, `form` | O valor entra no `FormData` (sem máscara, ver tabela abaixo). `form` liga a um `<form>` em outro ponto da página. |
 | `id` | Id do controle; sem ele a lib gera um. |
 | `ref` | O elemento do controle (input, botão gatilho), como prop comum. |
@@ -32,6 +32,7 @@ A lib é uma biblioteca de UI, não um framework de formulário: não há `<Form
 | `Combobox` | `string` (ou `string[]` com `multiple`) | `""` / `[]` | `onValueChange(v)` | o valor (vários: uma entrada por valor, via `getAll`) |
 | `RadioGroup`, `SegmentedControl` | `string` | `""` | `onValueChange(v)` | o valor |
 | `Checkbox` | `boolean \| "indeterminate"` | `false` | `onCheckedChange(c)` | `"on"` quando marcado |
+| `CheckboxGroup` | `string[]`, na ordem das opções | `[]` | `onValueChange(lista)` | uma entrada por opção marcada, via `getAll` |
 | `Switch` | `boolean` | `false` | `onCheckedChange(c)` | `"on"` quando ligado |
 | `Slider` | `number` (ou `[min, max]` com `range`) | `min` | `onValueChange(v)` | um campo por polegar |
 | `DateInput` | `string` `"yyyy-MM-dd"` | `""` | `onValueChange(iso)` | a data ISO |
@@ -47,8 +48,8 @@ Todos aceitam modo não controlado (`defaultValue`/`defaultChecked`) e controlad
 
 Regras:
 
-1. **`noValidate` no `<form>`.** `required` nos campos marca o campo para o navegador; sem `noValidate`, o balão do navegador aparece antes das suas regras e as suas mensagens nunca são vistas.
-2. **`register`** para os campos de `onChange(event)`: `Input`, `Textarea`, e `Checkbox`/`Switch` simples. **`Controller`** para todos os outros (entregam o valor, não um evento).
+1. **`noValidate` no `<form>`.** `required` nos campos marca o campo para o navegador; sem `noValidate`, o navegador barra o envio antes do react-hook-form, e os campos mostram a mensagem de validação da lib ("Preencha este campo."), não as das suas regras.
+2. **`register`** só para `Input` e `Textarea`, que entregam um evento de input. **`Controller`** para todos os outros, que entregam o valor. Inclusive `Checkbox` e `Switch`: são botões, não disparam o `onChange` de um input, e com `register` o formulário enviaria o valor inicial (o lint do app acusa).
 3. **`defaultValues` sempre**, com o vazio do tipo: `""` para texto, datas e selects; `null` para `NumberInput` (e `CurrencyInput`/`PercentageInput` com `emptyValue="null"`); `0` para `CurrencyInput` padrão; `[]` para listas; `{ from: "", to: "" }` para período.
 4. Erro: `error={errors.campo?.message}` com `register`, `error={fieldState.error?.message}` no `Controller`.
 5. Repasse `onBlur={field.onBlur}` para o `mode: "onBlur"`/`"onTouched"` funcionar.
@@ -63,6 +64,7 @@ import {
   Checkbox,
   Combobox,
   DateInput,
+  FormLayout,
   Input,
   NumberInput,
   PhoneInput,
@@ -112,144 +114,147 @@ export function LeadForm({ onSave }: { onSave: (lead: Lead) => Promise<void> }) 
   const { errors } = formState
 
   return (
-    <form noValidate onSubmit={handleSubmit(onSave)} className="grid gap-4 sm:grid-cols-2">
-      <Input
-        label="Nome completo"
-        required
-        autoComplete="name"
-        {...register("nome", { required: "Informe o nome." })}
-        error={errors.nome?.message}
-      />
-      <Input
-        label="E-mail"
-        type="email"
-        required
-        autoComplete="email"
-        {...register("email", {
-          required: "Informe o e-mail.",
-          pattern: { value: /^\S+@\S+\.\S+$/, message: "E-mail inválido." },
-        })}
-        error={errors.email?.message}
-      />
-      <Controller
-        control={control}
-        name="cpf"
-        rules={{ validate: (v) => v === "" || isValidCPF(v) || "CPF inválido." }}
-        render={({ field, fieldState }) => (
-          <CPFInput
-            label="CPF"
-            value={field.value}
-            onValueChange={field.onChange}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="telefone"
-        rules={{
-          required: "Informe um telefone.",
-          validate: (v) => isValidPhone(v) || "Telefone incompleto.",
-        }}
-        render={({ field, fieldState }) => (
-          <PhoneInput
-            label="Celular"
-            required
-            value={field.value}
-            onValueChange={field.onChange}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="cep"
-        render={({ field }) => (
-          <CEPInput label="CEP" value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} />
-        )}
-      />
-      <Controller
-        control={control}
-        name="nascimento"
-        render={({ field, fieldState }) => (
-          <DateInput
-            label="Data de nascimento"
-            max="2008-12-31"
-            value={field.value}
-            onValueChange={field.onChange}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="empreendimentos"
-        rules={{ validate: (v) => v.length > 0 || "Escolha pelo menos um empreendimento." }}
-        render={({ field, fieldState }) => (
-          <Combobox
-            multiple
-            label="Empreendimentos de interesse"
-            options={empreendimentos}
-            value={field.value}
-            onValueChange={field.onChange}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="quartos"
-        render={({ field }) => (
-          <NumberInput
-            label="Quartos"
-            min={1}
-            max={6}
-            steppers
-            value={field.value}
-            onValueChange={field.onChange}
-            onBlur={field.onBlur}
-          />
-        )}
-      />
-      <div className="sm:col-span-2">
+    <form noValidate onSubmit={handleSubmit(onSave)}>
+      <FormLayout
+        actions={
+          <>
+            <Button type="reset" variant="outline">
+              Limpar
+            </Button>
+            <Button type="submit" loading={formState.isSubmitting}>
+              Salvar lead
+            </Button>
+          </>
+        }
+      >
+        <Input
+          label="Nome completo"
+          required
+          autoComplete="name"
+          {...register("nome", { required: "Informe o nome." })}
+          error={errors.nome?.message}
+        />
+        <Input
+          label="E-mail"
+          type="email"
+          required
+          autoComplete="email"
+          {...register("email", {
+            required: "Informe o e-mail.",
+            pattern: { value: /^\S+@\S+\.\S+$/, message: "E-mail inválido." },
+          })}
+          error={errors.email?.message}
+        />
+        <Controller
+          control={control}
+          name="cpf"
+          rules={{ validate: (v) => v === "" || isValidCPF(v) || "CPF inválido." }}
+          render={({ field, fieldState }) => (
+            <CPFInput
+              label="CPF"
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="telefone"
+          rules={{
+            required: "Informe um telefone.",
+            validate: (v) => isValidPhone(v) || "Telefone incompleto.",
+          }}
+          render={({ field, fieldState }) => (
+            <PhoneInput
+              label="Celular"
+              required
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="cep"
+          render={({ field }) => (
+            <CEPInput label="CEP" value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} />
+          )}
+        />
+        <Controller
+          control={control}
+          name="nascimento"
+          render={({ field, fieldState }) => (
+            <DateInput
+              label="Data de nascimento"
+              max="2008-12-31"
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="empreendimentos"
+          rules={{ validate: (v) => v.length > 0 || "Escolha pelo menos um empreendimento." }}
+          render={({ field, fieldState }) => (
+            <Combobox
+              multiple
+              label="Empreendimentos de interesse"
+              options={empreendimentos}
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="quartos"
+          render={({ field }) => (
+            <NumberInput
+              label="Quartos"
+              min={1}
+              max={6}
+              steppers
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
+        />
         <Textarea label="Observações" maxLength={500} autoResize {...register("observacoes")} />
-      </div>
-      <Controller
-        control={control}
-        name="aceitaContato"
-        render={({ field }) => (
-          <Switch
-            label="Aceita contato por WhatsApp"
-            checked={field.value}
-            onCheckedChange={field.onChange}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="aceitaTermos"
-        rules={{ validate: (v) => v || "É preciso aceitar os termos." }}
-        render={({ field, fieldState }) => (
-          <Checkbox
-            label="Li e aceito os termos de uso"
-            checked={field.value}
-            onCheckedChange={(c) => field.onChange(c === true)}
-            error={fieldState.error?.message}
-          />
-        )}
-      />
-      <div className="flex justify-end gap-2 sm:col-span-2">
-        <Button type="reset" variant="outline">
-          Limpar
-        </Button>
-        <Button type="submit" loading={formState.isSubmitting}>
-          Salvar lead
-        </Button>
-      </div>
+        <Controller
+          control={control}
+          name="aceitaContato"
+          render={({ field }) => (
+            <Switch
+              label="Aceita contato por WhatsApp"
+              checked={field.value}
+              onCheckedChange={field.onChange}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="aceitaTermos"
+          rules={{ validate: (v) => v || "É preciso aceitar os termos." }}
+          render={({ field, fieldState }) => (
+            <Checkbox
+              label="Li e aceito os termos de uso"
+              checked={field.value}
+              onCheckedChange={(c) => field.onChange(c === true)}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+      </FormLayout>
     </form>
   )
 }
@@ -286,9 +291,17 @@ export function useProposta() {
 
 Todos os campos funcionam não controlados com `name` e `defaultValue`. O `FormData` recebe valores limpos (dígitos, números com ponto, datas ISO). `<button type="reset">` volta cada campo ao `defaultValue`.
 
+**Validação do navegador, sem o balão.** Sem `noValidate`, `required`, `pattern`, `min`/`max`, `type="email"` e `setCustomValidity` barram o envio, e a lib troca o balão do navegador pelo erro do campo:
+
+- A mensagem vira o `error` do campo: borda vermelha, `aria-invalid` e o texto lido pelo leitor de tela. O primeiro campo barrado recebe o foco.
+- Some quando o valor fica válido; se o campo é deixado ainda inválido, a mensagem é atualizada. O `error` do app tem prioridade, e `<button type="reset">` limpa.
+- O texto é da lib, em pt-BR e igual em todo navegador: "Preencha este campo.", "Escolha uma opção." (`Select`, `Combobox`, `RadioGroup`, `SegmentedControl`), "Marque esta opção para continuar." (`Checkbox`, `Switch`), "Marque pelo menos uma opção." (`CheckboxGroup`), e-mail, endereço, `pattern` (com o `title` do campo como dica), tamanho, faixa. Troque na raiz com `<UIProvider labels={{ validation: { … } }}>` (`defaultValidationLabels` tem todos); para um campo só, `setCustomValidity("…")`, que aparece como está.
+- Só num envio do usuário (botão ou Enter): um `checkValidity()` do app continua sem mostrar nada. Para enviar ou validar por código (atalho de teclado, botão fora do `<form>`), use `submitForm(form)` e `reportFormValidity(form)`; `form.requestSubmit()` e `form.reportValidity()` direto abrem o balão do navegador.
+- Vale para todos os campos, inclusive os que não são nativos por dentro (`Select`, `Combobox`, `TimePicker`, `DateInput`, `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`); o `FileUpload` mostra o próprio `labels.requiredError`.
+
 ```tsx
 import * as React from "react"
-import { Button, CurrencyInput, DateInput, Input, Select } from "@amfernandesinc/ui"
+import { Button, CurrencyInput, DateInput, FilterBar, Input, Select } from "@amfernandesinc/ui"
 
 export function FiltroNativo({ onFilter }: { onFilter: (dados: Record<string, string>) => void }) {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -297,7 +310,8 @@ export function FiltroNativo({ onFilter }: { onFilter: (dados: Record<string, st
     onFilter(Object.fromEntries([...data.entries()].map(([k, v]) => [k, String(v)])))
   }
   return (
-    <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
+    <form onSubmit={handleSubmit}>
+      <FilterBar aria-label="Filtros">
       <Input name="busca" label="Buscar" size="sm" />
       <Select
         name="status"
@@ -317,6 +331,7 @@ export function FiltroNativo({ onFilter }: { onFilter: (dados: Record<string, st
       <Button type="submit" size="sm">
         Filtrar
       </Button>
+      </FilterBar>
     </form>
   )
 }
@@ -328,7 +343,7 @@ export function FiltroNativo({ onFilter }: { onFilter: (dados: Record<string, st
 
 - `type` nativo (`email`, `password`, `search`, `tel`, `url`). Use `autoComplete` e `inputMode` certos.
 - `leadingIcon`/`trailingIcon` recebem o **elemento** (`<Search />`).
-- No `Input`, `wrapperClassName` posiciona o campo inteiro (rótulo + controle + mensagens), `fieldClassName` a caixa e `className` o `<input>`. Cada componente tem o seu conjunto de classes: confira em `reference/api/`.
+- Campos ocupam a largura do lugar onde estão. Não há `width` no `Input`, nem `className`, `wrapperClassName` ou `fieldClassName`: a largura vem do `FormLayout` (colunas) ou da `FilterBar` (224px por filtro).
 - `Textarea`: `maxLength` limita e mostra contador ("27/500", anunciado sem incomodar), `autoResize` cresce com o texto.
 
 ### NumberInput, CurrencyInput, PercentageInput
@@ -353,7 +368,7 @@ export function FiltroNativo({ onFilter }: { onFilter: (dados: Record<string, st
 
 ```tsx
 import * as React from "react"
-import { CEPInput, Input } from "@amfernandesinc/ui"
+import { CEPInput, FormLayout, Input } from "@amfernandesinc/ui"
 
 type Endereco = { logradouro: string; bairro: string; cidade: string; uf: string }
 
@@ -376,7 +391,7 @@ export function EnderecoFields({ buscarCep }: { buscarCep: (cep: string) => Prom
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <FormLayout columns={3}>
       <CEPInput
         label="CEP"
         value={cep}
@@ -385,11 +400,11 @@ export function EnderecoFields({ buscarCep }: { buscarCep: (cep: string) => Prom
         loading={buscando}
         error={erro}
       />
-      <Input label="Logradouro" wrapperClassName="sm:col-span-2" defaultValue={endereco?.logradouro} key={endereco?.logradouro} />
+      <Input label="Logradouro" defaultValue={endereco?.logradouro} key={endereco?.logradouro} />
       <Input label="Bairro" defaultValue={endereco?.bairro} key={endereco?.bairro} />
       <Input label="Cidade" defaultValue={endereco?.cidade} key={endereco?.cidade} />
       <Input label="UF" maxLength={2} defaultValue={endereco?.uf} key={endereco?.uf} />
-    </div>
+    </FormLayout>
   )
 }
 ```
@@ -399,6 +414,7 @@ export function EnderecoFields({ buscarCep }: { buscarCep: (cep: string) => Prom
 | Situação | Use |
 |---|---|
 | 2 a 5 opções, todas visíveis, num formulário | `RadioGroup` (`orientation`) |
+| Várias de até ~6 opções, todas visíveis | `CheckboxGroup` (`selectAll`, `orientation`) |
 | 2 a 5 opções curtas como alternância (visão, período, filtro) | `SegmentedControl` (`label` obrigatório, escondido por padrão; `iconOnly`) |
 | Lista curta (até ~15), sem busca | `Select` (aceita grupos: `{ label, options }`) |
 | Muitas opções, busca, várias, criar nova, busca no servidor | `Combobox` |
@@ -454,9 +470,11 @@ export function ClienteCombobox({
 }
 ```
 
-### Checkbox, Switch, Toggle
+### Checkbox, CheckboxGroup, Switch, Toggle
 
-- `Checkbox` com `label`; `checked="indeterminate"` para "selecionar todos" parcial.
+- `Checkbox` com `label`, para um sim ou não ("Aceito os termos"). `checked="indeterminate"` é o estado misto.
+- `CheckboxGroup` para várias escolhas de uma lista curta ("Interesses: Apartamento, Casa, Terreno"): `label` (o nome do grupo), `options` (`value`, `label`, opcionais `description` e `disabled`), `value: string[]`. `required` pede pelo menos uma; `name` envia cada marcada. `selectAll="Todas as permissões"` põe a caixa de marcar todas, com o estado misto e as opções recuadas. Mais de uns seis itens, ou com busca: `Combobox multiple`. Nunca várias `Checkbox` soltas sob um texto: o grupo fica sem nome para o leitor de tela, sem erro e sem "pelo menos uma".
+- Com react-hook-form, `Controller` (`value`/`onValueChange`).
 - `Switch` é campo com efeito imediato ou preferência; tem `label`, `description`, `error`.
 - `Toggle` é botão de alternância (toolbar), sem `label` de campo: dê nome pelo conteúdo ou `aria-label`.
 
@@ -491,7 +509,7 @@ export function FaixaDePreco() {
 - `DateInput`: digitável (dd/mm/aaaa) com calendário; `min`/`max` em ISO; `disabledDays` (`"past"`, `"future"`, `"weekends"`, `"weekdays"`, `"today"`, datas ou função).
 - `DateRangePicker`: `{ from, to }` ISO, `numberOfMonths` (2 no desktop), mesmos `min`/`max`/`disabledDays`.
 - `TimePicker`: `"HH:mm"` 24h.
-- `Calendar`: o react-day-picker com o visual e os textos da lib (`mode="single" | "range" | "multiple"`), quando o calendário fica na página.
+- `Calendar`: o react-day-picker com o visual e os textos da lib (`mode="single" | "range" | "multiple"`), quando o calendário fica na página. Props fechadas: seleção, meses, `disabledDays`, `modifiers`, `today`, `labels`, `captionLayout`, `numberOfMonths`; pt-BR em São Paulo, semana no domingo.
 - Converta e compare com `lib/date` (`parseDate`, `formatDate`, `diffInDays`), nunca com `new Date("2026-03-10")` (que vira UTC e muda de dia no Brasil).
 
 ### MultiInput e InputOTP
@@ -544,10 +562,11 @@ export function DocumentosDoContrato({
 
 ## Layout de formulário
 
-- Grade responsiva: `grid gap-4 sm:grid-cols-2`. Campo largo: `wrapperClassName="sm:col-span-2"` onde a prop existe (`Input`, `NumberInput`, `Select`), ou um `<div className="sm:col-span-2">` em volta dos outros.
-- Seções: um `Card` por grupo (`title`, `description`), ou `Separator` + `Typography variant="subtitle"`.
-- Ações no fim, à direita: secundária (`variant="outline"` ou `ghost`) antes da principal. Num `Dialog`/`Sheet`, as ações vão no `footer` (`form="id-do-form"` no botão de envio).
-- Linha de filtros: todos com o mesmo `size` (`sm` em barras densas) e `items-end` no container.
+- Grade: `<FormLayout>` dentro do `<form>` (2 colunas por padrão, `columns={1|2|3}`). As colunas seguem a largura do próprio formulário, não da tela: num `Dialog` ele fica em uma coluna. `Textarea` e `FileUpload` ocupam a linha inteira sozinhos; para outro campo largo, `<FormRow>`. Não escreva `grid gap-4 sm:grid-cols-2` nem `sm:col-span-2`.
+- Botões: `actions` do `FormLayout` (última linha, à direita, empilham no celular).
+- Seções: um `Card` por grupo (`title`, `description`), ou `Separator` + `Typography variant="section"` (o mesmo tamanho do título do `Card`).
+- Ordem das ações: secundária (`variant="outline"` ou `ghost`) antes da principal. Num `Dialog`/`Sheet`, as ações são `primaryAction` e `secondaryAction` (`primaryAction={{ label: "Salvar", form: "id-do-form" }}` envia o formulário do corpo).
+- Linha de filtros: `<FilterBar aria-label="Filtros">`, com os campos em `size="sm"` (224px cada; no celular, um por linha).
 - Formulário longo: `labelPosition="left"` em telas largas economiza altura; `Stepper` para dividir em etapas.
 
 ## Erros, carregamento e envio

@@ -6,12 +6,16 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import { Label } from "./_internal/label"
+import { RequiredProxy } from "./_internal/required-proxy"
+import { omitStyleProps } from "./_internal/strip-style-props"
 import { useControllableState } from "./_internal/use-controllable-state"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useFormReset } from "./_internal/use-form-reset"
+import { useNativeError } from "./_internal/use-native-error"
 
-export interface RadioGroupItemData {
+export interface RadioGroupOption {
   value: string
   label: React.ReactNode
   disabled?: boolean
@@ -19,15 +23,22 @@ export interface RadioGroupItemData {
 }
 
 export interface RadioGroupProps
-  extends Omit<React.ComponentProps<typeof RadioGroupPrimitive.Root>, "id" | "orientation"> {
+  extends Omit<
+    ClosedDomProps<
+      React.ComponentProps<typeof RadioGroupPrimitive.Root>,
+      "defaultValue",
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "id" | "orientation" | "asChild"
+  > {
   label?: React.ReactNode
   description?: React.ReactNode
   error?: string
   orientation?: "vertical" | "horizontal"
   /** The choices, in order. */
-  options?: RadioGroupItemData[]
-  /** @deprecated Use `options`, the name every choice list in the library has. */
-  values?: RadioGroupItemData[]
+  options: RadioGroupOption[]
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   id?: string
   ref?: React.Ref<HTMLDivElement>
 }
@@ -36,22 +47,21 @@ function RadioGroup({
   id,
   label,
   description,
-  error,
+  error: errorProp,
   required,
   disabled,
   orientation = "vertical",
-  options: optionsProp,
-  values,
-  className,
+  options,
   value: valueProp,
   defaultValue,
   onValueChange,
+  form,
   "aria-describedby": describedBy,
   ref,
   ...props
 }: RadioGroupProps) {
   const ids = useFieldIds(id)
-  const options = optionsProp ?? values ?? []
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   // `null`: no option chosen. Radix takes `undefined` as "uncontrolled".
   // Going back to "no choice" on a reset is not reported: `onValueChange`
   // only ever receives an option.
@@ -66,13 +76,14 @@ function RadioGroup({
   const initialValue = React.useRef(value)
   const [node, setNode] = React.useState<HTMLDivElement | null>(null)
   const composedRef = useComposedRefs(ref, setNode)
-  useFormReset(node, () => setValue(initialValue.current))
+  useFormReset(node, () => setValue(initialValue.current), form)
   const hasError = error != null && error !== ""
   const hasDescription = description != null && description !== ""
   const hasLabel = label != null && label !== ""
 
   return (
     <div
+      ref={fieldRef}
       data-slot="radio-group-field"
       data-disabled={disabled ? "" : undefined}
       // A disabled group dims once, here: name, options and messages.
@@ -92,6 +103,7 @@ function RadioGroup({
         ref={composedRef}
         id={ids.controlId}
         data-slot="radio-group"
+        form={form}
         value={value}
         onValueChange={setValue}
         data-orientation={orientation}
@@ -99,20 +111,22 @@ function RadioGroup({
         // Radix disables each radio; the group says it too, and its name
         // and messages are then read as part of an unavailable control.
         aria-disabled={disabled || undefined}
-        required={required}
+        // Not Radix's `required`: without a `name`, each hidden radio is a
+        // group of its own, and the unchecked ones stay "missing" after a
+        // choice. The proxy below stands for the whole group instead.
+        aria-required={Boolean(required)}
         aria-labelledby={hasLabel ? ids.labelId : undefined}
         aria-describedby={ids.describedBy(
           { description: hasDescription, error: hasError },
           describedBy,
         )}
         aria-invalid={hasError ? true : undefined}
-        className={cn(
+        {...omitStyleProps(props)}
+        className={
           // 8px between rows of 20px: the same 28px from option to option as
           // when the rows were the 16px of the radio.
-          orientation === "horizontal" ? "flex flex-row flex-wrap gap-x-6 gap-y-2" : "grid gap-2",
-          className,
-        )}
-        {...props}
+          orientation === "horizontal" ? "flex flex-row flex-wrap gap-x-6 gap-y-2" : "grid gap-2"
+        }
       >
         {options.map((item) => {
           const itemId = `${ids.controlId}-${item.value}`
@@ -164,6 +178,7 @@ function RadioGroup({
           )
         })}
       </RadioGroupPrimitive.Root>
+      {required && !disabled && value == null ? <RequiredProxy kind="choice" form={form} /> : null}
       {hasError ? (
         <p id={ids.errorId} role="alert" className="text-xs text-destructive-text">
           {error}

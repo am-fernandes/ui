@@ -60,10 +60,15 @@ test.describe("Pagination", () => {
 
     await gotoPagination(page, "navigation-pagination--links")
     // 1 2 3 4 5 … 8 → 1 … 4 5 6 7 8
+    // The browser follows the link first and the page changes right after
+    // (see goAfterNavigation): wait for the current page, not just the URL,
+    // or "next" may still point past the page before.
     await page.getByRole("link", { name: "Página 5", exact: true }).click()
     await expect(page).toHaveURL(/#pagina-5$/)
+    await expect(current(page)).toHaveText("5")
     await page.getByRole("link", { name: "Página 7", exact: true }).click()
     await expect(page).toHaveURL(/#pagina-7$/)
+    await expect(current(page)).toHaveText("7")
     const nextLink = page.getByRole("link", { name: "Próxima página" })
     await nextLink.focus()
     await page.keyboard.press("Enter")
@@ -139,7 +144,9 @@ test.describe("Pagination", () => {
     await expect(page.getByText("1–10 de 243")).toBeVisible()
     await page.getByRole("button", { name: "Página 3", exact: true }).click()
     await expect(page.getByText("21–30 de 243")).toBeVisible()
-    await page.getByRole("combobox", { name: "Itens por página" }).selectOption("50")
+    await page.getByRole("combobox", { name: "Itens por página" }).click()
+    await page.getByRole("option", { name: "50", exact: true }).click()
+    await expect(page.getByRole("listbox")).toHaveCount(0)
     await expect(current(page)).toHaveText("1")
     await expect(page.getByText("1–50 de 243")).toBeVisible()
     expect(await visiblePages(page)).toEqual(["1", "2", "3", "4", "5"])

@@ -7,6 +7,10 @@ import * as React from "react"
 
 import { DEFAULT_TIME_ZONE } from "@/lib/date"
 import { cn } from "@/lib/utils"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import type { Density, HeadingLevel, ScrollHeight } from "../primitives/_internal/scale"
+import { scrollHeightValue } from "../primitives/_internal/scroll-height"
+import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { useHydrated } from "../primitives/_internal/use-hydrated"
 import { Button } from "../primitives/button"
 import { IconButton } from "../primitives/icon-button"
@@ -154,8 +158,12 @@ export interface ScheduleProps {
   maxHour?: number
   /** Week/day views: hour the grid scrolls to when it appears. @default 8 */
   scrollToHour?: number
-  /** Week/day views: height of one hour, in px. @default 48 */
-  hourHeight?: number
+  /**
+   * Week/day views: `compact` makes an hour 36px tall instead of 48px, to see
+   * more of the day at once.
+   * @default "default"
+   */
+  density?: Density
   /**
    * Week/day views: most events side by side in a day column. When more
    * happen at the same time, the last column shows "+N" with the rest, so
@@ -163,11 +171,12 @@ export interface ScheduleProps {
    */
   maxColumns?: number
   /**
-   * Week/day views: most height of the scrolling grid of hours. A number is
-   * px. Pass `"none"` to show every hour without an inner scroll.
-   * @default "36rem"
+   * Week/day views: most height of the scrolling grid of hours, on the closed
+   * scale (`xs` 192px, `sm` 320px, `md` 576px, `lg` 768px). `"none"` shows every hour
+   * without an inner scroll.
+   * @default "md"
    */
-  timeGridMaxHeight?: number | string
+  timeGridMaxHeight?: ScrollHeight | "none"
   /** Month view: events shown per day before "+N mais". @default 3 */
   monthMaxEvents?: number
   /** List view: days shown from `date`. @default 7 */
@@ -181,18 +190,22 @@ export interface ScheduleProps {
    */
   locale?: string
   /** Heading tag of the period title. @default 2 */
-  headingLevel?: 2 | 3 | 4 | 5 | 6
+  headingLevel?: HeadingLevel
   labels?: Partial<ScheduleLabels>
-  className?: string
 }
 
-function mergeLabels(labels?: Partial<ScheduleLabels>): ScheduleLabels {
-  const merged = { ...defaultScheduleLabels, ...labels }
+/** Defaults, then the app's texts from `UIProvider`, then the prop; one level deep. */
+function mergeLabels(
+  app?: Partial<ScheduleLabels>,
+  labels?: Partial<ScheduleLabels>,
+): ScheduleLabels {
   return {
-    ...merged,
-    previous: { ...defaultScheduleLabels.previous, ...labels?.previous },
-    next: { ...defaultScheduleLabels.next, ...labels?.next },
-    views: { ...defaultScheduleLabels.views, ...labels?.views },
+    ...defaultScheduleLabels,
+    ...app,
+    ...labels,
+    previous: { ...defaultScheduleLabels.previous, ...app?.previous, ...labels?.previous },
+    next: { ...defaultScheduleLabels.next, ...app?.next, ...labels?.next },
+    views: { ...defaultScheduleLabels.views, ...app?.views, ...labels?.views },
   }
 }
 
@@ -221,18 +234,17 @@ function Schedule({
   minHour = 0,
   maxHour = 24,
   scrollToHour = 8,
-  hourHeight = 48,
+  density = "default",
   maxColumns,
-  timeGridMaxHeight = "36rem",
+  timeGridMaxHeight = "md",
   monthMaxEvents = 3,
   listDays = 7,
   loading = false,
   locale = "pt-BR",
   headingLevel = 2,
   labels,
-  className,
 }: ScheduleProps) {
-  const l = mergeLabels(labels)
+  const l = mergeLabels(useLibraryLabels("schedule"), labels)
   const titleId = React.useId()
 
   // Every date inside is a TZDate of `timeZone`: date-fns does its sums in
@@ -320,7 +332,7 @@ function Schedule({
     [zonedEvents, rangeStart, rangeEnd],
   )
   const Heading = `h${headingLevel}` as const
-  const subHeading = Math.min(headingLevel + 1, 6) as 3 | 4 | 5 | 6
+  const subHeading = Math.min(headingLevel + 1, 6) as Exclude<HeadingLevel, 1>
 
   // The app hears its own events and plain Dates, not the zoned copies.
   const { original } = zonedEvents
@@ -350,7 +362,6 @@ function Schedule({
   if (date == null || range == null) {
     return (
       <ScheduleFrame
-        className={className}
         view={view}
         views={views}
         labels={l}
@@ -393,14 +404,14 @@ function Schedule({
         events={visible}
         minHour={minHour}
         maxHour={maxHour}
-        hourHeight={hourHeight}
+        hourHeight={density === "compact" ? 36 : 48}
         scrollToHour={scrollToHour}
         allDayLabel={l.allDay}
         todayLabel={l.today}
         moreLabel={l.more}
         slotHour={scrollToHour}
         timeGridLabel={l.timeGrid}
-        maxHeight={timeGridMaxHeight}
+        maxHeight={timeGridMaxHeight === "none" ? "none" : scrollHeightValue[timeGridMaxHeight]}
         maxColumns={maxColumns ?? (view === "day" ? 6 : 3)}
       />
     )
@@ -409,7 +420,6 @@ function Schedule({
   return (
     <ScheduleContext.Provider value={context}>
       <ScheduleFrame
-        className={className}
         view={view}
         views={views}
         labels={l}
@@ -435,7 +445,6 @@ function Schedule({
  * does not jump when the period comes in.
  */
 function ScheduleFrame({
-  className,
   view,
   views,
   labels: l,
@@ -449,12 +458,11 @@ function ScheduleFrame({
   onNext,
   children,
 }: {
-  className?: string
   view: ScheduleView
   views: ScheduleView[]
   labels: ScheduleLabels
   titleId: string
-  heading: `h${2 | 3 | 4 | 5 | 6}`
+  heading: `h${HeadingLevel}`
   title?: string
   loading: boolean
   onViewChange: (view: ScheduleView) => void
@@ -470,7 +478,7 @@ function ScheduleFrame({
       data-view={view}
       data-pending={pending ? "" : undefined}
       aria-labelledby={titleId}
-      className={cn("flex min-w-0 flex-col gap-3 text-sm text-foreground", className)}
+      className="flex min-w-0 flex-col gap-3 text-sm text-foreground"
     >
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" onClick={onToday}>
@@ -483,7 +491,7 @@ function ScheduleFrame({
         <Heading
           id={titleId}
           aria-live="polite"
-          className="flex-1 text-lg font-semibold first-letter:uppercase"
+          className={cn("flex-1 first-letter:uppercase", TYPE_SCALE.section)}
         >
           {title}
         </Heading>
@@ -492,7 +500,10 @@ function ScheduleFrame({
             data-slot="schedule-loading"
             className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
           >
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <Loader2
+              className="size-4 animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
             {l.loading}
           </output>
         ) : null}

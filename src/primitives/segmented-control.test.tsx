@@ -375,11 +375,25 @@ describe("SegmentedControl", () => {
     expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-required", "true")
   })
 
-  it("forwards the ref and merges className", () => {
+  it('outside the form, with form="id", is sent with it and required until chosen', async () => {
+    const { container } = render(
+      <>
+        <form id="tipo-form" />
+        <SegmentedControl label="Tipo" name="tipo" form="tipo-form" options={options} required />
+      </>,
+    )
+    const form = container.querySelector("form") as HTMLFormElement
+    expect(form.checkValidity()).toBe(false)
+    await userEvent.click(screen.getByRole("radio", { name: "Mês" }))
+    expect(form.checkValidity()).toBe(true)
+    expect(new FormData(form).get("tipo")).toBe("mes")
+  })
+
+  it("forwards the ref", () => {
     const ref = React.createRef<HTMLDivElement>()
-    render(<SegmentedControl ref={ref} label="P" options={options} className="mt-4" />)
+    render(<SegmentedControl ref={ref} label="P" options={options} />)
     expect(ref.current).toBe(screen.getByRole("radiogroup"))
-    expect(ref.current).toHaveClass("mt-4", "bg-muted")
+    expect(ref.current).toHaveClass("bg-muted")
   })
 
   describe("form reset", () => {

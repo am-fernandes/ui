@@ -1,10 +1,15 @@
+"use client"
+
 import { ChevronRight, Ellipsis } from "lucide-react"
 import type * as React from "react"
 
-import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
+import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
+import type { RenderLinkProps } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
-import { cn } from "@/lib/utils"
 import { DropdownMenu } from "../overlays/dropdown-menu"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface BreadcrumbItemData {
   /** Display content for the breadcrumb entry. */
@@ -36,7 +41,7 @@ export const defaultBreadcrumbLabels: BreadcrumbLabels = {
   showHidden: "Mostrar itens ocultos da trilha",
 }
 
-export interface BreadcrumbProps extends React.ComponentPropsWithoutRef<"nav"> {
+export interface BreadcrumbProps extends ClosedDomProps<React.ComponentPropsWithoutRef<"nav">> {
   items: BreadcrumbItemData[]
   /**
    * Show at most this many entries: the first one, a "…" button and the last
@@ -45,32 +50,15 @@ export interface BreadcrumbProps extends React.ComponentPropsWithoutRef<"nav"> {
    */
   maxItems?: number
   labels?: Partial<BreadcrumbLabels>
-  /** @deprecated Use `labels={{ navigation }}`. */
-  ariaLabel?: string
-  /**
-   * Renders the links with your router's `<Link>`, so a click navigates
-   * without reloading the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes and the click handler.
-   */
-  renderLink?: RenderLink
   ref?: React.Ref<HTMLElement>
 }
 
 type Entry = { kind: "item"; item: BreadcrumbItemData; index: number } | { kind: "hidden" }
 
-function Breadcrumb({
-  items,
-  className,
-  maxItems,
-  labels: labelsProp,
-  ariaLabel,
-  renderLink,
-  ref,
-  ...props
-}: BreadcrumbProps) {
-  const labels = { ...defaultBreadcrumbLabels, ...labelsProp }
-  const navigationLabel = labelsProp?.navigation ?? ariaLabel ?? labels.navigation
+function Breadcrumb({ items, maxItems, labels: labelsProp, ref, ...props }: BreadcrumbProps) {
+  const renderLink = useRenderLink()
+  const labels = { ...defaultBreadcrumbLabels, ...useLibraryLabels("breadcrumb"), ...labelsProp }
+  const navigationLabel = labels.navigation
 
   const collapse = maxItems != null && maxItems >= 2 && items.length > maxItems
   const tailCount = collapse ? maxItems - 1 : items.length
@@ -86,13 +74,7 @@ function Breadcrumb({
     : items.map((item, index) => ({ kind: "item" as const, item, index }))
 
   return (
-    <nav
-      ref={ref}
-      data-slot="breadcrumb"
-      aria-label={navigationLabel}
-      className={className}
-      {...props}
-    >
+    <nav ref={ref} data-slot="breadcrumb" aria-label={navigationLabel} {...omitStyleProps(props)}>
       <ol
         data-slot="breadcrumb-list"
         className="flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5"

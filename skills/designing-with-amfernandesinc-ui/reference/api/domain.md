@@ -26,7 +26,7 @@
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `InputHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultCEPInputLabels
 
@@ -101,7 +101,7 @@ interface CEPInputProps extends MaskedInputProps {
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `InputHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### CNPJInputProps
 
@@ -144,7 +144,7 @@ interface CNPJInputProps extends MaskedInputProps {
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `InputHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### CPFInputProps
 
@@ -185,16 +185,16 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `min` | `number` | — | Smallest value, in reais. A smaller value is kept as typed: the field shows `labels.belowMin` when it is left, on Enter or on submit, and is invalid for the browser, so a native submit stops on it. |
 | `max` | `number` | — | Largest value, in reais, as `min`, with `labels.aboveMax`. |
 | `required` | `boolean` | — | — |
-| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
-| `label` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
+| `label` | `React.ReactNode` | — | — |
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
 | `readOnly` | `boolean` | — | Shows the value without letting it be edited: it stays readable, takes focus, can be copied and is submitted with the form. Use it for a field on a view-only screen; `disabled` is for a field that does not apply. |
+| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
 | `error` | `string` | — | — |
 
-Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `InputHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 #### `CurrencyInputNullProps`
 
@@ -209,16 +209,16 @@ Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `Input
 | `min` | `number` | — | Smallest value, in reais. A smaller value is kept as typed: the field shows `labels.belowMin` when it is left, on Enter or on submit, and is invalid for the browser, so a native submit stops on it. |
 | `max` | `number` | — | Largest value, in reais, as `min`, with `labels.aboveMax`. |
 | `required` | `boolean` | — | — |
-| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
-| `label` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
+| `label` | `React.ReactNode` | — | — |
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
 | `readOnly` | `boolean` | — | Shows the value without letting it be edited: it stays readable, takes focus, can be copied and is submitted with the form. Use it for a field on a view-only screen; `disabled` is for a field that does not apply. |
+| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
 | `error` | `string` | — | — |
 
-Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `InputHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 
 ### defaultCurrencyInputLabels
@@ -276,14 +276,13 @@ type CurrencyInputProps = CurrencyInputZeroProps | CurrencyInputNullProps
 | `error` | `string` | — | Validation message — when set, the dropzone border turns red and the message renders below. |
 | `label` | `React.ReactNode` | — | Main label inside the dropzone. |
 | `description` | `React.ReactNode` | — | Secondary helper text below the label. Defaults to a hint derived from `accept` / `maxSize`. |
-| `className` | `string` | — | Additional class on the outer wrapper. |
-| `dropzoneClassName` | `string` | — | Class on the dropzone clickable area. |
 | `removable` | `boolean` | `true` | Show the per-row remove button. Set `false` to hide it: files can still be opened/previewed and new ones added through the dropzone (append-only). Default `true`. |
 | `downloadable` | `boolean` | `false` | Show the download button in the image lightbox. Default `false` (view only). |
 | `lightboxActions` | `(image: FileUploadLightboxImage) => React.ReactNode` | — | Extra actions in the image lightbox, after the download button and before close. Receives the image shown: `name`, `file` or `url`. |
 | `labels` | `Partial<FileUploadLabels>` | — | Override individual UI strings. Defaults are pt-BR. |
 | `id` | `string` | — | `id` of the dropzone button, for a `<label htmlFor>` or a link to the field. |
 | `name` | `string` | — | Name of the field in a native form: a hidden `<input type="file">` carries the files of the list, so `FormData` gets them under this name. `items` are not sent: they are already on the server. |
+| `form` | `string` | — | The id of the `<form>` the files go with, when the field sits outside it. |
 | `required` | `boolean` | `false` | The list cannot be empty (chosen files or `items`). A native form is not sent while it is: the message in `labels.requiredError` shows under the dropzone and the focus goes to it. |
 | `ref` | `React.Ref<HTMLButtonElement>` | — | The dropzone button: it takes the focus (`ref.current.focus()`), as React Hook Form does on an error. |
 | `onBlur` | `(event: React.FocusEvent<HTMLElement>) => void` | — | Called when the focus leaves the field: the dropzone and the buttons of the list. |
@@ -296,7 +295,6 @@ type CurrencyInputProps = CurrencyInputZeroProps | CurrencyInputNullProps
 const defaultFileUploadLabels: ResolvedFileUploadLabels = {
   dropzoneSingle: "Arraste um arquivo ou clique para selecionar",
   dropzoneMultiple: "Arraste arquivos ou clique para selecionar",
-  dropzoneAriaLabel: "Selecionar arquivos",
   cameraButton: "Capturar foto",
   cameraDialogTitle: "Capturar foto",
   cameraDialogDescription: 'Posicione o documento ou objeto na câmera e toque em "Tirar foto".',
@@ -389,11 +387,6 @@ export interface FileUploadLabels {
   dropzoneSingle: string
   /** Default label inside the dropzone when `multiple={true}`. */
   dropzoneMultiple: string
-  /**
-   * @deprecated No longer used: the dropzone is named by its visible label,
-   * whatever it holds (`aria-labelledby`).
-   */
-  dropzoneAriaLabel: string
   /** Camera trigger button label. */
   cameraButton: string
   /** Camera dialog title. */
@@ -534,10 +527,6 @@ export interface FileUploadProps {
   label?: React.ReactNode
   /** Secondary helper text below the label. Defaults to a hint derived from `accept` / `maxSize`. */
   description?: React.ReactNode
-  /** Additional class on the outer wrapper. */
-  className?: string
-  /** Class on the dropzone clickable area. */
-  dropzoneClassName?: string
   /** Show the per-row remove button. Set `false` to hide it: files can still be opened/previewed and new ones added through the dropzone (append-only). Default `true`. */
   removable?: boolean
   /** Show the download button in the image lightbox. Default `false` (view only). */
@@ -554,6 +543,8 @@ export interface FileUploadProps {
    * `items` are not sent: they are already on the server.
    */
   name?: string
+  /** The id of the `<form>` the files go with, when the field sits outside it. */
+  form?: string
   /**
    * The list cannot be empty (chosen files or `items`). A native form is not
    * sent while it is: the message in `labels.requiredError` shows under the
@@ -599,7 +590,7 @@ export type FileUploadRejectionReason = "type" | "size" | "max-files"
 | `defaultValue` | `string` | — | Initial code of an uncontrolled field. |
 | `onValueChange` | `(value: string) => void` | — | — |
 | `onComplete` | `(value: string) => void` | — | — |
-| `pattern` | `string` | `REGEXP_ONLY_DIGITS` | Regular expression every character must match. Default: digits only. |
+| `pattern` | `string` | `"^\\d+$"` | Regular expression every character must match. Default: digits only. |
 | `inputMode` | `"numeric" \| "text"` | — | Virtual keyboard on phones. Default: `"numeric"` when `pattern` accepts only digits, `"text"` when it accepts letters. |
 | `label` | `React.ReactNode` | — | — |
 | `description` | `React.ReactNode` | — | — |
@@ -609,9 +600,9 @@ export type FileUploadRejectionReason = "type" | "size" | "max-files"
 | `disabled` | `boolean` | — | — |
 | `readOnly` | `boolean` | `false` | Shows the code without letting it change (typing, pasting or deleting). It still takes focus, can be copied, and is sent with the form. |
 | `name` | `string` | — | Name of the field in a native form, which receives the code as typed. |
+| `form` | `string` | — | The id of the `<form>` the field goes with, when it sits outside it. |
 | `onBlur` | `React.FocusEventHandler<HTMLInputElement>` | — | Called when the focus leaves the code. |
 | `id` | `string` | — | — |
-| `className` | `string` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | — |
 
 ### REGEXP_ONLY_DIGITS
@@ -653,10 +644,11 @@ export interface InputOTPProps {
   readOnly?: boolean
   /** Name of the field in a native form, which receives the code as typed. */
   name?: string
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   /** Called when the focus leaves the code. */
   onBlur?: React.FocusEventHandler<HTMLInputElement>
   id?: string
-  className?: string
   ref?: React.Ref<HTMLInputElement>
 }
 ```
@@ -694,7 +686,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `maxItems` | `number` | — | Maximum number of tokens. The ones already in the list always stay: new tokens enter while there is room and the rest are refused, with `onReject("max-items")`. When nothing fits, the typed text stays in the field. |
 | `onReject` | `(reason: "max-items" \| "invalid") => void` | — | Called when input is rejected (e.g. invalid numeric token, exceeds maxItems). |
 | `name` | `string` | — | Name of the field in a native form: a hidden input carries the list joined by commas (`"urgente,fiscal"`, `"10,35"`). |
-| `className` | `string` | — | Class of the box that draws the border and holds the items. |
+| `form` | `string` | — | The id of the `<form>` the field goes with, when it sits outside it. |
 | `onBlur` | `(event: React.FocusEvent<HTMLElement>) => void` | — | Called when the focus leaves the field (the text input and the items' remove buttons), after any typed text became an item. |
 | `ref` | `React.Ref<HTMLInputElement>` | — | The text input: it takes the focus, as React Hook Form does on an error. |
 
@@ -723,7 +715,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `maxItems` | `number` | — | Maximum number of tokens. The ones already in the list always stay: new tokens enter while there is room and the rest are refused, with `onReject("max-items")`. When nothing fits, the typed text stays in the field. |
 | `onReject` | `(reason: "max-items" \| "invalid") => void` | — | Called when input is rejected (e.g. invalid numeric token, exceeds maxItems). |
 | `name` | `string` | — | Name of the field in a native form: a hidden input carries the list joined by commas (`"urgente,fiscal"`, `"10,35"`). |
-| `className` | `string` | — | Class of the box that draws the border and holds the items. |
+| `form` | `string` | — | The id of the `<form>` the field goes with, when it sits outside it. |
 | `onBlur` | `(event: React.FocusEvent<HTMLElement>) => void` | — | Called when the focus leaves the field (the text input and the items' remove buttons), after any typed text became an item. |
 | `ref` | `React.Ref<HTMLInputElement>` | — | The text input: it takes the focus, as React Hook Form does on an error. |
 
@@ -790,16 +782,16 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `min` | `number` | — | Smallest percentage, as `max`, with `labels.belowMin`. A negative `min` lets the field take negative percentages, with the minus key. |
 | `decimals` | `0 \| 1 \| 2` | `2` | Decimal places shown and kept: `2` (12,50), `1` (12,5) or `0` (12). Typed digits fill the last place first, and a value with more places is rounded. |
 | `required` | `boolean` | — | — |
-| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
-| `label` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
+| `label` | `React.ReactNode` | — | — |
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
 | `readOnly` | `boolean` | — | Shows the value without letting it be edited: it stays readable, takes focus, can be copied and is submitted with the form. Use it for a field on a view-only screen; `disabled` is for a field that does not apply. |
+| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
 | `error` | `string` | — | — |
 
-Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `InputHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 #### `PercentageInputNullProps`
 
@@ -814,16 +806,16 @@ Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `Input
 | `min` | `number` | — | Smallest percentage, as `max`, with `labels.belowMin`. A negative `min` lets the field take negative percentages, with the minus key. |
 | `decimals` | `0 \| 1 \| 2` | `2` | Decimal places shown and kept: `2` (12,50), `1` (12,5) or `0` (12). Typed digits fill the last place first, and a value with more places is rounded. |
 | `required` | `boolean` | — | — |
-| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
-| `label` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
+| `label` | `React.ReactNode` | — | — |
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
 | `readOnly` | `boolean` | — | Shows the value without letting it be edited: it stays readable, takes focus, can be copied and is submitted with the form. Use it for a field on a view-only screen; `disabled` is for a field that does not apply. |
+| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
 | `error` | `string` | — | — |
 
-Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `InputHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 
 ### defaultPercentageInputLabels
@@ -877,7 +869,7 @@ type PercentageInputProps = PercentageInputZeroProps | PercentageInputNullProps
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `InputHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### PhoneInputProps
 

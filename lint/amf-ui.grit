@@ -1,0 +1,142 @@
+// Regras de lint para apps que usam @amfernandesinc/ui (plugin GritQL do Biome 2).
+//
+// biome.json do app:
+//   { "plugins": ["./node_modules/@amfernandesinc/ui/lint/amf-ui.grit"] }
+//
+// Os tipos da lib já recusam `className`, `style` e `asChild` nos componentes.
+// Estas regras pegam o que os tipos não veem: reestilizar a lib de fora, por
+// seletor; importar o que não é API; e montar à mão o que a lib já tem, com
+// classes ou com elementos HTML que ela já desenha. Tudo isso é erro. Só
+// importar direto uma dependência que a lib embrulha (Radix, cmdk) é aviso.
+//
+// Uma área que a lib ainda não cobre (um mapa, um editor) marca cada linha:
+//   {/* biome-ignore lint/plugin: mapa de unidades, sem componente na lib */}
+// O comentário vale para a linha seguinte. Num elemento em várias linhas, ele
+// vai dentro da tag, logo antes do atributo recusado:
+//   <div
+//     // biome-ignore lint/plugin: mapa de unidades, sem componente na lib
+//     className="h-64"
+//   />
+// Uma tela que ainda não migrou marca o arquivo inteiro, na primeira linha:
+//   // biome-ignore-all lint/plugin: tela da 0.9, migra no PR das propostas
+// A exceção fica visível (procure `biome-ignore`) e é um pedido de
+// componente para a lib, ou uma migração por fazer.
+language js
+
+or {
+  // Um seletor de descendente ou de slot no wrapper muda o visual da lib
+  // por fora: `[&_button]:bg-red-500`, `*:rounded-none`, `[data-slot=…]`.
+  JsxAttribute() as $attr where {
+    $attr <: or { r"className\s*=.*\[&.*", r"className\s*=.*\*:.*", r"className\s*=.*data-slot.*" },
+    register_diagnostic(
+      span=$attr,
+      message="Não reestilize a lib por seletor (`[&_…]`, `*:`, `[data-slot]`). Use as props semânticas do componente; o que faltar é mudança na lib.",
+      severity="error"
+    )
+  },
+  // Layout e visual no app: cada necessidade tem o seu componente na lib.
+  JsxAttribute() as $attr where {
+    $attr <: r"className\s*=[\s\S]*",
+    not $attr <: or { r"className\s*=.*\[&.*", r"className\s*=.*\*:.*", r"className\s*=.*data-slot.*" },
+    register_diagnostic(
+      span=$attr,
+      message="Layout e visual vêm da lib: `Stack`, `Inline`, `Grid`, `PageLayout`, `FormLayout`, `FilterBar` para a posição; `Typography` para o texto; `Card`, `List`, `Table`, `DescriptionList`, `KpiCard` para os blocos. Área sem componente na lib: `biome-ignore lint/plugin: <motivo>`; tela que ainda não migrou: `biome-ignore-all lint/plugin: <motivo>` no topo do arquivo.",
+      severity="error"
+    )
+  },
+  // Um valor solto (px, cor) num estilo em linha fura todas as escalas.
+  JsxAttribute() as $attr where {
+    $attr <: r"style\s*=[\s\S]*",
+    register_diagnostic(
+      span=$attr,
+      message="Sem `style` em linha: tamanhos, cores e espaços estão nas escalas da lib (`Space`, `ScrollHeight`, `ChartHeight`, `size`, `tone`).",
+      severity="error"
+    )
+  },
+  // Cada regra de pacote olha o especificador em `import`, `export … from`,
+  // `require()` e `import()`, com aspas simples ou duplas.
+  or { JsModuleSource(), `require($_)`, JsImportCallExpression() } as $imp where {
+    $imp <: contains r"[\"'](?:clsx|tailwind-merge|class-variance-authority)[\"']",
+    register_diagnostic(
+      span=$imp,
+      message="A lib não exporta utilitário de classe, e o app não precisa de um: o visual e o layout vêm dos componentes.",
+      severity="error"
+    )
+  },
+  or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
+    $el <: r"<table[\s/>][\s\S]*",
+    register_diagnostic(span=$el, message="Use `Table` (só para ler) ou `DataTable` (busca, ordenação, export) no lugar de `<table>`.", severity="error")
+  },
+  or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
+    $el <: r"<dl[\s/>][\s\S]*",
+    register_diagnostic(span=$el, message="Use `DescriptionList` no lugar de `<dl>`: rótulo sobre valor, colunas pela largura, \"—\" no vazio.", severity="error")
+  },
+  or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
+    $el <: r"<h[1-6][\s/>][\s\S]*",
+    register_diagnostic(span=$el, message="Títulos vêm da lib: `PageLayout title` (o `h1`), `Card title`, ou `Typography variant=\"section\" as=\"h2\"`.", severity="error")
+  },
+  or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
+    $el <: r"<a[\s/>][\s\S]*",
+    register_diagnostic(span=$el, message="Use `TextLink` (link no meio de um texto), `Button href` (ação) ou `List` com `href`: passam pelo roteador do `UIProvider` e têm o foco do sistema.", severity="error")
+  },
+  // `register` liga o campo pelo `onChange` de um input. Checkbox e Switch são
+  // botões (Radix) e não o disparam: o formulário enviaria o valor inicial.
+  or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
+    $el <: r"<(?:Checkbox|Switch)\s[\s\S]*\{\s*\.\.\.\s*register\([\s\S]*",
+    register_diagnostic(span=$el, message="`register` não liga `Checkbox` nem `Switch`: eles não disparam o `onChange` de um input, e o formulário enviaria o valor inicial. Use `Controller` com `checked={field.value}` e `onCheckedChange={field.onChange}`.", severity="error")
+  },
+  or { JsModuleSource(), `require($_)`, JsImportCallExpression() } as $imp where {
+    $imp <: contains r"[\"']@amfernandesinc/ui/(?:dist/|src/|[^\"']*_internal)[^\"']*[\"']",
+    register_diagnostic(
+      span=$imp,
+      message="Importe de `@amfernandesinc/ui` (ou de um subpath público, como `@amfernandesinc/ui/button`), nunca de `dist/`, `src/` ou `_internal`.",
+      severity="error"
+    )
+  },
+  or { JsModuleSource(), `require($_)`, JsImportCallExpression() } as $imp where {
+    $imp <: contains r"[\"']@am-fernandes/ui(?:/[^\"']*)?[\"']",
+    register_diagnostic(
+      span=$imp,
+      message="O pacote mudou de escopo: importe de `@amfernandesinc/ui`.",
+      severity="error"
+    )
+  },
+  // A lib fecha as opções do toast e monta o toaster no UIProvider.
+  or { JsModuleSource(), `require($_)`, JsImportCallExpression() } as $imp where {
+    $imp <: contains r"[\"']sonner[\"']",
+    register_diagnostic(
+      span=$imp,
+      message="Use `toast` de `@amfernandesinc/ui`: o `UIProvider` já monta o toaster, e as opções (texto, ação) são as da lib.",
+      severity="error"
+    )
+  },
+  // Só o que a lib embrulha: outro pacote do Radix (ícones, HoverCard) fica livre.
+  or { JsModuleSource(), `require($_)`, JsImportCallExpression() } as $imp where {
+    $imp <: contains r"[\"'](?:@radix-ui/react-(?:accordion|alert-dialog|avatar|checkbox|collapsible|dialog|dropdown-menu|popover|progress|radio-group|scroll-area|select|separator|slider|switch|tabs|toggle|tooltip)|radix-ui|react-day-picker(?:/[^\"']*)?|cmdk|input-otp)[\"']",
+    register_diagnostic(
+      span=$imp,
+      message="A lib já embrulha esta dependência num componente com o visual, os textos e a acessibilidade do sistema. Use o componente de `@amfernandesinc/ui`.",
+      severity="warn"
+    )
+  },
+  // Controles nativos: a lib tem um componente para cada um, com rótulo,
+  // erro, foco e tema. Um `<input type="hidden">` continua livre.
+  JsxOpeningElement() as $el where {
+    $el <: or { r"<button[\s>][\s\S]*", r"<select[\s>][\s\S]*", r"<textarea[\s>][\s\S]*", r"<input[\s/>][\s\S]*" },
+    not $el <: r"[\s\S]*\stype\s*=\s*(?:\"hidden\"|'hidden'|\{\s*[\"']hidden[\"']\s*\})[\s\S]*",
+    register_diagnostic(
+      span=$el,
+      message="Use o componente da lib (`Button`, `IconButton`, `Select`, `Textarea`, `Input`, `Checkbox`…) no lugar do controle nativo.",
+      severity="error"
+    )
+  },
+  JsxSelfClosingElement() as $el where {
+    $el <: or { r"<button[\s/][\s\S]*", r"<select[\s/][\s\S]*", r"<textarea[\s/][\s\S]*", r"<input[\s/][\s\S]*" },
+    not $el <: r"[\s\S]*\stype\s*=\s*(?:\"hidden\"|'hidden'|\{\s*[\"']hidden[\"']\s*\})[\s\S]*",
+    register_diagnostic(
+      span=$el,
+      message="Use o componente da lib (`Button`, `IconButton`, `Select`, `Textarea`, `Input`, `Checkbox`…) no lugar do controle nativo.",
+      severity="error"
+    )
+  }
+}

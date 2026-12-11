@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { StoryFrame, frame } from "../../.storybook/frame"
+import { Inline } from "../primitives/inline"
 import { Video } from "./video"
 
 const meta = {
@@ -17,14 +19,14 @@ const meta = {
           "- `src` — URL do vídeo (obrigatório).",
           "- `aria-label` ou `aria-labelledby` — rótulo acessível (obrigatório).",
           "- `poster` — imagem exibida antes do play.",
-          "- `aspectRatio` — razão `width / height`. Default `16/9`. O wrapper aplica `aspect-ratio` CSS para reservar espaço.",
+          "- `aspectRatio` — proporção numa escala fechada (`'16:9'` padrão, `'9:16'` para vídeo de celular, `'4:3'`, `'3:2'`, `'1:1'`, `'3:4'`). Reserva o espaço.",
           "- `autoPlay` — quando `true`, força `muted` (política dos browsers) e dispara o play assim que o vídeo carrega.",
           "- `muted` — silencia o áudio.",
           "- `controls` — exibe os controles nativos. Default `true`.",
           "- `loop` — repete em loop.",
           '- `captions: VideoCaptionTrack[]` — legendas com `{ src, srcLang, label, default? }`. Renderiza um `<track kind="captions">` por entrada.',
           "- `preload` — `'none'`, `'metadata'` (default) ou `'auto'`. Aplicado apenas quando o vídeo entra no viewport.",
-          "- `objectFit` — `'contain'` (default: mostra o quadro inteiro, sem cortar vídeo vertical de celular), `'cover'` ou `'fill'`. O `className` vai para o invólucro.",
+          "- `objectFit` — `'contain'` (default: quadro inteiro), `'cover'` ou `'fill'`. O tamanho vem do lugar (uma coluna da `Grid`, um `Card`) e da `aspectRatio` — não há `className` no `Video`.",
           '- `crossOrigin` — não é definido por padrão, então um vídeo em servidor sem cabeçalhos CORS toca. Legendas de outra origem precisam de `crossOrigin="anonymous"` e CORS no servidor delas (há um aviso em desenvolvimento).',
           "- Estados: um indicador de carregamento até os metadados chegarem; em erro de rede ou codec, a mensagem de `labels.error` e o botão `labels.retry`. Com `src` recusado, `labels.invalid`. Os dois estados levam o nome do vídeo.",
           '- `allowedProtocols` **substitui** a lista padrão (`http:`, `https:`). Para uma prévia `blob:`, use `[...DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, "blob:"]`.',
@@ -38,7 +40,7 @@ const meta = {
           '  src="https://example.com/video.mp4"',
           '  aria-label="Vídeo de apresentação"',
           '  poster="https://example.com/poster.jpg"',
-          "  aspectRatio={16 / 9}",
+          '  aspectRatio="16:9"',
           "  controls",
           "/>",
           "```",
@@ -58,9 +60,10 @@ const meta = {
       table: { type: { summary: "string" } },
     },
     aspectRatio: {
-      control: { type: "number", min: 0, step: 0.1 },
-      description: "Razão `width / height` aplicada via CSS `aspect-ratio`.",
-      table: { type: { summary: "number" }, defaultValue: { summary: "16/9" } },
+      control: "select",
+      options: ["1:1", "4:3", "3:2", "16:9", "3:4", "9:16"],
+      description: "Proporção, numa escala fechada.",
+      table: { type: { summary: "AspectRatio" }, defaultValue: { summary: '"16:9"' } },
     },
     autoPlay: {
       control: "boolean",
@@ -114,11 +117,7 @@ const POSTER = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=8
 
 export const Default: Story = {
   args: { src: SAMPLE, "aria-label": "Vídeo de exemplo Big Buck Bunny" },
-  render: (args) => (
-    <div className="w-[560px]">
-      <Video {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 560 })],
 }
 
 export const WithPoster: Story = {
@@ -127,11 +126,7 @@ export const WithPoster: Story = {
     "aria-label": "Vídeo de exemplo com poster",
     poster: POSTER,
   },
-  render: (args) => (
-    <div className="w-[560px]">
-      <Video {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 560 })],
 }
 
 export const AutoPlayMuted: Story = {
@@ -142,25 +137,21 @@ export const AutoPlayMuted: Story = {
     loop: true,
     playsInline: true,
   },
-  render: (args) => (
-    <div className="w-[560px]">
-      <Video {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 560 })],
 }
 
 export const VerticalVideo: Story = {
   name: "Vertical video (contain × cover)",
-  args: { src: SAMPLE, "aria-label": "Tour do imóvel", aspectRatio: 9 / 16 },
+  args: { src: SAMPLE, "aria-label": "Tour do imóvel", aspectRatio: "9:16" },
   render: (args) => (
-    <div className="flex gap-4">
-      <div className="w-[200px]">
+    <Inline gap="md" alignY="start">
+      <StoryFrame width={200}>
         <Video {...args} />
-      </div>
-      <div className="w-[200px]">
+      </StoryFrame>
+      <StoryFrame width={200}>
         <Video {...args} aria-label="Tour do imóvel, cortado" objectFit="cover" />
-      </div>
-    </div>
+      </StoryFrame>
+    </Inline>
   ),
   parameters: {
     docs: {
@@ -177,11 +168,7 @@ export const ErrorState: Story = {
     src: "https://example.com/does-not-exist.mp4",
     "aria-label": "Tour do imóvel",
   },
-  render: (args) => (
-    <div className="w-[560px]">
-      <Video {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 560 })],
   parameters: {
     docs: {
       description: {

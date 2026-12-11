@@ -5,6 +5,8 @@ import { X } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 import { Checkbox } from "../primitives/checkbox"
 import { IconButton } from "../primitives/icon-button"
@@ -173,7 +175,7 @@ function Tour({
   ref,
   contentProps,
 }: TourProps) {
-  const l: TourLabels = { ...defaultTourLabels, ...labels }
+  const l: TourLabels = { ...defaultTourLabels, ...useLibraryLabels("tour"), ...labels }
   const [internalStep, setInternalStep] = React.useState(defaultStep)
   const total = steps.length
   const rawIndex = step ?? internalStep
@@ -320,7 +322,7 @@ function Tour({
         </PopoverPrimitive.Portal>
         <PopoverPrimitive.Portal>
           <PopoverPrimitive.Content
-            {...contentProps}
+            {...omitStyleProps(contentProps ?? {})}
             ref={ref}
             data-slot="tour-step"
             data-step={index}
@@ -382,14 +384,15 @@ function Tour({
                 {current.title}
               </h2>
               {hideCloseButton ? null : (
-                <IconButton
-                  icon={<X />}
-                  label={l.close}
-                  size="sm"
-                  tooltip={false}
-                  className="-mr-2 -mt-2"
-                  onClick={() => close("dismissed")}
-                />
+                <span className="-mr-2 -mt-2">
+                  <IconButton
+                    icon={<X />}
+                    label={l.close}
+                    size="sm"
+                    tooltip={false}
+                    onClick={() => close("dismissed")}
+                  />
+                </span>
               )}
             </div>
             {current.content ? (

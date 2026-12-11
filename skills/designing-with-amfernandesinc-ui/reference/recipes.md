@@ -4,7 +4,7 @@ Telas completas, para copiar e adaptar. Cada uma compila contra a lib (o teste d
 
 ## 1. Listagem com filtros, detalhe e exclusão
 
-Cabeçalho da página, barra de filtros, `DataTable` com ações por linha, detalhe num `Sheet`, exclusão confirmada num `AlertDialog`, avisos por toast.
+Cabeçalho da página (`PageLayout`), barra de filtros (`FilterBar`), `DataTable` com ações por linha (`actionsColumn`), detalhe num `Sheet` (`DescriptionList`), exclusão confirmada num `AlertDialog`, avisos por toast.
 
 ```tsx
 import { MoreHorizontal, Plus } from "lucide-react"
@@ -16,15 +16,18 @@ import {
   type ColumnDef,
   Combobox,
   DataTable,
-  type DateRangeValue,
   DateRangePicker,
+  type DateRangeValue,
+  DescriptionList,
   DropdownMenu,
   EmptyState,
+  FilterBar,
   IconButton,
   Input,
+  PageLayout,
   Select,
   Sheet,
-  Typography,
+  actionsColumn,
   dateColumn,
   formatBRL,
   formattedColumn,
@@ -98,51 +101,40 @@ export function LeadsPage({
       header: "Status",
       format: (s) => <Badge variant={STATUS[s].variant}>{STATUS[s].label}</Badge>,
     }),
-    {
-      id: "acoes",
-      header: () => <span className="sr-only">Ações</span>,
-      cell: ({ row }) => (
+    actionsColumn<Lead>({
+      cell: (lead) => (
         <DropdownMenu
           modal={false}
           align="end"
-          trigger={<IconButton icon={<MoreHorizontal />} label={`Ações de ${row.original.nome}`} />}
+          trigger={<IconButton icon={<MoreHorizontal />} label={`Ações de ${lead.nome}`} />}
           items={[
-            { label: "Ver detalhes", onSelect: () => setAberto(row.original) },
+            { label: "Ver detalhes", onSelect: () => setAberto(lead) },
             { type: "separator" },
-            { label: "Excluir lead", variant: "destructive", onSelect: () => setParaExcluir(row.original) },
+            { label: "Excluir lead", variant: "destructive", onSelect: () => setParaExcluir(lead) },
           ]}
         />
       ),
-    },
+    }),
   ]
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <Typography variant="heading" as="h1">
-            Leads
-          </Typography>
-          <Typography className="text-muted-foreground">Contatos dos portais, do site e do plantão.</Typography>
-        </div>
-        <Button onClick={novo}>
-          <Plus aria-hidden="true" />
+    <PageLayout
+      title="Leads"
+      description="Contatos dos portais, do site e do plantão."
+      actions={
+        <Button onClick={novo} icon={<Plus />}>
           Novo lead
         </Button>
-      </header>
-
-      <section
-        aria-label="Filtros"
-        className="flex flex-wrap items-end gap-3 rounded-container border border-border-strong bg-card p-3"
-      >
-        <Input label="Buscar" size="sm" value={busca} onChange={(e) => setBusca(e.target.value)} wrapperClassName="w-56" />
+      }
+    >
+      <FilterBar aria-label="Filtros">
+        <Input label="Buscar" size="sm" value={busca} onChange={(e) => setBusca(e.target.value)} />
         <Select
           label="Status"
           size="sm"
           value={status}
           onValueChange={setStatus}
           options={Object.entries(STATUS).map(([value, s]) => ({ value, label: s.label }))}
-          wrapperClassName="w-44"
         />
         <Combobox
           multiple
@@ -152,10 +144,9 @@ export function LeadsPage({
           value={filtroEmpreendimentos}
           onValueChange={setFiltroEmpreendimentos}
           showBadges={false}
-          className="w-56"
         />
         <DateRangePicker label="Criado entre" size="sm" value={periodo} onValueChange={setPeriodo} />
-      </section>
+      </FilterBar>
 
       <DataTable
         aria-label="Leads"
@@ -176,17 +167,17 @@ export function LeadsPage({
         emptyMessage={
           temFiltro ? (
             <EmptyState
-              compact
+              density="compact"
               announce
               title="Nenhum lead com esses filtros"
-              actions={
-                <Button variant="outline" size="sm" onClick={limpar}>
-                  Limpar filtros
-                </Button>
-              }
+              secondaryAction={{ label: "Limpar filtros", onClick: limpar }}
             />
           ) : (
-            <EmptyState compact title="Nenhum lead ainda" actions={<Button size="sm" onClick={novo}>Cadastrar lead</Button>} />
+            <EmptyState
+              density="compact"
+              title="Nenhum lead ainda"
+              primaryAction={{ label: "Cadastrar lead", onClick: novo }}
+            />
           )
         }
       />
@@ -199,16 +190,16 @@ export function LeadsPage({
         size="md"
       >
         {aberto ? (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-            <dt className="text-muted-foreground">Telefone</dt>
-            <dd>{aberto.telefone}</dd>
-            <dt className="text-muted-foreground">Renda familiar</dt>
-            <dd className="tabular-nums">{formatBRL(aberto.rendaFamiliar)}</dd>
-            <dt className="text-muted-foreground">Status</dt>
-            <dd>
-              <Badge variant={STATUS[aberto.status].variant}>{STATUS[aberto.status].label}</Badge>
-            </dd>
-          </dl>
+          <DescriptionList
+            items={[
+              { label: "Telefone", value: aberto.telefone },
+              { label: "Renda familiar", value: formatBRL(aberto.rendaFamiliar) },
+              {
+                label: "Status",
+                value: <Badge variant={STATUS[aberto.status].variant}>{STATUS[aberto.status].label}</Badge>,
+              },
+            ]}
+          />
         ) : null}
       </Sheet>
 
@@ -218,21 +209,21 @@ export function LeadsPage({
         title={`Excluir ${paraExcluir?.nome ?? "lead"}?`}
         description="O histórico de contatos também será apagado. Não dá para desfazer."
         confirmLabel="Excluir lead"
-        confirmVariant="destructive"
+        tone="destructive"
         onConfirm={async () => {
           if (!paraExcluir) return
           await excluir(paraExcluir.id)
           toast.success("Lead excluído.")
         }}
       />
-    </div>
+    </PageLayout>
   )
 }
 ```
 
 ## 2. Painel (dashboard)
 
-Filtro de período no topo, KPIs com `Sparkline`, gráficos em grade, lista curta numa `Card` sem padding.
+Filtro de período no topo, KPIs (`KpiCard`) e gráficos em `Grid`, lista curta numa `Card` sem padding.
 
 ```tsx
 import * as React from "react"
@@ -241,10 +232,11 @@ import {
   Card,
   type ColumnDef,
   DataTable,
+  Grid,
+  KpiCard,
   LineChart,
+  PageLayout,
   SegmentedControl,
-  Sparkline,
-  Typography,
   formatBRL,
   formattedColumn,
 } from "@amfernandesinc/ui"
@@ -263,20 +255,19 @@ const corretoresColumns: ColumnDef<Painel["melhoresCorretores"][number]>[] = [
   formattedColumn({ accessorKey: "vgv", header: "VGV", format: (v: number) => formatBRL(v) }),
 ]
 
-function KpiCard({ kpi }: { kpi: Kpi }) {
+function Indicador({ kpi, carregando }: { kpi: Kpi; carregando: boolean }) {
   const formatar = (v: number) => (kpi.dinheiro ? formatBRL(v) : new Intl.NumberFormat("pt-BR").format(v))
   return (
-    <Card title={kpi.titulo} padding="compact" headingLevel={2}>
-      <div className="flex items-end justify-between gap-4">
-        <Typography variant="title" as="p" className="tabular-nums">
-          {formatar(kpi.valor)}
-        </Typography>
-        <Sparkline
-          data={kpi.historico}
-          label={`${kpi.titulo} nos últimos ${kpi.historico.length} meses, de ${formatar(kpi.historico[0] ?? 0)} para ${formatar(kpi.valor)}`}
-        />
-      </div>
-    </Card>
+    <KpiCard
+      label={kpi.titulo}
+      value={formatar(kpi.valor)}
+      headingLevel={2}
+      loading={carregando}
+      trend={{
+        data: kpi.historico,
+        label: `${kpi.titulo} nos últimos ${kpi.historico.length} meses, de ${formatar(kpi.historico[0] ?? 0)} para ${formatar(kpi.valor)}`,
+      }}
+    />
   )
 }
 
@@ -287,11 +278,9 @@ export function PainelComercial({ dados, carregando, onPeriodo }: {
 }) {
   const [periodo, setPeriodo] = React.useState<Periodo>("mes")
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <Typography variant="heading" as="h1">
-          Painel comercial
-        </Typography>
+    <PageLayout
+      title="Painel comercial"
+      actions={
         <SegmentedControl
           label="Período"
           value={periodo}
@@ -305,15 +294,15 @@ export function PainelComercial({ dados, carregando, onPeriodo }: {
             { value: "ano", label: "Ano" },
           ]}
         />
-      </header>
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      }
+    >
+      <Grid columns={4} as="section" aria-label="Indicadores">
         {dados.kpis.map((kpi) => (
-          <KpiCard key={kpi.titulo} kpi={kpi} />
+          <Indicador key={kpi.titulo} kpi={kpi} carregando={carregando} />
         ))}
-      </div>
+      </Grid>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <Grid columns={2}>
         <Card title="Vendas por empreendimento" headingLevel={2} padding="compact">
           <BarChart
             title="Unidades vendidas"
@@ -337,7 +326,7 @@ export function PainelComercial({ dados, carregando, onPeriodo }: {
             loading={carregando}
           />
         </Card>
-      </div>
+      </Grid>
 
       <Card title="Melhores corretores" headingLevel={2} padding="none">
         <DataTable
@@ -349,7 +338,7 @@ export function PainelComercial({ dados, carregando, onPeriodo }: {
           loading={carregando}
         />
       </Card>
-    </div>
+    </PageLayout>
   )
 }
 ```
@@ -360,13 +349,13 @@ export function PainelComercial({ dados, carregando, onPeriodo }: {
 import { Pencil } from "lucide-react"
 import {
   Alert,
-  Avatar,
   Badge,
-  Breadcrumb,
   Button,
   Card,
+  DescriptionList,
+  List,
+  PageLayout,
   Tabs,
-  Typography,
   formatBRL,
   formatCPF,
   formatDate,
@@ -387,23 +376,17 @@ type Cliente = {
 export function ClientePage({ cliente, editar }: { cliente: Cliente; editar: () => void }) {
   const iniciais = cliente.nome.split(" ").map((p) => p[0]).slice(0, 2).join("")
   return (
-    <div className="space-y-6">
-      <Breadcrumb items={[{ label: "Clientes", href: "/clientes" }, { label: cliente.nome }]} />
-      <header className="flex flex-wrap items-center gap-4">
-        <Avatar alt={cliente.nome} fallback={iniciais} />
-        <div className="min-w-0 flex-1 space-y-1">
-          <Typography variant="heading" as="h1" className="truncate">
-            {cliente.nome}
-          </Typography>
-          <Typography variant="caption" className="text-muted-foreground">
-            Cliente desde {formatDate(cliente.clienteDesde)}
-          </Typography>
-        </div>
-        <Button variant="outline" onClick={editar}>
-          <Pencil aria-hidden="true" />
+    <PageLayout
+      title={cliente.nome}
+      description={`Cliente desde ${formatDate(cliente.clienteDesde)}`}
+      avatar={{ alt: cliente.nome, fallback: iniciais }}
+      breadcrumb={[{ label: "Clientes", href: "/clientes" }, { label: cliente.nome }]}
+      actions={
+        <Button variant="outline" onClick={editar} icon={<Pencil />}>
           Editar
         </Button>
-      </header>
+      }
+    >
 
       {cliente.documentosPendentes > 0 ? (
         <Alert
@@ -422,20 +405,13 @@ export function ClientePage({ cliente, editar }: { cliente: Cliente; editar: () 
             label: "Dados",
             content: (
               <Card title="Dados pessoais" headingLevel={2}>
-                <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-                  <div>
-                    <dt className="text-muted-foreground">CPF</dt>
-                    <dd>{formatCPF(cliente.cpf)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground">Telefone</dt>
-                    <dd>{formatPhone(cliente.telefone)}</dd>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <dt className="text-muted-foreground">E-mail</dt>
-                    <dd>{cliente.email}</dd>
-                  </div>
-                </dl>
+                <DescriptionList
+                  items={[
+                    { label: "CPF", value: formatCPF(cliente.cpf) },
+                    { label: "Telefone", value: formatPhone(cliente.telefone) },
+                    { label: "E-mail", value: cliente.email, wide: true },
+                  ]}
+                />
               </Card>
             ),
           },
@@ -444,19 +420,20 @@ export function ClientePage({ cliente, editar }: { cliente: Cliente; editar: () 
             label: "Contratos",
             badge: <Badge variant="secondary">{cliente.contratos.length}</Badge>,
             content: (
-              <ul className="divide-y divide-border rounded-container border border-border-strong">
-                {cliente.contratos.map((c) => (
-                  <li key={c.id} className="flex justify-between px-4 py-3 text-sm">
-                    <span>Unidade {c.unidade}</span>
-                    <span className="tabular-nums">{formatBRL(c.valor)}</span>
-                  </li>
-                ))}
-              </ul>
+              <List
+                aria-label="Contratos"
+                items={cliente.contratos.map((c) => ({
+                  id: c.id,
+                  title: `Unidade ${c.unidade}`,
+                  meta: formatBRL(c.valor),
+                  href: `/contratos/${c.id}`,
+                }))}
+              />
             ),
           },
         ]}
       />
-    </div>
+    </PageLayout>
   )
 }
 ```
@@ -468,12 +445,16 @@ import * as React from "react"
 import { Controller, useForm } from "react-hook-form"
 import {
   Button,
+  ButtonGroup,
   CPFInput,
   Card,
   CurrencyInput,
+  FormLayout,
   Input,
   NumberInput,
+  PageLayout,
   Select,
+  Stack,
   Stepper,
   Typography,
   formatBRL,
@@ -509,12 +490,10 @@ export function NovaVenda({ salvar }: { salvar: (v: Venda) => Promise<void> }) {
   })
 
   return (
-    <div className="space-y-4">
-      <Typography variant="heading" as="h1">
-        Nova venda
-      </Typography>
+    <PageLayout title="Nova venda" width="narrow">
       <Card title={etapa?.label ?? "Venda"} headingLevel={2}>
-      <form noValidate onSubmit={concluir} className="space-y-6">
+      <form noValidate onSubmit={concluir}>
+      <Stack gap="lg">
         <Stepper
           steps={etapas.map(({ id, label }) => ({ id, label }))}
           activeStep={ativa}
@@ -523,7 +502,7 @@ export function NovaVenda({ salvar }: { salvar: (v: Venda) => Promise<void> }) {
         />
 
         {etapa?.id === "comprador" ? (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <FormLayout>
             <Input
               label="Nome do comprador"
               required
@@ -545,11 +524,11 @@ export function NovaVenda({ salvar }: { salvar: (v: Venda) => Promise<void> }) {
                 />
               )}
             />
-          </div>
+          </FormLayout>
         ) : null}
 
         {etapa?.id === "unidade" ? (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <FormLayout>
             <Controller
               control={control}
               name="unidade"
@@ -583,38 +562,39 @@ export function NovaVenda({ salvar }: { salvar: (v: Venda) => Promise<void> }) {
                 />
               )}
             />
-          </div>
+          </FormLayout>
         ) : null}
 
         {etapa?.id === "pagamento" ? (
-          <Controller
-            control={control}
-            name="parcelas"
-            rules={{ required: "Informe as parcelas." }}
-            render={({ field, fieldState }) => (
-              <NumberInput
-                label="Parcelas"
-                min={1}
-                max={240}
-                suffix="meses"
-                value={field.value}
-                onValueChange={field.onChange}
-                onBlur={field.onBlur}
-                error={fieldState.error?.message}
-                wrapperClassName="max-w-xs"
-              />
-            )}
-          />
+          <FormLayout>
+            <Controller
+              control={control}
+              name="parcelas"
+              rules={{ required: "Informe as parcelas." }}
+              render={({ field, fieldState }) => (
+                <NumberInput
+                  label="Parcelas"
+                  min={1}
+                  max={240}
+                  suffix="meses"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                  error={fieldState.error?.message}
+                />
+              )}
+            />
+          </FormLayout>
         ) : null}
 
         {etapa?.id === "revisao" ? (
-          <p className="text-sm">
+          <Typography>
             {getValues("nome")} compra a unidade {getValues("unidade")} por {formatBRL(getValues("valor"))} em{" "}
             {getValues("parcelas")} parcelas.
-          </p>
+          </Typography>
         ) : null}
 
-        <div className="flex justify-between">
+        <ButtonGroup align="between">
           <Button variant="outline" disabled={ativa === 0} onClick={() => setAtiva((i) => i - 1)}>
             Voltar
           </Button>
@@ -625,15 +605,16 @@ export function NovaVenda({ salvar }: { salvar: (v: Venda) => Promise<void> }) {
           ) : (
             <Button onClick={avancar}>Continuar</Button>
           )}
-        </div>
+        </ButtonGroup>
+      </Stack>
       </form>
       </Card>
-    </div>
+    </PageLayout>
   )
 }
 ```
 
-`Card` aceita `headingLevel` de 2 a 6: o `h1` da página vem do `Typography`.
+`Card` aceita `headingLevel` de 1 a 6 (abaixo do `PageLayout`, 2 ou mais): o `h1` da página vem do `PageLayout`, que também leva o avatar de um registro (`avatar`).
 
 ## 5. Configurações
 
@@ -641,7 +622,7 @@ Preferências com efeito imediato: `Switch` e `SegmentedControl`, cada mudança 
 
 ```tsx
 import * as React from "react"
-import { Card, SegmentedControl, Separator, Switch, toast } from "@amfernandesinc/ui"
+import { Card, PageLayout, SegmentedControl, Separator, Stack, Switch, toast } from "@amfernandesinc/ui"
 
 type Preferencias = { emailNovoLead: boolean; resumoDiario: boolean; tema: "claro" | "escuro" | "sistema" }
 
@@ -667,9 +648,9 @@ export function PreferenciasPage({
   }
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <PageLayout title="Preferências" width="narrow">
       <Card title="Notificações" headingLevel={2}>
-        <div className="space-y-4">
+        <Stack>
           <Switch
             label="E-mail a cada novo lead"
             description="Enviado na hora, para o corretor responsável."
@@ -683,7 +664,7 @@ export function PreferenciasPage({
             checked={prefs.resumoDiario}
             onCheckedChange={(v) => mudar("resumoDiario", v)}
           />
-        </div>
+        </Stack>
       </Card>
       <Card title="Aparência" headingLevel={2}>
         <SegmentedControl
@@ -698,7 +679,7 @@ export function PreferenciasPage({
           ]}
         />
       </Card>
-    </div>
+    </PageLayout>
   )
 }
 ```

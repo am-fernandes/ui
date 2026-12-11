@@ -14,6 +14,7 @@ Controle de abertura: sem `open`, o overlay cuida de si (abre pelo `trigger`). C
 | Conteúdo interativo pequeno ancorado (filtros rápidos, escolha de colunas) | `Popover` |
 | Lista de ações de um item | `DropdownMenu` |
 | Explicar um controle (nome do ícone, atalho) | `Tooltip` |
+| Um `title` (nome cortado num card, abreviação, atributo de outra lib) | `<TitleTooltips />` na raiz |
 | Avisar o resultado de uma ação | `toast` |
 | Mensagem que fica na página (aviso, erro de carga, informação) | `Alert` |
 | Mostrar o produto a um usuário novo | `Tour` |
@@ -22,11 +23,11 @@ Controle de abertura: sem `open`, o overlay cuida de si (abre pelo `trigger`). C
 
 ## Dialog
 
-`title` é obrigatório (nome acessível). O `footer` fica sempre visível no fim; aceita uma função que recebe `close`. Formulário dentro: o `<form id>` no corpo e o botão de envio no `footer` com `form="id"`.
+`title` é obrigatório (nome acessível). As ações são dados: `primaryAction` e `secondaryAction`, sempre visíveis no fim. `padding` segue a escala do `Card`: `"default"` (24px), `"compact"` (16px, confirmação curta ou formulário denso) e `"none"` (conteúdo de borda a borda). Formulário dentro: o `<form id>` no corpo e `primaryAction={{ label, form: "id" }}`.
 
 ```tsx
 import * as React from "react"
-import { Button, CurrencyInput, Dialog, Input, toast } from "@amfernandesinc/ui"
+import { Button, CurrencyInput, Dialog, FormLayout, Input, toast } from "@amfernandesinc/ui"
 
 export function NovaPropostaDialog({ salvar }: { salvar: (dados: { cliente: string; valor: number }) => Promise<void> }) {
   const [open, setOpen] = React.useState(false)
@@ -55,26 +56,21 @@ export function NovaPropostaDialog({ salvar }: { salvar: (dados: { cliente: stri
       trigger={<Button>Nova proposta</Button>}
       title="Nova proposta"
       description="Os valores podem ser ajustados depois."
-      footer={({ close }) => (
-        <>
-          <Button variant="outline" onClick={close}>
-            Cancelar
-          </Button>
-          <Button type="submit" form="nova-proposta" loading={enviando}>
-            Criar proposta
-          </Button>
-        </>
-      )}
+      primaryAction={{ label: "Criar proposta", form: "nova-proposta", loading: enviando }}
+      secondaryAction={{ label: "Cancelar" }}
     >
-      <form id="nova-proposta" onSubmit={enviar} className="grid gap-4">
-        <Input label="Cliente" value={cliente} onChange={(e) => setCliente(e.target.value)} required />
-        <CurrencyInput label="Valor" value={valor} onValueChange={setValor} />
+      <form id="nova-proposta" onSubmit={enviar}>
+        <FormLayout columns={1}>
+          <Input label="Cliente" value={cliente} onChange={(e) => setCliente(e.target.value)} required />
+          <CurrencyInput label="Valor" value={valor} onValueChange={setValor} />
+        </FormLayout>
       </form>
     </Dialog>
   )
 }
 ```
 
+- Ações como dados: `primaryAction` (o botão cheio, à direita; `tone: "destructive"` pinta de vermelho) e `secondaryAction` (contornado, antes dele). A lib desenha os botões, a ordem e o lugar. A principal fecha o modal quando o `onClick` termina, ou quando a Promise resolve, com spinner enquanto espera; se ele lança erro ou a Promise rejeita, o modal fica aberto. Enquanto ela trabalha (a Promise corre, ou `loading: true`), o modal não fecha: o X, o Esc, o clique fora e a secundária esperam. Com `form: "id"`, ela envia o formulário do corpo e o `onSubmit` decide. A secundária sem `onClick` é o "Cancelar" (só fecha); com `onClick` ("Limpar"), roda e o modal continua aberto. `footer` fica para o caso raro que não é um par de botões.
 - `dismissible={false}`: Esc e clique fora não fecham (fluxo obrigatório); o X some.
 - `onOpenAutoFocus` para escolher o foco inicial (`event.preventDefault()` e foque o que quiser); por padrão, o primeiro elemento focável do painel.
 - Sem `trigger`, controlado por `open`: o foco volta para onde estava quando abriu.
@@ -85,7 +81,7 @@ export function NovaPropostaDialog({ salvar }: { salvar: (dados: { cliente: stri
 Mesma API do `Dialog`, mais `side` (`"right"` padrão, `"left"`, `"top"`, `"bottom"`) e `size` (`sm`, `md`, `lg`). Bom para detalhe de um item com a lista ainda visível ao fundo.
 
 ```tsx
-import { Button, Sheet } from "@amfernandesinc/ui"
+import { Button, Sheet, Stack } from "@amfernandesinc/ui"
 
 export function FiltrosSheet({ children, aplicar, limpar }: {
   children: React.ReactNode
@@ -98,23 +94,10 @@ export function FiltrosSheet({ children, aplicar, limpar }: {
       title="Filtros"
       side="right"
       size="sm"
-      footer={({ close }) => (
-        <>
-          <Button variant="ghost" onClick={limpar}>
-            Limpar
-          </Button>
-          <Button
-            onClick={() => {
-              aplicar()
-              close()
-            }}
-          >
-            Aplicar
-          </Button>
-        </>
-      )}
+      primaryAction={{ label: "Aplicar", onClick: aplicar }}
+      secondaryAction={{ label: "Limpar", onClick: limpar }}
     >
-      <div className="grid gap-4">{children}</div>
+      <Stack>{children}</Stack>
     </Sheet>
   )
 }
@@ -122,7 +105,7 @@ export function FiltrosSheet({ children, aplicar, limpar }: {
 
 ## AlertDialog
 
-Confirmação. `onConfirm` obrigatório; se ele devolve uma Promise, o diálogo espera: spinner no botão, botões e Esc ignorados, fecha quando resolve e continua aberto quando rejeita (mostre o erro em `children` ou num toast). `confirmVariant="destructive"` para excluir. Textos dos botões em `confirmLabel`/`cancelLabel` (padrão "Confirmar"/"Cancelar"); use o verbo da ação.
+Confirmação. `onConfirm` obrigatório; se ele devolve uma Promise, o diálogo espera: spinner no botão, botões e Esc ignorados, fecha quando resolve e continua aberto quando rejeita (mostre o erro em `children` ou num toast). `tone="destructive"` para excluir (o botão fica vermelho; não há confirmação `ghost` nem `link`). Textos dos botões em `confirmLabel`/`cancelLabel` (padrão "Confirmar"/"Cancelar"); use o verbo da ação.
 
 ```tsx
 import { Trash2 } from "lucide-react"
@@ -135,7 +118,7 @@ export function ExcluirLead({ nome, excluir }: { nome: string; excluir: () => Pr
       title={`Excluir ${nome}?`}
       description="O lead e o histórico de contatos serão apagados. Não dá para desfazer."
       confirmLabel="Excluir lead"
-      confirmVariant="destructive"
+      tone="destructive"
       onConfirm={async () => {
         await excluir()
         toast.success("Lead excluído.")
@@ -147,11 +130,11 @@ export function ExcluirLead({ nome, excluir }: { nome: string; excluir: () => Pr
 
 ## Popover
 
-`trigger` (abre e fecha) ou `anchor` (só aponta; você abre com `open`). Nomeie com `aria-label` ou `aria-labelledby` (é um `role="dialog"`). `side`, `align`, `sideOffset`, `collisionPadding`, `modal`.
+`trigger` (abre e fecha) ou `anchor` (só aponta; você abre com `open`). Nomeie com `aria-label` ou `aria-labelledby` (é um `role="dialog"`). `side`, `align`, `modal`; a distância do gatilho (4px) e da borda da tela (8px) é da lib.
 
 ```tsx
 import { Columns3 } from "lucide-react"
-import { Button, Checkbox, Popover } from "@amfernandesinc/ui"
+import { Button, Checkbox, Popover, Stack } from "@amfernandesinc/ui"
 
 export function ColunasVisiveis({
   colunas,
@@ -167,13 +150,12 @@ export function ColunasVisiveis({
       aria-label="Colunas visíveis"
       align="end"
       trigger={
-        <Button variant="outline" size="sm">
-          <Columns3 aria-hidden="true" />
+        <Button variant="outline" size="sm" icon={<Columns3 />}>
           Colunas
         </Button>
       }
     >
-      <div className="grid gap-2">
+      <Stack gap="sm">
         {colunas.map((c) => (
           <Checkbox
             key={c.id}
@@ -182,7 +164,7 @@ export function ColunasVisiveis({
             onCheckedChange={(v) => alternar(c.id, v === true)}
           />
         ))}
-      </div>
+      </Stack>
     </Popover>
   )
 }
@@ -257,9 +239,41 @@ export function EnviarParaAprovacao({ podeEnviar }: { podeEnviar: boolean }) {
 }
 ```
 
+## TitleTooltips
+
+O `<UIProvider>` já monta (desligue com `titleTooltips={false}`). Mostra o `title` de qualquer elemento no tooltip da lib, com o visual, o atraso e a posição do `Tooltip`. O app continua escrevendo só `title="…"`; vale também para o `title` que outra lib põe no HTML.
+
+- Sob o ponteiro, o `title` fica vazio, para o navegador não mostrar o dele, e o texto vai para `aria-label` (quando era o único nome, como num botão só de ícone) ou `aria-description`. Tudo volta quando o ponteiro sai.
+- Abre no foco pelo teclado, o que o do navegador nunca faz; fecha com Esc, no clique e na rolagem.
+- Ficam com o nativo: campos (`input`, `select`, `textarea`), cujo `title` entra na mensagem de validação; `iframe`, `object` e `embed`, onde ele nomeia a página embutida; e o que estiver dentro de `data-native-title`.
+- Não aparece no toque, como o do navegador. Para um controle seu, prefira o `Tooltip` (ou o `label` do `IconButton`), que diz o que o tooltip é no código.
+
+```tsx
+import { Typography, UIProvider } from "@amfernandesinc/ui"
+
+// O UIProvider monta o TitleTooltips (e o toaster e o tema) uma vez.
+export function Raiz({ children }: { children: React.ReactNode }) {
+  return <UIProvider>{children}</UIProvider>
+}
+
+// Um nome cortado mostra o texto inteiro no tooltip da lib, sem `title` nem classe.
+export function NomeDoCard({ nome }: { nome: string }) {
+  return (
+    <Typography as="span" truncate>
+      {nome}
+    </Typography>
+  )
+}
+
+// O `title` de um elemento qualquer, escrito pelo app ou por outra lib, também vai para o tooltip.
+export function SiglaDoBanco({ sigla, nome }: { sigla: string; nome: string }) {
+  return <abbr title={nome}>{sigla}</abbr>
+}
+```
+
 ## Toasts
 
-`<Toaster />` montado uma vez na raiz. `toast` é o do Sonner, com uma diferença: erros (`toast.error` e o erro de `toast.promise`) ficam até serem fechados.
+`<UIProvider>` na raiz já monta o toaster (um segundo `<Toaster />` não desenha nada). `toast` é o do Sonner fechado: a mensagem é **texto**, e as opções são só `id`, `description` (texto), `duration`, `dismissible`, `action`/`cancel` (`{ label, onClick }`), `onDismiss` e `onAutoClose`. Posição, ícone, cores, raio, estilo dos botões e z-index são da lib: `position`, `icon`, `invert`, `richColors`, `*ButtonStyle`, `className`/`style` e JSX em mensagem, descrição ou ação são descartados (fora de produção, o que não era texto avisa no console). Erros (`toast.error` e o erro de `toast.promise`) ficam até serem fechados. `dismissible: false` tira o X, o arraste e o tempo: o toast fica até o código chamar `toast.dismiss(id)` (sem `cancel`, que não o fecharia). `onDismiss` roda no X, no arraste e no `toast.dismiss`; o `cancel` tem o próprio `onClick`.
 
 ```tsx
 import { toast } from "@amfernandesinc/ui"
@@ -307,15 +321,15 @@ export function ErroAoCarregar({ tentarDeNovo }: { tentarDeNovo: () => void }) {
 Uma seção que abre e fecha: `title` (gatilho padrão) ou `trigger` (o seu), `children`, `defaultOpen`/`open`, `keepMounted` (mantém campos não controlados de uma seção fechada), `triggerSide`, `triggerLabel`.
 
 ```tsx
-import { Collapsible, Input } from "@amfernandesinc/ui"
+import { Collapsible, FormLayout, Input } from "@amfernandesinc/ui"
 
 export function DadosDoConjuge() {
   return (
     <Collapsible title="Dados do cônjuge" keepMounted>
-      <div className="grid gap-4 pt-3 sm:grid-cols-2">
+      <FormLayout>
         <Input label="Nome do cônjuge" name="conjugeNome" />
         <Input label="E-mail do cônjuge" name="conjugeEmail" type="email" />
-      </div>
+      </FormLayout>
     </Collapsible>
   )
 }
@@ -323,19 +337,14 @@ export function DadosDoConjuge() {
 
 ## Progress
 
-`value` 0–100 (`max` muda a escala); `null` = indeterminado. Dê nome com `aria-label` (ou um rótulo visível ligado por `aria-labelledby`).
+`value` 0–100 (`max` muda a escala); `null` = indeterminado. `label` mostra o que está rodando acima da barra e dá nome a ela; sem rótulo visível, `aria-label`.
 
 ```tsx
 import { Progress } from "@amfernandesinc/ui"
 
 export function EnvioDeArquivos({ porcentagem }: { porcentagem: number | null }) {
   return (
-    <div className="space-y-1">
-      <p id="envio-rotulo" className="text-sm">
-        Enviando documentos
-      </p>
-      <Progress aria-labelledby="envio-rotulo" value={porcentagem} />
-    </div>
+    <Progress label="Enviando documentos" value={porcentagem} />
   )
 }
 ```

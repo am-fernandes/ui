@@ -10,7 +10,9 @@ import { type DayButton, DayPicker, type Labels, getDefaultClassNames } from "re
 import { ptBR } from "react-day-picker/locale"
 
 import { cn } from "@/lib/utils"
-import { Button, buttonVariants } from "../primitives/button"
+import { libraryClass } from "../overlays/_internal/library-class"
+import { ButtonWithClass, buttonVariants } from "../primitives/_internal/button-with-class"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { CALENDAR_ROOT_CLASS } from "./_internal/calendar-root"
 import { todayIn } from "./_internal/date-only"
 import { type DisabledDays, resolveDisabledDays } from "./_internal/disabled-days"
@@ -24,10 +26,57 @@ import {
 export type { DisabledDayPreset, DisabledDays } from "./_internal/disabled-days"
 export { type CalendarLabels, defaultCalendarLabels }
 
-export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
-  buttonVariant?: React.ComponentProps<typeof Button>["variant"]
+/**
+ * The react-day-picker props a `Calendar` passes on: what is picked and how
+ * (`mode`, `selected`, `onSelect`, `required`, `min`/`max`, `excludeDisabled`,
+ * `resetOnSelect`), which months show (`month`, `defaultMonth`,
+ * `onMonthChange`, `startMonth`, `endMonth`, `numberOfMonths`,
+ * `showOutsideDays`, `captionLayout`), which days are off or marked
+ * (`disabled`, `modifiers`, `today`), focus and accessible names. Not the look
+ * (`classNames`, `styles`, `components`, `animate`, `fixedWeeks`,
+ * `showWeekNumber`, `hideWeekdays`, `navLayout`, `footer`) nor the calendar
+ * system (`locale`, `timeZone`, `weekStartsOn`, `formatters`, `dateLib`,
+ * `numerals`, `ISOWeek`): the library's are pt-BR in São Paulo.
+ */
+const DAY_PICKER_PROPS = [
+  "mode",
+  "selected",
+  "onSelect",
+  "required",
+  "min",
+  "max",
+  "excludeDisabled",
+  "resetOnSelect",
+  "month",
+  "defaultMonth",
+  "onMonthChange",
+  "startMonth",
+  "endMonth",
+  "numberOfMonths",
+  "showOutsideDays",
+  "captionLayout",
+  "disabled",
+  "modifiers",
+  "today",
+  "autoFocus",
+  "id",
+  "title",
+  "aria-label",
+  "aria-labelledby",
+  "aria-describedby",
+] as const
+
+type DayPickerProp = (typeof DAY_PICKER_PROPS)[number]
+
+/** Per selection mode (single, multiple, range), only the allowed props. */
+type OpenDayPickerProps<T> = T extends unknown ? Pick<T, Extract<keyof T, DayPickerProp>> : never
+
+/** `captionLayout` without the label-less variants: the quick nav needs the label. */
+type CaptionLayout = "label" | "dropdown" | "dropdown-months" | "dropdown-years"
+
+export type CalendarProps = OpenDayPickerProps<React.ComponentProps<typeof DayPicker>> & {
   /**
-   * Disable specific days. Accepts a Date, Date[], preset string, preset[], or custom predicate.
+   * Disable specific days. Accepts a Date, a preset string, a list mixing dates and presets, or a custom predicate.
    * Takes precedence over `disabled` if both are provided.
    */
   disabledDays?: DisabledDays
@@ -38,6 +87,11 @@ export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
    * `defaultCalendarLabels`).
    */
   labels?: Partial<Labels> & Partial<CalendarLabels>
+  /**
+   * `"label"` (default): the month name opens the year and month panels.
+   * `"dropdown"`: react-day-picker's native selects.
+   */
+  captionLayout?: CaptionLayout
   ref?: React.Ref<HTMLDivElement>
 }
 
@@ -54,9 +108,12 @@ const STATIC_FORMATTERS = {
   formatMonthDropdown: (date: Date) => date.toLocaleString(ptBR.code, { month: "short" }),
 }
 
+const BUTTON_NAV_CLASS =
+  "pointer-events-auto size-(--cell-size) rounded-(--cell-radius) p-0 select-none aria-disabled:opacity-50"
+const GHOST_NAV_CLASS = buttonVariants({ variant: "ghost" })
+
 // Static class strings for the DayPicker `classNames` slots, pre-joined once
-// instead of going through `cn()` on every render. Only the two button slots
-// depend on `buttonVariant`, so they live in the per-instance memo below.
+// instead of going through `cn()` on every render.
 const STATIC_CLASS_NAMES = {
   root: `w-fit ${RDP_DEFAULTS.root}`,
   months: `relative flex flex-col gap-4 md:flex-row ${RDP_DEFAULTS.months}`,
@@ -64,8 +121,10 @@ const STATIC_CLASS_NAMES = {
   // The nav is absolutely positioned full-width over the caption row. Its empty
   // middle would otherwise swallow clicks meant for the (now interactive)
   // caption beneath it, so let clicks pass through the container and re-enable
-  // pointer events only on the prev/next buttons themselves (see finalClassNames).
+  // pointer events only on the prev/next buttons themselves.
   nav: `pointer-events-none absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1 ${RDP_DEFAULTS.nav}`,
+  button_previous: cn(GHOST_NAV_CLASS, BUTTON_NAV_CLASS, RDP_DEFAULTS.button_previous),
+  button_next: cn(GHOST_NAV_CLASS, BUTTON_NAV_CLASS, RDP_DEFAULTS.button_next),
   month_caption: `flex h-(--cell-size) w-full items-center justify-center px-(--cell-size) ${RDP_DEFAULTS.month_caption}`,
   caption_label: `text-sm font-medium select-none ${RDP_DEFAULTS.caption_label}`,
   table: "w-full border-collapse",
@@ -83,14 +142,21 @@ const STATIC_CLASS_NAMES = {
   hidden: `invisible ${RDP_DEFAULTS.hidden}`,
 }
 
+function pickDayPickerProps(props: Record<string, unknown>): Record<string, unknown> {
+  const picked: Record<string, unknown> = {}
+  for (const key of DAY_PICKER_PROPS) {
+    if (props[key] !== undefined) picked[key] = props[key]
+  }
+  // `data-*` is how tests and analytics find an element; it carries no look.
+  for (const key of Object.keys(props)) {
+    if (key.startsWith("data-")) picked[key] = props[key]
+  }
+  return picked
+}
+
 function Calendar({
-  className,
-  classNames,
   showOutsideDays = true,
   captionLayout = "label",
-  buttonVariant = "ghost",
-  formatters,
-  components,
   disabledDays,
   disabled,
   month,
@@ -99,8 +165,12 @@ function Calendar({
   labels,
   today: todayProp,
   ref,
-  ...props
+  ...rawProps
 }: CalendarProps) {
+  // Only the allowed react-day-picker props, whatever reaches here at runtime
+  // (`classNames`, `components`, `locale`, `formatters` via spread or `as any`).
+  const props = pickDayPickerProps(rawProps as Record<string, unknown>)
+
   // Today in São Paulo, as the rest of the library: the same day on the
   // server and in the browser. react-day-picker's own `today` is the
   // machine's, which differs between 21:00 and midnight in Brasília from a
@@ -108,7 +178,8 @@ function Calendar({
   // `today` still overrides it.
   const [zoneToday] = React.useState(() => todayIn())
   const today = todayProp ?? zoneToday
-  const { chooseYear, chooseMonth, backToYears, ...dayPickerLabels } = labels ?? {}
+  const appLabels = useLibraryLabels("calendar")
+  const { chooseYear, chooseMonth, backToYears, ...dayPickerLabels } = { ...appLabels, ...labels }
   const quickNavLabels: CalendarLabels = {
     chooseYear: chooseYear ?? defaultCalendarLabels.chooseYear,
     chooseMonth: chooseMonth ?? defaultCalendarLabels.chooseMonth,
@@ -157,27 +228,6 @@ function Calendar({
     wasQuickNavOpenRef.current = quickNavView !== "days"
   }, [quickNavView])
 
-  // `button_previous` and `button_next` need the `buttonVariant`-derived
-  // class, so build the final classNames object only when `buttonVariant` or
-  // the user-provided `classNames` override changes — not on every render.
-  const finalClassNames = React.useMemo(() => {
-    const buttonNavClass =
-      "pointer-events-auto size-(--cell-size) rounded-(--cell-radius) p-0 select-none aria-disabled:opacity-50"
-    const variantClass = buttonVariants({ variant: buttonVariant })
-    return {
-      ...STATIC_CLASS_NAMES,
-      // cn(): the cell size has to replace the Button's own height and padding.
-      button_previous: cn(variantClass, buttonNavClass, RDP_DEFAULTS.button_previous),
-      button_next: cn(variantClass, buttonNavClass, RDP_DEFAULTS.button_next),
-      ...classNames,
-    }
-  }, [buttonVariant, classNames])
-
-  const finalFormatters = React.useMemo(
-    () => (formatters ? { ...STATIC_FORMATTERS, ...formatters } : STATIC_FORMATTERS),
-    [formatters],
-  )
-
   const memoizedComponents = React.useMemo(
     () => ({
       Root: ({
@@ -196,8 +246,8 @@ function Calendar({
             if (typeof ref === "function") ref(node)
             else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node
           }}
-          className={cn(className)}
           {...rootProps}
+          className={cn(className)}
         />
       ),
       Chevron: ({
@@ -219,13 +269,13 @@ function Calendar({
       ...(quickNavEnabled && {
         CaptionLabel: ({ className, children }: React.ComponentProps<"span">) => (
           <>
-            <Button
+            <ButtonWithClass
               ref={captionButtonRef}
               type="button"
               variant="ghost"
               data-slot="calendar-caption-button"
               aria-expanded={false}
-              className={cn("h-(--cell-size) gap-1 px-2 select-none", className)}
+              {...{ [libraryClass]: cn("h-(--cell-size) gap-1 px-2 select-none", className) }}
               onClick={() => {
                 setPendingYear(displayedMonthRef.current.getFullYear())
                 setQuickNavView("years")
@@ -233,7 +283,7 @@ function Calendar({
             >
               {children}
               <ChevronDownIcon aria-hidden="true" className="size-4 text-muted-foreground" />
-            </Button>
+            </ButtonWithClass>
             {/* react-day-picker announces the month through its caption
                 (role="status"); a button cannot be a live region, so the
                 announcement gets its own hidden element. */}
@@ -248,23 +298,17 @@ function Calendar({
     [ref, quickNavEnabled],
   )
 
-  const finalComponents = React.useMemo(
-    () => (components ? { ...memoizedComponents, ...components } : memoizedComponents),
-    [memoizedComponents, components],
-  )
-
   if (quickNavEnabled && quickNavView !== "days") {
     return (
       <CalendarQuickNav
         view={quickNavView}
         displayedMonth={displayedMonth}
         pendingYear={pendingYear}
-        startMonth={props.startMonth}
-        endMonth={props.endMonth}
-        numberOfMonths={props.numberOfMonths}
+        startMonth={props.startMonth as Date | undefined}
+        endMonth={props.endMonth as Date | undefined}
+        numberOfMonths={props.numberOfMonths as number | undefined}
         currentYear={today.getFullYear()}
         labels={quickNavLabels}
-        className={className}
         onSelectYear={(year) => {
           setPendingYear(year)
           setQuickNavView("months")
@@ -284,18 +328,20 @@ function Calendar({
       data-slot="calendar"
       showOutsideDays={showOutsideDays}
       disabled={resolvedDisabled}
-      className={cn(CALENDAR_ROOT_CLASS, className)}
       captionLayout={captionLayout}
       locale={ptBR}
-      labels={labels ? dayPickerLabels : undefined}
-      formatters={finalFormatters}
-      classNames={finalClassNames}
-      components={finalComponents}
+      // The app's (UIProvider) and the instance's, merged above: react-day-picker
+      // keeps its own for the rest.
+      labels={Object.keys(dayPickerLabels).length > 0 ? dayPickerLabels : undefined}
+      formatters={STATIC_FORMATTERS}
+      {...(props as React.ComponentProps<typeof DayPicker>)}
+      classNames={STATIC_CLASS_NAMES}
+      components={memoizedComponents}
       {...(quickNavEnabled
         ? { month: displayedMonth, onMonthChange: handleMonthChange }
         : { month, defaultMonth: defaultMonth ?? today, onMonthChange })}
       today={today}
-      {...props}
+      className={CALENDAR_ROOT_CLASS}
     />
   )
 }
@@ -351,7 +397,7 @@ const CalendarDayButton = React.memo(function CalendarDayButton({
   }, [modifiers.focused])
 
   return (
-    <Button
+    <ButtonWithClass
       ref={buttonRef}
       variant="ghost"
       data-slot="calendar-day-button"
@@ -366,8 +412,10 @@ const CalendarDayButton = React.memo(function CalendarDayButton({
       data-range-start={!isOutside && modifiers.range_start}
       data-range-end={!isOutside && modifiers.range_end}
       data-range-middle={modifiers.range_middle}
-      className={className ? cn(DAY_BUTTON_BASE_CLASS, className) : DAY_BUTTON_BASE_CLASS}
       {...props}
+      {...{
+        [libraryClass]: className ? cn(DAY_BUTTON_BASE_CLASS, className) : DAY_BUTTON_BASE_CLASS,
+      }}
     />
   )
 })

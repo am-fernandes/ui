@@ -16,7 +16,7 @@
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | `"horizontal"` for long category names. |
 | `stacked` | `boolean` | `false` | Stacks the series in one bar per category (negatives stack down). |
 | `formatValue` | `(value: number) => string` | `formatNumber` | Format of values in the tooltip and table (money, units). Axis ticks stay compact. |
-| `height` | `number` | `280 (vertical), or 36px per category (horizontal)` | Height of the plot with its axes, in px. |
+| `height` | `ChartHeight` | — | Height of the plot with its axes, on the closed scale: `sm` 200px, `md` 280px, `lg` 360px. Without it: `md` standing, and 36px per category lying down (`orientation="horizontal"`), so every bar has its line. |
 | `title` | `string` | **obrigatória** | The chart's accessible name, shown above it. |
 | `description` | `React.ReactNode` | — | — |
 | `showTable` | `boolean` | `false` | Shows the table of values under the chart (it is always there for screen readers). |
@@ -24,7 +24,6 @@
 | `emptyMessage` | `React.ReactNode` | — | Shown instead of the plot when there is no data. Defaults to `labels.empty`. |
 | `loading` | `boolean` | `false` | — |
 | `id` | `string` | — | — |
-| `className` | `string` | — | — |
 
 ### defaultChartLabels
 
@@ -60,10 +59,11 @@ export interface BarChartProps<T extends Record<string, unknown> = Record<string
   /** Format of values in the tooltip and table (money, units). Axis ticks stay compact. */
   formatValue?: (value: number) => string
   /**
-   * Height of the plot with its axes, in px. @default 280 (vertical), or 36px
-   * per category (horizontal)
+   * Height of the plot with its axes, on the closed scale: `sm` 200px, `md`
+   * 280px, `lg` 360px. Without it: `md` standing, and 36px per category
+   * lying down (`orientation="horizontal"`), so every bar has its line.
    */
-  height?: number
+  height?: ChartHeight
   /** The chart's accessible name, shown above it. */
   title: string
   description?: React.ReactNode
@@ -74,8 +74,17 @@ export interface BarChartProps<T extends Record<string, unknown> = Record<string
   emptyMessage?: React.ReactNode
   loading?: boolean
   id?: string
-  className?: string
 }
+```
+
+### ChartHeight
+
+`import type { ChartHeight } from "@amfernandesinc/ui"`
+
+Height of a chart with its axes, on a closed scale: `sm` 200px, `md` 280px, `lg` 360px.
+
+```ts
+export type ChartHeight = "sm" | "md" | "lg"
 ```
 
 ### ChartLabels
@@ -130,22 +139,34 @@ export interface ChartSeries {
 | `description` | `React.ReactNode` | — | — |
 | `headerAction` | `React.ReactNode` | — | — |
 | `footer` | `React.ReactNode` | — | — |
+| `primaryAction` | `PrimaryActionSpec` | — | The card's main action, as data ("Ver todos", "Responder"): the filled button at the right of the footer, with a spinner while its Promise runs. Prefer this to `footer`. |
+| `secondaryAction` | `ActionSpec` | — | A second action, outlined, before the main one. |
 | `padding` | `"default" \| "compact" \| "none"` | `"default"` | Space around the content. `"compact"` for dense dashboards; `"none"` when the content brings its own edges (a DataTable, a list, a chart that should touch the border). Header and footer keep their padding. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Level of the title's heading, to fit the page outline. |
+| `headingLevel` | `HeadingLevel` | `3` | Level of the title's heading, to fit the page outline. |
+| `loading` | `boolean` | `false` | The content is still loading: lines of skeleton take its place, and screen readers hear "Carregando…" once. Title and actions stay. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### CardProps
 
 `import type { CardProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface CardProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+export interface CardProps
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
   title?: React.ReactNode
   description?: React.ReactNode
   headerAction?: React.ReactNode
   footer?: React.ReactNode
+  /**
+   * The card's main action, as data ("Ver todos", "Responder"): the filled
+   * button at the right of the footer, with a spinner while its Promise
+   * runs. Prefer this to `footer`.
+   */
+  primaryAction?: PrimaryActionSpec
+  /** A second action, outlined, before the main one. */
+  secondaryAction?: ActionSpec
   /**
    * Space around the content. `"compact"` for dense dashboards; `"none"`
    * when the content brings its own edges (a DataTable, a list, a chart that
@@ -154,12 +175,27 @@ export interface CardProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "t
    */
   padding?: "default" | "compact" | "none"
   /** Level of the title's heading, to fit the page outline. @default 3 */
-  headingLevel?: 2 | 3 | 4 | 5 | 6
+  headingLevel?: HeadingLevel
+  /**
+   * The content is still loading: lines of skeleton take its place, and
+   * screen readers hear "Carregando…" once. Title and actions stay.
+   */
+  loading?: boolean
   ref?: React.Ref<HTMLDivElement>
 }
 ```
 
 ## `data/columns` — `@amfernandesinc/ui/columns`
+
+### actionsColumn
+
+`import { actionsColumn } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/columns"`
+
+The column of a row's actions, at the right edge: its header ("Ações", `labels.actions`) is read by a screen reader and not shown, it does not sort, and it stays out of the exported file. In place of a `header` with a `<span className="sr-only">`.
+
+```ts
+actionsColumn<TData>({ cell }: ActionsColumnOptions<TData>): ColumnDef<TData>
+```
 
 ### dateColumn
 
@@ -179,6 +215,28 @@ Column helper that decouples the display format from the underlying value.
 
 ```ts
 formattedColumn<TData, TValue = unknown>(opts: FormattedColumnOptions<TData, TValue>): ColumnDef<TData>
+```
+
+### ActionsColumnOptions
+
+`import type { ActionsColumnOptions } from "@amfernandesinc/ui"`
+
+```ts
+export interface ActionsColumnOptions<TData> {
+  /**
+   * What a row's cell shows: a `DropdownMenu` or an `IconButton`, named
+   * after the row ("Ações de Ana Souza").
+   */
+  cell: (row: TData) => React.ReactNode
+}
+```
+
+### ColumnTone
+
+`import type { ColumnTone } from "@amfernandesinc/ui"`
+
+```ts
+export type ColumnTone = "default" | "muted" | "destructive"
 ```
 
 ### DateColumnOptions
@@ -204,8 +262,10 @@ export type DateColumnOptions<TData> = DateColumnAccessor<TData> & {
    * @default "America/Sao_Paulo"
    */
   timeZone?: string
-  /** Extra class on the cell `<span>`. */
-  className?: string
+  /** Semantic text tone for the cell. @default "default" */
+  tone?: ColumnTone
+  /** Render the cell in monospace (`font-mono`). */
+  mono?: boolean
   /** Placeholder text when the value is empty or unparseable. Defaults to "". */
   emptyText?: string
 }
@@ -239,8 +299,10 @@ export type FormattedColumnOptions<TData, TValue = unknown> = FormattedColumnAcc
    * Optional; omit to render the raw value.
    */
   format?: (value: TValue, row: TData) => React.ReactNode
-  /** Extra class on the wrapping `<span>`. Omit and we render the value bare. */
-  className?: string
+  /** Semantic text tone for the cell. @default "default" */
+  tone?: ColumnTone
+  /** Render the cell in monospace (`font-mono`). */
+  mono?: boolean
   /** Render this string when the raw value is `null`, `undefined`, or `""`. */
   emptyText?: string
   enableSorting?: boolean
@@ -292,13 +354,11 @@ export interface TruncateOption {
 | `searchable` | `boolean` | — | Shows the search box even without `searchableColumns`, searching every visible column; with `searchableColumns`, only the listed ones. Without this prop, the box shows only when `searchableColumns` is given, also with a controlled `globalFilter`. |
 | `sortableColumns` | `DataTableColumnKey<TData>[]` | — | Whitelist of column ids (typically `accessorKey`) whose headers are sortable. When omitted, **no** header is sortable. Mirrors the `searchableColumns` opt-in pattern. Replaces the per-column `enableSorting` flag in the columnDef. Text sorts in Portuguese order (accents and case ignored, "Bloco 2" before "Bloco 10"), numbers by value and dates by time. A column's own `sortingFn` still wins. Entries are column ids, as in `searchableColumns`. |
 | `searchPlaceholder` | `string` | — | Placeholder for the search input. |
-| `searchClassName` | `string` | — | Extra classes for the search input's wrapper. Use to override the default `w-full max-w-sm` width when you want the search to align with an external filter grid. Tip: pass `"w-full max-w-none"` to make it span all available space, or `"max-w-[200px]"` to clamp to a specific cell width. |
 | `emptyMessage` | `React.ReactNode` | — | Render this when data + filters result in zero rows. |
-| `className` | `string` | — | Additional class on the outer wrapper. |
 | `aria-label` | `string` | — | Accessible name of the `<table>` ("Contratos"). Or use `aria-labelledby` / `caption`. |
 | `aria-labelledby` | `string` | — | Id of a visible heading that names the `<table>`. |
 | `caption` | `React.ReactNode` | — | A `<caption>` that names the table and is shown with it (below the rows). |
-| `maxHeight` | `number \| string` | — | Caps the table's height (`320`, `"50vh"`): the body scrolls inside the box and, by default, the header stays in place (`stickyHeader`). |
+| `maxHeight` | `ScrollHeight` | — | Caps the table's height on the closed scale (`xs` 192px, `sm` 320px, `md` 576px, `lg` 768px): the body scrolls inside the box and, by default, the header stays in place (`stickyHeader`). |
 | `stickyHeader` | `boolean` | — | Keeps the header visible while the body scrolls inside `maxHeight`. Default: on when `maxHeight` is set. |
 | `selectable` | `boolean` | `false` | Adds a checkbox column: one per row (named after the row's first column) and one in the header that selects the rows of the page, with the mixed state when only some are. The selection is a list of row ids (`getRowId`, or the index), so it survives paging, sorting and server pages; selected rows are marked (`data-state="selected"`). |
 | `selectedRowIds` | `string[]` | — | Selected row ids, controlled. |
@@ -306,7 +366,7 @@ export interface TruncateOption {
 | `onSelectionChange` | `(rowIds: string[]) => void` | — | Called with every id selected after a change, in the order they were picked. |
 | `selectionActions` | `(rowIds: string[]) => React.ReactNode` | — | Actions for the selected rows ("Arquivar", "Exportar"): shown in a bar above the table, with the count and a button to clear the selection, while something is selected. |
 | `pinnedColumns` | `{ left?: string[] }` | — | Columns that stay in place while the table scrolls sideways, by id or `accessorKey`: `{ left: ["numero", "cliente.nome"] }`. They move to the left edge in the order given, with a line after the last one. |
-| `density` | `"default" \| "compact"` | `"default"` | Row density. `"compact"` gives rows of about 36px (`py-2`) and a 32px pager, for dense back-office lists; `"default"` keeps the library's `py-2.5 px-3` rows (about 41px). |
+| `density` | `Density` | `"default"` | Row density. `"compact"` gives rows of about 36px (`py-2`) and a 32px pager, for dense back-office lists; `"default"` keeps the library's `py-2.5 px-3` rows (about 41px). |
 | `pagination` | `{ pageSize?: number /** * When provided, renders a "Linhas por página" select in the footer * (left of the page indicator). Selecting an option resets the cursor * to page 0 (atomically — both fields propagate in a single * 'onPaginationChange' call so server-side consumers don't fetch the * wrong page). If 'pagination.pageSize' is omitted, the initial size * defaults to 'pageSizeOptions[0]'. * Example: 'pageSizeOptions: [10, 20, 50, 100]'. */ pageSizeOptions?: number[] }` | — | Enable pagination. When set, footer shows previous/next + page indicator. Default: not paginated. |
 | `showRowCount` | `boolean` | `false` | Show row count in the footer (e.g. `12 registros` or `5 de 12 registros` when filtered). Default `false`. |
 | `globalFilter` | `string` | — | Controlled global filter value. |
@@ -324,19 +384,17 @@ export interface TruncateOption {
 | `labels` | `Partial<DataTableLabels>` | — | Overridable copy. All keys optional — defaults are pt-BR. |
 | `onRowClick` | `(row: TData, event: React.MouseEvent<HTMLTableRowElement>) => void` | — | Makes every body row clickable. A click anywhere on the row calls it; the keyboard and screen readers reach it through a real `<button>` that wraps the first cell's content (named by that content), so Tab, Enter and Space work and the row is still a row. A click or key press that starts in a control inside the row (button, link, field, menu) belongs to that control and never calls `onRowClick`. Keep the first cell free of controls: a button cannot hold another one. |
 | `getRowId` | `(row: TData, index: number) => string` | — | A stable id for each row (its key in the database, not its position). React keys the rows by it, so a row's state (a field typed in, an open menu) stays with that row when the page, the sort or the data changes; row selection is kept by it too. Default: the row's index in `data`. |
-| `rowClassName` | `(row: TData, index: number) => string \| undefined` | — | Per-row className. Receives the row data and index; return undefined to skip. Useful for coloring rows by status. |
+| `rowTone` | `(row: TData, index: number) => DataTableRowTone \| undefined` | — | Semantic surface tone per row (`"muted"` for inactive/overdue rows, `"accent"` for highlighted rows). Return `undefined` or `"default"` to keep the standard surface. |
 | `loading` | `boolean` | `false` | When `true`, the body renders skeleton rows in place of data: as many as the current page size (5 without pagination). The row count and the export button skeleton-ize, the pager is unavailable, and `labels.loading` is announced through the table's status region. `aria-busy` is set on the wrapper. |
 | `error` | `React.ReactNode` | — | The data failed to load. Shown in the body (as an alert) instead of the rows or the empty message, so a failed request does not read as "Nenhum resultado". `true` shows `labels.error`. Ignored while `loading`. |
 | `onRetry` | `() => void` | — | With `error`, renders a `labels.retry` ("Tentar de novo") button that calls it. |
-| `downloadable` | `boolean \| DataTableDownloadable<TData>` | — | Render an "Exportar para Excel" ghost button on the right side of the toolbar. Clicking opens a menu (`DropdownMenu`) with the scopes the table can fill (filtered, current page, all rows). Pass `true` to enable with defaults or an object to customize filename / sheet name / row mapping. |
+| `downloadable` | `boolean \| DataTableDownloadable<TData>` | — | Render an "Exportar para Excel" outlined button on the right side of the toolbar. Clicking opens a menu (`DropdownMenu`) with the scopes the table can fill (filtered, current page, all rows). Pass `true` to enable with defaults or an object to customize filename / sheet name / row mapping. |
 | `onClearFilters` | `() => void` | — | Render a "Limpar filtros" button on the toolbar (left of the export button). The lib doesn't own the filter state, so the parent decides what to reset in the callback. |
 | `clearFiltersDisabled` | `boolean` | — | Disable the clear-filters button (e.g. when no filters are active). |
-| `clearFiltersClassName` | `string` | — | Extra classes for the clear-filters button (e.g. width override). |
-| `downloadTriggerClassName` | `string` | — | Extra classes for the export trigger button (e.g. width override). |
 | `toolbarStart` | `React.ReactNode` | — | Content of the toolbar, on the same row, right after the search box (at the start of the toolbar when there is no search box). Alone, it also shows the toolbar. |
 | `toolbarEnd` | `React.ReactNode` | — | Content of the toolbar, on the same row, before the "Limpar filtros" and "Exportar" buttons. Alone, it also shows the toolbar. |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultDataTableLabels
 
@@ -352,7 +410,6 @@ const defaultDataTableLabels: DataTableLabels = {
   paginationNext: "Próxima página",
   pageSize: "Linhas por página",
   rowCount: defaultRowCount,
-  pageIndicator: defaultPageIndicator,
   pagination: {},
   sortBy: (headerText) => `Ordenar por ${headerText}`,
   exportTrigger: "Exportar para Excel",
@@ -360,6 +417,7 @@ const defaultDataTableLabels: DataTableLabels = {
   exportPage: "Exportar página atual",
   exportAll: "Exportar todos os dados",
   clearFilters: "Limpar filtros",
+  actions: "Ações",
   exportError: "Não foi possível exportar os dados. Tente de novo.",
   error: "Não foi possível carregar os dados.",
   retry: "Tentar de novo",
@@ -493,18 +551,12 @@ export interface DataTableLabels {
   paginationNext: string
   /**
    * Visible label of the page-size select (when pageSizeOptions is set).
-   * Doubles as the accessible name — the `<select>` is wrapped by a `<label>`
-   * with this text, so screen readers and voice-control match what's visible.
+   * It is also the accessible name of the `Select` trigger, so screen readers
+   * and voice-control match what is visible.
    */
   pageSize: string
   /** Render the row-count line, given filtered + total counts. */
   rowCount: (filtered: number, total: number) => string
-  /**
-   * "Página X de Y". The footer now shows the page numbers of `Pagination`;
-   * this names its compact indicator only.
-   * @deprecated Use `pagination.pageOf`.
-   */
-  pageIndicator: (pageIndex: number, pageCount: number) => string
   /**
    * Any other text of the footer's `Pagination` ("Paginação", "Primeira
    * página", the "11–20 de 243" range…). `paginationPrevious`,
@@ -539,6 +591,8 @@ export interface DataTableLabels {
   clearSelection: string
   /** Name of the scrolling box when the table has no `aria-label` / `aria-labelledby`. */
   scrollRegion: string
+  /** Header of the `actionsColumn`, read by a screen reader only. */
+  actions: string
 }
 ```
 
@@ -549,7 +603,7 @@ export interface DataTableLabels {
 ```ts
 export interface DataTableProps<TData>
   extends Omit<
-    React.HTMLAttributes<HTMLDivElement>,
+    ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>,
     "aria-label" | "aria-labelledby" | "children"
   > {
   /** The root `<div>` (toolbar, table and footer). */
@@ -599,19 +653,8 @@ export interface DataTableProps<TData>
   sortableColumns?: DataTableColumnKey<TData>[]
   /** Placeholder for the search input. */
   searchPlaceholder?: string
-  /**
-   * Extra classes for the search input's wrapper. Use to override the
-   * default `w-full max-w-sm` width when you want the search to align
-   * with an external filter grid.
-   *
-   * Tip: pass `"w-full max-w-none"` to make it span all available space,
-   * or `"max-w-[200px]"` to clamp to a specific cell width.
-   */
-  searchClassName?: string
   /** Render this when data + filters result in zero rows. */
   emptyMessage?: React.ReactNode
-  /** Additional class on the outer wrapper. */
-  className?: string
   /** Accessible name of the `<table>` ("Contratos"). Or use `aria-labelledby` / `caption`. */
   "aria-label"?: string
   /** Id of a visible heading that names the `<table>`. */
@@ -619,10 +662,11 @@ export interface DataTableProps<TData>
   /** A `<caption>` that names the table and is shown with it (below the rows). */
   caption?: React.ReactNode
   /**
-   * Caps the table's height (`320`, `"50vh"`): the body scrolls inside the box
-   * and, by default, the header stays in place (`stickyHeader`).
+   * Caps the table's height on the closed scale (`xs` 192px, `sm` 320px,
+   * `md` 576px, `lg` 768px): the body scrolls inside the box and, by default, the header
+   * stays in place (`stickyHeader`).
    */
-  maxHeight?: number | string
+  maxHeight?: ScrollHeight
   /**
    * Keeps the header visible while the body scrolls inside `maxHeight`.
    * Default: on when `maxHeight` is set.
@@ -660,7 +704,7 @@ export interface DataTableProps<TData>
    * `py-2.5 px-3` rows (about 41px).
    * @default "default"
    */
-  density?: "default" | "compact"
+  density?: Density
   /** Enable pagination. When set, footer shows previous/next + page indicator. Default: not paginated. */
   pagination?: {
     pageSize?: number
@@ -745,8 +789,12 @@ export interface DataTableProps<TData>
    * row selection is kept by it too. Default: the row's index in `data`.
    */
   getRowId?: (row: TData, index: number) => string
-  /** Per-row className. Receives the row data and index; return undefined to skip. Useful for coloring rows by status. */
-  rowClassName?: (row: TData, index: number) => string | undefined
+  /**
+   * Semantic surface tone per row (`"muted"` for inactive/overdue rows,
+   * `"accent"` for highlighted rows). Return `undefined` or `"default"` to
+   * keep the standard surface.
+   */
+  rowTone?: (row: TData, index: number) => DataTableRowTone | undefined
   /**
    * When `true`, the body renders skeleton rows in place of data: as many as
    * the current page size (5 without pagination). The row count and the
@@ -764,7 +812,7 @@ export interface DataTableProps<TData>
   /** With `error`, renders a `labels.retry` ("Tentar de novo") button that calls it. */
   onRetry?: () => void
   /**
-   * Render an "Exportar para Excel" ghost button on the right side of the toolbar.
+   * Render an "Exportar para Excel" outlined button on the right side of the toolbar.
    * Clicking opens a menu (`DropdownMenu`) with the scopes the table can fill (filtered, current page, all rows).
    * Pass `true` to enable with defaults or an object to customize filename / sheet
    * name / row mapping.
@@ -778,10 +826,6 @@ export interface DataTableProps<TData>
   onClearFilters?: () => void
   /** Disable the clear-filters button (e.g. when no filters are active). */
   clearFiltersDisabled?: boolean
-  /** Extra classes for the clear-filters button (e.g. width override). */
-  clearFiltersClassName?: string
-  /** Extra classes for the export trigger button (e.g. width override). */
-  downloadTriggerClassName?: string
   /**
    * Content of the toolbar, on the same row, right after the search box (at the
    * start of the toolbar when there is no search box). Alone, it also shows
@@ -794,6 +838,14 @@ export interface DataTableProps<TData>
    */
   toolbarEnd?: React.ReactNode
 }
+```
+
+### DataTableRowTone
+
+`import type { DataTableRowTone } from "@amfernandesinc/ui"`
+
+```ts
+export type DataTableRowTone = "default" | "muted" | "accent"
 ```
 
 ### ExportScope
@@ -816,6 +868,66 @@ Reexportado de `@tanstack/table-core` (mesmo tipo do pacote original).
 
 Reexportado de `@tanstack/table-core` (mesmo tipo do pacote original).
 
+## `data/description-list` — `@amfernandesinc/ui/description-list`
+
+### DescriptionList
+
+`import { DescriptionList } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/description-list"`
+
+Facts of a record, each label over its value ("CPF", "Telefone", "Renda"), in place of a hand-written `<dl>` with `grid` and `text-muted-foreground`: the details of a lead in a `Sheet`, the data of a client in a `Card`. Numbers line up (`tabular-nums`), and an empty value reads "—".
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `items` | `DescriptionListItem[]` | **obrigatória** | The facts, in reading order. |
+| `columns` | `DescriptionListColumns` | `2` | How many columns when the list has room. They follow its own width, not the screen's: 2 from 512px, 3 from 768px; under that, one. |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### DescriptionListColumns
+
+`import type { DescriptionListColumns } from "@amfernandesinc/ui"`
+
+```ts
+export type DescriptionListColumns = 1 | 2 | 3
+```
+
+### DescriptionListItem
+
+`import type { DescriptionListItem } from "@amfernandesinc/ui"`
+
+```ts
+export interface DescriptionListItem {
+  /** What the value is: "CPF", "Renda familiar". */
+  label: string
+  /**
+   * The value, already formatted (`formatCPF`, `formatBRL`). Empty (`null`,
+   * `undefined`, `""`) shows "—", so a missing field reads as missing.
+   */
+  value: React.ReactNode
+  /** Takes a whole row: an e-mail, an address, a note. */
+  wide?: boolean
+}
+```
+
+### DescriptionListProps
+
+`import type { DescriptionListProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface DescriptionListProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivElement>> {
+  /** The facts, in reading order. */
+  items: DescriptionListItem[]
+  /**
+   * How many columns when the list has room. They follow its own width, not
+   * the screen's: 2 from 512px, 3 from 768px; under that, one.
+   * @default 2
+   */
+  columns?: DescriptionListColumns
+  ref?: React.Ref<HTMLDivElement>
+}
+```
+
 ## `data/empty-state` — `@amfernandesinc/ui/empty-state`
 
 ### EmptyState
@@ -829,36 +941,50 @@ Placeholder for a content area with no data: icon, title, description and action
 | `title` | `React.ReactNode` | **obrigatória** | Main message: what is empty ("Nenhum lead encontrado"). |
 | `description` | `React.ReactNode` | — | Why it is empty, or what to do next. |
 | `icon` | `React.ReactNode` | — | Decorative icon or illustration above the title (hidden from screen readers). |
-| `actions` | `React.ReactNode` | — | Buttons below the text ("Novo lead", "Limpar filtros"). |
-| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `3` | Heading tag of the title, to fit the page outline. Semantic only — the visual size stays the same. |
-| `compact` | `boolean` | `false` | Tighter spacing and stacked actions, for cards, popovers and narrow columns. |
+| `actions` | `React.ReactNode` | — | Buttons below the text ("Novo lead", "Limpar filtros"). Prefer `primaryAction`. |
+| `primaryAction` | `PrimaryActionSpec` | — | What to do about it, as data ("Novo lead"): the filled button under the text, with a spinner while its Promise runs. |
+| `secondaryAction` | `ActionSpec` | — | A second way out, outlined, before the main one ("Limpar filtros"). |
+| `headingLevel` | `HeadingLevel` | `3` | Heading tag of the title, to fit the page outline. Semantic only — the visual size stays the same. |
+| `density` | `Density` | `"default"` | `"compact"`: tighter spacing, a smaller icon and stacked actions, for cards, popovers and narrow columns (the word `DataTable` uses too). |
 | `announce` | `boolean` | `false` | Announce the title and description to screen readers when the empty state appears. Use it when it results from a user action (a search or a filter with no results) — not for content that is empty on page load. As a DataTable's `emptyMessage`: the table's status region speaks only text messages, so an EmptyState there is silent unless it has `announce`. Tie it to the search or filter (`announce={query !== ""}`), so a table that loads empty is not read out. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### EmptyStateProps
 
 `import type { EmptyStateProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+export interface EmptyStateProps
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
   /** Main message: what is empty ("Nenhum lead encontrado"). */
   title: React.ReactNode
   /** Why it is empty, or what to do next. */
   description?: React.ReactNode
   /** Decorative icon or illustration above the title (hidden from screen readers). */
   icon?: React.ReactNode
-  /** Buttons below the text ("Novo lead", "Limpar filtros"). */
+  /** Buttons below the text ("Novo lead", "Limpar filtros"). Prefer `primaryAction`. */
   actions?: React.ReactNode
+  /**
+   * What to do about it, as data ("Novo lead"): the filled button under the
+   * text, with a spinner while its Promise runs.
+   */
+  primaryAction?: PrimaryActionSpec
+  /** A second way out, outlined, before the main one ("Limpar filtros"). */
+  secondaryAction?: ActionSpec
   /**
    * Heading tag of the title, to fit the page outline. Semantic only — the
    * visual size stays the same.
    * @default 3
    */
-  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
-  /** Tighter spacing and stacked actions, for cards, popovers and narrow columns. */
-  compact?: boolean
+  headingLevel?: HeadingLevel
+  /**
+   * `"compact"`: tighter spacing, a smaller icon and stacked actions, for
+   * cards, popovers and narrow columns (the word `DataTable` uses too).
+   * @default "default"
+   */
+  density?: Density
   /**
    * Announce the title and description to screen readers when the empty state
    * appears. Use it when it results from a user action (a search or a filter
@@ -884,7 +1010,7 @@ export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElemen
 |---|---|---|---|
 | `src` | `string \| null` | — | Address of the image. Empty, `null` or `undefined` means "no image": the `fallback` shows, as a normal state and not as an error. |
 | `alt` | `string` | **obrigatória** | Text alternative. It stays with the screen reader when the image fails, is refused or is missing: the fallback takes it as its name. |
-| `aspectRatio` | `number` | — | — |
+| `aspectRatio` | `AspectRatio` | — | Proportion of the box, on a closed set: `"1:1"`, `"4:3"`, `"3:2"`, `"16:9"`, `"3:4"`, `"9:16"`. The box takes the width of its place and the height follows. Without it, the image keeps its own size. |
 | `placeholder` | `"blur" \| "skeleton" \| "none"` | `"skeleton"` | What shows while the image loads. `"blur"` shows `blurDataURL` blurred; without it, a plain muted block. |
 | `blurDataURL` | `string` | — | A tiny version of the image (a `data:image/…` URI, or an address with an allowed protocol) shown blurred while the real one loads, with `placeholder="blur"`. |
 | `fallback` | `React.ReactNode` | — | Shown in place of the image when there is no `src`, when the address is refused and when it fails to load. Defaults to an icon with the text from `labels` (the text hides when the box is narrower than 8rem). |
@@ -898,7 +1024,7 @@ export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElemen
 | `decorative` | `boolean` | `false` | When true, the image is purely decorative — alt is forced to "" and role="presentation". |
 | `ref` | `React.Ref<HTMLImageElement>` | — | The `<img>`; `null` while the fallback shows. |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`, `ImgHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultImageLabels
 
@@ -930,7 +1056,10 @@ export interface ImageLabels {
 
 ```ts
 export interface ImageProps
-  extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, "loading" | "decoding" | "src"> {
+  extends ClosedDomProps<
+    React.ImgHTMLAttributes<HTMLImageElement>,
+    "alt" | "width" | "height" | "crossOrigin" | "referrerPolicy" | "fetchPriority"
+  > {
   /**
    * Address of the image. Empty, `null` or `undefined` means "no image": the
    * `fallback` shows, as a normal state and not as an error.
@@ -941,7 +1070,12 @@ export interface ImageProps
    * is refused or is missing: the fallback takes it as its name.
    */
   alt: string
-  aspectRatio?: number
+  /**
+   * Proportion of the box, on a closed set: `"1:1"`, `"4:3"`, `"3:2"`,
+   * `"16:9"`, `"3:4"`, `"9:16"`. The box takes the width of its place and the
+   * height follows. Without it, the image keeps its own size.
+   */
+  aspectRatio?: AspectRatio
   /**
    * What shows while the image loads. `"blur"` shows `blurDataURL` blurred;
    * without it, a plain muted block.
@@ -983,6 +1117,65 @@ export interface ImageProps
 }
 ```
 
+## `data/kpi-card` — `@amfernandesinc/ui/kpi-card`
+
+### KpiCard
+
+`import { KpiCard } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/kpi-card"`
+
+One indicator of a dashboard: what it measures, the number in the title size, an optional line of history and a note. Put several in a `Grid columns={4}`. In place of a `Card` with a hand-made row of a `Typography` and a `Sparkline`.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `label` | `string` | **obrigatória** | What is measured: "Vendas do mês", the card's heading. |
+| `value` | `string` | **obrigatória** | The number, already formatted: `formatBRL`; a percentage as `toBRLMoney(n)` + `" %"`. |
+| `description` | `string` | — | A line under the number: the period, the comparison ("+12% sobre março"). |
+| `trend` | `KpiCardTrend` | — | A small line of the history at the right of the number. |
+| `headingLevel` | `HeadingLevel` | `3` | The heading level of `label`; match it to the page (2 right under the `h1`). |
+| `loading` | `boolean` | `false` | Shows the shape of the card while the number loads. |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### KpiCardProps
+
+`import type { KpiCardProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface KpiCardProps
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title" | "children"> {
+  /** What is measured: "Vendas do mês", the card's heading. */
+  label: string
+  /** The number, already formatted: `formatBRL`; a percentage as `toBRLMoney(n)` + `" %"`. */
+  value: string
+  /** A line under the number: the period, the comparison ("+12% sobre março"). */
+  description?: string
+  /** A small line of the history at the right of the number. */
+  trend?: KpiCardTrend
+  /** The heading level of `label`; match it to the page (2 right under the `h1`). @default 3 */
+  headingLevel?: HeadingLevel
+  /** Shows the shape of the card while the number loads. */
+  loading?: boolean
+  ref?: React.Ref<HTMLDivElement>
+}
+```
+
+### KpiCardTrend
+
+`import type { KpiCardTrend } from "@amfernandesinc/ui"`
+
+```ts
+export interface KpiCardTrend {
+  /** The values over time, oldest first; the last one is the current value. */
+  data: number[]
+  /**
+   * The trend in words, the only thing a screen reader gets from the line:
+   * "Vendas nos últimos 6 meses, de R$ 80 mil para R$ 120 mil".
+   */
+  label: string
+}
+```
+
 ## `data/line-chart` — `@amfernandesinc/ui/line-chart`
 
 ### LineChart
@@ -997,7 +1190,7 @@ export interface ImageProps
 | `area` | `boolean` | `false` | Fills under the line (only with a single visible series). |
 | `formatValue` | `(value: number) => string` | `formatNumber` | Format of values in the tooltip, labels and table. Axis ticks stay compact. |
 | `formatX` | `(value: T[keyof T & string]) => string` | — | Label of an x value. Defaults to month names for ISO months ("mar.") and "15 de mar." for days. |
-| `height` | `number` | `280` | Height of the plot with its axes, in px. |
+| `height` | `ChartHeight` | `"md"` | Height of the plot with its axes, on the closed scale: `sm` 200px (a card of a dashboard), `md` 280px, `lg` 360px (a report). |
 | `title` | `string` | **obrigatória** | The chart's accessible name, shown above it. |
 | `description` | `React.ReactNode` | — | — |
 | `showTable` | `boolean` | `false` | Shows the table of values under the chart (it is always there for screen readers). |
@@ -1005,7 +1198,6 @@ export interface ImageProps
 | `emptyMessage` | `React.ReactNode` | — | Shown instead of the plot when there is no data. Defaults to `labels.empty`. |
 | `loading` | `boolean` | `false` | — |
 | `id` | `string` | — | — |
-| `className` | `string` | — | — |
 
 ### LineChartProps
 
@@ -1025,8 +1217,12 @@ export interface LineChartProps<T extends Record<string, unknown> = Record<strin
   formatValue?: (value: number) => string
   /** Label of an x value. Defaults to month names for ISO months ("mar.") and "15 de mar." for days. */
   formatX?: (value: T[keyof T & string]) => string
-  /** Height of the plot with its axes, in px. @default 280 */
-  height?: number
+  /**
+   * Height of the plot with its axes, on the closed scale: `sm` 200px (a
+   * card of a dashboard), `md` 280px, `lg` 360px (a report).
+   * @default "md"
+   */
+  height?: ChartHeight
   /** The chart's accessible name, shown above it. */
   title: string
   description?: React.ReactNode
@@ -1037,7 +1233,65 @@ export interface LineChartProps<T extends Record<string, unknown> = Record<strin
   emptyMessage?: React.ReactNode
   loading?: boolean
   id?: string
-  className?: string
+}
+```
+
+## `data/list` — `@amfernandesinc/ui/list`
+
+### List
+
+`import { List } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/list"`
+
+Records one under the other, with a line between them: the contracts of a client, a short history, recent items. A row can be a link (`href`) or a button (`onSelect`), with the chevron and the focus of the system. In place of a hand-written `<ul>` with `divide-y` and a clickable `<button>` of your own. For columns to compare, `Table` or `DataTable`.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `items` | `ListItemData[]` | **obrigatória** | The rows, top to bottom. |
+| `aria-label` | `string` | — | Names the list ("Contratos"), when no heading right above it does. |
+| `aria-labelledby` | `string` | — | Identifies the element (or elements) that labels the current element. |
+| `density` | `Density` | `"default"` | `compact` for a long or dense list: rows of about 40px. |
+| `ref` | `React.Ref<HTMLUListElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### ListItemData
+
+`import type { ListItemData } from "@amfernandesinc/ui"`
+
+```ts
+export interface ListItemData {
+  /** A stable id (the record's id). */
+  id: string
+  /** The main line: "Unidade 101", "Ana Souza". */
+  title: string
+  /** A second line under the title, in the muted colour. */
+  description?: string
+  /**
+   * At the right edge: a value (`formatBRL`), a date, a `Badge`. Numbers line
+   * up from row to row.
+   */
+  meta?: React.ReactNode
+  /** Makes the whole row a link (a path goes through the router of `UIProvider`). */
+  href?: string
+  /** Makes the whole row a button (opens a `Sheet`, selects the record). */
+  onSelect?: () => void
+}
+```
+
+### ListProps
+
+`import type { ListProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface ListProps extends ClosedDomProps<React.HTMLAttributes<HTMLUListElement>> {
+  /** The rows, top to bottom. */
+  items: ListItemData[]
+  /** Names the list ("Contratos"), when no heading right above it does. */
+  "aria-label"?: string
+  "aria-labelledby"?: string
+  /** `compact` for a long or dense list: rows of about 40px. @default "default" */
+  density?: Density
+  ref?: React.Ref<HTMLUListElement>
 }
 ```
 
@@ -1060,7 +1314,7 @@ Calendar of events with month, week, day and list views. Data-driven: pass `even
 | `defaultDate` | `Date` | — | Focused date of an uncontrolled schedule. Without it (and without `date` and `today`), the server renders the frame and the period comes in the browser: the server cannot know the browser's date. Pass it to have the period in the server HTML. |
 | `onDateChange` | `(date: Date) => void` | — | — |
 | `today` | `Date` | — | What counts as "today" (highlight, "Hoje" button, current-time line). Defaults to the real clock, refreshed every minute, read once the page is in the browser: the server renders no "today" and no current-time line. Pass a fixed date for deterministic renders (tests, screenshots, a server render with "today" in it). |
-| `timeZone` | `string` | `DEFAULT_TIME_ZONE` | Time zone the days and hours are shown in, an IANA name. Events are instants (`Date`s); a meeting at 13:00 in São Paulo sits at 13:00 on any machine, server or browser, so the server HTML and the hydration agree. All-day events start at midnight of this zone. |
+| `timeZone` | `string` | `"America/Sao_Paulo"` | Time zone the days and hours are shown in, an IANA name. Events are instants (`Date`s); a meeting at 13:00 in São Paulo sits at 13:00 on any machine, server or browser, so the server HTML and the hydration agree. All-day events start at midnight of this zone. |
 | `onEventClick` | `(event: ScheduleEvent) => void` | — | Click on an event. Without it (and without `renderEventDetails`) the events are plain content, not buttons, so the keyboard does not stop on each of them. |
 | `onSlotClick` | `(date: Date) => void` | — | Click on an empty day (month) or time slot (week, day): receives the day at 00:00, or the time clicked rounded down to the half hour. From the keyboard, each day's number or header becomes a button that gives the day at `scrollToHour`. Use it to start "Agendar visita". |
 | `onRangeChange` | `(range: { start: Date; end: Date; view: ScheduleView }) => void` | — | Called with the period on screen whenever it changes, and once on mount: fetch the events of `{ start, end }` (end exclusive). Same range as `getScheduleRange`. |
@@ -1069,16 +1323,15 @@ Calendar of events with month, week, day and list views. Data-driven: pass `even
 | `minHour` | `number` | `0` | Week/day views: first hour shown. |
 | `maxHour` | `number` | `24` | Week/day views: hour where the grid ends (exclusive). |
 | `scrollToHour` | `number` | `8` | Week/day views: hour the grid scrolls to when it appears. |
-| `hourHeight` | `number` | `48` | Week/day views: height of one hour, in px. |
+| `density` | `Density` | `"default"` | Week/day views: `compact` makes an hour 36px tall instead of 48px, to see more of the day at once. |
 | `maxColumns` | `number` | `3 in the week, 6 in the day` | Week/day views: most events side by side in a day column. When more happen at the same time, the last column shows "+N" with the rest, so the blocks never get too narrow to read. |
-| `timeGridMaxHeight` | `number \| string` | `"36rem"` | Week/day views: most height of the scrolling grid of hours. A number is px. Pass `"none"` to show every hour without an inner scroll. |
+| `timeGridMaxHeight` | `ScrollHeight \| "none"` | `"md"` | Week/day views: most height of the scrolling grid of hours, on the closed scale (`xs` 192px, `sm` 320px, `md` 576px, `lg` 768px). `"none"` shows every hour without an inner scroll. |
 | `monthMaxEvents` | `number` | `3` | Month view: events shown per day before "+N mais". |
 | `listDays` | `number` | `7` | List view: days shown from `date`. |
 | `loading` | `boolean` | `false` | Shows a spinner with "Carregando…" in the header and marks the body `aria-busy`. |
 | `locale` | `string` | `"pt-BR"` | Language of the day and month names and of the date formats, as a BCP 47 tag ("pt-BR", "en-US", "es"). The fixed texts come from `labels`. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `2` | Heading tag of the period title. |
+| `headingLevel` | `HeadingLevel` | `2` | Heading tag of the period title. |
 | `labels` | `Partial<ScheduleLabels>` | — | — |
-| `className` | `string` | — | — |
 
 ### getScheduleRange
 
@@ -1254,8 +1507,12 @@ export interface ScheduleProps {
   maxHour?: number
   /** Week/day views: hour the grid scrolls to when it appears. @default 8 */
   scrollToHour?: number
-  /** Week/day views: height of one hour, in px. @default 48 */
-  hourHeight?: number
+  /**
+   * Week/day views: `compact` makes an hour 36px tall instead of 48px, to see
+   * more of the day at once.
+   * @default "default"
+   */
+  density?: Density
   /**
    * Week/day views: most events side by side in a day column. When more
    * happen at the same time, the last column shows "+N" with the rest, so
@@ -1263,11 +1520,12 @@ export interface ScheduleProps {
    */
   maxColumns?: number
   /**
-   * Week/day views: most height of the scrolling grid of hours. A number is
-   * px. Pass `"none"` to show every hour without an inner scroll.
-   * @default "36rem"
+   * Week/day views: most height of the scrolling grid of hours, on the closed
+   * scale (`xs` 192px, `sm` 320px, `md` 576px, `lg` 768px). `"none"` shows every hour
+   * without an inner scroll.
+   * @default "md"
    */
-  timeGridMaxHeight?: number | string
+  timeGridMaxHeight?: ScrollHeight | "none"
   /** Month view: events shown per day before "+N mais". @default 3 */
   monthMaxEvents?: number
   /** List view: days shown from `date`. @default 7 */
@@ -1281,9 +1539,8 @@ export interface ScheduleProps {
    */
   locale?: string
   /** Heading tag of the period title. @default 2 */
-  headingLevel?: 2 | 3 | 4 | 5 | 6
+  headingLevel?: HeadingLevel
   labels?: Partial<ScheduleLabels>
-  className?: string
 }
 ```
 
@@ -1304,21 +1561,25 @@ export type ScheduleView = "month" | "week" | "day" | "list"
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `orientation` | `ScrollAreaOrientation` | `"vertical"` | Which scrollbar(s) to render. Default `"vertical"`. |
+| `fill` | `boolean` | `false` | Fills the height left by a column parent (`min-h-0` and `flex-1`). The parent has to be the one that bounds that height. |
+| `maxHeight` | `ScrollHeight` | — | Caps the height on the closed scale (`xs` 192px, `sm` 320px, `md` 576px, `lg` 768px): the content scrolls inside. `xs` fits a short list in a popover. Without it (or `fill`), give the area a parent with a height. |
 | `aria-label` | `string` | — | Names the scrolling area. With a name it becomes a region landmark ("Histórico do lead"), announced when it gets focus. |
 | `aria-labelledby` | `string` | — | Identifies the element (or elements) that labels the current element. |
 | `ref` | `React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.Root>>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react-scroll-area` (`ScrollAreaProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-scroll-area` (`ScrollAreaProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### ScrollBar
 
 `import { ScrollBar } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/scroll-area"`
 
+One of the bars ScrollArea draws. ScrollArea already renders them from its `orientation` ("vertical", "horizontal" or "both"), so an app does not need this: a ScrollBar given as a child lands inside the scrolled content.
+
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `ref` | `React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
-Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react-scroll-area` (`ScrollAreaScrollbarProps`, `ScrollAreaScrollbarVisibleProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-scroll-area` (`ScrollAreaScrollbarProps`, `ScrollAreaScrollbarVisibleProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### ScrollAreaOrientation
 
@@ -1333,9 +1594,29 @@ export type ScrollAreaOrientation = "vertical" | "horizontal" | "both"
 `import type { ScrollAreaProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface ScrollAreaProps extends React.ComponentProps<typeof ScrollAreaPrimitive.Root> {
+export interface ScrollAreaProps
+  extends Omit<
+    ClosedDomProps<
+      React.ComponentProps<typeof ScrollAreaPrimitive.Root>,
+      never,
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "asChild"
+  > {
   /** Which scrollbar(s) to render. Default `"vertical"`. */
   orientation?: ScrollAreaOrientation
+  /**
+   * Fills the height left by a column parent (`min-h-0` and `flex-1`). The
+   * parent has to be the one that bounds that height.
+   * @default false
+   */
+  fill?: boolean
+  /**
+   * Caps the height on the closed scale (`xs` 192px, `sm` 320px, `md` 576px,
+   * `lg` 768px): the content scrolls inside. `xs` fits a short list in a
+   * popover. Without it (or `fill`), give the area a parent with a height.
+   */
+  maxHeight?: ScrollHeight
   /**
    * Names the scrolling area. With a name it becomes a region landmark
    * ("Histórico do lead"), announced when it gets focus.
@@ -1352,7 +1633,14 @@ export interface ScrollAreaProps extends React.ComponentProps<typeof ScrollAreaP
 
 ```ts
 export interface ScrollBarProps
-  extends React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar> {
+  extends Omit<
+    ClosedDomProps<
+      React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>,
+      never,
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "asChild"
+  > {
   ref?: React.Ref<React.ComponentRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>>
 }
 ```
@@ -1369,10 +1657,9 @@ A tiny trend line for a table cell or a metric card: no axes, no tooltip, the li
 |---|---|---|---|
 | `data` | `number[]` | **obrigatória** | The values, oldest first. A non-finite value breaks the line. |
 | `label` | `string` | **obrigatória** | What the trend says, in words: the accessible name ("Vendas dos últimos 12 meses, de 14 para 22"). A sparkline has no axes or tooltip, so this is the only way a screen reader gets it. |
-| `width` | `number` | `96` | — |
-| `height` | `number` | `28` | — |
+| `size` | `SparklineSize` | `"md"` | `sm` (64×20px) for a table cell, `md` (96×28px) for a card of a dashboard. |
 
-Repassa também: atributos HTML do React (`Attributes`, `RefAttributes`, `SVGAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### SparklineProps
 
@@ -1380,7 +1667,7 @@ Repassa também: atributos HTML do React (`Attributes`, `RefAttributes`, `SVGAtt
 
 ```ts
 export interface SparklineProps
-  extends Omit<React.SVGProps<SVGSVGElement>, "width" | "height" | "role"> {
+  extends Omit<ClosedDomProps<React.SVGProps<SVGSVGElement>>, "role"> {
   /** The values, oldest first. A non-finite value breaks the line. */
   data: number[]
   /**
@@ -1389,31 +1676,84 @@ export interface SparklineProps
    * the only way a screen reader gets it.
    */
   label: string
-  /** @default 96 */
-  width?: number
-  /** @default 28 */
-  height?: number
+  /**
+   * `sm` (64×20px) for a table cell, `md` (96×28px) for a card of a
+   * dashboard.
+   * @default "md"
+   */
+  size?: SparklineSize
 }
 ```
 
-## `data/table-styles` — `@amfernandesinc/ui/table-styles`
+### SparklineSize
 
-### tableStyles
-
-`import { tableStyles } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/table-styles"`
-
-Helper for raw HTML <table> usage when DataTable would be overkill. The classes are the DataTable's own: same row density and selected colour.
+`import type { SparklineSize } from "@amfernandesinc/ui"`
 
 ```ts
-tableStyles(): { readonly table: "w-full caption-bottom text-sm"; readonly header: "[&_tr]:border-b"; readonly body: "[&_tr:last-child]:border-0"; readonly footer: "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0"; readonly row: "border-b transition-colors hover:state-hover data-[state=selected]:bg-accent data-[state=selected]:text-accent-foreground forced-colors:data-[state=selected]:outline-2 forced-colors:data-[state=selected]:-outline-offset-2 forced-colors:data-[state=selected]:outline-[Highlight]"; readonly head: "px-3 py-2.5 text-left align-middle font-medium text-muted-foreground"; readonly cell: "px-3 py-2.5 align-middle"; readonly caption: "mt-4 text-sm text-muted-foreground"; }
+export type SparklineSize = "sm" | "md"
 ```
 
-### TableStyles
+## `data/table` — `@amfernandesinc/ui/table`
 
-`import type { TableStyles } from "@amfernandesinc/ui"`
+### Table
+
+`import { Table } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/table"`
+
+A small table with nothing to do but read: the installments of a proposal, a summary in a `Card`. The same look as `DataTable` (rows, header, numbers on the right), in place of a hand-written `<table>` with classes. For search, sorting, pages or export, `DataTable`.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `aria-label` | `string` | — | Names the table for a screen reader ("Parcelas da proposta"). |
+| `aria-labelledby` | `string` | — | Identifies the element (or elements) that labels the current element. |
+| `columns` | `TableColumn<Row>[]` | **obrigatória** | The columns, left to right. |
+| `rows` | `Row[]` | **obrigatória** | The rows, top to bottom. |
+| `getRowId` | `(row: Row) => string` | **obrigatória** | A stable id per row (the record's id), for React to keep each row. |
+| `caption` | `React.ReactNode` | — | A note shown under the rows, that also names the table ("Valores em reais"). |
+| `density` | `Density` | `"default"` | `compact` for a table in a dense panel: rows of about 36px. |
+| `ref` | `React.Ref<HTMLTableElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### TableColumn
+
+`import type { TableColumn } from "@amfernandesinc/ui"`
 
 ```ts
-export type TableStyles = ReturnType<typeof tableStyles>
+export interface TableColumn<Row> {
+  /** The column's header: "Parcela", "Vencimento", "Valor". */
+  header: string
+  /** What the cell shows, already formatted (`formatBRL`, `formatDate`). */
+  cell: (row: Row) => React.ReactNode
+  /**
+   * A column of numbers (money, quantities, percentages): on the right edge,
+   * with the digits lined up from row to row.
+   */
+  numeric?: boolean
+}
+```
+
+### TableProps
+
+`import type { TableProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface TableProps<Row>
+  extends Omit<ClosedDomProps<React.TableHTMLAttributes<HTMLTableElement>>, "children"> {
+  /** Names the table for a screen reader ("Parcelas da proposta"). */
+  "aria-label"?: string
+  "aria-labelledby"?: string
+  /** The columns, left to right. */
+  columns: TableColumn<Row>[]
+  /** The rows, top to bottom. */
+  rows: Row[]
+  /** A stable id per row (the record's id), for React to keep each row. */
+  getRowId: (row: Row) => string
+  /** A note shown under the rows, that also names the table ("Valores em reais"). */
+  caption?: React.ReactNode
+  /** `compact` for a table in a dense panel: rows of about 36px. @default "default" */
+  density?: Density
+  ref?: React.Ref<HTMLTableElement>
+}
 ```
 
 ## `data/timeline` — `@amfernandesinc/ui/timeline`
@@ -1430,7 +1770,7 @@ export type TableStyles = ReturnType<typeof tableStyles>
 | `labels` | `Partial<TimelineLabels>` | — | — |
 | `ref` | `React.Ref<HTMLOListElement>` | — | — |
 
-Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`, `OlHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultTimelineLabels
 
@@ -1475,7 +1815,8 @@ export interface TimelineLabels {
 `import type { TimelineProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface TimelineProps extends Omit<React.ComponentPropsWithoutRef<"ol">, "children"> {
+export interface TimelineProps
+  extends Omit<ClosedDomProps<React.ComponentPropsWithoutRef<"ol">>, "children"> {
   items: TimelineItemData[]
   allowedProtocols?: string[]
   orientation?: "horizontal" | "vertical"
@@ -1500,12 +1841,11 @@ export interface TimelineProps extends Omit<React.ComponentPropsWithoutRef<"ol">
 | `defaultSelected` | `string` | — | Selected node id at first render (uncontrolled). |
 | `onSelectedChange` | `(id: string) => void` | — | Called when a node is selected, with its id. |
 | `onLoadChildren` | `(node: TreeNodeData) => void \| PromiseLike<unknown>` | — | Called when a node with `hasChildren` and no `children` is opened. Load its children and pass them in `data`. Closing the node and opening it again calls it again, so a load that failed can be retried. Return the load's promise to tell a load in progress from one that failed: while it runs, closing and opening the node does not ask a second time (an app that appends what arrives would get every child twice). The Tree only watches it end: show a failure from your own code. |
-| `maxDepth` | `number` | `DEFAULT_MAX_DEPTH` | Maximum recursion depth. Default `64`. |
-| `indentSize` | `number` | `DEFAULT_INDENT` | Horizontal indent per nesting level in pixels. Default `16`. |
+| `maxDepth` | `number` | `64` | Maximum recursion depth. Default `64`. |
 | `labels` | `Partial<TreeLabels>` | — | — |
 | `ref` | `React.Ref<HTMLUListElement>` | — | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultTreeLabels
 
@@ -1559,7 +1899,7 @@ export interface TreeNodeData {
 
 ```ts
 export interface TreeProps
-  extends Omit<React.HTMLAttributes<HTMLUListElement>, "onSelect" | "defaultValue"> {
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLUListElement>>, "onSelect"> {
   data: TreeNodeData[]
   /** Expanded node ids (controlled): an array or a `Set`. */
   expanded?: Set<string> | string[]
@@ -1586,8 +1926,6 @@ export interface TreeProps
   onLoadChildren?: (node: TreeNodeData) => void | PromiseLike<unknown>
   /** Maximum recursion depth. Default `64`. */
   maxDepth?: number
-  /** Horizontal indent per nesting level in pixels. Default `16`. */
-  indentSize?: number
   labels?: Partial<TreeLabels>
 }
 ```
@@ -1605,7 +1943,7 @@ export interface TreeProps
 | `aria-labelledby` | `string` | — | Override aria-labelledby instead. |
 | `poster` | `string` | — | — |
 | `captions` | `VideoCaptionTrack[]` | — | — |
-| `aspectRatio` | `number` | `16 / 9` | — |
+| `aspectRatio` | `AspectRatio` | `"16:9"` | Proportion of the box, on a closed set: `"16:9"` (default), `"9:16"` for a phone video, `"4:3"`, `"3:2"`, `"1:1"`, `"3:4"`. |
 | `objectFit` | `keyof typeof objectFitMap` | `"contain"` | How the video fills the box. `"contain"` shows the whole frame, so a vertical phone video in a 16:9 box is not cropped. |
 | `preload` | `"none" \| "metadata" \| "auto"` | `"metadata"` | — |
 | `crossOrigin` | `React.VideoHTMLAttributes<HTMLVideoElement>["crossOrigin"]` | — | CORS mode of the media and its caption files. Not set by default: a video on a host without CORS headers still plays. Captions served from another origin need `"anonymous"` (and CORS headers on that server). |
@@ -1613,7 +1951,7 @@ export interface TreeProps
 | `labels` | `Partial<VideoLabels>` | — | — |
 | `ref` | `React.Ref<HTMLVideoElement>` | — | The `<video>`; `null` while the address is refused. |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`, `MediaHTMLAttributes`, `VideoHTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultVideoLabels
 
@@ -1662,7 +2000,11 @@ export interface VideoLabels {
 `import type { VideoProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface VideoProps extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, "src"> {
+export interface VideoProps
+  extends ClosedDomProps<
+    React.VideoHTMLAttributes<HTMLVideoElement>,
+    "controls" | "autoPlay" | "muted" | "loop" | "playsInline"
+  > {
   src: string
   /** Accessible label (required unless aria-labelledby is set). */
   "aria-label"?: string
@@ -1670,7 +2012,12 @@ export interface VideoProps extends Omit<React.VideoHTMLAttributes<HTMLVideoElem
   "aria-labelledby"?: string
   poster?: string
   captions?: VideoCaptionTrack[]
-  aspectRatio?: number
+  /**
+   * Proportion of the box, on a closed set: `"16:9"` (default), `"9:16"` for
+   * a phone video, `"4:3"`, `"3:2"`, `"1:1"`, `"3:4"`.
+   * @default "16:9"
+   */
+  aspectRatio?: AspectRatio
   /**
    * How the video fills the box. `"contain"` shows the whole frame, so a
    * vertical phone video in a 16:9 box is not cropped.

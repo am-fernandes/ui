@@ -28,6 +28,7 @@ import {
   DropdownMenu,
   EmptyState,
   IconButton,
+  actionsColumn,
   dateColumn,
   formatBRL,
   formatCPF,
@@ -71,23 +72,22 @@ function colunas(acoes: { abrir: (c: Contrato) => void; cancelar: (c: Contrato) 
       header: "Status",
       format: (status) => statusBadge[status],
     }),
-    {
-      id: "acoes",
-      header: () => <span className="sr-only">Ações</span>,
-      cell: ({ row }) => (
+    // Cabeçalho "Ações" só para o leitor de tela, à direita, fora do export.
+    actionsColumn<Contrato>({
+      cell: (contrato) => (
         <DropdownMenu
-          trigger={<IconButton icon={<MoreHorizontal />} label={`Ações do contrato ${row.original.numero}`} />}
+          trigger={<IconButton icon={<MoreHorizontal />} label={`Ações do contrato ${contrato.numero}`} />}
           align="end"
           // Menu de linha: com modal={false}, abrir o "…" de outra linha leva um clique só.
           modal={false}
           items={[
-            { label: "Abrir", onSelect: () => acoes.abrir(row.original) },
+            { label: "Abrir", onSelect: () => acoes.abrir(contrato) },
             { type: "separator" },
-            { label: "Cancelar contrato", variant: "destructive", onSelect: () => acoes.cancelar(row.original) },
+            { label: "Cancelar contrato", variant: "destructive", onSelect: () => acoes.cancelar(contrato) },
           ]}
         />
       ),
-    },
+    }),
   ]
 }
 
@@ -124,7 +124,7 @@ export function ContratosTable({
       downloadable={{ filename: "contratos.xlsx", sheetName: "Contratos" }}
       emptyMessage={
         <EmptyState
-          compact
+          density="compact"
           announce
           title="Nenhum contrato encontrado"
           description="Mude a busca ou os filtros."
@@ -285,7 +285,7 @@ export function UnidadesSelecionaveis({
         </Button>
       )}
       pinnedColumns={{ left: ["bloco"] }}
-      maxHeight={480}
+      maxHeight="md"
     />
   )
 }
@@ -293,8 +293,8 @@ export function UnidadesSelecionaveis({
 
 ### Outros recursos
 
-- `density="compact"` para telas densas; `maxHeight` + `stickyHeader` (ligado por padrão com `maxHeight`).
-- `rowClassName` para destacar linhas (use tokens: `bg-accent`, não cores fixas).
+- `density="compact"` para telas densas; `maxHeight` (`"xs"` 192 · `"sm"` 320 · `"md"` 576 · `"lg"` 768px) + `stickyHeader` (ligado por padrão com `maxHeight`).
+- `rowTone` para destacar linhas: `(linha) => "muted" | "accent" | "default"` (`muted` para inativa ou vencida, `accent` para destaque). Não há classe por linha.
 - `onClearFilters` mostra "Limpar filtros" na barra (os filtros são seus; você decide o que zerar).
 - Barra: `toolbarStart` fica logo depois da busca, e `toolbarEnd` antes de "Limpar filtros" e "Exportar", na mesma linha. Uma tabela com `globalFilter` controlado só mostra a busca com `searchable` (ou `searchableColumns`), e nesse caso pesquisa todas as colunas visíveis quando a lista não é dada.
 - Export: `filename` terminado em `.csv` gera CSV para o Excel brasileiro (`;`, vírgula decimal, datas `dd/mm/aaaa`, proteção contra fórmula). `meta.export`/`meta.exportOnly` controlam colunas; `onExportError` recebe falhas.
@@ -302,34 +302,27 @@ export function UnidadesSelecionaveis({
 
 ### Tabela estática
 
-Para um resumo pequeno, sem interação, use `tableStyles()` numa `<table>` comum:
+Para um resumo pequeno, sem interação (as parcelas de uma proposta, um resumo num `Card`), `Table`: o mesmo visual da `DataTable`, com as colunas como dados. Cada coluna tem `header`, `cell` (o que a célula mostra, já formatado) e `numeric` (à direita, dígitos alinhados). `density="compact"` para um painel denso. Busca, ordenação, paginação ou export: `DataTable`.
 
 ```tsx
-import { formatBRL, tableStyles } from "@amfernandesinc/ui"
+import { Card, Table, formatBRL } from "@amfernandesinc/ui"
 
-const t = tableStyles()
+type Parcela = { n: number; valor: number; vencimento: string }
 
-export function ResumoParcelas({ parcelas }: { parcelas: { n: number; valor: number; vencimento: string }[] }) {
+export function ResumoParcelas({ parcelas }: { parcelas: Parcela[] }) {
   return (
-    <table className={t.table}>
-      <caption className="sr-only">Parcelas da proposta</caption>
-      <thead className={t.header}>
-        <tr className={t.row}>
-          <th scope="col" className={t.head}>Parcela</th>
-          <th scope="col" className={t.head}>Vencimento</th>
-          <th scope="col" className={`${t.head} text-right`}>Valor</th>
-        </tr>
-      </thead>
-      <tbody className={t.body}>
-        {parcelas.map((p) => (
-          <tr key={p.n} className={t.row}>
-            <td className={t.cell}>{p.n}</td>
-            <td className={t.cell}>{p.vencimento}</td>
-            <td className={`${t.cell} text-right tabular-nums`}>{formatBRL(p.valor)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <Card title="Parcelas da proposta" headingLevel={2} padding="none">
+      <Table
+        aria-label="Parcelas da proposta"
+        columns={[
+          { header: "Parcela", cell: (p: Parcela) => p.n },
+          { header: "Vencimento", cell: (p: Parcela) => p.vencimento },
+          { header: "Valor", cell: (p: Parcela) => formatBRL(p.valor), numeric: true },
+        ]}
+        rows={parcelas}
+        getRowId={(p) => String(p.n)}
+      />
+    </Card>
   )
 }
 ```
@@ -356,8 +349,7 @@ export function VisitasCard({ visitas, agendar }: { visitas: Visita[]; agendar: 
       headingLevel={2}
       padding="none"
       headerAction={
-        <Button size="sm" variant="outline" onClick={agendar}>
-          <Plus aria-hidden="true" />
+        <Button size="sm" variant="outline" onClick={agendar} icon={<Plus />}>
           Agendar
         </Button>
       }
@@ -368,13 +360,50 @@ export function VisitasCard({ visitas, agendar }: { visitas: Visita[]; agendar: 
 }
 ```
 
+## List e DescriptionList
+
+- `List`: registros um sob o outro, com uma linha entre eles. Cada item tem `id`, `title`, `description` (segunda linha) e `meta` (à direita: valor, data, `Badge`; números se alinham). `href` faz da linha um link (pelo roteador do `UIProvider`) e `onSelect`, um botão, com a seta, o hover e o foco do sistema. `density="compact"` para listas longas. Dentro de um `Card padding="none"`, perde a própria caixa e se alinha com o título.
+- `DescriptionList`: os dados de um registro, rótulo sobre valor. `columns` (padrão 2) segue a largura da própria lista (num `Sheet`, uma coluna); `wide` põe um item numa linha só dele; um valor vazio aparece como "—".
+
+```tsx
+import { Card, DescriptionList, List, Stack, formatBRL, formatCPF } from "@amfernandesinc/ui"
+
+type Cliente = { cpf: string; email: string; renda: number | null; contratos: { id: string; unidade: string; valor: number }[] }
+
+export function ResumoDoCliente({ cliente, abrir }: { cliente: Cliente; abrir: (id: string) => void }) {
+  return (
+    <Stack gap="lg">
+      <Card title="Dados" headingLevel={2}>
+        <DescriptionList
+          items={[
+            { label: "CPF", value: formatCPF(cliente.cpf) },
+            { label: "Renda familiar", value: cliente.renda == null ? null : formatBRL(cliente.renda) },
+            { label: "E-mail", value: cliente.email, wide: true },
+          ]}
+        />
+      </Card>
+      <Card title="Contratos" headingLevel={2} padding="none">
+        <List
+          items={cliente.contratos.map((c) => ({
+            id: c.id,
+            title: `Unidade ${c.unidade}`,
+            meta: formatBRL(c.valor),
+            onSelect: () => abrir(c.id),
+          }))}
+        />
+      </Card>
+    </Stack>
+  )
+}
+```
+
 ## EmptyState
 
-`title` (obrigatório), `description`, `icon` (elemento), `actions`, `compact` (cards, colunas estreitas), `headingLevel` (padrão 3), `announce` (anuncia quando aparece por ação do usuário: busca ou filtro sem resultado; não para conteúdo vazio ao carregar a página).
+`title` (obrigatório), `description`, `icon` (elemento), `primaryAction`/`secondaryAction` (ações como dados; `actions` para o caso raro), `density="compact"` (botões `sm`, empilhados) (cards, colunas estreitas; a mesma palavra da `DataTable`), `headingLevel` (padrão 3), `announce` (anuncia quando aparece por ação do usuário: busca ou filtro sem resultado; não para conteúdo vazio ao carregar a página).
 
 ```tsx
 import { Inbox } from "lucide-react"
-import { Button, EmptyState } from "@amfernandesinc/ui"
+import { EmptyState } from "@amfernandesinc/ui"
 
 export function SemLeads({ novo }: { novo: () => void }) {
   return (
@@ -382,7 +411,7 @@ export function SemLeads({ novo }: { novo: () => void }) {
       icon={<Inbox />}
       title="Nenhum lead ainda"
       description="Os leads dos portais e do site aparecem aqui."
-      actions={<Button onClick={novo}>Cadastrar lead</Button>}
+      primaryAction={{ label: "Cadastrar lead", onClick: novo }}
     />
   )
 }
@@ -392,7 +421,7 @@ export function SemLeads({ novo }: { novo: () => void }) {
 
 Histórico de eventos: atividades de um chamado, trocas de responsável, avaliações. `items: TimelineItemData[]`, na ordem em que aparecem:
 
-- `id` e `content` (obrigatórios): o conteúdo é livre, quebra linha e nunca é cortado. Texto digitado pelo usuário pede `whitespace-pre-wrap`.
+- `id` e `content` (obrigatórios): o conteúdo é livre, quebra linha e nunca é cortado. Um `content` em texto (uma nota, uma mensagem) mantém as quebras de linha de quem digitou.
 - `actorName` e `avatarUrl`: o avatar do marcador, com as iniciais das duas primeiras palavras. Sem nome, "Sistema".
 - `icon` (componente): substitui o avatar.
 
@@ -413,7 +442,7 @@ export function Atividades({ atividades }: { atividades: Atividade[] }) {
         actorName: atividade.autor,
         avatarUrl: atividade.foto,
         icon: atividade.atribuicao ? UserCheck : undefined,
-        content: <p className="whitespace-pre-wrap">{atividade.texto}</p>,
+        content: atividade.texto,
       }))}
     />
   )
@@ -422,33 +451,53 @@ export function Atividades({ atividades }: { atividades: Atividade[] }) {
 
 ## Estados de carregamento
 
+Primeiro o `loading` do próprio componente: ele desenha o esqueleto no tamanho certo, sem medida escrita à mão.
+
 - Lista ou tabela: `loading` da `DataTable` (linhas esqueleto do tamanho da página).
-- Bloco que vai ganhar conteúdo: `SkeletonGroup` com `Skeleton`s no formato do conteúdo. O grupo é o único `role="status"` ("Carregando…"); os blocos ficam escondidos do leitor de tela.
+- Card: `loading` no `Card` (o título fica, o conteúdo vira linhas, e "Carregando…" é dito uma vez).
+- Texto, avatar, status: `loading` em `Typography` (as palavras de `children` viram uma barra na fonte da variante), `Avatar` (círculo do tamanho) e `Badge` (pílula da largura do rótulo). Ponha a área num `SkeletonGroup` para o leitor de tela ouvir "Carregando…" uma vez.
+- Moldura do app: `loading` no `AppShell` ([`navigation.md`](navigation.md)).
 - Gráficos e agenda: prop `loading`.
+- O resto: `Skeleton variant` pelo papel (`title`, `text` com `lines`, `avatar`, `control`, `button`, `block`). `width`/`height` só para o que foge disso.
 
 ```tsx
-import { Skeleton, SkeletonGroup } from "@amfernandesinc/ui"
+import { Avatar, Badge, Card, Inline, SkeletonGroup, Typography } from "@amfernandesinc/ui"
 
-export function CardCarregando() {
+export function Cliente({ cliente }: { cliente?: { nome: string; status: string } }) {
+  const carregando = cliente == null
+  const linha = (
+    <Inline gap="sm">
+      <Avatar alt={cliente?.nome ?? "Cliente"} fallback="…" loading={carregando} />
+      <Typography weight="semibold" loading={carregando}>
+        {cliente?.nome ?? "Nome do cliente"}
+      </Typography>
+      <Badge loading={carregando}>{cliente?.status ?? "Pendente"}</Badge>
+    </Inline>
+  )
+  // O grupo só existe enquanto carrega: é ele que diz "Carregando…".
+  return carregando ? <SkeletonGroup>{linha}</SkeletonGroup> : linha
+}
+
+export function LeadsDoMes({ total }: { total?: number }) {
   return (
-    <SkeletonGroup className="space-y-3 rounded-container border border-border-strong bg-card p-4">
-      <Skeleton className="h-5 w-40" />
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-2/3" />
-    </SkeletonGroup>
+    <Card title="Leads do mês" headingLevel={2} loading={total == null}>
+      <Typography variant="title" as="p">
+        {total}
+      </Typography>
+    </Card>
   )
 }
 ```
 
 ## Badge, Token e Avatar
 
-- `Badge`: status curto, `variant` `default`, `info`, `success`, `warning`, `destructive`, `secondary`, `outline`; `dot` para um ponto antes do texto. Contagens: `formatCount(n)` ("9999+").
-- `Token`: etiqueta de categoria (`color` da paleta: `gray`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`), removível (`onRemove`) ou link (`href` + `renderLink`). `icon` recebe o componente.
-- `Avatar`: `alt` (quem é) e `fallback` (iniciais) obrigatórios; `src` opcional.
+- `Badge`: status curto, `variant` `default`, `info`, `success`, `warning`, `destructive`, `secondary`, `outline`; `dot` para um ponto antes do texto; `icon` recebe o componente (`icon={CheckCircle2}`, a lib dá 12px). Contagens: `shape="counter"` com `formatCount(n)` ("9999+"), no `badge` de um item do `AppShell` ou de uma aba, nunca posicionado sobre um ícone.
+- `Token`: etiqueta de categoria (`color` da paleta: `gray`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`), removível (`onRemove`) ou link (`href`; o roteador vem do `renderLink` do `UIProvider`). `icon` recebe o componente.
+- `Avatar`: `alt` (quem é) e `fallback` (iniciais ou um ícone, que a lib dimensiona) obrigatórios; `src` opcional. Presença (online, ausente) vai em texto ao lado do nome, com `Badge dot`, não como um ponto sobre a foto.
 
 ```tsx
 import { Tag } from "lucide-react"
-import { Avatar, Badge, Token } from "@amfernandesinc/ui"
+import { Avatar, Badge, Inline, Stack, Token, Typography } from "@amfernandesinc/ui"
 
 export function CabecalhoDoLead({ nome, foto, tags, remover }: {
   nome: string
@@ -458,22 +507,22 @@ export function CabecalhoDoLead({ nome, foto, tags, remover }: {
 }) {
   const iniciais = nome.split(" ").map((p) => p[0]).slice(0, 2).join("")
   return (
-    <div className="flex items-center gap-3">
+    <Inline gap="md">
       <Avatar src={foto} alt={nome} fallback={iniciais} />
-      <div className="space-y-1">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          {nome}
+      <Stack gap="xs" align="start">
+        <Inline>
+          <Typography as="span">{nome}</Typography>
           <Badge variant="info" dot>
             Quente
           </Badge>
-        </div>
-        <div className="flex flex-wrap gap-1">
+        </Inline>
+        <Inline gap="xs">
           {tags.map((tag) => (
             <Token key={tag} label={tag} color="purple" icon={Tag} size="sm" onRemove={() => remover(tag)} />
           ))}
-        </div>
-      </div>
-    </div>
+        </Inline>
+      </Stack>
+    </Inline>
   )
 }
 ```
@@ -538,7 +587,7 @@ Agenda com visões mês, semana, dia e lista. Eventos `ScheduleEvent` (`id`, `ti
 
 ```tsx
 import * as React from "react"
-import { Button, Schedule, type ScheduleEvent, formatDate } from "@amfernandesinc/ui"
+import { Button, Schedule, type ScheduleEvent, Stack, Typography, formatDate } from "@amfernandesinc/ui"
 
 export function AgendaDeVisitas({
   buscar,
@@ -572,14 +621,16 @@ export function AgendaDeVisitas({
       onRangeChange={aoMudarPeriodo}
       onSlotClick={novaVisita}
       renderEventDetails={(evento) => (
-        <div className="space-y-2 text-sm">
-          <p className="font-medium">{evento.title}</p>
-          <p className="text-muted-foreground">{formatDate(evento.start, "brl-full")}</p>
-          {evento.description}
+        <Stack gap="sm" align="start">
+          <Typography>{evento.title}</Typography>
+          <Typography variant="caption" as="p">
+            {formatDate(evento.start, "brl-full")}
+          </Typography>
+          {evento.description ? <Typography as="div">{evento.description}</Typography> : null}
           <Button size="sm" variant="outline">
             Remarcar
           </Button>
-        </div>
+        </Stack>
       )}
     />
   )
@@ -590,40 +641,34 @@ export function AgendaDeVisitas({
 
 ## Image e Video
 
-- `Image`: `alt` obrigatório (ou `decorative`); `src` vazio/`null` mostra "Sem imagem" como estado normal; `fallback` troca o que aparece sem foto ou em erro (iniciais, ícone); `aspectRatio` reserva o espaço; `objectFit` (`cover` padrão, `contain`, `fill`, `none`, `scale-down`); `rounded` (`none`, `sm`, `md`, `lg`, `full`); `placeholder` (`skeleton`, `blur` com `blurDataURL`, `none`); `loading="lazy"` padrão; `srcSet`/`sizes`.
+- `Image`: `alt` obrigatório (ou `decorative`); `src` vazio/`null` mostra "Sem imagem" como estado normal; `fallback` troca o que aparece sem foto ou em erro (iniciais, ícone); `aspectRatio` (`"1:1"`, `"4:3"`, `"3:2"`, `"16:9"`, `"3:4"`, `"9:16"`) reserva o espaço; `objectFit` (`cover` padrão, `contain`, `fill`, `none`, `scale-down`); `rounded` (`none`, `sm`, `md`, `lg`, `full`); `placeholder` (`skeleton`, `blur` com `blurDataURL`, `none`); `loading="lazy"` padrão; `srcSet`/`sizes`.
 - `Video`: `aria-label` obrigatório (ou `aria-labelledby`); `poster`; `captions` (`{ src, srcLang, label, default }`); `objectFit` `contain` padrão (mostra o quadro inteiro, inclusive vídeo vertical); `preload`. Mostra carregando e erro com "Tentar de novo".
 - Os dois só aceitam `http:`, `https:` e caminhos relativos. `allowedProtocols` **substitui** essa lista; para acrescentar (um `blob:` de prévia), espalhe o padrão: `allowedProtocols={[...DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, "blob:"]}`.
 
 ```tsx
-import { Image, Video } from "@amfernandesinc/ui"
+import { Grid, Image, Video } from "@amfernandesinc/ui"
 
 export function MidiaDoImovel({ foto, tour }: { foto?: string | null; tour?: string }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <Image src={foto} alt="Fachada do Residencial Bosque" aspectRatio={4 / 3} rounded="lg" />
+    <Grid columns={2}>
+      <Image src={foto} alt="Fachada do Residencial Bosque" aspectRatio="4:3" rounded="lg" />
       {tour ? <Video src={tour} aria-label="Tour virtual do apartamento decorado" poster={foto ?? undefined} /> : null}
-    </div>
+    </Grid>
   )
 }
 ```
 
 ## ScrollArea
 
-Área com rolagem e barra no estilo do sistema. `orientation` (`"vertical"`, `"horizontal"`, `"both"`). Com `aria-label`, vira uma região nomeada e focável (o teclado rola). Dê uma altura ao container.
+Área com rolagem e barra no estilo do sistema. `maxHeight` na escala fechada (`"xs"` 192 · `"sm"` 320 · `"md"` 576 · `"lg"` 768px) limita a altura (`"xs"` para uma lista curta num `Popover`); `fill` ocupa a altura que sobra num pai em coluna. `orientation` (`"vertical"`, `"horizontal"`, `"both"`). Com `aria-label`, vira uma região nomeada e focável (o teclado rola).
 
 ```tsx
-import { ScrollArea } from "@amfernandesinc/ui"
+import { List, ScrollArea } from "@amfernandesinc/ui"
 
 export function Historico({ itens }: { itens: { id: string; texto: string }[] }) {
   return (
-    <ScrollArea aria-label="Histórico do lead" className="h-64 rounded-container border border-border-strong">
-      <ul className="divide-y divide-border">
-        {itens.map((item) => (
-          <li key={item.id} className="px-3 py-2 text-sm">
-            {item.texto}
-          </li>
-        ))}
-      </ul>
+    <ScrollArea aria-label="Histórico do lead" maxHeight="sm">
+      <List density="compact" items={itens.map((item) => ({ id: item.id, title: item.texto }))} />
     </ScrollArea>
   )
 }

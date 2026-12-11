@@ -2,15 +2,23 @@
 
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { type VariantProps, cva } from "class-variance-authority"
-import type * as React from "react"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import {
+  type ActionSpec,
+  Actions,
+  type PrimaryActionSpec,
+  useBothWarning,
+} from "../primitives/_internal/actions"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
+import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { motionSheet, sheetOverlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
-import { modalBodyClass } from "./_internal/modal-body"
-import { DEFAULT_CLOSE_LABEL, ModalCloseButton, titleBesideClose } from "./_internal/modal-close"
+import { keepFocusRingInView, modalBodyClass } from "./_internal/modal-body"
+import { ModalCloseButton, titleBesideClose, useCloseLabel } from "./_internal/modal-close"
 import {
   type ModalFooter,
   renderModalFooter,
@@ -61,7 +69,12 @@ const sheetVariants = cva(
   },
 )
 
-export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "size"> {
+/** The edge a `Sheet` slides in from. */
+export type SheetSide = NonNullable<VariantProps<typeof sheetVariants>["side"]>
+
+export interface SheetProps {
+  /** @default "right" */
+  side?: SheetSide
   /**
    * Width of a side panel (`left`, `right`) from the `sm` breakpoint up:
    * `sm` 320px, `md` 384px, `lg` 672px. Below it, 3/4 of the screen. Top and
@@ -93,6 +106,21 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
    * ```
    */
   footer?: ModalFooter
+  /**
+   * The main action, as data: the library draws the filled button (red with
+   * `tone: "destructive"`) at the right of the footer. It closes the modal
+   * when its `onClick` returns or its Promise resolves (with a spinner
+   * meanwhile), and stays open when it throws or rejects. With `form`, it
+   * submits the form in the body and your `onSubmit` decides. Prefer this to
+   * `footer`.
+   */
+  primaryAction?: PrimaryActionSpec
+  /**
+   * The second action, outlined, before the main one. Without `onClick`,
+   * `href` or `form`, it only closes the modal: `{ label: "Cancelar" }`.
+   * With an `onClick` ("Limpar"), it runs it and the modal stays open.
+   */
+  secondaryAction?: ActionSpec
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -102,7 +130,10 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
    * @default true
    */
   dismissible?: boolean
-  /** Name of the X. @default "Fechar" */
+  /**
+   * Name of the X. Defaults to the `UIProvider`'s `labels.dialog.close`, or
+   * `defaultDialogLabels.close` ("Fechar").
+   */
   closeLabel?: string
   hideCloseButton?: boolean
   /** Radix's auto-focus on open (e.g. to choose the first focused field). */
@@ -114,7 +145,6 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
    * Chame `event.preventDefault()` para mandar o foco para outro lugar.
    */
   onCloseAutoFocus?: (event: Event) => void
-  className?: string
   /** The content panel (`[data-slot="sheet-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -130,21 +160,30 @@ function Sheet({
   description,
   children,
   footer,
+  primaryAction,
+  secondaryAction,
   open,
   defaultOpen,
   onOpenChange,
   side = "right",
   size = "md",
   dismissible = true,
-  closeLabel = DEFAULT_CLOSE_LABEL,
+  closeLabel: closeLabelProp,
   hideCloseButton = false,
   onOpenAutoFocus,
   onCloseAutoFocus,
-  className,
   ref,
   contentProps,
 }: SheetProps) {
   const [isOpen, setOpen] = useModalOpen({ open, defaultOpen, onOpenChange })
+  const closeLabel = useCloseLabel(closeLabelProp)
+  // While the main action works, the modal stays open: the X, Escape, a
+  // click outside and the secondary action wait for it, as in AlertDialog.
+  const [busy, setBusy] = React.useState(false)
+  const handleOpenChange = (next: boolean) => {
+    if (!next && busy) return
+    setOpen(next)
+  }
   // Without a `trigger`, focus goes back to where it was when the panel opened.
   const returnFocus = useReturnFocus({
     open: isOpen,
@@ -157,10 +196,22 @@ function Sheet({
   // Opened from a dark part of the page, the modal and its backdrop are dark too.
   const theme = useLayerTheme()
   const composedContentRef = useComposedRefs(contentRef, theme.contentRef, ref)
-  const footerContent = renderModalFooter(footer, () => setOpen(false))
+  const hasActions = primaryAction != null || secondaryAction != null
+  useBothWarning("Sheet", "footer", hasActions && footer != null)
+  const footerContent = hasActions ? (
+    <Actions
+      primary={primaryAction}
+      secondary={secondaryAction}
+      align="end"
+      onClose={() => setOpen(false)}
+      onBusyChange={setBusy}
+    />
+  ) : (
+    renderModalFooter(footer, () => setOpen(false))
+  )
 
   return (
-    <DialogPrimitive.Root open={isOpen} onOpenChange={setOpen}>
+    <DialogPrimitive.Root open={isOpen} onOpenChange={handleOpenChange}>
       {trigger ? (
         <DialogPrimitive.Trigger asChild ref={theme.anchorRef}>
           {asTriggerElement(trigger)}
@@ -172,15 +223,15 @@ function Sheet({
           className={cn(sheetOverlayBase, theme.className)}
         />
         <DialogPrimitive.Content
-          {...contentProps}
+          {...omitStyleProps(contentProps ?? {})}
           ref={composedContentRef}
           data-slot="sheet-content"
-          // Without a description Radix still points here, at an id no element
-          // has: leave the attribute out.
-          {...(description ? {} : { "aria-describedby": undefined })}
+          // Without a description Radix may still point at an id no element
+          // has: keep only the app's own description, if it gave one.
+          {...(description ? {} : { "aria-describedby": contentProps?.["aria-describedby"] })}
           data-side={side}
           data-size={size}
-          className={cn(sheetVariants({ side, size }), theme.className, className)}
+          className={cn(sheetVariants({ side, size }), theme.className)}
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={returnFocus}
           // A toast floats above the panel and belongs to no modal: a press on
@@ -199,7 +250,8 @@ function Sheet({
             <DialogPrimitive.Title
               data-slot="sheet-title"
               className={cn(
-                "shrink-0 text-lg font-semibold",
+                "shrink-0",
+                TYPE_SCALE.section,
                 dismissible && !hideCloseButton && titleBesideClose,
               )}
             >
@@ -214,7 +266,11 @@ function Sheet({
               </DialogPrimitive.Description>
             ) : null}
             {children ? (
-              <div data-slot="sheet-body" className={cn(modalBodyClass(className), "flex-1")}>
+              <div
+                data-slot="sheet-body"
+                className={cn(modalBodyClass(), "flex-1")}
+                onFocus={keepFocusRingInView}
+              >
                 {children}
               </div>
             ) : null}
@@ -226,7 +282,7 @@ function Sheet({
               </div>
             ) : null}
             {dismissible && !hideCloseButton ? (
-              <ModalCloseButton label={closeLabel} slot="sheet-close" />
+              <ModalCloseButton label={closeLabel} slot="sheet-close" disabled={busy} />
             ) : null}
           </OverlayContainerProvider>
         </DialogPrimitive.Content>

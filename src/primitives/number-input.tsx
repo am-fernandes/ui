@@ -7,7 +7,9 @@ import { flushSync } from "react-dom"
 import { parseBRNumber } from "@/lib/currency"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
+import { useLibraryLabels } from "./_internal/library-labels"
 import { useLimitError } from "./_internal/use-limit-error"
+import { isSubmitInProgress } from "./_internal/use-native-error"
 import { Input, type InputProps } from "./input"
 
 export interface NumberInputLabels {
@@ -148,14 +150,13 @@ function NumberInput({
   onBlur,
   onKeyDown,
   onPaste,
-  className,
   id,
   ref,
   error,
   onInvalid,
   ...props
 }: NumberInputProps) {
-  const labels = { ...defaultNumberInputLabels, ...labelsProp }
+  const labels = { ...defaultNumberInputLabels, ...useLibraryLabels("numberInput"), ...labelsProp }
   const autoId = React.useId()
   const inputId = id ?? `${autoId}-number`
   const inputRef = React.useRef<HTMLInputElement>(null)
@@ -334,8 +335,6 @@ function NumberInput({
           prefix != null ? <span data-slot="number-input-prefix">{prefix}</span> : undefined
         }
         trailingIcon={trailing}
-        // 16px on touch screens: iOS zooms into a focused field with smaller text.
-        className={cn("tabular-nums pointer-coarse:text-base", className)}
         onFocus={(event) => {
           editedSinceFocus.current = false
           setEditing(plain(value))
@@ -349,7 +348,9 @@ function NumberInput({
         }}
         onInvalid={(event) => {
           onInvalid?.(event)
-          setLimitShown(true)
+          // Only a real submit turns the limit message on. `checkValidity()`
+          // by the app must not paint the field red.
+          if (isSubmitInProgress(event.currentTarget.ownerDocument)) setLimitShown(true)
         }}
         onChange={(event) => {
           const input = event.target

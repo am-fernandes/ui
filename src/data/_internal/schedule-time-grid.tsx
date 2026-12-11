@@ -33,7 +33,7 @@ interface TimeGridViewProps {
   /** Name of the scrolling grid. */
   timeGridLabel: string
   /** Most height of the scrolling grid. */
-  maxHeight: number | string
+  maxHeight: string
 }
 
 const GUTTER = "3.5rem"
@@ -304,9 +304,9 @@ function ColumnMore({
         </button>
       }
       align="start"
-      collisionPadding={8}
       aria-label={dayLabel}
-      className="w-64 p-1.25"
+      width="sm"
+      padding="compact"
     >
       <p className="px-1 pb-1.5 text-xs font-medium text-muted-foreground first-letter:uppercase">
         {dayLabel}

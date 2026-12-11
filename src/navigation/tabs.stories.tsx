@@ -1,8 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import { useEffect, useRef, useState } from "react"
+import { expect, userEvent, within } from "storybook/test"
 
+import { frame } from "../../.storybook/frame"
+import { Card } from "../data/card"
+import { Badge } from "../primitives/badge"
 import { Input } from "../primitives/input"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { Tabs } from "./tabs"
 
 const meta: Meta<typeof Tabs> = {
@@ -21,8 +26,10 @@ const meta: Meta<typeof Tabs> = {
           "- `defaultValue?: string` — aba inicial (uncontrolled). Default: a primeira aba habilitada.",
           "- `value?` / `onValueChange?` — modo controlled.",
           "- `orientation?: 'horizontal' | 'vertical'` — layout das abas. Default `'horizontal'`.",
+          "- `fill?: boolean` — ocupa a altura do container (lista + painel esticam). Útil em shells/painéis.",
           "- `keepMounted?: boolean` — mantém os painéis no DOM (escondidos), para formulários, filtros e uploads não zerarem ao trocar de aba. Sem ele, o painel inativo é desmontado.",
           "- `lazy?: boolean` — com `keepMounted`, monta cada painel só na primeira visita (e o mantém depois).",
+          "- Não há `className` / `style`.",
           "",
           "**Shape do item (`TabsItemData`):**",
           "```ts",
@@ -82,6 +89,11 @@ const meta: Meta<typeof Tabs> = {
         defaultValue: { summary: "'horizontal'" },
       },
     },
+    fill: {
+      control: "boolean",
+      description: "Ocupa a altura do container (lista + painel).",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
     keepMounted: {
       control: "boolean",
       description: "Mantém os painéis no DOM (escondidos) ao trocar de aba.",
@@ -102,27 +114,23 @@ const baseItems = [
   {
     value: "overview",
     label: "Visão geral",
-    content: <p className="text-sm">Resumo da conta, métricas chave e atalhos.</p>,
+    content: <Typography>Resumo da conta, métricas chave e atalhos.</Typography>,
   },
   {
     value: "billing",
     label: "Cobrança",
-    content: <p className="text-sm">Faturas, formas de pagamento e histórico.</p>,
+    content: <Typography>Faturas, formas de pagamento e histórico.</Typography>,
   },
   {
     value: "team",
     label: "Equipe",
-    content: <p className="text-sm">Membros, convites e permissões.</p>,
+    content: <Typography>Membros, convites e permissões.</Typography>,
   },
 ]
 
 export const Default: Story = {
   args: { defaultValue: "overview", items: baseItems },
-  render: (args) => (
-    <div className="w-[520px]">
-      <Tabs {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 520 })],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const tabs = canvas.getAllByRole("tab")
@@ -141,11 +149,7 @@ export const WithoutDefault: Story = {
       },
     },
   },
-  render: (args) => (
-    <div className="w-[520px]">
-      <Tabs {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 520 })],
 }
 
 const leadTabs = [
@@ -160,7 +164,7 @@ const leadTabs = [
 ].map((label, i) => ({
   value: `aba-${i + 1}`,
   label,
-  content: <p className="text-sm">{label} do lead.</p>,
+  content: <Typography>{label} do lead.</Typography>,
 }))
 
 export const ManyTabs: Story = {
@@ -173,11 +177,7 @@ export const ManyTabs: Story = {
       },
     },
   },
-  render: (args) => (
-    <div className="w-full max-w-md">
-      <Tabs {...args} />
-    </div>
-  ),
+  decorators: [frame({ maxWidth: 448 })],
 }
 
 export const WithBadge: Story = {
@@ -187,35 +187,27 @@ export const WithBadge: Story = {
       {
         value: "inbox",
         label: "Caixa de entrada",
-        badge: (
-          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground">
-            12
-          </span>
-        ),
-        content: <p className="text-sm">Você tem 12 mensagens não lidas.</p>,
+        badge: <Badge shape="counter">12</Badge>,
+        content: <Typography>Você tem 12 mensagens não lidas.</Typography>,
       },
       {
         value: "snoozed",
         label: "Adiados",
         badge: (
-          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 text-xs font-medium text-muted-foreground">
+          <Badge variant="secondary" shape="counter">
             3
-          </span>
+          </Badge>
         ),
-        content: <p className="text-sm">3 mensagens retornam amanhã.</p>,
+        content: <Typography>3 mensagens retornam amanhã.</Typography>,
       },
       {
         value: "archive",
         label: "Arquivados",
-        content: <p className="text-sm">Histórico completo.</p>,
+        content: <Typography>Histórico completo.</Typography>,
       },
     ],
   },
-  render: (args) => (
-    <div className="w-[520px]">
-      <Tabs {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 520 })],
 }
 
 export const Vertical: Story = {
@@ -226,25 +218,21 @@ export const Vertical: Story = {
       {
         value: "perfil",
         label: "Perfil",
-        content: <p className="text-sm">Editar nome, foto e biografia.</p>,
+        content: <Typography>Editar nome, foto e biografia.</Typography>,
       },
       {
         value: "seguranca",
         label: "Segurança",
-        content: <p className="text-sm">Senha, MFA e sessões.</p>,
+        content: <Typography>Senha, MFA e sessões.</Typography>,
       },
       {
         value: "notificacoes",
         label: "Notificações",
-        content: <p className="text-sm">E-mail, push e in-app.</p>,
+        content: <Typography>E-mail, push e in-app.</Typography>,
       },
     ],
   },
-  render: (args) => (
-    <div className="w-[640px]">
-      <Tabs {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 640 })],
 }
 
 // Painel rico que registra cada vez que é montado — evidencia o efeito de `lazy`.
@@ -257,10 +245,12 @@ function MountCounter({ label }: { label: string }) {
     return () => {}
   }, [])
   return (
-    <div className="rounded-md border bg-muted/30 p-3 text-sm">
-      <p className="font-medium">{label}</p>
-      <p className="text-xs text-muted-foreground">Montagens nesta sessão: {mountsRef.current}</p>
-    </div>
+    <Card padding="compact">
+      <Typography weight="medium">{label}</Typography>
+      <Typography variant="caption" as="p">
+        Montagens nesta sessão: {mountsRef.current}
+      </Typography>
+    </Card>
   )
 }
 
@@ -282,11 +272,7 @@ export const Lazy: Story = {
       },
     },
   },
-  render: (args) => (
-    <div className="w-[520px]">
-      <Tabs {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 520 })],
 }
 
 export const KeepMounted: Story = {
@@ -314,11 +300,7 @@ export const KeepMounted: Story = {
       },
     },
   },
-  render: (args) => (
-    <div className="w-[520px]">
-      <Tabs {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 520 })],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await userEvent.type(canvas.getByRole("textbox", { name: "Nome completo" }), "Maria")
@@ -333,33 +315,30 @@ export const Disabled: Story = {
   args: {
     defaultValue: "a",
     items: [
-      { value: "a", label: "Ativo", content: <p className="text-sm">Painel ativo.</p> },
+      { value: "a", label: "Ativo", content: <Typography>Painel ativo.</Typography> },
       {
         value: "b",
         label: "Bloqueado",
         disabled: true,
-        content: <p className="text-sm">Indisponível.</p>,
+        content: <Typography>Indisponível.</Typography>,
       },
-      { value: "c", label: "Outro", content: <p className="text-sm">Outro painel.</p> },
+      { value: "c", label: "Outro", content: <Typography>Outro painel.</Typography> },
     ],
   },
-  render: (args) => (
-    <div className="w-[520px]">
-      <Tabs {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 520 })],
 }
 
 export const Controlled: Story = {
+  decorators: [frame({ width: 520 })],
   render: () => {
     const [value, setValue] = useState("overview")
     return (
-      <div className="flex w-[520px] flex-col gap-3">
+      <Stack>
         <Tabs items={baseItems} value={value} onValueChange={setValue} />
-        <p className="text-sm text-muted-foreground">
+        <Typography tone="muted">
           Aba ativa: <code>{value}</code>
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
 }

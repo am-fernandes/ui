@@ -37,7 +37,7 @@ test.describe("Tree", () => {
     await gotoTree(page, "data-tree--default")
     await page.getByRole("treeitem").first().focus()
     await page.keyboard.press("ArrowDown") // "components", which has children
-    const row = page.locator('[role="treeitem"]:focus > [data-slot="tree-row"]')
+    const row = page.locator('[role="treeitem"][data-slot="tree-row"]:focus')
     const look = await row.evaluate((el) => {
       const cs = getComputedStyle(el)
       return {
@@ -50,7 +50,7 @@ test.describe("Tree", () => {
     expect(look.width).toBe("2px")
     expect(look.height).toBeLessThan(40)
     const item = page.locator('[role="treeitem"]:focus')
-    expect(await item.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("none")
+    expect(await item.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid")
   })
 
   test("the chevron opens a folder without moving the selection", async ({ page }) => {
@@ -76,8 +76,7 @@ test.describe("Tree", () => {
     await page.emulateMedia({ forcedColors: "active" })
     await gotoTree(page, "data-tree--default")
     await page.getByText("index.ts").click()
-    const rowOf = (name: string) =>
-      page.getByRole("treeitem", { name }).locator(':scope > [data-slot="tree-row"]')
+    const rowOf = (name: string) => page.getByRole("treeitem", { name })
     const outline = (el: Element) => {
       const cs = getComputedStyle(el)
       return `${cs.outlineStyle} ${cs.outlineColor}`

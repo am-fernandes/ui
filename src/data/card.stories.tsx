@@ -1,9 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { ArrowUpRightIcon, MoreHorizontalIcon, TrendingUpIcon } from "lucide-react"
+import { ArrowUpRightIcon, BoxIcon, MoreHorizontalIcon } from "lucide-react"
+import { fn } from "storybook/test"
 
+import { frame } from "../../.storybook/frame"
+import { Avatar } from "../primitives/avatar"
 import { Badge } from "../primitives/badge"
 import { Button } from "../primitives/button"
+import { Grid } from "../primitives/grid"
+import { IconButton } from "../primitives/icon-button"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { Card } from "./card"
+import { KpiCard } from "./kpi-card"
+import { Table } from "./table"
 
 const meta: Meta<typeof Card> = {
   title: "Data/Card",
@@ -14,31 +23,30 @@ const meta: Meta<typeof Card> = {
     docs: {
       description: {
         component: [
-          "Container retangular flat com slots opcionais — `title`, `description`, `headerAction` e `footer`. Quando nenhum slot é setado, vira um container puro (`p-6` + borda + sombra).",
+          "Container retangular flat com slots opcionais — `title`, `description`, `headerAction`, as ações (`primaryAction` / `secondaryAction`) e `footer`. Quando nenhum slot é setado, vira um container puro (`p-6` + borda).",
           "",
           "**Props:**",
           "- `title?: ReactNode` — título no header (renderiza como `<h3>`).",
           "- `description?: ReactNode` — texto secundário no header.",
           "- `headerAction?: ReactNode` — slot à direita do header (badges, menus, ações rápidas).",
-          "- `footer?: ReactNode` — slot inferior, alinhado à direita (CTAs).",
+          "- `primaryAction` / `secondaryAction` — as ações como dados: o botão cheio à direita do rodapé (com spinner enquanto a Promise corre) e o contornado antes dele.",
+          "- `footer?: ReactNode` — rodapé livre, alinhado à direita, para o que não é um par de ações. Prefira `primaryAction` / `secondaryAction`.",
+          '- `padding?: "default" | "compact" | "none"` — respiro do corpo (`none` para tabela edge-to-edge).',
+          "- `headingLevel?: 1–6` — nível do `<h*>` do título (padrão 3).",
+          "- `loading?: boolean` — linhas de skeleton no lugar do conteúdo; título e ações ficam.",
           "- `children` — conteúdo principal (body).",
-          "- Encaminha todos os atributos HTML de `<div>` (`id`, `role`, `aria-*`, `onClick`, etc.).",
+          "- Encaminha atributos HTML de `<div>` (`id`, `role`, `aria-*`, `onClick`, …) **exceto** `className` / `style`.",
           "",
           "**Exemplo:**",
           "",
           "```tsx",
           'import { Card } from "@amfernandesinc/ui"',
-          'import { Button } from "@amfernandesinc/ui"',
           "",
           "<Card",
           '  title="Renovação de contrato"',
           '  description="Vencimento em 12 dias"',
-          "  footer={",
-          "    <>",
-          '      <Button variant="outline">Cancelar</Button>',
-          "      <Button>Salvar</Button>",
-          "    </>",
-          "  }",
+          '  primaryAction={{ label: "Renovar", onClick: renovar }}',
+          '  secondaryAction={{ label: "Ver contrato", href: "/contratos/c-2026-001" }}',
           ">",
           "  Conteúdo do card...",
           "</Card>",
@@ -63,20 +71,27 @@ const meta: Meta<typeof Card> = {
       description: "Slot à direita do header. Aceita badges, botões de menu, etc.",
       table: { type: { summary: "ReactNode" } },
     },
+    primaryAction: {
+      control: false,
+      description:
+        "A ação principal como dados (`label`, `onClick` ou `href`, `icon`, `tone`): o botão cheio à direita do rodapé, com spinner enquanto a Promise corre.",
+      table: { type: { summary: "PrimaryActionSpec" } },
+    },
+    secondaryAction: {
+      control: false,
+      description: "Uma segunda ação, contornada, antes da principal.",
+      table: { type: { summary: "ActionSpec" } },
+    },
     footer: {
       control: false,
-      description: "Slot inferior, alinhado à direita (`justify-end`). Ideal para CTAs.",
+      description:
+        "Rodapé livre, alinhado à direita. Para um par de ações, prefira `primaryAction` / `secondaryAction`.",
       table: { type: { summary: "ReactNode" } },
     },
     children: {
       control: false,
       description: "Conteúdo principal do card.",
       table: { type: { summary: "ReactNode" } },
-    },
-    className: {
-      control: "text",
-      description: "Classes Tailwind extras no wrapper externo.",
-      table: { type: { summary: "string" } },
     },
   },
 }
@@ -87,13 +102,7 @@ export const Simple: Story = {
   args: {
     children: "Conteúdo simples sem header ou footer.",
   },
-  decorators: [
-    (Story) => (
-      <div className="w-[420px]">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 420 })],
   parameters: {
     docs: {
       description: {
@@ -108,19 +117,13 @@ export const Default: Story = {
     title: "Renovação de contrato",
     description: "Vencimento em 12 dias",
     children: (
-      <p className="text-sm text-muted-foreground">
+      <Typography tone="muted">
         O contrato com a Empresa A vence em 12 dias. Revise os termos antes de prorrogar
         automaticamente.
-      </p>
+      </Typography>
     ),
   },
-  decorators: [
-    (Story) => (
-      <div className="w-[420px]">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 420 })],
 }
 
 export const WithFooter: Story = {
@@ -128,28 +131,19 @@ export const WithFooter: Story = {
     title: "Confirmar publicação",
     description: "Após publicar, o conteúdo ficará visível para todos os times.",
     children: (
-      <p className="text-sm text-muted-foreground">
+      <Typography tone="muted">
         Você pode reverter essa ação a qualquer momento na aba de auditoria.
-      </p>
+      </Typography>
     ),
-    footer: (
-      <>
-        <Button variant="outline">Cancelar</Button>
-        <Button>Publicar</Button>
-      </>
-    ),
+    primaryAction: { label: "Publicar", onClick: fn() },
+    secondaryAction: { label: "Cancelar", onClick: fn() },
   },
-  decorators: [
-    (Story) => (
-      <div className="w-[480px]">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 480 })],
   parameters: {
     docs: {
       description: {
-        story: "Pattern clássico de form/modal: corpo de explicação + CTAs no rodapé.",
+        story:
+          "Corpo de explicação + ações no rodapé: `primaryAction` e `secondaryAction` como dados, a secundária antes da principal.",
       },
     },
   },
@@ -160,17 +154,9 @@ export const WithAction: Story = {
     title: "Status do contrato",
     description: "C-2026-001 · Empresa A",
     headerAction: <Badge>Aprovado</Badge>,
-    children: (
-      <p className="text-sm text-muted-foreground">Próxima revisão programada para 15/06/2026.</p>
-    ),
+    children: <Typography tone="muted">Próxima revisão programada para 15/06/2026.</Typography>,
   },
-  decorators: [
-    (Story) => (
-      <div className="w-[420px]">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 420 })],
   parameters: {
     docs: {
       description: {
@@ -182,20 +168,19 @@ export const WithAction: Story = {
 }
 
 export const ContentOnly: Story = {
+  decorators: [frame({ width: 420 })],
   render: () => (
-    <div className="w-[420px]">
-      <Card>
-        <div className="flex items-center gap-4">
-          <div className="size-12 rounded-full bg-primary/10" />
-          <div>
-            <p className="font-medium">Container puro</p>
-            <p className="text-sm text-muted-foreground">
-              Sem header nem footer — Card vira só uma área com padding.
-            </p>
-          </div>
-        </div>
-      </Card>
-    </div>
+    <Card>
+      <Stack>
+        <Avatar aria-hidden="true" alt="Container puro" fallback={<BoxIcon />} size="lg" />
+        <Stack gap="xs">
+          <Typography weight="medium">Container puro</Typography>
+          <Typography tone="muted">
+            Sem header nem footer — Card vira só uma área com padding.
+          </Typography>
+        </Stack>
+      </Stack>
+    </Card>
   ),
   parameters: {
     docs: {
@@ -207,36 +192,27 @@ export const ContentOnly: Story = {
   },
 }
 
+type Proposta = { lead: string; valor: string }
+const propostas: Proposta[] = [
+  { lead: "Ana Souza", valor: "R$ 1.284.930,00" },
+  { lead: "Bruno Lima", valor: "R$ 947.500,00" },
+]
+
 export const WithTable: Story = {
   name: "With Table (padding none)",
+  decorators: [frame({ width: 480 })],
   render: () => (
-    <div className="w-[480px]">
-      <Card title="Propostas em análise" padding="none">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-t bg-muted text-left text-xs text-muted-foreground">
-              <th scope="col" className="px-6 py-2 font-medium">
-                Lead
-              </th>
-              <th scope="col" className="px-6 py-2 text-right font-medium">
-                Valor
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              ["Ana Souza", "R$ 1.284.930,00"],
-              ["Bruno Lima", "R$ 947.500,00"],
-            ].map(([lead, valor]) => (
-              <tr key={lead} className="border-t">
-                <td className="px-6 py-2.5">{lead}</td>
-                <td className="px-6 py-2.5 text-right tabular-nums">{valor}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Card>
-    </div>
+    <Card title="Propostas em análise" padding="none">
+      <Table
+        aria-label="Propostas em análise"
+        columns={[
+          { header: "Lead", cell: (proposta: Proposta) => proposta.lead },
+          { header: "Valor", cell: (proposta: Proposta) => proposta.valor, numeric: true },
+        ]}
+        rows={propostas}
+        getRowId={(proposta) => proposta.lead}
+      />
+    </Card>
   ),
   parameters: {
     docs: {
@@ -249,24 +225,23 @@ export const WithTable: Story = {
 }
 
 export const MetricCard: Story = {
+  decorators: [frame({ width: 280 })],
   render: () => (
-    <div className="w-[280px]">
-      <Card
-        title={<span className="text-sm font-medium text-muted-foreground">Receita do mês</span>}
-        headerAction={<TrendingUpIcon className="size-4 text-success" aria-hidden />}
-      >
-        <div className="flex flex-col gap-1">
-          <span className="font-bold text-3xl tabular-nums">R$ 248.320</span>
-          <span className="text-muted-foreground text-xs">+12,4% vs. mês anterior</span>
-        </div>
-      </Card>
-    </div>
+    <KpiCard
+      label="Receita do mês"
+      value="R$ 248.320"
+      description="+12,4% vs. mês anterior"
+      trend={{
+        data: [182, 196, 205, 214, 221, 248],
+        label: "Receita nos últimos 6 meses, de R$ 182 mil para R$ 248 mil",
+      }}
+    />
   ),
   parameters: {
     docs: {
       description: {
         story:
-          "Pattern de dashboard: título pequeno + número grande no body + ícone como `headerAction`.",
+          "Um indicador de dashboard não se monta num `Card`: o `KpiCard` já traz o rótulo, o número, a comparação e a tendência.",
       },
     },
   },
@@ -274,54 +249,45 @@ export const MetricCard: Story = {
 
 export const CardGrid: Story = {
   render: () => (
-    <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-3">
+    <Grid columns={3}>
       <Card
         title="Contratos ativos"
         headerAction={<Badge variant="secondary">147</Badge>}
         footer={
-          <Button variant="ghost">
+          <Button variant="ghost" icon={<ArrowUpRightIcon />} iconPosition="end">
             Ver todos
-            <ArrowUpRightIcon />
           </Button>
         }
       >
-        <p className="text-muted-foreground text-sm">
+        <Typography tone="muted">
           Soma de R$ 4,2M em obrigações vigentes neste trimestre.
-        </p>
+        </Typography>
       </Card>
       <Card
         title="Pendentes de revisão"
         headerAction={<Badge variant="destructive">5</Badge>}
         footer={
-          <Button variant="ghost">
+          <Button variant="ghost" icon={<ArrowUpRightIcon />} iconPosition="end">
             Revisar
-            <ArrowUpRightIcon />
           </Button>
         }
       >
-        <p className="text-muted-foreground text-sm">
-          Documentos aguardando assinatura há mais de 7 dias.
-        </p>
+        <Typography tone="muted">Documentos aguardando assinatura há mais de 7 dias.</Typography>
       </Card>
       <Card
         title="Equipe"
         headerAction={
-          <Button variant="ghost" aria-label="Mais ações">
-            <MoreHorizontalIcon />
-          </Button>
+          <IconButton variant="ghost" icon={<MoreHorizontalIcon />} label="Mais ações" />
         }
         footer={
-          <Button variant="ghost">
+          <Button variant="ghost" icon={<ArrowUpRightIcon />} iconPosition="end">
             Gerenciar
-            <ArrowUpRightIcon />
           </Button>
         }
       >
-        <p className="text-muted-foreground text-sm">
-          12 advogados, 4 estagiários, 3 administrativos.
-        </p>
+        <Typography tone="muted">12 advogados, 4 estagiários, 3 administrativos.</Typography>
       </Card>
-    </div>
+    </Grid>
   ),
   parameters: {
     docs: {

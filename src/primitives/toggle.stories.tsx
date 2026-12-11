@@ -1,9 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import { AlertTriangle, CheckCircle, Eye, Info as InfoIcon, Star } from "lucide-react"
 import { useState } from "react"
+import { expect, userEvent, within } from "storybook/test"
 
+import { Inline } from "./inline"
+import { Stack } from "./stack"
 import { Toggle } from "./toggle"
+import { Typography } from "./typography"
 
 const meta: Meta<typeof Toggle> = {
   title: "Primitives/Toggle",
@@ -28,7 +31,7 @@ const meta: Meta<typeof Toggle> = {
           "- `pressed` / `defaultPressed` — `boolean`.",
           "- `onPressedChange` — `(pressed: boolean) => void`.",
           "- `variant` — `default | info | success | warning | destructive`.",
-          '- `size` — `sm` (32px), `md` (40px, padrão) ou `lg` (44px): a altura da caixa inteira, a mesma de um `Button` ou `Input` do mesmo tamanho. `"default"` é o nome antigo de `md`, depreciado.',
+          "- `size` — `sm` (32px), `md` (40px, padrão) ou `lg` (44px): a altura da caixa inteira, a mesma de um `Button` ou `Input` do mesmo tamanho.",
           "- `disabled` — padrão.",
           "",
           "**Exemplo**",
@@ -62,8 +65,7 @@ const meta: Meta<typeof Toggle> = {
     size: {
       control: "inline-radio",
       options: ["sm", "md", "lg"],
-      description:
-        'Altura da caixa, borda incluída: 32, 40 ou 44px, as mesmas do `Button`. `"default"` é o nome antigo de `md` e continua aceito.',
+      description: "Altura da caixa, borda incluída: 32, 40 ou 44px, as mesmas do `Button`.",
       table: {
         type: { summary: "'sm' | 'md' | 'lg'" },
         defaultValue: { summary: "'md'" },
@@ -144,15 +146,15 @@ export const Controlled: Story = {
   render: () => {
     const [pressed, setPressed] = useState(false)
     return (
-      <div className="flex flex-col items-center gap-2">
+      <Stack gap="sm" align="center">
         <Toggle variant="warning" pressed={pressed} onPressedChange={setPressed}>
           <AlertTriangle />
           Lista de atenção
         </Toggle>
-        <p className="text-xs text-muted-foreground">
+        <Typography variant="caption" as="p">
           {pressed ? "Este cliente está na lista de atenção." : "Fora da lista de atenção."}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -177,8 +179,8 @@ export const Controlled: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+    <Stack>
+      <Inline>
         <Toggle>
           <Eye />
           default off
@@ -202,8 +204,8 @@ export const AllVariants: Story = {
         <Toggle variant="destructive" defaultPressed>
           destructive on
         </Toggle>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
+      </Inline>
+      <Inline>
         <Toggle size="sm">
           <Star />
           sm
@@ -216,8 +218,8 @@ export const AllVariants: Story = {
           <Star />
           lg
         </Toggle>
-      </div>
-    </div>
+      </Inline>
+    </Stack>
   ),
   parameters: {
     docs: {

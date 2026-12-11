@@ -5,16 +5,36 @@ import { Loader2 } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { ButtonWithClass } from "../primitives/_internal/button-with-class"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
-import { Button, type ButtonProps } from "../primitives/button"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
+import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
-import { modalBodyClass } from "./_internal/modal-body"
+import { libraryClass } from "./_internal/library-class"
+import { keepFocusRingInView, modalBodyClass } from "./_internal/modal-body"
 import { useModalOpen, useReturnFocus } from "./_internal/modal-state"
 import { OverlayContainerProvider, useOverlayContainerState } from "./_internal/overlay-container"
 import { isToastFocused } from "./_internal/toasts"
 import { asTriggerElement } from "./_internal/trigger-child"
+
+/** The library's texts in `AlertDialog`, when it gives no labels of its own. */
+export interface AlertDialogLabels {
+  /** The confirm button. `confirmLabel` wins over it. */
+  confirm: string
+  /** The cancel button. `cancelLabel` wins over it. */
+  cancel: string
+}
+
+export const defaultAlertDialogLabels: AlertDialogLabels = {
+  confirm: "Confirmar",
+  cancel: "Cancelar",
+}
+
+/** What an `AlertDialog` confirms: an ordinary action, or one that destroys. */
+export type AlertDialogTone = "default" | "destructive"
 
 export interface AlertDialogProps {
   trigger?: React.ReactNode
@@ -39,9 +59,20 @@ export interface AlertDialogProps {
   onConfirm: () => void | Promise<unknown>
   /** Called on "Cancelar" and on Escape. */
   onCancel?: () => void
+  /**
+   * The confirm button, as a verb ("Excluir proposta"). Defaults to the
+   * `UIProvider`'s `labels.alertDialog.confirm`, or "Confirmar".
+   */
   confirmLabel?: string
+  /** Defaults to the `UIProvider`'s `labels.alertDialog.cancel`, or "Cancelar". */
   cancelLabel?: string
-  confirmVariant?: ButtonProps["variant"]
+  /**
+   * What the confirmation does: `"destructive"` (delete, cancel a contract,
+   * remove access) paints the confirm button red; `"default"` for the rest
+   * (publish, send, activate). A confirmation is never a ghost or a link.
+   * @default "default"
+   */
+  tone?: AlertDialogTone
   children?: React.ReactNode
   /**
    * Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem
@@ -50,7 +81,6 @@ export interface AlertDialogProps {
    * Chame `event.preventDefault()` para mandar o foco para outro lugar.
    */
   onCloseAutoFocus?: (event: Event) => void
-  className?: string
   /** The content panel (`[data-slot="alert-dialog-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -80,15 +110,18 @@ function AlertDialog({
   onOpenChange,
   onConfirm,
   onCancel,
-  confirmLabel = "Confirmar",
-  cancelLabel = "Cancelar",
-  confirmVariant = "default",
+  confirmLabel: confirmLabelProp,
+  cancelLabel: cancelLabelProp,
+  tone: toneProp,
   children,
   onCloseAutoFocus,
-  className,
   ref,
   contentProps,
 }: AlertDialogProps) {
+  const tone: AlertDialogTone = toneProp ?? "default"
+  const appLabels = useLibraryLabels("alertDialog")
+  const confirmLabel = confirmLabelProp ?? appLabels?.confirm ?? defaultAlertDialogLabels.confirm
+  const cancelLabel = cancelLabelProp ?? appLabels?.cancel ?? defaultAlertDialogLabels.cancel
   const [isOpen, handleOpenChange] = useModalOpen({ open, defaultOpen, onOpenChange })
   // Without a `trigger`, focus goes back to where it was when the dialog opened.
   const returnFocus = useReturnFocus({
@@ -167,13 +200,13 @@ function AlertDialog({
           className={cn(overlayBase, theme.className)}
         />
         <AlertDialogPrimitive.Content
-          {...contentProps}
+          {...omitStyleProps(contentProps ?? {})}
           ref={composedContentRef}
           data-slot="alert-dialog-content"
-          // Without a description Radix still points here, at an id no element
-          // has: leave the attribute out.
-          {...(description ? {} : { "aria-describedby": undefined })}
-          className={cn(dialogContentBase, "max-w-lg", theme.className, className)}
+          // Without a description Radix may still point at an id no element
+          // has: keep only the app's own description, if it gave one.
+          {...(description ? {} : { "aria-describedby": contentProps?.["aria-describedby"] })}
+          className={cn(dialogContentBase, "max-w-lg", theme.className)}
           onCloseAutoFocus={returnFocus}
           // Escape is the keyboard's "Cancelar", so it calls `onCancel` too
           // (once: not again while the dialog closes). Escape typed with
@@ -189,7 +222,7 @@ function AlertDialog({
           <OverlayContainerProvider container={overlayContainer}>
             <AlertDialogPrimitive.Title
               data-slot="alert-dialog-title"
-              className="shrink-0 text-lg font-semibold"
+              className={cn("shrink-0", TYPE_SCALE.section)}
             >
               {title}
             </AlertDialogPrimitive.Title>
@@ -207,7 +240,8 @@ function AlertDialog({
               // makes a tall body scroll instead of squeezing its rows.
               <div
                 data-slot="alert-dialog-body"
-                className={cn(modalBodyClass(className), "flex flex-col gap-4 *:shrink-0")}
+                className={cn(modalBodyClass(), "flex flex-col gap-4 *:shrink-0")}
+                onFocus={keepFocusRingInView}
               >
                 {children}
               </div>
@@ -216,26 +250,31 @@ function AlertDialog({
               {/* Pending: `aria-disabled`, not `disabled`, so the focus stays
                   on the button instead of falling to <body>. */}
               <AlertDialogPrimitive.Cancel asChild>
-                <Button
+                <ButtonWithClass
                   variant="outline"
-                  className={cn("min-w-24", pendingClass)}
+                  {...{ [libraryClass]: cn("min-w-24", pendingClass) }}
                   aria-disabled={pending || undefined}
                   onClick={whileOpen(onCancel)}
                 >
                   {cancelLabel}
-                </Button>
+                </ButtonWithClass>
               </AlertDialogPrimitive.Cancel>
               <AlertDialogPrimitive.Action asChild>
-                <Button
-                  variant={confirmVariant}
-                  className={cn("min-w-24", pendingClass)}
+                <ButtonWithClass
+                  variant={tone === "destructive" ? "destructive" : "default"}
+                  {...{ [libraryClass]: cn("min-w-24", pendingClass) }}
                   aria-disabled={pending || undefined}
                   aria-busy={pending || undefined}
                   onClick={handleConfirm}
                 >
-                  {pending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+                  {pending ? (
+                    <Loader2
+                      className="animate-spin motion-reduce:animate-none"
+                      aria-hidden="true"
+                    />
+                  ) : null}
                   {confirmLabel}
-                </Button>
+                </ButtonWithClass>
               </AlertDialogPrimitive.Action>
             </div>
           </OverlayContainerProvider>

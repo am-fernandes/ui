@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, within } from "@storybook/test"
+import { expect, within } from "storybook/test"
 
+import { LinkProvider } from "@/lib/render-link"
+import { RouterLink as Link } from "../../.storybook/stand-ins"
 import { Breadcrumb } from "./breadcrumb"
 
 const meta: Meta<typeof Breadcrumb> = {
@@ -17,9 +19,8 @@ const meta: Meta<typeof Breadcrumb> = {
           "**Props:**",
           "- `items: BreadcrumbItemData[]` — trilha (do raiz ao atual).",
           '- `maxItems?: number` — mostra no máximo esse número de passos: o primeiro, um botão "…" com os ocultos e os últimos.',
-          "- `renderLink?: RenderLink` — desenha os links com o `<Link>` do seu roteador, sem recarregar a página.",
+          "- Links do roteador: o `renderLink` do `UIProvider` desenha os links com o `<Link>` do seu roteador, sem recarregar a página.",
           '- `labels?: Partial<BreadcrumbLabels>` — `navigation` (nome do `<nav>`, padrão "Trilha de navegação") e `showHidden` (nome do botão "…").',
-          "- `ariaLabel?: string` — obsoleto; use `labels.navigation`.",
           "",
           "Um passo do meio sem `href` aparece como texto simples; só o atual fica em destaque.",
           "",
@@ -67,11 +68,6 @@ const meta: Meta<typeof Breadcrumb> = {
         type: { summary: "Partial<BreadcrumbLabels>" },
         defaultValue: { summary: '{ navigation: "Trilha de navegação", … }' },
       },
-    },
-    ariaLabel: {
-      control: "text",
-      description: "Obsoleto: use `labels.navigation`.",
-      table: { type: { summary: "string" } },
     },
   },
 }
@@ -128,16 +124,22 @@ export const WithRouterLink: Story = {
       { label: "Contratos", href: "/contratos" },
       { label: "C-2026-001" },
     ],
-    renderLink: ({ href, ...props }) => (
-      // Num app real: <Link to={href} {...props} /> do React Router.
-      <a data-router-link="" href={`#${href}`} {...props} />
-    ),
   },
+  decorators: [
+    (Story) => (
+      <LinkProvider
+        // Num app real: <UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}>.
+        renderLink={({ href, ...props }) => <Link {...props} href={`#${href}`} />}
+      >
+        <Story />
+      </LinkProvider>
+    ),
+  ],
   parameters: {
     docs: {
       description: {
         story:
-          "`renderLink` troca o `<a>` da lib pelo link do roteador. Repasse todas as props: elas trazem as classes e o clique.",
+          "O `renderLink` do `UIProvider` troca o `<a>` da lib pelo link do roteador, em todos os links. Repasse todas as props: elas trazem as classes e o clique.",
       },
     },
   },

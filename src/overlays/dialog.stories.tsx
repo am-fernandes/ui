@@ -1,11 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, waitFor, within } from "@storybook/test"
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react"
 import { useState } from "react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 
+import { frame } from "../../.storybook/frame"
+import { List } from "../data/list"
+import { FormLayout } from "../forms/form-layout"
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
 import { IconButton } from "../primitives/icon-button"
+import { Inline } from "../primitives/inline"
 import { Input } from "../primitives/input"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { Dialog } from "./dialog"
 import { DropdownMenu } from "./dropdown-menu"
 
@@ -25,27 +32,37 @@ const meta: Meta<typeof Dialog> = {
           "- `title: ReactNode` — obrigatório (a11y).",
           "- `description?: ReactNode` — texto secundário.",
           "- `children?: ReactNode` — body.",
-          "- `footer?: ReactNode` — slot do rodapé (justify-end, gap-2).",
+          '- `primaryAction` / `secondaryAction` — as ações como dados: a lib desenha os botões à direita do rodapé, mostra o spinner enquanto a Promise corre e fecha o modal. Com `form: "id"`, a principal envia o `<form>` do corpo e o seu `onSubmit` decide. A secundária sem `onClick` é o Cancelar.',
+          "- `footer?: ReactNode | ({ close }) => ReactNode` — rodapé livre, para o caso raro que não é um par de ações. Prefira `primaryAction` / `secondaryAction`.",
           "- `size?: 'sm' | 'md' | 'lg' | 'xl'` — largura máxima. Default `'md'`.",
+          "- `padding?: 'default' | 'compact' | 'none'` — espaço interno, a mesma escala do `Card`: 24px, 16px (`compact`, confirmação curta ou formulário denso) ou nada (`none`, conteúdo edge-to-edge: mapa, tabela).",
           "- `dismissible?: boolean` — quando `false`, Escape/click fora não fecham e o X some. Default `true`.",
           "- `hideCloseButton?: boolean` — esconde o X mas mantém Escape/click fora.",
           "- `closeLabel?: string` — `aria-label` do X. Default `'Fechar'`.",
           "- `open` / `onOpenChange` — controlled mode.",
+          "- `contentProps` — `id` / `data-*` / `aria-*` / handlers no painel (sem `className` / `style`).",
+          "- Não há `className` / `style`.",
           "",
           "**Exemplo:**",
           "",
           "```tsx",
-          'import { Dialog, Button, Input } from "@amfernandesinc/ui"',
+          'import { Dialog, Button, FormLayout, Input } from "@amfernandesinc/ui"',
           "",
           "<Dialog",
+          "  open={open}",
+          "  onOpenChange={setOpen}",
           "  trigger={<Button>Editar perfil</Button>}",
           '  title="Editar perfil"',
           '  description="Atualize seu nome e e-mail."',
-          "  footer={({ close }) => (",
-          '    <><Button variant="outline" onClick={close}>Cancelar</Button><Button>Salvar</Button></>',
-          "  )}",
+          '  primaryAction={{ label: "Salvar", form: "perfil" }}',
+          '  secondaryAction={{ label: "Cancelar" }}',
           ">",
-          '  <Input label="Nome" />',
+          "  {/* salvar envia os dados e fecha com setOpen(false) */}",
+          '  <form id="perfil" onSubmit={salvar}>',
+          "    <FormLayout>",
+          '      <Input label="Nome" />',
+          "    </FormLayout>",
+          "  </form>",
           "</Dialog>",
           "```",
         ].join("\n"),
@@ -56,6 +73,15 @@ const meta: Meta<typeof Dialog> = {
     title: { control: "text" },
     description: { control: "text" },
     size: { control: "inline-radio", options: ["sm", "md", "lg", "xl"] },
+    padding: {
+      control: "inline-radio",
+      options: ["default", "none"],
+      description: "Padding do corpo.",
+      table: {
+        type: { summary: '"default" | "none"' },
+        defaultValue: { summary: '"default"' },
+      },
+    },
     dismissible: { control: "boolean" },
     hideCloseButton: { control: "boolean" },
     closeLabel: { control: "text" },
@@ -71,10 +97,10 @@ export const Default: Story = {
     title: "Editar perfil",
     description: "Atualize suas informações pessoais.",
     children: (
-      <div className="flex flex-col gap-3 py-2">
+      <FormLayout>
         <Input label="Nome" placeholder="João da Silva" />
         <Input label="E-mail" type="email" placeholder="joao@exemplo.com" />
-      </div>
+      </FormLayout>
     ),
   },
   play: async ({ canvasElement }) => {
@@ -91,37 +117,59 @@ export const Default: Story = {
   },
 }
 
+export const CompactPadding: Story = {
+  args: {
+    trigger: <Button>Abrir dialog</Button>,
+    title: "Arquivar lead",
+    description: "O lead sai da lista, mas o histórico fica.",
+    padding: "compact",
+    size: "sm",
+  },
+}
+
 export const WithFooter: Story = {
   args: {
     trigger: <Button>Editar com footer</Button>,
     title: "Editar perfil",
     description: "Clique em Salvar para confirmar.",
     children: (
-      <div className="flex flex-col gap-3 py-2">
-        <Input label="Nome" placeholder="João da Silva" />
-      </div>
+      <form id="perfil" onSubmit={(event) => event.preventDefault()}>
+        <FormLayout>
+          <Input label="Nome" placeholder="João da Silva" />
+        </FormLayout>
+      </form>
     ),
     footer: ({ close }) => (
-      <>
+      <ButtonGroup aria-label="Ações do formulário">
         <Button variant="outline" onClick={close}>
           Cancelar
         </Button>
-        <Button>Salvar</Button>
-      </>
+        <Button type="submit" form="perfil">
+          Salvar
+        </Button>
+      </ButtonGroup>
     ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`footer` como função recebe `close`, para o "Cancelar" de um diálogo não controlado. Para um par de ações como este, prefira `primaryAction` / `secondaryAction` (veja Actions As Data).',
+      },
+    },
   },
 }
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex gap-2">
+    <Inline>
       <Dialog
         trigger={<Button variant="outline">sm</Button>}
         title="Small"
         description="max-w-sm"
         size="sm"
       >
-        <p className="text-sm">Modal pequeno.</p>
+        <Typography>Modal pequeno.</Typography>
       </Dialog>
       <Dialog
         trigger={<Button variant="outline">md</Button>}
@@ -129,7 +177,7 @@ export const Sizes: Story = {
         description="max-w-lg"
         size="md"
       >
-        <p className="text-sm">Modal médio.</p>
+        <Typography>Modal médio.</Typography>
       </Dialog>
       <Dialog
         trigger={<Button variant="outline">lg</Button>}
@@ -137,7 +185,7 @@ export const Sizes: Story = {
         description="max-w-2xl"
         size="lg"
       >
-        <p className="text-sm">Modal grande.</p>
+        <Typography>Modal grande.</Typography>
       </Dialog>
       <Dialog
         trigger={<Button variant="outline">xl</Button>}
@@ -145,9 +193,9 @@ export const Sizes: Story = {
         description="max-w-4xl"
         size="xl"
       >
-        <p className="text-sm">Modal extra grande.</p>
+        <Typography>Modal extra grande.</Typography>
       </Dialog>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
@@ -183,7 +231,7 @@ export const HideClose: Story = {
     title: "Sem botão X",
     description: "Escape e clique fora ainda fecham — só o botão visual está oculto.",
     hideCloseButton: true,
-    children: <p className="text-sm">Pressione Escape para fechar.</p>,
+    children: <Typography>Pressione Escape para fechar.</Typography>,
   },
   parameters: {
     docs: {
@@ -202,18 +250,18 @@ export const NonDismissible: Story = {
     description: "Escape e clique fora foram bloqueados. Use os botões do footer para concluir.",
     dismissible: false,
     children: (
-      <p className="text-sm">
+      <Typography>
         Modal forçado — útil para fluxos que exigem decisão explícita (aceite de termos, primeiro
         setup, sessão expirada). O X também some automaticamente.
-      </p>
+      </Typography>
     ),
-    footer: <Button>Entendi</Button>,
+    primaryAction: { label: "Entendi" },
   },
   parameters: {
     docs: {
       description: {
         story:
-          "`dismissible={false}` bloqueia Escape, clique no overlay e remove o botão X. O modal só fecha via lógica explícita (botão no footer + `open`/`onOpenChange`).",
+          "`dismissible={false}` bloqueia Escape, clique no overlay e remove o botão X. O modal só fecha pelas ações do rodapé: aqui, o `primaryAction` “Entendi” (ou por `open`/`onOpenChange`).",
       },
     },
   },
@@ -225,7 +273,7 @@ export const CustomCloseLabel: Story = {
     title: "Nome do botão de fechar",
     description: "O `aria-label` do X (por padrão “Fechar”) foi trocado para “Fechar sem salvar”.",
     closeLabel: "Fechar sem salvar",
-    children: <p className="text-sm">Inspecione o botão de fechar.</p>,
+    children: <Typography>Inspecione o botão de fechar.</Typography>,
   },
 }
 
@@ -233,9 +281,9 @@ export const ControlledOpen: Story = {
   render: () => {
     const [open, setOpen] = useState(false)
     return (
-      <div className="flex flex-col gap-3">
+      <Stack>
         <Button onClick={() => setOpen(true)}>Abrir programaticamente</Button>
-        <p className="text-sm text-muted-foreground">open = {String(open)}</p>
+        <Typography tone="muted">open = {String(open)}</Typography>
         <Dialog
           open={open}
           onOpenChange={setOpen}
@@ -243,9 +291,9 @@ export const ControlledOpen: Story = {
           description="Estado gerenciado externamente."
           footer={<Button onClick={() => setOpen(false)}>Fechar</Button>}
         >
-          <p className="text-sm">Você pode integrar com router, store global, etc.</p>
+          <Typography>Você pode integrar com router, store global, etc.</Typography>
         </Dialog>
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -259,20 +307,32 @@ export const ControlledOpen: Story = {
 }
 
 export const OpenedFromMenu: Story = {
+  decorators: [frame({ width: 384, maxWidth: "100%" })],
   render: () => {
     const [editing, setEditing] = useState(false)
     return (
-      <div className="flex w-96 max-w-full items-center justify-between gap-3 rounded-md border px-3 py-2">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium">Proposta #1042</p>
-          <p className="truncate text-xs text-muted-foreground">Ana Souza · R$ 412.000,00</p>
-        </div>
-        <DropdownMenu
-          trigger={<IconButton icon={<MoreHorizontal />} label="Ações da proposta" size="sm" />}
-          align="end"
+      <>
+        <List
+          aria-label="Propostas"
+          density="compact"
           items={[
-            { label: "Editar", icon: Pencil, onSelect: () => setEditing(true) },
-            { label: "Excluir", icon: Trash2, variant: "destructive" },
+            {
+              id: "1042",
+              title: "Proposta #1042",
+              description: "Ana Souza · R$ 412.000,00",
+              meta: (
+                <DropdownMenu
+                  trigger={
+                    <IconButton icon={<MoreHorizontal />} label="Ações da proposta" size="sm" />
+                  }
+                  align="end"
+                  items={[
+                    { label: "Editar", icon: Pencil, onSelect: () => setEditing(true) },
+                    { label: "Excluir", icon: Trash2, variant: "destructive" },
+                  ]}
+                />
+              ),
+            },
           ]}
         />
         <Dialog
@@ -281,17 +341,17 @@ export const OpenedFromMenu: Story = {
           title="Editar proposta #1042"
           description="Altere os dados e salve."
           footer={
-            <>
+            <ButtonGroup aria-label="Ações">
               <Button variant="outline" onClick={() => setEditing(false)}>
                 Cancelar
               </Button>
               <Button onClick={() => setEditing(false)}>Salvar</Button>
-            </>
+            </ButtonGroup>
           }
         >
           <Input label="Cliente" defaultValue="Ana Souza" />
         </Dialog>
-      </div>
+      </>
     )
   },
   parameters: {
@@ -311,25 +371,25 @@ export const LongContent: Story = {
     description: "Role para baixo para ver mais.",
     size: "lg",
     children: (
-      <div className="text-sm leading-relaxed">
+      <Stack>
         {Array.from({ length: 12 }).map((_, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: static story content
-          <p key={i} className="mb-3 last:mb-0">
+          <Typography key={i}>
             <strong>Cláusula {i + 1}.</strong> Lorem ipsum dolor sit amet, consectetur adipiscing
             elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
             minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
             consequat.
-          </p>
+          </Typography>
         ))}
-      </div>
+      </Stack>
     ),
     footer: ({ close }) => (
-      <>
+      <ButtonGroup aria-label="Ações">
         <Button variant="outline" onClick={close}>
           Cancelar
         </Button>
         <Button>Aceitar</Button>
-      </>
+      </ButtonGroup>
     ),
   },
   parameters: {
@@ -375,24 +435,26 @@ export const LongForm: Story = {
     title: "Nova proposta",
     description: "Preencha os dados do comprador e da unidade.",
     children: (
-      <form id="proposta" className="flex flex-col gap-3" onSubmit={(e) => e.preventDefault()}>
-        {proposalFields.map((label) => (
-          <Input key={label} label={label} />
-        ))}
-        <Button type="button" variant="outline" className="self-start">
-          Adicionar comprador
-        </Button>
+      <form id="proposta" onSubmit={(e) => e.preventDefault()}>
+        <FormLayout>
+          {proposalFields.map((label) => (
+            <Input key={label} label={label} />
+          ))}
+          <Button type="button" variant="outline">
+            Adicionar comprador
+          </Button>
+        </FormLayout>
       </form>
     ),
     footer: ({ close }) => (
-      <>
+      <ButtonGroup aria-label="Ações da proposta">
         <Button variant="outline" onClick={close}>
           Cancelar
         </Button>
         <Button type="submit" form="proposta">
           Salvar
         </Button>
-      </>
+      </ButtonGroup>
     ),
   },
   parameters: {
@@ -400,6 +462,29 @@ export const LongForm: Story = {
       description: {
         story:
           'Formulário com 24 campos: num notebook ou num celular o corpo rola e “Salvar” continua à vista. O `form` fica no corpo e o botão do rodapé o envia por `form="id"`.',
+      },
+    },
+  },
+}
+
+export const ActionsAsData: Story = {
+  render: () => (
+    <Dialog
+      trigger={<Button>Aprovar proposta</Button>}
+      title="Aprovar proposta 12?"
+      description="O cliente recebe o contrato por e-mail."
+      primaryAction={{
+        label: "Aprovar",
+        onClick: () => new Promise((resolve) => setTimeout(resolve, 1200)),
+      }}
+      secondaryAction={{ label: "Cancelar" }}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`primaryAction` e `secondaryAction` como dados: a lib desenha os botões na ordem certa, mostra o spinner enquanto a Promise corre e fecha quando ela resolve. A secundária sem `onClick` é o Cancelar.",
       },
     },
   },

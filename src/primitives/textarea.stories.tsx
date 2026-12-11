@@ -1,8 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, fn, userEvent, within } from "@storybook/test"
 import { useRef, useState } from "react"
+import { expect, fn, userEvent, within } from "storybook/test"
 
+import { StoryFrame, frame } from "../../.storybook/frame"
 import { Button } from "./button"
+import { ButtonGroup } from "./button-group"
+import { Inline } from "./inline"
+import { Stack } from "./stack"
 import { Textarea } from "./textarea"
 
 const meta: Meta<typeof Textarea> = {
@@ -23,11 +27,11 @@ const meta: Meta<typeof Textarea> = {
           "- `required` — marca como obrigatório.",
           "- `maxLength` — limita caracteres e mostra o contador `atual/limite`. O contador entra na descrição do campo (lido quando o campo recebe foco, não a cada tecla) e o limite atingido é anunciado uma vez.",
           "- `labels` — textos do contador para o leitor de tela (`characterCount`, `limitReached`).",
-          "- `autoResize` — ajusta altura automaticamente ao conteúdo (`resize-none overflow-hidden`).",
+          "- `autoResize` — a altura acompanha o conteúdo, e a alça de redimensionar some.",
           "- `size` — `sm`, `md` (padrão) ou `lg`: altura mínima e padding. Com `rows={1}` a caixa mede 32, 40 ou 44px, a altura de um `Input` do mesmo tamanho.",
           "- `disabled`, `readOnly` — estados de leitura.",
           "- `value`, `defaultValue`, `onChange` — controlled/uncontrolled.",
-          "- Repassa todos os atributos HTML de `<textarea>` (`rows`, `placeholder`, etc).",
+          "- Do `<textarea>`, aceita só uma lista fechada: os atributos globais (`id`, `aria-*`, `data-*`, eventos `on*`), os de campo (`name`, `placeholder`, `autoComplete`…) e `rows`.",
           "",
           "**Exemplo:**",
           "",
@@ -92,7 +96,6 @@ const meta: Meta<typeof Textarea> = {
       description: "Apenas leitura.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
-    className: { control: "text", description: "Classes Tailwind extras no `<textarea>`." },
     onChange: {
       control: false,
       description: "Handler de mudança.",
@@ -140,7 +143,6 @@ export const LabelLeft: Story = {
     label: "Notas",
     labelPosition: "left",
     placeholder: "Layout inline",
-    className: "w-72",
   },
   parameters: {
     docs: {
@@ -160,7 +162,6 @@ export const WithCounter: Story = {
         maxLength={280}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="w-96"
       />
     )
   },
@@ -184,7 +185,6 @@ export const AutoResize: Story = {
         autoResize
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="w-96"
       />
     )
   },
@@ -192,29 +192,32 @@ export const AutoResize: Story = {
     docs: {
       description: {
         story:
-          "`autoResize` desabilita `resize`/`overflow` e ajusta `style.height` ao `scrollHeight` toda vez que o valor muda.",
+          "Com `autoResize`, a alça de redimensionar some e a altura acompanha o conteúdo a cada mudança do valor.",
       },
     },
   },
 }
 
 export const Sizes: Story = {
+  decorators: [frame({ width: 384 })],
   render: () => (
-    <div className="flex w-96 flex-col gap-4">
+    <Stack>
       <Textarea label="sm" size="sm" placeholder="Duas linhas, padding menor" />
       <Textarea label="md" size="md" placeholder="Duas linhas (padrão)" />
       <Textarea label="lg" size="lg" placeholder="Duas linhas, padding maior" />
-      <div className="flex items-end gap-2">
-        <Textarea
-          label="Mensagem"
-          labelPosition="hidden"
-          rows={1}
-          autoResize
-          placeholder="Escreva uma mensagem"
-        />
+      <Inline alignY="end">
+        <StoryFrame width={288}>
+          <Textarea
+            label="Mensagem"
+            labelPosition="hidden"
+            rows={1}
+            autoResize
+            placeholder="Escreva uma mensagem"
+          />
+        </StoryFrame>
         <Button>Enviar</Button>
-      </div>
-    </div>
+      </Inline>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -232,12 +235,13 @@ const SERVER_NOTE = Array.from(
 ).join("\n")
 
 export const ValueSetByCode: Story = {
+  decorators: [frame({ width: 384 })],
   render: () => {
     const ref = useRef<HTMLTextAreaElement>(null)
     const [narrow, setNarrow] = useState(false)
     return (
-      <div className="flex w-96 flex-col gap-3">
-        <div className="flex gap-2">
+      <Stack>
+        <ButtonGroup>
           <Button
             variant="outline"
             onClick={() => {
@@ -249,11 +253,11 @@ export const ValueSetByCode: Story = {
           <Button variant="outline" onClick={() => setNarrow((current) => !current)}>
             {narrow ? "Alargar" : "Estreitar"}
           </Button>
-        </div>
-        <div data-testid="box" style={{ width: narrow ? 180 : 360 }}>
+        </ButtonGroup>
+        <StoryFrame width={narrow ? 180 : 360}>
           <Textarea ref={ref} label="Observações" autoResize maxLength={2000} />
-        </div>
-      </div>
+        </StoryFrame>
+      </Stack>
     )
   },
   parameters: {
@@ -276,7 +280,6 @@ export const Controlled: Story = {
         placeholder="Escreva algo..."
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        className="w-96"
       />
     )
   },
@@ -303,7 +306,6 @@ export const ReadOnly: Story = {
     label: "Mensagem do sistema",
     readOnly: true,
     value: "Esta mensagem foi gerada automaticamente. Você pode copiar o conteúdo, mas não editar.",
-    className: "w-96",
   },
 }
 
@@ -312,7 +314,6 @@ export const WithRows: Story = {
     label: "História completa",
     rows: 8,
     placeholder: "Escreva tudo o que quiser...",
-    className: "w-96",
   },
   parameters: {
     docs: { description: { story: "`rows` define a altura inicial em linhas de texto." } },

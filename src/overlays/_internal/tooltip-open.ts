@@ -1,0 +1,44 @@
+"use client"
+
+import * as React from "react"
+
+/** `Element.matches` that treats an unsupported selector as a match (old engines). */
+export function matchesSafely(element: Element, selector: string): boolean {
+  try {
+    return element.matches(selector)
+  } catch {
+    return true
+  }
+}
+
+/**
+ * Open state for a `Tooltip` that shows on hover and on keyboard focus only.
+ *
+ * Radix opens a tooltip on *any* focus, including focus placed by code: a
+ * Dialog auto-focusing its first control, a DropdownMenu or a lightbox
+ * handing focus back to its trigger. After a mouse interaction that tooltip
+ * is noise, and it swallows the next Escape (it becomes the top layer).
+ *
+ *   const ref = React.useRef<HTMLButtonElement>(null)
+ *   const [open, onOpenChange] = useHoverOrKeyboardTooltip(ref)
+ *   <Tooltip content="…" open={open} onOpenChange={onOpenChange}><button ref={ref} /></Tooltip>
+ */
+export function useHoverOrKeyboardTooltip(
+  target: React.RefObject<Element | null>,
+): readonly [open: boolean, onOpenChange: (next: boolean) => void] {
+  const [open, setOpen] = React.useState(false)
+  const onOpenChange = (next: boolean) => {
+    const node = target.current
+    if (
+      next &&
+      node != null &&
+      node === node.ownerDocument.activeElement &&
+      !matchesSafely(node, ":focus-visible") &&
+      !matchesSafely(node, ":hover")
+    ) {
+      return
+    }
+    setOpen(next)
+  }
+  return [open, onOpenChange] as const
+}

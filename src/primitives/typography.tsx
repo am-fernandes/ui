@@ -1,21 +1,18 @@
+"use client"
+
 import { type VariantProps, cva } from "class-variance-authority"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "./_internal/dom-props"
+import { omitStyleProps } from "./_internal/strip-style-props"
+import { TruncatedText } from "./_internal/truncated-text"
+import { TYPE_SCALE } from "./_internal/type-scale"
+import { SkeletonText } from "./skeleton"
 
-// No colour of its own: the text takes the colour around it, so it reads on a
-// filled surface (primary, status, a selected row) as on the page, where the
-// body is `foreground`. Only the caption is muted.
 const typographyVariants = cva("", {
   variants: {
-    variant: {
-      heading: "text-3xl font-semibold tracking-tight",
-      title: "text-2xl font-semibold tracking-tight",
-      subtitle: "text-xl font-medium",
-      lead: "text-base leading-7",
-      body: "text-sm leading-6",
-      caption: "text-xs text-muted-foreground",
-    },
+    variant: TYPE_SCALE,
   },
   defaultVariants: {
     variant: "body",
@@ -26,12 +23,13 @@ const defaultElementByVariant = {
   heading: "h1",
   title: "h2",
   subtitle: "h3",
+  section: "h3",
   lead: "p",
   body: "p",
   caption: "span",
 } as const
 
-type TypographyVariant = NonNullable<VariantProps<typeof typographyVariants>["variant"]>
+export type TypographyVariant = NonNullable<VariantProps<typeof typographyVariants>["variant"]>
 
 export type TypographyAs =
   | "div"
@@ -47,27 +45,125 @@ export type TypographyAs =
   | "small"
   | "blockquote"
 
-export interface TypographyProps
-  extends React.HTMLAttributes<HTMLElement>,
-    VariantProps<typeof typographyVariants> {
+export type TypographyTone = "inherit" | "muted" | "destructive"
+export type TypographyAlign = "start" | "center" | "end"
+export type TypographyWeight = "normal" | "medium" | "semibold"
+
+const toneClass: Record<TypographyTone, string> = {
+  inherit: "text-inherit",
+  muted: "text-muted-foreground",
+  destructive: "text-destructive-text",
+}
+
+const alignClass: Record<TypographyAlign, string> = {
+  start: "text-start",
+  center: "text-center",
+  end: "text-end",
+}
+
+const weightClass: Record<TypographyWeight, string> = {
+  normal: "font-normal",
+  medium: "font-medium",
+  semibold: "font-semibold",
+}
+
+export interface TypographyProps extends ClosedDomProps<React.HTMLAttributes<HTMLElement>> {
+  /** @default "body" */
+  variant?: TypographyVariant
   /** Override the rendered element. Defaults to a semantic tag per variant. */
   as?: TypographyAs
+  /**
+   * With `as="label"`: the `id` of the control the text names. Ignored on
+   * any other element.
+   */
+  htmlFor?: string
+  /**
+   * Colour of the text. Omit to keep the variant's natural tone (every variant
+   * inherits the surrounding colour except `caption`, which is muted). Pass
+   * `"inherit"` to explicitly inherit surrounding colour even on `caption`.
+   */
+  tone?: TypographyTone
+  /** Horizontal alignment. @default the element's own */
+  align?: TypographyAlign
+  /** Override the font weight within the system scale (`400`, `500`, `600`). */
+  weight?: TypographyWeight
+  /** Align digits vertically (`tabular-nums`), for KPIs, prices and counts. */
+  tabular?: boolean
+  /**
+   * Geist Mono, for what is read character by character: an ID, a contract
+   * number, a hash, a code.
+   */
+  mono?: boolean
+  /**
+   * Single-line ellipsis truncation (`min-w-0 truncate`). Cut text shows the
+   * whole of it in the library's tooltip on hover, as `Button truncate` does.
+   */
+  truncate?: boolean
+  /**
+   * The text is still loading: the words in `children` (the real ones, or
+   * some of about their length) turn into a bar of skeleton, line by line,
+   * with the font and size of the variant.
+   */
+  loading?: boolean
   ref?: React.Ref<HTMLElement>
 }
 
-function Typography({ className, variant, as, ref, ...props }: TypographyProps) {
+function Typography({
+  variant,
+  as,
+  tone,
+  align,
+  weight,
+  tabular = false,
+  mono = false,
+  truncate = false,
+  loading = false,
+  htmlFor,
+  ref,
+  ...rawProps
+}: TypographyProps) {
+  const props = omitStyleProps(rawProps)
   const resolvedVariant: TypographyVariant = variant ?? "body"
   const Element = (as ?? defaultElementByVariant[resolvedVariant]) as React.ElementType
-  return (
-    <Element
-      ref={ref}
-      data-slot="typography"
-      className={cn(typographyVariants({ variant }), className)}
-      {...props}
-    />
+  // `text-overflow`/`text-align` do nothing on an inline element. Caption and
+  // other inline tags become inline-block when truncation or alignment needs a
+  // box; block elements already have one.
+  const inlineElement = Element === "span" || Element === "small" || Element === "label"
+  const className = cn(
+    typographyVariants({ variant }),
+    tone && toneClass[tone],
+    align && alignClass[align],
+    weight && weightClass[weight],
+    tabular && "tabular-nums",
+    mono && "font-mono",
+    (truncate || (align && inlineElement)) && "inline-block max-w-full",
+    truncate && "min-w-0 truncate",
+    align && inlineElement && "w-full",
   )
+  const elementProps = {
+    ...props,
+    htmlFor: Element === "label" ? htmlFor : undefined,
+    "data-slot": "typography",
+    "data-tone": tone,
+    "data-align": align,
+  }
+  if (loading) {
+    const { children, ...rest } = elementProps as typeof elementProps & {
+      children?: React.ReactNode
+    }
+    return (
+      <Element ref={ref} {...rest} aria-busy="true" className={className}>
+        <SkeletonText>{children ?? "Carregando o texto"}</SkeletonText>
+      </Element>
+    )
+  }
+  // Cut text shows the whole of it in the library's tooltip on hover.
+  if (truncate) {
+    return <TruncatedText {...elementProps} as={Element} ref={ref} className={className} />
+  }
+  return <Element ref={ref} {...elementProps} className={className} />
 }
 
 Typography.displayName = "Typography"
 
-export { Typography, typographyVariants }
+export { Typography }

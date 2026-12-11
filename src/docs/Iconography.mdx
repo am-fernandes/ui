@@ -4,7 +4,7 @@ import { Meta } from "@storybook/addon-docs/blocks"
 
 # Iconography
 
-Biblioteca oficial: **[Lucide React](https://lucide.dev)** (`lucide-react`). Cada componente do DS que aceita ícone segue o padrão de slot do Radix (`[&_svg]:size-4 [&_svg]:shrink-0`) — ícones se ajustam ao container automaticamente.
+Biblioteca oficial: **[Lucide React](https://lucide.dev)** (`lucide-react`). O app entrega o ícone a um componente (`icon`, `leadingIcon`, `trailingIcon`), e o componente decide o tamanho, a cor e o espaço. O app não escreve `size-4` nem `text-muted-foreground` num ícone.
 
 ## Instalação no app consumidor
 
@@ -14,29 +14,29 @@ bun add lucide-react
 
 Não é peer-dep do `@amfernandesinc/ui` (cada app escolhe sua versão de Lucide; mudanças entre minor releases são compatíveis).
 
-## Tamanhos padronizados
+## Onde o ícone entra, e o tamanho que ele ganha
 
-| Contexto | Classe | Pixels |
+| Contexto | Componente | Pixels |
 |---|---|---|
-| Inline (button, input) | `size-4` | 16 |
-| Listagem, badge | `size-3.5` | 14 |
-| Toolbar, navegação | `size-5` | 20 |
-| Header / page | `size-6` | 24 |
-| Empty state | `size-12` | 48 |
+| Ação com texto | `Button icon` (`iconPosition="end"` para "Continuar →") | 16 |
+| Ação só com ícone | `IconButton icon` + `label` | 16 (20 no `size="lg"`) |
+| Dentro de um campo | `Input leadingIcon` / `trailingIcon` | 16 |
+| Etiqueta | `Token icon` (componente) | 16 (14 no `size="sm"`) |
+| Item de menu e de navegação | `items` do `DropdownMenu`, do `AppShell`, do `CommandPalette` | 16–20 |
+| Nada para mostrar | `EmptyState icon` | 24, numa caixa de 48 (20 em 40 com `density="compact"`) |
 
 ## Convenções
 
-- Use `strokeWidth={2}` (padrão Lucide).
-- Color via `currentColor` — não passe `color={...}` na prop; deixe o container ditar.
-- Evite ícones decorativos sem `aria-hidden`. Para ícones com significado, use `aria-label` no elemento pai.
+- O ícone vai como **elemento** (`icon={<Search />}`) em `Button`, `IconButton` e campos, e como **componente** (`icon={Search}`) em listas de dados (`Token`, `Tree`, `Timeline`, menus): o componente desenha cada um.
+- A cor vem de `currentColor`: o componente a define. Não passe `color` nem classe ao ícone.
+- Um ícone decorativo some do leitor de tela sozinho; o nome da ação vem do texto do `Button` ou do `label` do `IconButton`.
 
 ## Exemplo
 
 ```tsx
 import { Search } from "lucide-react"
+import { Button, IconButton } from "@amfernandesinc/ui"
 
-<button className="inline-flex items-center gap-2">
-  <Search className="size-4" aria-hidden />
-  Buscar
-</button>
+<Button variant="outline" icon={<Search />}>Buscar</Button>
+<IconButton icon={<Search />} label="Buscar" />
 ```

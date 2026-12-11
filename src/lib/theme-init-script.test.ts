@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { createTheme } from "../hooks/use-theme"
-import { themeInitScript } from "./theme-init-script"
+import { DEFAULT_THEME_STORAGE_KEY, themeInitScript } from "./theme-init-script"
 
 const STORAGE_KEY = "app:theme"
 const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)"
@@ -55,7 +55,7 @@ describe("themeInitScript", () => {
   })
 
   it("segue o sistema quando o armazenamento está bloqueado", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
       throw new DOMException("bloqueado", "SecurityError")
     })
     systemPrefersDark = true
@@ -70,6 +70,14 @@ describe("themeInitScript", () => {
     window.localStorage.setItem(key, "dark")
 
     runScript(key)
+
+    expect(isDarkApplied()).toBe(true)
+  })
+
+  it("usa a chave padrão quando o app não passa outra", () => {
+    window.localStorage.setItem(DEFAULT_THEME_STORAGE_KEY, "dark")
+
+    new Function(themeInitScript())()
 
     expect(isDarkApplied()).toBe(true)
   })

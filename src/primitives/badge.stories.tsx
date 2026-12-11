@@ -1,9 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, within } from "@storybook/test"
-import { BellIcon, CheckCircle2Icon, ClockIcon, XCircleIcon } from "lucide-react"
+import { CheckCircle2Icon, ClockIcon, XCircleIcon } from "lucide-react"
+import { expect, within } from "storybook/test"
 
+import { frame } from "../../.storybook/frame"
+import { Card } from "../data/card"
+import { Table } from "../data/table"
 import { formatCount } from "../lib/format-count"
 import { Badge } from "./badge"
+import { Inline } from "./inline"
+import { Typography } from "./typography"
 
 const meta: Meta<typeof Badge> = {
   title: "Primitives/Badge",
@@ -17,21 +22,24 @@ const meta: Meta<typeof Badge> = {
           "Etiqueta compacta para status, tags ou contadores.",
           "",
           "**API:**",
-          "- `variant` — controla a cor: `default` (primary), `secondary`, `destructive`, `info`, `success`, `warning`, `outline`.",
-          "- `dot` — ponto colorido + rótulo, sem fundo. Para tabelas densas, onde uma coluna de badges cheios pesaria mais que o conteúdo.",
-          "- `children` — texto, número ou JSX (incluindo ícones).",
-          "- `className` — para ajustes pontuais (raio, padding, cores).",
-          "- Aceita todos os atributos HTML de `<div>` (`onClick`, `role`, etc.).",
+          "- `variant` — cor: `default` (primary), `secondary`, `destructive`, `info`, `success`, `warning`, `outline`.",
+          "- `dot` — ponto colorido + rótulo, sem fundo. Para tabelas densas.",
+          "- `shape` — `default` (chip) ou `counter` (pílula 20px para contagem, no `badge` de um item do `AppShell` ou de uma aba).",
+          "- `href` / `target` / `rel` — vira link real (`<a>`, ou o `Link` do roteador com o `renderLink` do `UIProvider`). Não há `asChild` nem `className`.",
+          "- `icon` — ícone antes do rótulo, como componente (`icon={CheckCircle2Icon}`); a lib dá 12px e o esconde do leitor de tela. Não aparece com `dot` nem com `counter`.",
+          "- `loading` — o status ainda carrega: uma pílula de skeleton no formato do badge, da largura dos `children`.",
+          "- `children` — o rótulo: texto ou número. O ícone vai em `icon`.",
+          "- A cor é a `variant`. Categoria usa `Token`.",
           "",
           "**Exemplo:**",
           "",
           "```tsx",
-          'import { Badge } from "@amfernandesinc/ui"',
+          'import { Badge, formatCount } from "@amfernandesinc/ui"',
           "",
           "<Badge>Novo</Badge>",
           '<Badge variant="secondary">Rascunho</Badge>',
-          '<Badge variant="destructive">Erro</Badge>',
-          '<Badge variant="outline">Beta</Badge>',
+          '<Badge shape="counter" variant="destructive">{formatCount(12)}</Badge>',
+          '<Badge href="/tags/beta" variant="outline">Beta</Badge>',
           "```",
         ].join("\n"),
       },
@@ -55,15 +63,24 @@ const meta: Meta<typeof Badge> = {
       description: "Ponto + rótulo em vez do fundo cheio.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
+    shape: {
+      control: "inline-radio",
+      options: ["default", "counter"],
+      description: "Chip padrão ou contador compacto.",
+      table: {
+        type: { summary: '"default" | "counter"' },
+        defaultValue: { summary: '"default"' },
+      },
+    },
+    href: {
+      control: "text",
+      description: "Quando definido, o badge renderiza como link.",
+      table: { type: { summary: "string" } },
+    },
     children: {
       control: "text",
       description: "Conteúdo do badge (texto, número ou JSX).",
       table: { type: { summary: "ReactNode" } },
-    },
-    className: {
-      control: "text",
-      description: "Classes Tailwind extras.",
-      table: { type: { summary: "string" } },
     },
   },
 }
@@ -104,7 +121,7 @@ export const Warning: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
+    <Inline>
       <Badge variant="default">default</Badge>
       <Badge variant="secondary">secondary</Badge>
       <Badge variant="destructive">destructive</Badge>
@@ -112,7 +129,7 @@ export const AllVariants: Story = {
       <Badge variant="success">success</Badge>
       <Badge variant="warning">warning</Badge>
       <Badge variant="outline">outline</Badge>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
@@ -135,28 +152,41 @@ export const Dot: Story = {
   },
 }
 
+const LEADS = [
+  { name: "Ana Souza", variant: "success", label: "Aprovado" },
+  { name: "Bruno Lima", variant: "warning", label: "Pendente" },
+  { name: "Carla Dias", variant: "info", label: "Novo" },
+  { name: "Diego Rocha", variant: "destructive", label: "Perdido" },
+] as const
+
 export const DotInTable: Story = {
+  decorators: [frame({ width: 384 })],
   render: () => (
-    <div className="w-96 overflow-hidden rounded-container border border-border-strong bg-card text-sm">
-      {(
-        [
-          ["Ana Souza", "success", "Aprovado"],
-          ["Bruno Lima", "warning", "Pendente"],
-          ["Carla Dias", "info", "Novo"],
-          ["Diego Rocha", "destructive", "Perdido"],
-        ] as const
-      ).map(([name, variant, label], index) => (
-        <div
-          key={name}
-          className={`grid grid-cols-2 items-center px-4 py-2.5 ${index ? "border-t" : ""}`}
-        >
-          <span className="font-medium">{name}</span>
-          <Badge variant={variant} dot>
-            {label}
-          </Badge>
-        </div>
-      ))}
-    </div>
+    <Card padding="none">
+      <Table
+        aria-label="Status dos leads"
+        columns={[
+          {
+            header: "Cliente",
+            cell: (lead) => (
+              <Typography as="span" weight="medium">
+                {lead.name}
+              </Typography>
+            ),
+          },
+          {
+            header: "Status",
+            cell: (lead) => (
+              <Badge variant={lead.variant} dot>
+                {lead.label}
+              </Badge>
+            ),
+          },
+        ]}
+        rows={[...LEADS]}
+        getRowId={(lead) => lead.name}
+      />
+    </Card>
   ),
   parameters: {
     docs: {
@@ -170,25 +200,21 @@ export const DotInTable: Story = {
 
 export const WithIcon: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-2">
-      <Badge>
-        <CheckCircle2Icon className="mr-1 size-3" />
-        Aprovado
-      </Badge>
-      <Badge variant="secondary">
-        <ClockIcon className="mr-1 size-3" />
+    <Inline>
+      <Badge icon={CheckCircle2Icon}>Aprovado</Badge>
+      <Badge variant="secondary" icon={ClockIcon}>
         Pendente
       </Badge>
-      <Badge variant="destructive">
-        <XCircleIcon className="mr-1 size-3" />
+      <Badge variant="destructive" icon={XCircleIcon}>
         Rejeitado
       </Badge>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
       description: {
-        story: "Badges com ícone do `lucide-react` para reforçar a semântica visual de status.",
+        story:
+          "`icon` recebe o componente do `lucide-react` (`icon={CheckCircle2Icon}`): a lib dá 12px e o esconde do leitor de tela, que lê o rótulo.",
       },
     },
   },
@@ -196,38 +222,26 @@ export const WithIcon: Story = {
 
 export const AsCounter: Story = {
   render: () => (
-    <div className="flex items-center gap-4">
+    <Inline gap="md">
       {[3, 42, 999, 9999, 12345].map((n) => (
-        <div key={n} className="relative inline-flex">
-          <BellIcon className="size-6 text-muted-foreground" />
-          <Badge
-            variant="destructive"
-            // 12px (`text-xs`), the smallest text the system uses: 10px was
-            // hard to read, and a count is read at a glance.
-            className="-right-2 -top-2 absolute h-5 min-w-5 justify-center rounded-full px-1 text-xs"
-          >
-            {formatCount(n)}
-          </Badge>
-        </div>
+        <Badge key={n} shape="counter" variant="destructive">
+          {formatCount(n)}
+        </Badge>
       ))}
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
       description: {
         story: [
-          "Pattern de contador sobreposto a um ícone — útil para notificações, mensagens, carrinho.",
+          '`shape="counter"` — pílula 20px para contagem (notificações, mensagens), no `badge` de um item do `AppShell` ou de uma aba (`Tabs`). A lib não põe contador sobre um ícone.',
           "",
-          "Use o helper `formatCount(count, max?)` (exportado da lib) para limitar o número exibido — default cap em **9999+**. Acima do max vira `${max}+`; valores negativos/non-finite são clamped para `0`.",
+          "Use `formatCount(count, max?)` para limitar o número — default **9999+**.",
           "",
           "```tsx",
           'import { Badge, formatCount } from "@amfernandesinc/ui"',
           "",
-          '<Badge variant="destructive">{formatCount(unreadCount)}</Badge>',
-          '// 3       → "3"',
-          '// 9999    → "9999"',
-          '// 12345   → "9999+"',
-          '// custom: formatCount(1234, 99) → "99+"',
+          '<Badge shape="counter" variant="destructive">{formatCount(unreadCount)}</Badge>',
           "```",
         ].join("\n"),
       },
@@ -236,11 +250,12 @@ export const AsCounter: Story = {
 }
 
 export const InText: Story = {
+  decorators: [frame({ maxWidth: 448 })],
   render: () => (
-    <p className="max-w-md text-sm">
+    <Typography>
       A versão atual é <Badge variant="outline">v10.0.0</Badge> e ainda está em{" "}
       <Badge variant="secondary">beta</Badge>. Reporte bugs no canal <Badge>#design-system</Badge>.
-    </p>
+    </Typography>
   ),
   parameters: {
     docs: {
@@ -251,17 +266,25 @@ export const InText: Story = {
   },
 }
 
-export const AsChildLink: Story = {
+export const AsLink: Story = {
   render: () => (
-    <Badge asChild>
-      <a href="/">Tag</a>
-    </Badge>
+    <Inline>
+      <Badge href="/tags/beta" variant="outline">
+        Beta
+      </Badge>
+      <Badge href="/status/aprovado" variant="success" target="_blank">
+        Aprovado
+      </Badge>
+    </Inline>
   ),
   parameters: {
     docs: {
       description: {
-        story:
-          "`asChild` delega o elemento renderizado para o filho — útil para envolver `<a>`, `<Link>` (Next/React Router) ou outros elementos sem perder os estilos do Badge.",
+        story: [
+          "`href` torna o badge um link real. Para o `Link` do roteador, use o `renderLink` do `UIProvider`.",
+          "",
+          "Não existe `asChild` — o elemento é sempre `<span>` ou `<a>` controlado pela lib.",
+        ].join("\n"),
       },
     },
   },

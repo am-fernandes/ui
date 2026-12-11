@@ -1,0 +1,83 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Migração 1.0" />
+
+# Migração da 0.9 para a 1.0
+
+A 1.0 é a primeira versão estável: daqui em diante, o que quebra um app só sai numa versão major. Esta página reúne o que muda para um app que já está na 0.9. As mudanças abaixo são as que pedem trabalho no app; o resto aparece no `CHANGELOG.md` quando o release for gerado.
+
+## Mudanças que quebram
+
+| Mudança | Antes | Depois | O que fazer |
+|---|---|---|---|
+| **Sem escape hatch de estilo** <br/>`opinionated-classname` | `className`, `style`, `asChild`, `toastOptions`, `unstyled`, `classNames`; `rowClassName`, `searchClassName`, `clearFiltersClassName`, `downloadTriggerClassName` da `DataTable`; `popoverWidth` com classe no `Combobox`; `buttonVariants`, `badgeVariants`, `alertVariants`, `toggleVariants`, `typographyVariants` e `tableStyles` públicos | Props semânticas; factories CVA e `tableStyles` internos; `rowTone` (`"default"`, `"muted"`, `"accent"`) e `popoverWidth` numa escala (`"trigger"`, `"sm"`, `"md"`, `"lg"`, `"auto"`) | Tire `className`/`style`/`asChild` dos componentes da lib. O layout vem de `PageLayout`, `Stack`, `Inline`, `Grid` e `FormLayout` (veja a última seção). Linha de tabela destacada: `rowTone`. Largura do `Combobox`: `popoverWidth="md"` no lugar de uma classe `w-…`. Links de botão: `href`. Rótulo longo: `truncate`. O runtime também descarta `internalClassName` e os `*ClassName` antigos. |
+| **`UIProvider` na raiz** <br/>`ui-provider-account-loading` | `<Toaster />` + `createTheme({ storageKey }).installTheme()` à mão | `<UIProvider>` monta o toaster, o tema e o `TitleTooltips` (ou as peças soltas, se preferir) | Monte um `UIProvider` na raiz e **tire o seu `<Toaster />`**: um segundo não desenha nada e avisa no console. Se o app já guardava o tema com outra chave, passe-a (`<UIProvider themeStorageKey="chave-antiga">`, a mesma do `themeInitScript`), senão a escolha salva da pessoa se perde: o padrão é `amf-ui:theme`. Conta ainda carregando: `accountLoading` no `AppShell`, separado de `loading`. |
+| **Conta e tema no `AppShell`** <br/>`app-shell-account-theme`, `app-shell-theme-owned-elsewhere` | Usuário, perfil e sair no `footer`; seletor de tema do app na navbar | `account` desenha avatar, nome, tema e sair no pé do menu. O sol/lua aparece **por padrão**; `themeToggle={false}` esconde só ele | Mova o bloco da conta para `account` e tire o seletor de tema que o app tinha na navbar. `footer` fica livre (versão, aviso). Com `next-themes`, `theme={false}` no provider: o shell esconde o sol/lua sozinho. |
+| **`ButtonGroup`** <br/>`button-group` | `flex gap-2`, `ml-auto`, `justify-self-start` em volta de botões | `<ButtonGroup align="…" width="full" \| "fit">` | Rodapé de form/dialog: `align="end"`. Voltar + ações: `align="between"` com o grupo interno `width="fit"`. Não é layout de página (Polaris/Braid); ver **Primitives/ButtonGroup**. |
+| **`Calendar` com props fechadas** <br/>`opinionated-classname`, `calendar-closed-props` | Todo o react-day-picker: `buttonVariant`, `components`, `classNames`, `styles`, `modifiersClassNames`, `locale`, `weekStartsOn`, `formatters`, `footer`… | Seleção, meses, `disabled`/`disabledDays`, `modifiers`, `today`, `labels`, `captionLayout`, `numberOfMonths`; setas fixas `ghost`; pt-BR em São Paulo, semana no domingo | Se você customizava a célula do dia, renderize o detalhe fora do calendário. `modifiers` continua, sem efeito visual (chega a `labels.labelDayButton` e ao `onSelect`); `modifiersClassNames`/`modifiersStyles` saem. Legenda e rodapé vão ao redor do calendário. |
+| **`toast` só com texto e opções fechadas** <br/>`toast-closed-options` | `toast("Salvo", { position, icon, richColors, actionButtonStyle, description: <b>…</b> })` | `ToastOptions`: `id`, `description` (texto), `duration`, `dismissible`, `action`/`cancel` (`ToastAction`: `{ label, onClick }`), `onDismiss`, `onAutoClose` | Tire posição, ícone, cores e estilo dos botões. Mensagem, descrição e `label` são texto; o resto é descartado com aviso. |
+| **`Input` só tipos de texto** <br/>`input-text-types-only` | `<Input type="date" \| "number" \| "file" \| "range" \| "color">`, `list` | `type`: `text`, `email`, `password`, `search`, `tel`, `url` (`InputType`) | Data: `DateInput`. Número: `NumberInput`. Arquivo: `FileUpload`. Faixa: `Slider`. Sugestões: `Combobox`. |
+| **`Button` só com texto; ícone em `icon`** <br/>`button-text-children` | `<Button><Plus /> Novo</Button>`, `<Button>Ações <ChevronDown /></Button>` | `<Button icon={<Plus />}>Novo</Button>`, `<Button icon={<ChevronDown />} iconPosition="end">Ações</Button>` | Mova o ícone dos `children` para `icon`. Só ícone, sem texto: `IconButton` com `label`. |
+| **`renderLink` só no `UIProvider`** <br/>`render-link-provider` | `renderLink={…}` em cada `Button`, `Badge`, `Token`, `Breadcrumb`, `Pagination` e `AppShell` | `<UIProvider renderLink={…}>` na raiz, para todos os links da lib (ou `<LinkProvider>` com as peças soltas) | Mova o `renderLink` para o `UIProvider`, dentro do roteador, e tire-o dos componentes. |
+| **`EmptyState` com `density`** <br/>`empty-state-density` | `<EmptyState compact>` | `<EmptyState density="compact">`, a mesma palavra da `DataTable`. O `Dialog` ganha `padding="compact"` (16px), como o `Card` | Troque `compact` por `density="compact"`. |
+| **`AlertDialog` com `tone`** <br/>`alert-dialog-tone` | `confirmVariant` com qualquer variante do `Button` (`ghost`, `link`…) | `tone="default" \| "destructive"` | Troque `confirmVariant="destructive"` por `tone="destructive"` e apague as outras. |
+| **Atributos HTML numa lista fechada** <br/>`closed-dom-attributes` | Todo atributo do React menos `className`/`style` (`hidden`, `contentEditable`, `dangerouslySetInnerHTML`, `width`…) | `id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, `data-*`, eventos e os de formulário de campos e botões | Para esconder, não renderize. Texto rico vai como filhos, não como HTML. `rows` só no `Textarea`; `width`/`height` só na `Image`. |
+| **Tamanhos em escalas fechadas** <br/>`closed-sizes` | `<DataTable maxHeight={480}>`, `maxHeight="50vh"`, `<Schedule hourHeight={40} timeGridMaxHeight={400}>`, `<LineChart height={220}>`, `<Sparkline width={120} height={32}>`, `<Tree indentSize={24}>` | `maxHeight` e `timeGridMaxHeight` na escala `ScrollHeight` (`"sm"` 320 · `"md"` 576 · `"lg"` 768px; a agenda também aceita `"none"`); `Schedule density="compact"`; gráficos com `height` `"sm"` 200 · `"md"` 280 · `"lg"` 360px; `Sparkline size` `"sm"`/`"md"`; recuo da `Tree` fixo | Troque cada número pelo passo mais próximo da escala. `hourHeight` menor vira `density="compact"` (36px por hora). `indentSize` sai. Uma `ScrollArea` com altura ganha `maxHeight` e dispensa o contêiner com `h-*`. Rótulos à esquerda dentro do `FormLayout` se alinham sozinhos: tire o `--field-label-width` do app. |
+| **Sem utilitário de classe na lib** <br/>`cn-private` | `import { cn } from "@amfernandesinc/ui"` (ou de `/lib/utils`) para montar classes no app | A lib não exporta `cn`; o layout e o visual vêm dos componentes (`Stack`, `Inline`, `Grid`, `FormLayout`, `FilterBar`, `List`, `Table`, `DescriptionList`, `KpiCard`, `PageLayout`) | Troque cada `cn(...)` pelo componente que faz aquilo. Uma área sem componente na lib (um mapa, um editor) usa o `clsx` do próprio app, só tokens da lib, e uma linha `biome-ignore lint/plugin: <motivo>`. É também um pedido de componente para a lib. |
+| **Proporção, distância e espera fechadas** <br/>`closed-overlay-placement` | `<Image aspectRatio={16 / 9}>`, `<Popover sideOffset={8} collisionPadding={16}>`, `<Tooltip delayDuration={500}>` | `aspectRatio` na escala `AspectRatio` (`"1:1"`, `"4:3"`, `"3:2"`, `"16:9"`, `"3:4"`, `"9:16"`); o painel sempre a 4px do gatilho e 8px das bordas; a espera do tooltip sempre 200ms | Troque o número da proporção pelo passo da escala; apague `sideOffset`, `collisionPadding` e `delayDuration`. |
+| **Lint do app sem classe** <br/>`app-lint-sem-classe` | `className` de layout no app, `style={{ height: 320 }}`, `<table>`/`<dl>`/`<h2>` com classes, `:root { --primary: … }` ou `@theme { --color-marca }` no CSS | `amf-ui.grit` dá erro em cada `className` (dizendo o componente), em `style`, em `clsx` e em `<table>`, `<dl>`, `<h1>`–`<h6>`, `<a>` e controles nativos escritos à mão; `amf-ui-css.grit` dá erro em token redefinido e em `[data-slot]` no CSS | Ligue os dois plugins no `biome.json` e troque cada `className` pelo componente citado. O que não tem componente fica com `biome-ignore lint/plugin: <motivo>` na linha; uma tela que ainda não migrou, com `// biome-ignore-all lint/plugin: <motivo>` no topo do arquivo. |
+| **Subpaths só com o que a raiz exporta** <br/>`subpath-internals-server-modules` | `import { MOBILE_QUERY } from "@amfernandesinc/ui/hooks/use-is-mobile"`; `ThemeStoreProvider`, `useProvidedTheme`, `useThemeOwnedElsewhere` de `hooks/use-theme`; `useRenderLink`, `renderLinkElement` de `lib/render-link`; `skeletonSizes` de `primitives/skeleton` | Cada subpath exporta só o que `@amfernandesinc/ui` exporta | `MOBILE_QUERY` → `useIsMobile()`; tema → `UIProvider` e `defaultTheme` (`usePreference`, `useIsDark`); link do roteador → `<UIProvider renderLink>`; `skeletonSizes` → `width`/`height` do `Skeleton`. |
+| **Sem APIs obsoletas** <br/>`sem-apis-obsoletas` | `<RadioGroup values>`, `RadioGroupItemData`, `onChange` no `DateInput`/`TimePicker`, `<Breadcrumb ariaLabel>`, `SidebarItem`, `<Toggle size="default">`, `pageIndicator` e `dropzoneAriaLabel` nos `labels`, `confirmVariant` e `compact` lidos em runtime | `options` e `RadioGroupOption`, `onValueChange`, `labels.navigation`, `AppShellItem`, `size="md"`, `labels.pagination.pageOf`, `tone`, `density="compact"` | Troque cada nome antigo pelo novo. Com react-hook-form: `onValueChange={field.onChange}` no lugar de espalhar `{...field}` num `DateInput`/`TimePicker`. Apague `dropzoneAriaLabel`. |
+| **`Checkbox` e `Switch` só por `Controller`** <br/>`lint-register-checkbox` | `<Checkbox {...register("aceito")} />`, `<Switch {...register("ligado")} />` (compilava, mas o formulário recebia o valor inicial) | `amf-ui.grit` dá erro em `register` nesses dois campos | `<Controller name="aceito" render={({ field }) => <Checkbox checked={field.value} onCheckedChange={field.onChange} />} />` |
+
+## Mudanças de comportamento
+
+| Mudança | O que muda |
+|---|---|
+| **`toast` e `toast.promise` sem estilo** <br/>`opinionated-classname`, `toast-promise-no-styles` | `className`/`style`/`classNames`/`unstyled` são descartados também em `toast.promise` (topo e resultados `success`/`loading`/`error`). Posição, ícones, cores e raio são da lib. |
+| **Validação nativa mais previsível** <br/>`native-validation-in-fields`, `native-validation-checkvalidity` | Um envio barrado mostra a mensagem no campo e leva o foco ao primeiro campo. `checkValidity()` chamado pelo app não pinta campos nem move foco. |
+| **Mensagens da validação em pt-BR, da lib** <br/>`native-validation-labels` | O texto sob o campo barrado deixa de ser o do navegador: "Preencha este campo.", "Escolha uma opção.", "Marque esta opção para continuar."… Troque na raiz com `<UIProvider labels={{ validation: { … } }}>`; `setCustomValidity` continua valendo para um campo. |
+| **Conta do shell com loading separado** <br/>`skeleton-text-app-shell-loading`, `ui-provider-account-loading` | `loading` skeletoniza o shell; `accountLoading` skeletoniza só a faixa da conta. |
+| **UIProvider desinstala o tema** <br/>`theme-uninstall` | O provider remove os listeners do tema ao desmontar; `createTheme` pode ser compartilhado por mais de um provider. |
+| **`ButtonGroup` empilha no celular** <br/>`button-group-stacks-on-phone` | O padrão de `orientation` passa a ser `"auto"`: abaixo de 640px, duas ou mais ações de texto viram coluna, na largura toda. Uma toolbar que precisa ficar em linha leva `orientation="horizontal"`. |
+| **Textos e tema pelo `UIProvider`** <br/>`ui-provider-labels-theme-key` | `labels` aceita uma chave por componente (`dataTable`, `pagination`…) para o app inteiro; `themeStorageKey` mantém a chave antiga do tema sem `createTheme`. |
+
+## O que a 1.0 traz no lugar de classes
+
+Com o lint do app ligado, uma classe no app é erro. Isto é o que entra no lugar:
+
+| No lugar de | Use |
+|---|---|
+| `<div className="space-y-6"><header className="flex justify-between">…<h1>` | `PageLayout` (`title`, `description`, `actions`, `breadcrumb` ou `back`, `width="narrow"`) |
+| `<form className="grid gap-4 sm:grid-cols-2">` e `sm:col-span-2` | `FormLayout` (`columns`, `actions`) e `FormRow` |
+| `space-y-*`, `flex flex-col gap-*`, `flex flex-wrap gap-*` | `Stack` e `Inline` (`gap` de `xs` a `xl`) |
+| `footer={<>…<Button>…</>}` em `Dialog`/`Sheet`/`Card`, `actions` no `EmptyState` | `primaryAction` e `secondaryAction` |
+| `<a className="text-link underline">` numa frase | `TextLink` |
+| `<Skeleton width="32" height="4" />` | `loading` no componente, ou `Skeleton variant` |
+| `grid sm:grid-cols-2 xl:grid-cols-4` para KPIs, cards e gráficos | `Grid` (`columns` 4/3/2, pela largura da própria grade) e `KpiCard` |
+| `flex flex-wrap items-end gap-3` com `w-56` em cada filtro | `FilterBar` |
+| `<dl>` com `grid` e `text-muted-foreground` | `DescriptionList` |
+| `<ul className="divide-y">`, um `<button>` seu como linha clicável | `List` (`href` ou `onSelect`) |
+| `<table>` com `px-3 py-2.5` | `Table` (ou `DataTable`) |
+| `header: () => <span className="sr-only">Ações</span>` | `actionsColumn` |
+| Cabeçalho com avatar montado à mão | `PageLayout avatar` |
+| `<p id className="text-sm">` + `Progress aria-labelledby` | `Progress label` |
+| Um contêiner com `h-64` em volta da `ScrollArea` | `ScrollArea maxHeight` |
+| `<div className="max-h-48 overflow-y-auto">` com uma lista num `Popover` | `ScrollArea maxHeight="xs"` (192px) |
+| `<CheckIcon className="mr-1 size-3" />` dentro do `Badge` | `Badge icon={CheckIcon}` |
+| `className="size-4"` no ícone de `leadingIcon`/`trailingIcon`, `size-5` no ícone do fallback do `Avatar` | Nada: o `Input` e o `Avatar` dimensionam o ícone |
+| `<div className="flex h-12 items-center">` em volta de um `Separator` vertical | `Inline` com o `Separator orientation="vertical"`: ele estica na linha |
+| Ponto de status posicionado sobre o `Avatar` | O status em texto, ao lado do nome: `Badge dot` |
+| Contador posicionado sobre um ícone | `Badge shape="counter"` no `badge` de um item do `AppShell` ou de uma aba |
+| `<div className="w-80">` em volta da busca no `navbar` do `AppShell` | Nada: o campo para em 320px |
+| Várias `Checkbox` num `<fieldset>` ou sob um texto, com "selecionar todas" à mão | `CheckboxGroup` (`options`, `value: string[]`, `selectAll`, `required` = pelo menos uma) |
+
+## Como conferir um app
+
+1. Ligue os plugins `lint/amf-ui.grit` e `lint/amf-ui-css.grit` (Biome 2). Para o CI ficar verde já no primeiro dia, ponha `// biome-ignore-all lint/plugin: tela da 0.9, migra depois` na primeira linha de cada tela antiga e tire uma de cada vez. Em cada uma, trate cada erro pela tabela acima: o `className` de layout vira `Stack`, `Inline`, `Grid`, `FilterBar` ou `FormLayout`; o `<table>`, o `<dl>` e o `<ul>` com classes viram `Table`, `DescriptionList` e `List`; o `<h2>` vira `Typography as="h2"` ou o `title` de `PageLayout`/`Card`; o `<a>`, `TextLink`; o `<button>` e o `<input>` nativos, `Button` e `Input`; um token redefinido no CSS sai. O que ainda não tem componente fica com `biome-ignore lint/plugin: <motivo>`. Procure também `asChild`, `classNames`, `unstyled`, `*ClassName`, `*Variants`, `tableStyles` e `toastOptions`, que os tipos já recusam.
+2. Troque o bloco de usuário/perfil/sair do `footer` do shell por `account`, e tire o seletor de tema que o app desenhava.
+3. Monte `<UIProvider>` na raiz (com o `theme` e o `renderLink` do app) e tire o `<Toaster />` antigo.
+4. Procure `<ButtonGroup>` com grupo aninhado e ajuste `width="fit"` quando o grupo de fora for `between`.
+5. Procure `Calendar` com `buttonVariant`, `components`, `locale`, `weekStartsOn`, `formatters` ou `footer` e mova a customização para o conteúdo ao redor.
+6. Procure `<Button>` com ícone nos filhos, `<Input type="date" | "number" | "file">` e `renderLink=` nos componentes.
+7. Rode o app nos dois temas, com teclado e leitor de tela.

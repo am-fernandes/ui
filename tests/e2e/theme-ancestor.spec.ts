@@ -39,6 +39,23 @@ async function open(page: Page, id: string, theme?: "Escuro") {
     null,
     { timeout: 30_000 },
   )
+  // A play function roda depois de a story aparecer: a Default do Dialog abre
+  // e fecha o dialog, a do Select abre a lista. Lido no meio dela, o teste
+  // pegava a camada aberta pelo play, montada antes do "dark" no ancestral
+  // (falhou assim no CI). Espera a story terminar, play incluído.
+  await page.waitForFunction(
+    () => {
+      const preview = (
+        window as unknown as {
+          __STORYBOOK_PREVIEW__?: { currentRender?: { phase?: string } }
+        }
+      ).__STORYBOOK_PREVIEW__
+      const phase = preview?.currentRender?.phase
+      return phase === "finished" || phase === "errored" || phase === "aborted"
+    },
+    null,
+    { timeout: 30_000 },
+  )
   // O seletor de tema do Storybook põe a classe depois de montar a story.
   if (theme) {
     await page.waitForFunction(() => document.documentElement.classList.contains("dark"))

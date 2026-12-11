@@ -73,6 +73,8 @@ export interface FieldShellProps {
   size?: ControlSize
   className?: string
   children: React.ReactNode
+  /** The root, where `useNativeError` catches the native `invalid` events. */
+  ref?: React.Ref<HTMLDivElement>
 }
 
 function FieldShell({
@@ -91,6 +93,7 @@ function FieldShell({
   size = "md",
   className,
   children,
+  ref,
 }: FieldShellProps) {
   const hasLabel = label != null && label !== ""
   const hasDescription = description != null && description !== ""
@@ -98,11 +101,12 @@ function FieldShell({
 
   return (
     <div
+      ref={ref}
       data-slot="field-shell"
       data-label-position={labelPosition}
       data-disabled={disabled ? "true" : undefined}
       className={cn(
-        "flex w-full",
+        "flex w-full min-w-0",
         // Left: the label lines up with the box (top-aligned, its line on the
         // box's centre), however tall the description and error below are.
         labelPosition === "left" ? "flex-row items-start gap-3" : "flex-col gap-1",

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { RenderLinkProps } from "@/lib/render-link"
+import { LinkProvider } from "@/lib/render-link"
 import { Breadcrumb } from "./breadcrumb"
 
 describe("Breadcrumb", () => {
@@ -76,15 +77,12 @@ describe("Breadcrumb", () => {
     expect(middle.tagName).toBe("SPAN")
   })
 
-  it("names the nav in Portuguese by default, from labels, or from the deprecated ariaLabel", () => {
+  it("names the nav in Portuguese by default, or from labels", () => {
     const items = [{ label: "Home", href: "/" }, { label: "Last" }]
     const { container, rerender } = render(<Breadcrumb items={items} />)
     expect(container.querySelector("nav")?.getAttribute("aria-label")).toBe("Trilha de navegação")
 
-    rerender(<Breadcrumb ariaLabel="Trilha" items={items} />)
-    expect(container.querySelector("nav")?.getAttribute("aria-label")).toBe("Trilha")
-
-    rerender(<Breadcrumb ariaLabel="Trilha" labels={{ navigation: "Caminho" }} items={items} />)
+    rerender(<Breadcrumb labels={{ navigation: "Caminho" }} items={items} />)
     expect(container.querySelector("nav")?.getAttribute("aria-label")).toBe("Caminho")
   })
 
@@ -141,6 +139,31 @@ describe("Breadcrumb", () => {
     }
   })
 
+  it("the hidden steps of a collapsed trail go through renderLink too", async () => {
+    const renderLink = vi.fn(({ href, ...props }: RenderLinkProps) => (
+      <a data-router-link={href} href={href} {...props} />
+    ))
+    render(
+      <LinkProvider renderLink={renderLink}>
+        <Breadcrumb
+          maxItems={3}
+          items={[
+            { label: "Início", href: "/" },
+            { label: "Empreendimentos", href: "/empreendimentos" },
+            { label: "Residencial Aurora", href: "/empreendimentos/aurora" },
+            { label: "1204" },
+          ]}
+        />
+      </LinkProvider>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Mostrar itens ocultos da trilha" }))
+    const menu = await screen.findByRole("menu")
+    expect(within(menu).getByRole("menuitem", { name: "Empreendimentos" })).toHaveAttribute(
+      "data-router-link",
+      "/empreendimentos",
+    )
+  })
+
   it("does not collapse when the trail fits maxItems", () => {
     render(<Breadcrumb maxItems={4} items={[{ label: "A", href: "/a" }, { label: "B" }]} />)
     expect(screen.queryByRole("button")).toBeNull()
@@ -151,14 +174,15 @@ describe("Breadcrumb", () => {
       <a data-router-link={href} href={href} {...props} />
     ))
     render(
-      <Breadcrumb
-        renderLink={renderLink}
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Contratos", href: "/contratos" },
-          { label: "C-2026-001" },
-        ]}
-      />,
+      <LinkProvider renderLink={renderLink}>
+        <Breadcrumb
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Contratos", href: "/contratos" },
+            { label: "C-2026-001" },
+          ]}
+        />
+      </LinkProvider>,
     )
     expect(screen.getByRole("link", { name: "Contratos" })).toHaveAttribute(
       "data-router-link",

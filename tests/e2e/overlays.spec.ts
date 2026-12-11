@@ -432,7 +432,7 @@ test.describe("AlertDialog", () => {
         for (const el of layers) el.style.pointerEvents = "auto"
         const hit = document.elementFromPoint(x, y)
         layers.forEach((el, i) => {
-          el.style.pointerEvents = saved[i]
+          el.style.pointerEvents = saved[i] ?? ""
         })
         return hit?.closest("[data-slot]")?.getAttribute("data-slot") ?? null
       }, point)
@@ -511,6 +511,9 @@ test.describe("AlertDialog", () => {
     page,
   }) => {
     await gotoStory(page, "overlays-alertdialog--async-confirm", "Aprovar proposta")
+    // The test holds the page's clock: the story's server answers after 2s,
+    // and a slow run used to spend them before it had tried everything below.
+    await page.clock.install()
     await page.getByRole("button", { name: "Aprovar proposta" }).click()
     const dialog = page.getByRole("alertdialog")
     const confirm = dialog.getByRole("button", { name: "Aprovar", exact: true })
@@ -518,7 +521,10 @@ test.describe("AlertDialog", () => {
     await expect(confirm).toBeVisible()
     await settledBox(confirm)
 
-    // The story's server takes 2s and fails the first time.
+    // The story's server takes 2s and fails the first time. The page's time
+    // stops before the request goes out, and starts again once everything
+    // below has been tried.
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 5_000)
     await confirm.click()
     await expect(confirm).toHaveAttribute("aria-busy", "true")
     await expect(confirm.locator("svg.animate-spin")).toBeVisible()
@@ -531,6 +537,7 @@ test.describe("AlertDialog", () => {
     await cancel.click({ force: true })
     await expect(dialog).toBeVisible()
     await expect(page.getByTestId("request-count")).toHaveText("Pedidos enviados: 1")
+    await page.clock.resume()
 
     // Rejected: still open, the error inside, the buttons active again.
     await expect(dialog.getByRole("alert")).toHaveText("O servidor não respondeu. Tente de novo.")
@@ -781,6 +788,66 @@ test.describe("Tooltip", () => {
   })
 })
 
+test.describe("TitleTooltips", () => {
+  const STORY = "overlays-titletooltips--default"
+
+  // The browser's own tooltip is not in the page, so it cannot be seen here:
+  // what shows it is the `title`, which is blank while the pointer is on it.
+  test("shows a title in the lib's tooltip, never the browser's, and puts it back", async ({
+    page,
+  }) => {
+    await gotoStory(page, STORY, "Editar")
+    const edit = page.getByRole("button", { name: "Editar" })
+    await edit.hover()
+    await expect(page.getByRole("tooltip", { name: "Editar" })).toBeVisible()
+    await expect(edit).toHaveAttribute("title", "")
+    await expect(edit).toHaveAccessibleName("Editar")
+    await expectNoA11yViolations(page, "#storybook-root")
+    await page.mouse.move(0, 0, { steps: 10 })
+    await expect(page.getByRole("tooltip")).toHaveCount(0)
+    await expect(edit).toHaveAttribute("title", "Editar")
+  })
+
+  test("opens on keyboard focus and closes on Escape, without touching the title", async ({
+    page,
+  }) => {
+    await gotoStory(page, STORY, "Editar")
+    await page.mouse.move(0, 0)
+    await page.keyboard.press("Tab")
+    const edit = page.getByRole("button", { name: "Editar" })
+    await expect(edit).toBeFocused()
+    await expect(page.getByRole("tooltip", { name: "Editar" })).toBeVisible()
+    await expect(edit).toHaveAttribute("title", "Editar")
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("tooltip")).toHaveCount(0)
+  })
+
+  test("leaves a field and data-native-title with the browser's title", async ({ page }) => {
+    await gotoStory(page, STORY, "Editar")
+    const field = page.getByRole("textbox", { name: "CEP" })
+    await field.hover()
+    await page.waitForTimeout(500)
+    await expect(field).toHaveAttribute("title", "Só os 8 números")
+    const native = page.getByText("Com data-native-title")
+    await native.hover()
+    await page.waitForTimeout(500)
+    await expect(native).toHaveAttribute("title", "Este fica com o tooltip do navegador")
+    await expect(page.getByRole("tooltip")).toHaveCount(0)
+  })
+
+  test("fits a 360px screen", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 })
+    await gotoStory(page, STORY, "Editar")
+    await page.getByText("Torre Norte", { exact: true }).hover()
+    const tooltip = page.locator('[data-slot="tooltip-content"]')
+    await expect(tooltip).toBeVisible()
+    const box = await tooltip.boundingBox()
+    expect(box).not.toBeNull()
+    expect(box!.x).toBeGreaterThanOrEqual(0)
+    expect(box!.x + box!.width).toBeLessThanOrEqual(360)
+  })
+})
+
 test.describe("Popover", () => {
   // No max height: 1526px of content ran past the bottom of the screen,
   // although Radix reported 472px available.
@@ -804,7 +871,7 @@ test.describe("Popover", () => {
     const popover = page.getByRole("dialog", { name: "Colunas visíveis" })
     const box = await settledBox(popover)
     expect(box.y).toBeGreaterThanOrEqual(0)
-    // collisionPadding={8}
+    // the 8px the library keeps clear of the edges
     expect(box.y + box.height).toBeLessThanOrEqual(600 - 8 + 0.5)
     await expect(popover.getByText("Coluna 40")).not.toBeInViewport()
 
@@ -899,7 +966,7 @@ test.describe("Floating layers inside a modal", () => {
     expect(Math.abs(box.x - triggerBox.x)).toBeLessThanOrEqual(1)
     expect(Math.abs(box.y - (triggerBox.y + triggerBox.height + 4))).toBeLessThanOrEqual(1)
 
-    const list = page.getByTestId("city-list")
+    const list = page.getByTestId("city-list").locator('[data-slot="scroll-area-viewport"]')
     await list.hover()
     await page.mouse.wheel(0, 200)
     await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
@@ -957,7 +1024,7 @@ test.describe("Floating layers inside a modal", () => {
     expect(Math.abs(box.x - triggerBox.x)).toBeLessThanOrEqual(1)
     expect(Math.abs(box.y - (triggerBox.y + triggerBox.height + 4))).toBeLessThanOrEqual(1)
 
-    const list = page.getByTestId("city-list")
+    const list = page.getByTestId("city-list").locator('[data-slot="scroll-area-viewport"]')
     await list.hover()
     await page.mouse.wheel(0, 200)
     await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
@@ -987,6 +1054,9 @@ test.describe("Floating layers inside a modal", () => {
 
   test.describe("touch", () => {
     test.use({ hasTouch: true, viewport: { width: 390, height: 740 } })
+    // The finger is driven through Chromium's DevTools protocol: Playwright
+    // has no way to drag one in WebKit, only to tap.
+    test.skip(({ browserName }) => browserName !== "chromium", "touch drag needs Chromium's CDP")
 
     test("a Combobox list inside a Dialog scrolls with the finger", async ({ page }) => {
       await gotoStory(page, "forms-combobox--inside-dialog", "Abrir dialog")
@@ -1008,7 +1078,7 @@ test.describe("Floating layers inside a modal", () => {
       const sheet = page.getByRole("dialog", { name: "Filtrar leads" })
       await settledBox(sheet)
       await sheet.getByRole("button", { name: "Escolher cidade" }).tap()
-      const list = page.getByTestId("city-list")
+      const list = page.getByTestId("city-list").locator('[data-slot="scroll-area-viewport"]')
       await expect(list).toBeVisible()
       await settledBox(list)
       await touchScroll(page, list, 150)
@@ -1165,12 +1235,16 @@ test.describe("DropdownMenu", () => {
             background: s.backgroundColor,
           }
         })
-      const focused = await look("Duplicar")
       const resting = await look("Compartilhar")
       if (forced) {
-        // The system highlight, as native menus have it.
-        expect(focused.background).not.toBe(resting.background)
+        // The system highlight, as native menus have it. It comes in with the
+        // item's colour transition (175ms): read right after the focus it was
+        // still the resting colour, and the test failed on CI now and then.
+        await expect
+          .poll(async () => (await look("Duplicar")).background)
+          .not.toBe(resting.background)
       }
+      const focused = await look("Duplicar")
       expect(focused.outline).toBe("2px solid")
       expect(resting.outline).toBe("none")
 
@@ -1276,15 +1350,22 @@ test.describe("DropdownMenu", () => {
     await expect(trigger).toBeFocused()
     await expect(page.getByRole("tooltip")).toHaveCount(0)
 
-    // Escape closes the menu only.
-    await trigger.click()
+    // Keyboard: reached by Tab, Enter opens the menu, Escape closes the menu
+    // only. (Whether a control focused by the mouse turns :focus-visible on a
+    // key press, and so shows its tooltip, is the engine's call: Chromium
+    // says yes, the WebKit of Playwright 1.60 no. A keyboard user gets there
+    // by Tab, which every engine marks.)
+    await page.keyboard.press("Tab")
+    await page.keyboard.press("Shift+Tab")
+    await expect(trigger).toBeFocused()
+    await page.keyboard.press("Enter")
     await expect(page.getByRole("menu")).toBeVisible()
     await page.keyboard.press("Escape")
     await expect(page.getByRole("menu")).toHaveCount(0)
     await expect(dialog).toBeVisible()
     await expect(trigger).toBeFocused()
 
-    // Now in keyboard mode, the trigger shows its tooltip. Escape dismisses
+    // Back on the trigger by keyboard, it shows its tooltip. Escape dismisses
     // the topmost layer first (WCAG 1.4.13), then the dialog.
     await expect(page.getByRole("tooltip", { name: "Ações da proposta" })).toBeVisible()
     await page.keyboard.press("Escape")
@@ -1420,27 +1501,6 @@ test.describe("Toaster", () => {
       return { shadow: s.boxShadow, outline: `${s.outlineWidth} ${s.outlineStyle}` }
     })
     expect(focus).toEqual({ shadow: "none", outline: "2px solid" })
-  })
-
-  test("Toaster props add to the library's defaults instead of replacing them", async ({
-    page,
-  }) => {
-    // richColors + toastOptions + style + position: with `toastOptions` given,
-    // the toast used to lose the class that colours its icon, and the icon
-    // took the colour of the fill it sits on.
-    await gotoStory(page, "overlays-sonner--custom-options", "Disparar sucesso")
-    await page.getByRole("button", { name: "Disparar sucesso" }).click()
-    const toast = page.locator("[data-sonner-toast]")
-    await expect(toast).toContainText("Proposta aprovada")
-    await expect.poll(() => toast.evaluate((el) => getComputedStyle(el).opacity)).toBe("1")
-
-    // The icon is visible on the fill (3:1 for a graphic) and the text readable.
-    await expectReadable(toast.locator("[data-icon] svg"), 3)
-    await expectReadable(toast.locator("[data-title]"))
-    // The consumer's own settings arrived as well.
-    await expect(toast.locator("[data-description]")).toHaveCSS("font-size", "12px")
-    expect((await toast.boundingBox())?.width).toBe(420)
-    await expect(page.locator("[data-sonner-toaster]")).toHaveAttribute("data-y-position", "top")
   })
 
   // A modal makes the page behind it inert, and the toasts were part of that
@@ -1608,7 +1668,7 @@ test.describe("Progress", () => {
     // Clicked and read in one go: on a busy machine a transition read later
     // could already be over.
     const transitions = await button.evaluate(async (el) => {
-      el.click()
+      ;(el as HTMLElement).click()
       await new Promise(requestAnimationFrame)
       const indicator = document.querySelector('[data-slot="progress-indicator"]') as HTMLElement
       return indicator
@@ -1727,5 +1787,44 @@ test.describe("IconButton", () => {
         return Math.abs((m?.x ?? 0) + (m?.width ?? 0) - triggerRight)
       })
       .toBeLessThanOrEqual(1)
+  })
+})
+
+// The X sits on the first line of the title, at the default and the compact
+// padding: its centre and the line's centre within a pixel.
+test.describe("Dialog close button", () => {
+  for (const id of ["overlays-dialog--default", "overlays-dialog--compact-padding"]) {
+    test(`is centred on the title's first line (${id})`, async ({ page }) => {
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`)
+      await page.getByRole("button", { name: "Abrir dialog" }).click({ timeout: 15_000 })
+      const dialog = page.getByRole("dialog")
+      await expect(dialog).toBeVisible()
+      const { title, close } = await dialog.evaluate((el) => {
+        const t = el.querySelector('[data-slot="dialog-title"]') as HTMLElement
+        const x = el.querySelector('[data-slot="dialog-close"]') as HTMLElement
+        const tr = t.getBoundingClientRect()
+        const xr = x.getBoundingClientRect()
+        const line = Number.parseFloat(getComputedStyle(t).lineHeight)
+        return { title: tr.top + line / 2, close: xr.top + xr.height / 2 }
+      })
+      expect(Math.abs(title - close)).toBeLessThanOrEqual(1)
+    })
+  }
+})
+
+test.describe("Dialog actions as data", () => {
+  test("the primary spins while its Promise runs, then the dialog closes", async ({ page }) => {
+    await page.goto("/iframe.html?id=overlays-dialog--actions-as-data&viewMode=story")
+    await page.getByRole("button", { name: "Aprovar proposta" }).click()
+    const dialog = page.getByRole("dialog", { name: "Aprovar proposta 12?" })
+    await expect(dialog).toBeVisible()
+    const buttons = dialog.locator('[data-slot="button-group"] [data-slot="button"]')
+    await expect(buttons).toHaveText(["Cancelar", "Aprovar"])
+    await dialog.getByRole("button", { name: "Aprovar" }).click()
+    await expect(dialog.getByRole("button", { name: "Aprovar" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    )
+    await expect(dialog).toBeHidden({ timeout: 5_000 })
   })
 })

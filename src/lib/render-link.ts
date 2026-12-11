@@ -1,4 +1,8 @@
+"use client"
+
 import * as React from "react"
+
+import { RenderLinkContext } from "./_internal/link-context"
 
 /**
  * O que a lib entrega para o link de um item de navegação: tudo que um `<a>`
@@ -12,22 +16,32 @@ export interface RenderLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorEl
 }
 
 /**
- * Troca o `<a>` da lib pelo link do seu roteador, sem recarregar a página:
+ * Troca o `<a>` da lib pelo link do seu roteador, sem recarregar a página.
+ * Dado uma vez, no `UIProvider` (ou no `LinkProvider`), vale para todo link
+ * da lib: `TextLink`, `Button`/`Badge`/`Token` com `href`, `Breadcrumb`
+ * (inclusive as etapas escondidas), `Pagination`, o `back` do `PageLayout`,
+ * os itens com `href` do `DropdownMenu` e os itens do `AppShell`.
  *
  * ```tsx
  * // React Router
- * renderLink={({ href, ...props }) => <Link to={href} {...props} />}
+ * <UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}>
  * // Next.js
- * renderLink={(props) => <Link {...props} />}
+ * <UIProvider renderLink={(props) => <Link {...props} />}>
  * ```
  */
 export type RenderLink = (props: RenderLinkProps) => React.ReactElement
 
-/** Renderiza o link do consumidor quando há `renderLink`; senão, um `<a>`. */
-export function renderLinkElement(
-  renderLink: RenderLink | undefined,
-  props: RenderLinkProps,
-): React.ReactElement {
-  if (renderLink) return renderLink(props)
-  return React.createElement("a", props)
+export interface LinkProviderProps {
+  /** O link do roteador, para todos os links da lib dentro dele. */
+  renderLink?: RenderLink
+  children?: React.ReactNode
+}
+
+/**
+ * Dá o link do roteador a todos os links da lib dentro dele. O `UIProvider`
+ * já o monta com a sua prop `renderLink`; use este sozinho só se você monta
+ * as peças do provider soltas.
+ */
+export function LinkProvider({ renderLink, children }: LinkProviderProps) {
+  return React.createElement(RenderLinkContext.Provider, { value: renderLink }, children)
 }

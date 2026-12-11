@@ -8,8 +8,11 @@ import {
   controlHeight,
   controlPaddingX,
 } from "../../primitives/_internal/control-size"
+import type { ClosedDomProps, FieldDomProp } from "../../primitives/_internal/dom-props"
 import { FieldShell, type LabelPosition } from "../../primitives/_internal/field-shell"
+import { omitStyleProps } from "../../primitives/_internal/strip-style-props"
 import { useFieldIds } from "../../primitives/_internal/use-field-ids"
+import { useNativeError } from "../../primitives/_internal/use-native-error"
 
 /**
  * What every formatted text field of the domain family takes besides its own
@@ -18,8 +21,8 @@ import { useFieldIds } from "../../primitives/_internal/use-field-ids"
  */
 export interface FieldInputProps
   extends Omit<
-    React.ComponentProps<"input">,
-    "value" | "defaultValue" | "onChange" | "type" | "size"
+    ClosedDomProps<React.ComponentProps<"input">, FieldDomProp>,
+    "value" | "defaultValue" | "onChange"
   > {
   /**
    * Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a
@@ -87,11 +90,10 @@ function FieldInput({
   leading,
   trailing,
   size = "md",
-  className,
   disabled,
   label,
   description,
-  error,
+  error: errorProp,
   labelPosition,
   required,
   readOnly,
@@ -102,11 +104,13 @@ function FieldInput({
   ...props
 }: FieldInputInternalProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const hasError = error != null && error !== ""
   const hasDescription = description != null && description !== ""
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
@@ -120,6 +124,7 @@ function FieldInput({
       // "obrigatório" is not read twice.
       nativeRequired
       disabled={disabled}
+      size={size}
     >
       <div className="relative" data-slot={slot}>
         {leading ? (
@@ -140,6 +145,10 @@ function FieldInput({
           aria-describedby={ids.describedBy({ description: hasDescription, error: hasError })}
           required={required}
           aria-required={required ? true : undefined}
+          disabled={disabled}
+          readOnly={readOnly}
+          form={form}
+          {...omitStyleProps(props)}
           className={cn(
             // 16px on touch screens: iOS zooms the page into a focused field
             // whose text is smaller.
@@ -153,12 +162,7 @@ function FieldInput({
             // so it also wins over the hover tint of `field-error`). The focus
             // look stays, because the field still takes focus.
             readOnly && "bg-muted [--field-hover-ring:transparent]!",
-            className,
           )}
-          disabled={disabled}
-          readOnly={readOnly}
-          form={form}
-          {...props}
           // Read-only, no placeholder: a hint to type in a field that takes
           // no typing, drawn on the muted fill below 4.5:1.
           placeholder={readOnly ? undefined : props.placeholder}

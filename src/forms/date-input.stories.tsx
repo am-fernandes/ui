@@ -1,14 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
+import { expect, userEvent, within } from "storybook/test"
 
+import { frame } from "../../.storybook/frame"
+import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { DateInput } from "./date-input"
 
 const meta = {
   title: "Forms/DateInput",
   component: DateInput,
   tags: ["autodocs"],
+  decorators: [frame({ width: 280 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -20,11 +26,12 @@ const meta = {
           "",
           "**Props principais:**",
           "- `value` — string ISO (`YYYY-MM-DD`) ou vazio.",
-          "- `onValueChange(value)` — recebe nova string ISO ou `''` ao limpar (`onChange` segue funcionando, obsoleto).",
+          "- `onValueChange(value)` — recebe nova string ISO ou `''` ao limpar.",
           "- `placeholder` — texto exibido com o campo vazio.",
           "- `disabled` — desabilita o campo e o botão do calendário.",
           "- `labels` — textos do botão e do erro de data inválida.",
-          "- `label` — rótulo renderizado pelo próprio componente (via `FieldShell`). Use em vez de envolver com `<Label>` externo.",
+          "- `label` / `description` / `error` / `labelPosition` / `required` — wiring de `FieldShell`.",
+          "- Não há `className` / `style`.",
           "",
           "**Exemplo de uso:**",
           "",
@@ -56,6 +63,37 @@ const meta = {
       description: "Texto exibido quando `value` está vazio.",
       table: { type: { summary: "string" }, defaultValue: { summary: "'dd/mm/aaaa'" } },
     },
+    description: { control: "text", description: "Ajuda abaixo do campo." },
+    error: { control: "text", description: "Mensagem de erro; também marca `aria-invalid`." },
+    required: { control: "boolean", description: "Marca o campo e barra o envio nativo vazio." },
+    labelPosition: {
+      control: "select",
+      options: ["up", "left", "hidden"],
+      table: { defaultValue: { summary: "'up'" } },
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
+      description: "Altura do campo e do botão do calendário.",
+      table: { type: { summary: "'sm' | 'md' | 'lg'" }, defaultValue: { summary: "'md'" } },
+    },
+    readOnly: {
+      control: "boolean",
+      description: "Mostra a data sem abrir o calendário; o valor segue no formulário.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    defaultValue: {
+      control: "text",
+      description: "Data inicial do modo não controlado (`YYYY-MM-DD`).",
+      table: { type: { summary: "string" } },
+    },
+    disabledDays: {
+      control: "text",
+      description: "Preset, data ou lista de dias desabilitados.",
+      table: { type: { summary: "DisabledDays" } },
+    },
+    min: { control: "text", description: "Menor data permitida (`YYYY-MM-DD`)." },
+    max: { control: "text", description: "Maior data permitida (`YYYY-MM-DD`)." },
     disabled: {
       control: "boolean",
       description: "Desabilita o campo e o botão do calendário.",
@@ -69,11 +107,10 @@ const meta = {
     },
     label: {
       control: "text",
-      description: "Rótulo renderizado pelo componente. Use em vez de `<Label>` externo.",
+      description: "Rótulo renderizado pelo componente, já ligado ao campo.",
       table: { type: { summary: "ReactNode" } },
     },
     onValueChange: { control: false, table: { category: "Eventos" } },
-    onChange: { control: false, table: { category: "Eventos", disable: true } },
   },
 } satisfies Meta<typeof DateInput>
 
@@ -91,17 +128,12 @@ export const Playground: Story = {
   render: (args) => {
     const [value, setValue] = useState(args.value)
     return (
-      <div className="flex w-[280px] flex-col gap-2">
-        <DateInput
-          id={args.id}
-          label={args.label}
-          value={value}
-          onValueChange={setValue}
-          placeholder={args.placeholder}
-          disabled={args.disabled}
-        />
-        <span className="text-xs text-muted-foreground">ISO: {value || "(vazio)"}</span>
-      </div>
+      <Stack gap="sm">
+        <DateInput {...args} value={value} onValueChange={setValue} />
+        <Typography variant="caption" mono>
+          ISO: {value || "(vazio)"}
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -111,10 +143,12 @@ export const Default: Story = {
   render: () => {
     const [value, setValue] = useState("")
     return (
-      <div className="flex w-[280px] flex-col gap-2">
+      <Stack gap="sm">
         <DateInput id="birth" label="Data de nascimento" value={value} onValueChange={setValue} />
-        <span className="text-xs text-muted-foreground">ISO: {value || "(vazio)"}</span>
-      </div>
+        <Typography variant="caption" mono>
+          ISO: {value || "(vazio)"}
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -125,25 +159,19 @@ export const WithError: Story = {
   render: () => {
     const [value, setValue] = useState("")
     return (
-      <div className="w-[280px]">
-        <DateInput
-          label="Data de assinatura"
-          error="Informe a data de assinatura do contrato."
-          value={value}
-          onValueChange={setValue}
-        />
-      </div>
+      <DateInput
+        label="Data de assinatura"
+        error="Informe a data de assinatura do contrato."
+        value={value}
+        onValueChange={setValue}
+      />
     )
   },
 }
 
 export const Disabled: Story = {
   args: { value: "" },
-  render: () => (
-    <div className="w-[280px]">
-      <DateInput label="Data de entrega" value="2025-03-14" disabled />
-    </div>
-  ),
+  render: () => <DateInput label="Data de entrega" value="2025-03-14" disabled />,
 }
 
 export const Required: Story = {
@@ -158,11 +186,7 @@ export const Required: Story = {
   },
   render: () => {
     const [value, setValue] = useState("")
-    return (
-      <div className="w-[280px]">
-        <DateInput label="Data de nascimento" required value={value} onValueChange={setValue} />
-      </div>
-    )
+    return <DateInput label="Data de nascimento" required value={value} onValueChange={setValue} />
   },
 }
 
@@ -177,11 +201,7 @@ export const ReadOnly: Story = {
       },
     },
   },
-  render: () => (
-    <div className="w-[280px]">
-      <DateInput label="Data de nascimento" value="1990-03-15" readOnly />
-    </div>
-  ),
+  render: () => <DateInput label="Data de nascimento" value="1990-03-15" readOnly />,
 }
 
 export const Sizes: Story = {
@@ -194,11 +214,11 @@ export const Sizes: Story = {
     },
   },
   render: () => (
-    <div className="flex w-[280px] flex-col gap-4">
+    <Stack>
       {(["sm", "md", "lg"] as const).map((size) => (
         <DateInput key={size} size={size} label={`Tamanho ${size}`} defaultValue="2025-03-14" />
       ))}
-    </div>
+    </Stack>
   ),
 }
 
@@ -216,7 +236,7 @@ export const MinMax: Story = {
   render: () => {
     const [value, setValue] = useState("2025-06-15")
     return (
-      <div className="flex w-[280px] flex-col gap-2">
+      <Stack gap="sm">
         <DateInput
           label="Data da vistoria"
           description="Entre 01/06/2025 e 31/12/2025, em dia útil."
@@ -226,8 +246,10 @@ export const MinMax: Story = {
           value={value}
           onValueChange={setValue}
         />
-        <span className="text-xs text-muted-foreground">ISO: {value || "(vazio)"}</span>
-      </div>
+        <Typography variant="caption" mono>
+          ISO: {value || "(vazio)"}
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -245,10 +267,12 @@ export const Typing: Story = {
   render: () => {
     const [value, setValue] = useState("")
     return (
-      <div className="flex w-[280px] flex-col gap-2">
+      <Stack gap="sm">
         <DateInput label="Data da visita" value={value} onValueChange={setValue} />
-        <span className="text-xs text-muted-foreground">ISO: {value || "(vazio)"}</span>
-      </div>
+        <Typography variant="caption" mono>
+          ISO: {value || "(vazio)"}
+        </Typography>
+      </Stack>
     )
   },
   play: async ({ canvasElement }) => {
@@ -281,22 +305,22 @@ export const NativeForm: Story = {
     const [sent, setSent] = useState<string | null>(null)
     return (
       <form
-        className="flex w-[280px] flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault()
           setSent(String(new FormData(e.currentTarget).get("vencimento")))
         }}
       >
-        <DateInput label="Vencimento" name="vencimento" defaultValue="2024-05-10" />
-        <button
-          type="submit"
-          className="rounded-element border border-input bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
-        >
-          Enviar
-        </button>
-        <output data-testid="form-data" className="text-xs text-muted-foreground">
-          {sent == null ? "" : `Enviado: ${sent || "(vazio)"}`}
-        </output>
+        <Stack>
+          <DateInput label="Vencimento" name="vencimento" defaultValue="2024-05-10" />
+          <ButtonGroup>
+            <Button type="submit">Enviar</Button>
+          </ButtonGroup>
+          <Typography variant="caption">
+            <output data-testid="form-data">
+              {sent == null ? "" : `Enviado: ${sent || "(vazio)"}`}
+            </output>
+          </Typography>
+        </Stack>
       </form>
     )
   },
@@ -321,34 +345,32 @@ export const WithRHF: Story = {
     })
     const [sent, setSent] = useState<FormValues | null>(null)
     return (
-      <form
-        className="flex w-[280px] flex-col gap-3"
-        onSubmit={handleSubmit((data) => setSent(data))}
-      >
-        <Controller
-          name="nascimento"
-          control={control}
-          rules={{ required: "Informe a data de nascimento" }}
-          render={({ field, fieldState }) => (
-            <DateInput
-              label="Data de nascimento"
-              required
-              value={field.value}
-              onValueChange={field.onChange}
-              onBlur={field.onBlur}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-        <button
-          type="submit"
-          className="rounded-element border border-input bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
-        >
-          Enviar
-        </button>
-        {sent ? (
-          <p className="text-xs text-muted-foreground">Enviado: {JSON.stringify(sent)}</p>
-        ) : null}
+      <form onSubmit={handleSubmit((data) => setSent(data))}>
+        <Stack>
+          <Controller
+            name="nascimento"
+            control={control}
+            rules={{ required: "Informe a data de nascimento" }}
+            render={({ field, fieldState }) => (
+              <DateInput
+                label="Data de nascimento"
+                required
+                value={field.value}
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+          <ButtonGroup>
+            <Button type="submit">Enviar</Button>
+          </ButtonGroup>
+          {sent ? (
+            <Typography variant="caption" as="p" mono>
+              Enviado: {JSON.stringify(sent)}
+            </Typography>
+          ) : null}
+        </Stack>
       </form>
     )
   },

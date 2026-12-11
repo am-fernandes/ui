@@ -554,7 +554,7 @@ describe("MultiInput", () => {
   // O campo não tinha ref, name, className nem aria-required: o React Hook
   // Form não conseguia focar o campo num erro, um form nativo não recebia a
   // lista e o leitor de tela não ouvia que o campo é obrigatório.
-  describe("ref, name, className e obrigatório", () => {
+  describe("ref, name e obrigatório", () => {
     it("ref aponta para o campo de texto", () => {
       const ref = React.createRef<HTMLInputElement>()
       render(<MultiInput ref={ref} label="Tags" value={[]} onValueChange={vi.fn()} />)
@@ -588,11 +588,6 @@ describe("MultiInput", () => {
         </form>,
       )
       expect(new FormData(screen.getByTestId("form") as HTMLFormElement).get("tags")).toBeNull()
-    })
-
-    it("className vai para a caixa que desenha a borda", () => {
-      render(<MultiInput className="w-64" value={[]} onValueChange={vi.fn()} />)
-      expect(document.querySelector("[data-slot=multi-input]")).toHaveClass("w-64", "border")
     })
 
     it("required: o campo de texto é anunciado como obrigatório", () => {

@@ -5,10 +5,15 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
-import { motionTooltip } from "./_internal/animations"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
 import { useOverlayContainer } from "./_internal/overlay-container"
+import {
+  TOOLTIP_DELAY,
+  TOOLTIP_SIDE_OFFSET,
+  tooltipContentClass,
+} from "./_internal/tooltip-content"
 import { asTooltipTarget } from "./_internal/trigger-child"
 
 export interface TooltipProps {
@@ -28,11 +33,12 @@ export interface TooltipProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  delayDuration?: number
+  /**
+   * Where the tooltip opens. The gap to the trigger (4px) and the wait on
+   * hover (200ms; keyboard focus opens at once) are the library's.
+   */
   side?: "top" | "right" | "bottom" | "left"
   align?: "start" | "center" | "end"
-  sideOffset?: number
-  className?: string
   /** The content panel (`[data-slot="tooltip-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -52,11 +58,8 @@ function Tooltip({
   open,
   defaultOpen,
   onOpenChange,
-  delayDuration = 200,
   side,
   align,
-  sideOffset = 4,
-  className,
   ref,
   contentProps,
 }: TooltipProps) {
@@ -70,7 +73,7 @@ function Tooltip({
   const contentRef = useComposedRefs(theme.contentRef, ref)
 
   return (
-    <TooltipPrimitive.Provider delayDuration={delayDuration}>
+    <TooltipPrimitive.Provider delayDuration={TOOLTIP_DELAY}>
       <TooltipPrimitive.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
         <TooltipPrimitive.Trigger asChild data-slot="tooltip-trigger" ref={theme.anchorRef}>
           {isDisabledElement(target) ? (
@@ -79,7 +82,7 @@ function Tooltip({
             <span
               // biome-ignore lint/a11y/noNoninteractiveTabindex: the only way a keyboard user reaches the explanation of a disabled control
               tabIndex={0}
-              className="inline-flex cursor-default rounded-element focus-visible:focus-outline"
+              className="inline-flex max-w-full cursor-default rounded-element focus-visible:focus-outline"
             >
               {target}
             </span>
@@ -90,26 +93,13 @@ function Tooltip({
         {container === null ? null : (
           <TooltipPrimitive.Portal container={container}>
             <TooltipPrimitive.Content
-              {...contentProps}
+              {...omitStyleProps(contentProps ?? {})}
               ref={contentRef}
               data-slot="tooltip-content"
               side={side}
               align={align}
-              sideOffset={sideOffset}
-              className={cn(
-                // At most 320px (or the screen less 16px): longer texts wrap.
-                "z-[var(--z-tooltip)] max-w-[min(20rem,calc(100vw-1rem))] overflow-hidden rounded-element bg-primary px-3 py-1.5 text-xs text-pretty break-words text-primary-foreground",
-                motionTooltip,
-                // A tooltip opens as "delayed-open" (after the hover delay) or
-                // "instant-open" (moving from one tooltip to the next), never
-                // as "open".
-                "data-[state=delayed-open]:animate-in data-[state=instant-open]:animate-in data-[state=closed]:animate-out",
-                "data-[state=closed]:fade-out-0 data-[state=delayed-open]:fade-in-0 data-[state=instant-open]:fade-in-0",
-                "data-[state=closed]:zoom-out-95 data-[state=delayed-open]:zoom-in-95 data-[state=instant-open]:zoom-in-95",
-                "origin-[var(--radix-tooltip-content-transform-origin)]",
-                theme.className,
-                className,
-              )}
+              sideOffset={TOOLTIP_SIDE_OFFSET}
+              className={cn(tooltipContentClass, theme.className)}
             >
               {content}
             </TooltipPrimitive.Content>

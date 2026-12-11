@@ -4,6 +4,8 @@ import { Meta } from "@storybook/addon-docs/blocks"
 
 # Migração da 0.5 para a 0.6
 
+> **Página histórica.** O que está aqui é a API da 0.6. Na 1.0, o app não escreve `className` nem classes como `bg-*` e `rounded-*` (o lint recusa), a conta do `AppShell` vai em `account` e não no `footer`, e o shell sob outra barra fixa usa `height="container"` em vez de `className="h-full"`. Depois desta página, siga a página **Migração 1.0**.
+
 Tudo o que muda para um app que atualiza da 0.5.x, numa página só, com o que fazer. O `CHANGELOG.md` lista cada mudança solta; aqui estão as que pedem trabalho no app, em ordem de impacto. Cada linha cita o changeset de onde vem, com o detalhe.
 
 ## Mudanças que quebram
@@ -11,7 +13,7 @@ Tudo o que muda para um app que atualiza da 0.5.x, numa página só, com o que f
 | Mudança | Antes (0.5) | Depois (0.6) | O que fazer |
 |---|---|---|---|
 | **Tokens de status claros saem** <br/>`status-solid` | `bg-status-success-bg`, `text-status-warning-text`, `border-status-info-border`… (12 tokens `--status-*-{bg,text,border}`) | Não existem mais. O Tailwind não gera classe de token que não existe: o app compila e só perde a cor, sem erro. | Procure `status-` no app. Troque por `bg-success text-success-foreground` (e `warning`, `info`, `destructive`), o fundo forte do status, ou por `<Badge variant="success" dot>` numa célula de tabela. |
-| **`Sidebar` sai, entra `AppShell`** <br/>`app-shell-replaces-sidebar` | `import { Sidebar } from "@amfernandesinc/ui/sidebar"` e o `<main>` com rolagem no app | `AppShell` (`@amfernandesinc/ui/app-shell`) dono do layout | `SidebarItem` vira `AppShellItem` (o alias continua). Usuário, perfil e sair vão no `footer`. Tire o `<main>` com rolagem do app: o conteúdo vai como `children`. Sob outra barra fixa, `className="h-full"`. |
+| **`Sidebar` sai, entra `AppShell`** <br/>`app-shell-replaces-sidebar` | `import { Sidebar } from "@amfernandesinc/ui/sidebar"` e o `<main>` com rolagem no app | `AppShell` (`@amfernandesinc/ui/app-shell`) dono do layout | `SidebarItem` vira `AppShellItem` (o alias ficou até a 0.9 e saiu na 1.0). Usuário, perfil e sair vão no `footer`. Tire o `<main>` com rolagem do app: o conteúdo vai como `children`. Sob outra barra fixa, `className="h-full"`. |
 | **`Button` nasce com `type="button"`** <br/>`button-type-button` | Sem `type`, todo `Button` num `<form>` enviava o form | `type="button"` por padrão | Passe `type="submit"` no botão que envia (`<Button type="submit">Salvar</Button>`). |
 | **Datas em São Paulo** <br/>`date-time-zone` | `lib/date` lia e formatava em UTC: `formatDate("2024-01-15T14:30:00Z", "brl-full")` dava `14:30` | Instantes em `America/Sao_Paulo`: o mesmo dá `11:30`; data pura (`"2024-01-15"`) nunca muda de dia | Se o backend manda data pura como instante UTC (`"2024-01-15T00:00:00.000Z"`), passe `"UTC"` como último argumento ou corte para `YYYY-MM-DD`. Revise telas que mostram hora vinda do servidor. |
 | **`DateInput` digitável** <br/>`date-input-typeable` | Um `<button>`: `ref` de `HTMLButtonElement`, papel `button` | Um campo de texto `dd/mm/aaaa` com botão "Abrir calendário": `ref` de `HTMLInputElement`, papel `textbox`. Enquanto o texto não é data, o valor é `""` | `useRef<HTMLInputElement>`. Nos testes, `getByRole("textbox", { name: "Data…" })`. Quem validava só no blur passa a receber `""` a cada texto inválido. |

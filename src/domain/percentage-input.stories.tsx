@@ -1,11 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
+import { frame } from "../../.storybook/frame"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { PercentageInput } from "./percentage-input"
 
 const meta = {
   title: "Domain/PercentageInput",
   component: PercentageInput,
   tags: ["autodocs"],
+  decorators: [frame({ width: 320 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -23,12 +27,12 @@ const meta = {
           "- `max` — teto do percentual (padrão 100). Acima dele o campo mostra o erro e barra o envio nativo.",
           "- `min` — piso do percentual, com o mesmo erro. Com `min` negativo o campo aceita percentual negativo.",
           "- `decimals` — casas decimais: `2` (padrão, `12,50`), `1` (`12,5`) ou `0` (`12`).",
-          "- `label` — rótulo renderizado pelo próprio componente via `FieldShell`. Prefira esta prop em vez de um `<Label>` externo.",
+          "- `label` — rótulo renderizado pelo próprio componente via `FieldShell`, já ligado ao campo.",
           "- `name` — nome no formulário nativo. O form recebe o número (`12.5`), por um input oculto.",
           "- `size` — altura do campo: `sm` (32px), `md` (40px, padrão) ou `lg` (44px).",
           "- `readOnly` — somente leitura: o valor fica legível, recebe foco e é enviado, mas não é editável.",
           "- `disabled` — desabilita a edição.",
-          "- Demais props do `<input>` nativo (exceto `value`, `onChange`, `type`) são repassadas (`id`, `aria-*`, `className`).",
+          "- Do `<input>` nativo, aceita só uma lista fechada: os atributos globais (`id`, `aria-*`, `data-*`, eventos `on*`) e os de campo (`placeholder`, `autoComplete`, `required`, `form`…).",
           "",
           "**Exemplo de uso:**",
           "",
@@ -57,7 +61,7 @@ const meta = {
     label: {
       control: "text",
       description:
-        "Rótulo renderizado pelo próprio componente via `FieldShell`. Use em vez de `<Label>` externo.",
+        "Rótulo renderizado pelo próprio componente via `FieldShell`, já ligado ao campo.",
       table: { type: { summary: "ReactNode" } },
     },
     onValueChange: {
@@ -99,7 +103,7 @@ export const Playground: Story = {
       setValue(initial ?? 0)
     }, [initial])
     return (
-      <div className="flex flex-col gap-2 w-80">
+      <Stack gap="sm">
         <PercentageInput
           {...args}
           id="commission"
@@ -110,8 +114,10 @@ export const Playground: Story = {
             onValueChange?.(next)
           }}
         />
-        <p className="text-xs text-muted-foreground">Valor interno: {value}</p>
-      </div>
+        <Typography variant="caption" as="p">
+          Valor interno: {value}
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -124,14 +130,12 @@ export const Default: Story = {
   render: () => {
     const [value, setValue] = React.useState<number>(0)
     return (
-      <div className="w-80">
-        <PercentageInput
-          id="commission"
-          label="Comissão (%)"
-          value={value}
-          onValueChange={setValue}
-        />
-      </div>
+      <PercentageInput
+        id="commission"
+        label="Comissão (%)"
+        value={value}
+        onValueChange={setValue}
+      />
     )
   },
 }
@@ -141,7 +145,7 @@ export const ReadOnly: Story = {
   render: () => {
     const [value, setValue] = React.useState<number>(12.5)
     return (
-      <div className="flex w-80 flex-col gap-4">
+      <Stack>
         <PercentageInput
           id="taxa-editable"
           label="Comissão (editável)"
@@ -155,7 +159,7 @@ export const ReadOnly: Story = {
           onValueChange={setValue}
           readOnly
         />
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -173,7 +177,7 @@ export const Sizes: Story = {
   render: () => {
     const [value, setValue] = React.useState<number>(12.5)
     return (
-      <div className="flex w-80 flex-col gap-4">
+      <Stack>
         <PercentageInput
           id="taxa-sm"
           label="Taxa (sm)"
@@ -195,7 +199,7 @@ export const Sizes: Story = {
           value={value}
           onValueChange={setValue}
         />
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -213,7 +217,7 @@ export const Empty: Story = {
   render: () => {
     const [value, setValue] = React.useState<number | null>(null)
     return (
-      <div className="flex w-80 flex-col gap-2">
+      <Stack gap="sm">
         <PercentageInput
           id="discount"
           label="Desconto (%)"
@@ -222,8 +226,10 @@ export const Empty: Story = {
           value={value}
           onValueChange={setValue}
         />
-        <p className="text-xs text-muted-foreground">Valor interno: {String(value)}</p>
-      </div>
+        <Typography variant="caption" as="p">
+          Valor interno: {String(value)}
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -241,7 +247,7 @@ export const MinMax: Story = {
   render: () => {
     const [value, setValue] = React.useState<number>(0)
     return (
-      <div className="flex w-80 flex-col gap-2">
+      <Stack gap="sm">
         <PercentageInput
           id="down-payment"
           label="Entrada (%)"
@@ -251,8 +257,10 @@ export const MinMax: Story = {
           value={value}
           onValueChange={setValue}
         />
-        <p className="text-xs text-muted-foreground">Valor interno: {value}</p>
-      </div>
+        <Typography variant="caption" as="p">
+          Valor interno: {value}
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -272,7 +280,7 @@ export const Decimals: Story = {
     const [one, setOne] = React.useState<number>(12.5)
     const [none, setNone] = React.useState<number>(12)
     return (
-      <div className="flex w-80 flex-col gap-4">
+      <Stack>
         <PercentageInput id="rate-2" label="Duas casas" value={two} onValueChange={setTwo} />
         <PercentageInput
           id="rate-1"
@@ -288,10 +296,10 @@ export const Decimals: Story = {
           value={none}
           onValueChange={setNone}
         />
-        <p className="text-xs text-muted-foreground">
+        <Typography variant="caption" as="p">
           Valores internos: {two} / {one} / {none}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
   parameters: {

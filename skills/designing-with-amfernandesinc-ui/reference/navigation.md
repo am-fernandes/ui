@@ -1,40 +1,43 @@
 # Navegação
 
-Todos os componentes de navegação são dirigidos por dados (`items`, `steps`, `groups`) e aceitam `renderLink` para usar o `<Link>` do seu roteador. `href` com protocolo inseguro (`javascript:`) é descartado: o item vira botão.
+Todos os componentes de navegação são dirigidos por dados (`items`, `steps`, `groups`). O `<Link>` do seu roteador entra uma vez, no `renderLink` do `UIProvider`, e vale para todo link da lib. `href` com protocolo inseguro (`javascript:`) é descartado: o item vira botão.
 
-## Roteadores: `renderLink`
+## Roteadores: `renderLink` no `UIProvider`
 
-A lib entrega ao link tudo que um `<a>` recebe (`href`, `className`, `aria-current`, `onClick` da lib, `children`, `ref`). Repasse **todas** as props.
+Um lugar só: `<UIProvider renderLink={…}>` na raiz. Vale para `TextLink`, `Button`, `Badge` e `Token` com `href`, `Breadcrumb` (inclusive as etapas escondidas), `Pagination`, o `back` do `PageLayout`, os itens com `href` do `DropdownMenu` e os itens do `AppShell`; nenhum componente aceita `renderLink` como prop. A lib entrega ao link tudo que um `<a>` recebe (`href`, `className`, `aria-current`, `onClick` da lib, `children`, `ref`). Repasse **todas** as props.
 
 ```tsx
 // fora da verificação: depende de react-router e next
 import { Link as RouterLink } from "react-router"
 import NextLink from "next/link"
-import type { RenderLink } from "@amfernandesinc/ui"
+import { UIProvider } from "@amfernandesinc/ui"
 
-export const reactRouterLink: RenderLink = ({ href, ...props }) => <RouterLink to={href} {...props} />
-export const nextLink: RenderLink = (props) => <NextLink {...props} />
+// React Router
+export function RaizReactRouter({ children }: { children: React.ReactNode }) {
+  return <UIProvider renderLink={({ href, ...props }) => <RouterLink to={href} {...props} />}>{children}</UIProvider>
+}
+
+// Next.js (App Router): num arquivo com "use client", por exemplo app/providers.tsx
+export function RaizNext({ children }: { children: React.ReactNode }) {
+  return <UIProvider renderLink={(props) => <NextLink {...props} />}>{children}</UIProvider>
+}
 ```
 
-Sem roteador, não passe nada: a lib usa `<a href>`.
+No App Router, o `renderLink` é uma função, e função não passa de um Server Component para um de cliente. Monte o `UIProvider` com `renderLink` num componente seu marcado com `"use client"` (o `RaizNext` acima, em `app/providers.tsx`) e use-o no `app/layout.tsx`. Sem `renderLink`, o `UIProvider` pode ir direto no layout.
+
+Sem roteador, não passe nada: a lib usa `<a href>`. Montando as peças do provider soltas, use `<LinkProvider renderLink={…}>`.
 
 ## AppShell
 
 O layout do app: menu lateral (recolhível para um trilho de ícones de 64px no desktop, gaveta no celular), barra superior (`navbar`) e a área de conteúdo (`<main id="conteudo">`, a única que rola). Escolha de recolher fica salva no `localStorage` (`storageKey`, um por app).
 
+A conta e o tema ficam numa linha fixa no pé do menu, debaixo de "Recolher menu": avatar, nome, tema, sair. `account` liga a conta (`name`, `onSignOut`, `src` opcional). `avatar: false` tira o círculo, foto e iniciais. Sem `account`, a faixa fica só com o tema. Não há prop de ordem nem de lugar. O `footer` é o que sobra (versão, aviso) e fica acima dessa linha.
+
 `items: AppShellItem[]`: `{ id, label, icon (componente), href, onClick, badge, disabled, disabledReason, items (submenu de um nível), defaultOpen }`, e `{ id, type: "section", label, items }` para títulos de seção. `isActive(item)` marca a página atual.
 
 ```tsx
-import { Building2, ChartColumn, FileText, LayoutDashboard, LogOut, Settings, Users } from "lucide-react"
-import {
-  AppShell,
-  type AppShellItem,
-  Avatar,
-  Button,
-  DropdownMenu,
-  type RenderLink,
-  useAppShell,
-} from "@amfernandesinc/ui"
+import { Building2, ChartColumn, FileText, LayoutDashboard, Settings, Users } from "lucide-react"
+import { AppShell, type AppShellItem, Button, ButtonGroup } from "@amfernandesinc/ui"
 
 const items: AppShellItem[] = [
   { id: "painel", label: "Painel", icon: LayoutDashboard, href: "/" },
@@ -60,31 +63,13 @@ const items: AppShellItem[] = [
   { id: "config", label: "Configurações", icon: Settings, href: "/configuracoes" },
 ]
 
-function Conta({ nome, sair }: { nome: string; sair: () => void }) {
-  const { collapsed } = useAppShell()
-  return (
-    <DropdownMenu
-      side="top"
-      trigger={
-        <Button variant="ghost" className="w-full justify-start gap-2" aria-label={collapsed ? nome : undefined}>
-          <Avatar alt={nome} fallback={nome.slice(0, 2).toUpperCase()} />
-          {collapsed ? null : <span className="truncate">{nome}</span>}
-        </Button>
-      }
-      items={[{ label: "Sair", icon: LogOut, onSelect: sair }]}
-    />
-  )
-}
-
 export function Layout({
   pathname,
-  renderLink,
   usuario,
   sair,
   children,
 }: {
   pathname: string
-  renderLink?: RenderLink
   usuario: string
   sair: () => void
   children: React.ReactNode
@@ -93,12 +78,11 @@ export function Layout({
     <AppShell
       items={items}
       isActive={(item) => (item.href === "/" ? pathname === "/" : !!item.href && pathname.startsWith(item.href))}
-      renderLink={renderLink}
-      brand={<img src="/logo.svg" alt="" className="size-full" />}
+      brand={<img src="/logo.svg" alt="" />}
       brandText="AMF Vendas"
       storageKey="amf-vendas:menu"
-      navbar={<Button className="ml-auto" size="sm">Novo lead</Button>}
-      footer={<Conta nome={usuario} sair={sair} />}
+      navbar={<ButtonGroup align="end"><Button size="sm">Novo lead</Button></ButtonGroup>}
+      account={{ name: usuario, onSignOut: sair }}
     >
       {children}
     </AppShell>
@@ -110,10 +94,39 @@ export function Layout({
 - `contentPadding={false}` para telas de borda a borda (mapa, quadro, tabela cheia).
 - A página rola dentro do `<main>`, não na janela: passe `mainRef` à restauração de rolagem do roteador (ou `mainRef.current?.scrollTo(0, 0)` ao navegar).
 - `disabledReason` explica um item indisponível (tooltip + descrição, alcançável por teclado).
+- `loading`: enquanto a sessão é conferida ou o menu carrega, as peças do próprio shell viram skeletons nos mesmos lugares, fora do Tab: o botão de recolher, o botão de menu do celular, cada item de `items` (bloco do ícone e barra da largura do rótulo), o `brandText` em texto e a linha da conta. `brand`, `navbar`, `footer` e a página são seus: passe skeletons neles, e a página dentro de um `SkeletonGroup`.
+
+## PageLayout
+
+A moldura de cada página dentro do `AppShell`: `title` (o único `h1`), `description`, `actions` à direita do título (embaixo dele no celular), `breadcrumb` **ou** `back` (link de volta para a lista de onde a pessoa veio) e o conteúdo, um bloco embaixo do outro a 24px. `width="narrow"` (até 768px) para formulário e configurações.
+
+```tsx
+import { Button, Card, PageLayout } from "@amfernandesinc/ui"
+import { Pencil } from "lucide-react"
+
+export function LeadPage({ lead, editar }: { lead: { nome: string; origem: string }; editar: () => void }) {
+  return (
+    <PageLayout
+      title={lead.nome}
+      description={`Lead do ${lead.origem}`}
+      back={{ href: "/leads", label: "Leads" }}
+      actions={
+        <Button variant="outline" icon={<Pencil />} onClick={editar}>
+          Editar
+        </Button>
+      }
+    >
+      <Card title="Contato" headingLevel={2}>
+        …
+      </Card>
+    </PageLayout>
+  )
+}
+```
 
 ## Breadcrumb
 
-`items: { label, href, onClick, isCurrentPage }[]`; o último sem `href` é a página atual. `maxItems` recolhe o meio num "…" com menu. `ariaLabel` (padrão dos `labels`).
+`items: { label, href, onClick, isCurrentPage }[]`; o último sem `href` é a página atual. `maxItems` recolhe o meio num "…" com menu. O nome do `<nav>` vem de `labels.navigation`.
 
 ```tsx
 import { Breadcrumb } from "@amfernandesinc/ui"
@@ -218,7 +231,7 @@ export function PaginacaoDeImoveis({ pagina, total, irPara }: { pagina: number; 
 
 ```tsx
 import * as React from "react"
-import { Button, Stepper } from "@amfernandesinc/ui"
+import { Button, ButtonGroup, Stack, Stepper } from "@amfernandesinc/ui"
 
 const etapas = [
   { id: "comprador", label: "Comprador" },
@@ -231,18 +244,18 @@ export function AssistenteDeVenda({ conteudo }: { conteudo: (etapa: string) => R
   const [ativa, setAtiva] = React.useState(0)
   const atual = etapas[ativa]
   return (
-    <div className="space-y-6">
+    <Stack gap="lg">
       <Stepper steps={etapas} activeStep={ativa} onStepClick={setAtiva} isStepClickable={(i) => i < ativa} />
       {atual ? conteudo(atual.id) : null}
-      <div className="flex justify-between">
+      <ButtonGroup align="between">
         <Button variant="outline" disabled={ativa === 0} onClick={() => setAtiva((i) => i - 1)}>
           Voltar
         </Button>
         <Button onClick={() => setAtiva((i) => Math.min(i + 1, etapas.length))}>
           {ativa === etapas.length - 1 ? "Concluir" : "Continuar"}
         </Button>
-      </div>
-    </div>
+      </ButtonGroup>
+    </Stack>
   )
 }
 ```

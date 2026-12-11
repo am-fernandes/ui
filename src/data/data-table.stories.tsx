@@ -3,10 +3,13 @@ import { MoreHorizontal } from "lucide-react"
 import { useState } from "react"
 import type { ColumnDef, PaginationState } from "./data-table"
 
+import { frame } from "../../.storybook/frame"
 import { DropdownMenu } from "../overlays/dropdown-menu"
 import { Badge } from "../primitives/badge"
 import { Button } from "../primitives/button"
 import { IconButton } from "../primitives/icon-button"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { dateColumn, formattedColumn } from "./columns"
 import { DataTable } from "./data-table"
 
@@ -168,28 +171,27 @@ const meta = {
     docs: {
       description: {
         component: [
-          "Tabela rica baseada em [`@tanstack/react-table`](https://tanstack.com/table/latest) e nos primitives `Table*` do DS. Suporta busca global escopada (`searchableColumns`), ordenação por coluna, paginação opcional e props controladas para uso server-side.",
+          "Tabela rica baseada em [`@tanstack/react-table`](https://tanstack.com/table/latest). Suporta busca global escopada (`searchableColumns`), ordenação por coluna, paginação opcional e props controladas para uso server-side.",
           "",
           "**Props:**",
           '- `columns: ColumnDef<TData>[]` — definição das colunas (tipo do `@tanstack/react-table`, reexportado pela lib: `import type { ColumnDef } from "@amfernandesinc/ui"`).',
           "- `data: TData[]` — array de linhas. `TData` é o seu tipo de domínio.",
-          '- `searchableColumns?: string[]` — ids das colunas incluídas na busca global (`id` ou `accessorKey`, chave aninhada como `cliente.nome` inclusive). Sem isso, o campo de busca não aparece. A busca ignora acento e caixa e compara o texto que a célula mostra (`meta.searchText`, preenchido por `dateColumn` e `formattedColumn`): `joao` acha "João", `123.456` acha "123.456.789-01".',
+          '- `searchableColumns?: string[]` — ids das colunas incluídas na busca global (`id` ou `accessorKey`, chave aninhada como `cliente.nome` inclusive). Sem isso, o campo de busca só aparece com `searchable`, que pesquisa todas as colunas visíveis. A busca ignora acento e caixa e compara o texto que a célula mostra (`meta.searchText`, preenchido por `dateColumn` e `formattedColumn`): `joao` acha "João", `123.456` acha "123.456.789-01".',
           "- `sortableColumns?: string[]` — `accessorKey`s das colunas com header ordenável. Sem isso, **nenhum** header é ordenável — mesma semântica opt-in de `searchableColumns`.",
           "- `searchPlaceholder?: string` — placeholder do input de busca (default `Buscar...`).",
           "- `emptyMessage?: ReactNode` — conteúdo exibido quando `data` filtrado fica vazio (default `Nenhum resultado.`).",
-          "- `pagination?: { pageSize?: number; pageSizeOptions?: number[] }` — habilita paginação. Quando `pageSizeOptions` é informado (ex.: `[10, 20, 50, 100]`), o footer mostra um `<select>` 'Linhas por página' que ao mudar reseta o cursor pra página 1 e propaga via `onPaginationChange`. Sem `pageSize` explícito, o tamanho inicial vira `pageSizeOptions[0]`.",
+          "- `pagination?: { pageSize?: number; pageSizeOptions?: number[] }` — habilita paginação. Quando `pageSizeOptions` é informado (ex.: `[10, 20, 50, 100]`), o footer mostra o `Select` 'Linhas por página' da lib, que ao mudar reseta o cursor pra página 1 e propaga via `onPaginationChange`. Sem `pageSize` explícito, o tamanho inicial vira `pageSizeOptions[0]`.",
           "- O rodapé usa a `Pagination` da lib: números de página, faixa (`11–20 de 243`) e o seletor de tamanho. A tabela volta à página 1 quando a busca, um filtro ou a ordenação mudam (`autoResetPage`, padrão `true`; `false` no modo servidor), não quando chega um novo array `data` com a mesma visão.",
           "- `showRowCount?: boolean` — mostra a contagem de registros no footer.",
           "- `globalFilter` / `onGlobalFilterChange` — filtro de busca controlado.",
           "- `pageIndex` / `onPaginationChange` / `rowCount` / `pageCount` / `manualPagination` — paginação server-side. `rowCount` é o total no servidor: o rodapé o mostra e a contagem de páginas sai dele.",
-          "- `labels?: { search?, empty?, rowCount?(filtered, total) => string }` — sobrescreve os textos default.",
+          "- `labels?: Partial<DataTableLabels>` — os textos da tabela (busca, vazio, contagem, paginação, exportação, erro). A lista completa está em Foundations/i18n; para o app inteiro, use os `labels` do `UIProvider`.",
           "- `onRowClick?: (row, event) => void` — torna cada linha clicável. A linha continua linha; o teclado chega à ação por um `<button>` que envolve o conteúdo da primeira célula. Clique ou tecla em controle dentro da linha (botão, link, campo, menu) não dispara `onRowClick`.",
-          "- `rowClassName?: (row, index) => string | undefined` — classes por linha. Retorne `undefined` para a linha herdar o estilo padrão. Útil para destacar linhas.",
-          "- `loading?: boolean` — exibe estado skeleton: linhas (count = `pagination.pageSize ?? 5`, células = `columns.length`), input de busca, contagem e botões de paginação. Wrapper recebe `aria-busy`.",
-          "- `downloadable?: boolean | { filename?, sheetName?, rowToRecord? }` — botão `Exportar para Excel` (ghost) à direita; abre um menu (`DropdownMenu`, com setas e Escape) com os escopos: dados filtrados, página atual, todos. Gera `.xlsx` com `write-excel-file`, carregado só no primeiro export (ou `.csv` para o Excel brasileiro, se o nome terminar em `.csv`).",
+          '- `rowTone?: (row, index) => "default" | "muted" | "accent" | undefined` — superfície semântica por linha (`muted` para inativas/vencidas, `accent` para destaque). Sem `className` por linha.',
+          "- `loading?: boolean` — exibe estado skeleton: linhas (count = `pagination.pageSize ?? 5`, células = `columns.length`), contagem e botão de exportar. A busca continua utilizável (o ícone pulsa) e a paginação fica desabilitada. Wrapper recebe `aria-busy`.",
+          "- `downloadable?: boolean | { filename?, sheetName?, rowToRecord? }` — botão `Exportar para Excel` (outline) à direita; abre um menu (`DropdownMenu`, com setas e Escape) com os escopos: dados filtrados, página atual, todos. Gera `.xlsx` com `write-excel-file`, carregado só no primeiro export (ou `.csv` para o Excel brasileiro, se o nome terminar em `.csv`).",
           "- `aria-label` / `aria-labelledby` / `caption` — nome acessível da `<table>` (a `caption` também aparece, sob as linhas).",
           '- Alinhamento: `meta: { align: "right" }` numa coluna alinha cabeçalho, células e rodapé; `formattedColumn` com números (dinheiro, quantidade) já alinha à direita.',
-          "- `className?: string` — classes extras no wrapper externo.",
           "",
           "**Helpers para colunas:**",
           "- `dateColumn({ accessorKey, header, showTime? })` — column helper para campos data/datetime. Renderiza `dd/MM/yyyy` (ou `dd/MM/yyyy HH:mm` se a linha trouxer hora/minuto), e tem `sortingFn` que ordena por timestamp — funciona até quando o valor é string BR (`19/05/2026`). Aceita `Date`, ISO (`2026-05-19[T14:30]`), string BR ou epoch (number); também `id` + `accessorFn`. Data pura (`2026-05-19`) nunca muda de dia; um instante (`Date`, ISO com `Z`) aparece no fuso `timeZone` (padrão `America/Sao_Paulo`).",
@@ -265,7 +267,7 @@ const meta = {
     searchableColumns: {
       control: "object",
       description:
-        "`accessorKey`s das colunas incluídas na busca global. Quando omitido, o input de busca não é renderizado.",
+        "`accessorKey`s das colunas incluídas na busca global. Quando omitido, o input de busca só aparece com `searchable`.",
       table: { type: { summary: "string[]" } },
     },
     searchPlaceholder: {
@@ -287,7 +289,7 @@ const meta = {
     pagination: {
       control: "object",
       description:
-        "Habilita paginação. `pageSize` define o tamanho inicial. `pageSizeOptions` (opcional) renderiza um `<select>` no footer com tamanhos pré-definidos — trocar reseta para a página 1 e propaga via `onPaginationChange` (funciona em client- e server-side). Quando `pageSizeOptions` é definido e `pageSize` não, o tamanho inicial vira `pageSizeOptions[0]`.",
+        "Habilita paginação. `pageSize` define o tamanho inicial. `pageSizeOptions` (opcional) renderiza o `Select` da lib no footer com tamanhos pré-definidos — trocar reseta para a página 1 e propaga via `onPaginationChange` (funciona em client- e server-side). Quando `pageSizeOptions` é definido e `pageSize` não, o tamanho inicial vira `pageSizeOptions[0]`.",
       table: { type: { summary: "{ pageSize?: number; pageSizeOptions?: number[] }" } },
     },
     showRowCount: {
@@ -298,7 +300,8 @@ const meta = {
     },
     manualPagination: {
       control: "boolean",
-      description: "Pagina é controlada externamente (server-side). Exige `pageCount`.",
+      description:
+        "Paginação controlada pelo servidor. Informe `rowCount` (o total de linhas) ou `pageCount`; sem os dois, o total fica desconhecido.",
       table: { type: { summary: "boolean" } },
     },
     labels: {
@@ -307,22 +310,21 @@ const meta = {
         "Sobrescreve os textos default: `{ search?, empty?, rowCount?(filtered, total) => string }`.",
       table: { type: { summary: "DataTableLabels" } },
     },
-    className: {
-      control: "text",
-      description: "Classes extras no wrapper externo.",
-      table: { type: { summary: "string" } },
-    },
     onRowClick: {
       control: false,
       description:
         "Disparado no clique na linha ou no botão da primeira célula (Enter/Espaço). Recebe `(row, event)`. Controles dentro da linha não o disparam.",
       table: { type: { summary: "(row: TData, event: MouseEvent) => void" } },
     },
-    rowClassName: {
+    rowTone: {
       control: false,
       description:
-        "Função que recebe `(row, index)` e retorna classes para a linha. Use para destacar linhas — ex: `row.status === 'vencido' ? 'bg-muted' : undefined`. O status em si fica na célula, com `<Badge dot>`.",
-      table: { type: { summary: "(row: TData, index: number) => string | undefined" } },
+        'Tom de superfície por linha: `"muted"` | `"accent"` | `"default"`. Ex.: `row.status === "vencido" ? "muted" : undefined`. O status em si fica na célula (`<Badge dot>`).',
+      table: {
+        type: {
+          summary: '(row: TData, index: number) => "default" | "muted" | "accent" | undefined',
+        },
+      },
     },
   },
   args: {
@@ -335,14 +337,13 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        columns={columns}
-        data={contratos.slice(0, 10)}
-        sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      data={contratos.slice(0, 10)}
+      sortableColumns={["numero", "cliente", "vencimento", "valor"]}
+    />
   ),
   parameters: {
     docs: {
@@ -355,18 +356,17 @@ export const Default: Story = {
 }
 
 export const Compact: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        aria-label="Contratos"
-        columns={columns.slice(0, 4)}
-        data={contratos}
-        density="compact"
-        sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-        pagination={{ pageSize: 10 }}
-        showRowCount
-      />
-    </div>
+    <DataTable
+      aria-label="Contratos"
+      columns={columns.slice(0, 4)}
+      data={contratos}
+      density="compact"
+      sortableColumns={["numero", "cliente", "vencimento", "valor"]}
+      pagination={{ pageSize: 10 }}
+      showRowCount
+    />
   ),
   parameters: {
     docs: {
@@ -379,39 +379,37 @@ export const Compact: Story = {
 }
 
 export const StickyHeader: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        aria-label="Contratos"
-        columns={columns}
-        data={contratos}
-        maxHeight={280}
-        sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-        showRowCount
-      />
-    </div>
+    <DataTable
+      aria-label="Contratos"
+      columns={columns}
+      data={contratos}
+      maxHeight="sm"
+      sortableColumns={["numero", "cliente", "vencimento", "valor"]}
+      showRowCount
+    />
   ),
   parameters: {
     docs: {
       description: {
         story:
-          "`maxHeight` limita a altura: o corpo rola dentro da caixa e o cabeçalho fica no lugar (`stickyHeader`, ligado por padrão com `maxHeight`).",
+          "`maxHeight` limita a altura na escala fechada (`xs` 192px, `sm` 320px, `md` 576px, `lg` 768px): o corpo rola dentro da caixa e o cabeçalho fica no lugar (`stickyHeader`, ligado por padrão com `maxHeight`).",
       },
     },
   },
 }
 
 export const PinnedColumns: Story = {
+  decorators: [frame({ maxWidth: 448, padding: 24 })],
   render: () => (
-    <div className="max-w-[28rem] p-6">
-      <DataTable
-        aria-label="Contratos"
-        columns={columns}
-        data={contratos.slice(0, 6)}
-        pinnedColumns={{ left: ["numero", "cliente"] }}
-        sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-      />
-    </div>
+    <DataTable
+      aria-label="Contratos"
+      columns={columns}
+      data={contratos.slice(0, 6)}
+      pinnedColumns={{ left: ["numero", "cliente"] }}
+      sortableColumns={["numero", "cliente", "vencimento", "valor"]}
+    />
   ),
   parameters: {
     docs: {
@@ -424,15 +422,15 @@ export const PinnedColumns: Story = {
 }
 
 export const Selectable: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => {
     function Wrapper() {
       const [archived, setArchived] = useState<string[]>([])
       return (
-        <div className="space-y-2 p-6">
-          <p className="text-muted-foreground text-xs" data-testid="selection-state">
-            Arquivados:{" "}
-            <strong className="text-foreground">{archived.join(", ") || "nenhum"}</strong>
-          </p>
+        <Stack gap="sm">
+          <Typography variant="caption" as="p" data-testid="selection-state">
+            Arquivados: <strong>{archived.join(", ") || "nenhum"}</strong>
+          </Typography>
           <DataTable
             aria-label="Contratos"
             columns={columns}
@@ -447,7 +445,7 @@ export const Selectable: Story = {
               </Button>
             )}
           />
-        </div>
+        </Stack>
       )
     }
     return <Wrapper />
@@ -466,23 +464,22 @@ export const Selectable: Story = {
 }
 
 export const FullToolbar: Story = {
+  decorators: [frame({ padding: 16 })],
   render: () => {
     function Wrapper() {
       const [filtered, setFiltered] = useState(true)
       return (
-        <div className="p-4">
-          <DataTable
-            aria-label="Contratos"
-            columns={columns}
-            data={contratos}
-            searchableColumns={["numero", "cliente"]}
-            onClearFilters={() => setFiltered(false)}
-            clearFiltersDisabled={!filtered}
-            downloadable
-            pagination={{ pageSize: 5, pageSizeOptions: [5, 10, 20] }}
-            showRowCount
-          />
-        </div>
+        <DataTable
+          aria-label="Contratos"
+          columns={columns}
+          data={contratos}
+          searchableColumns={["numero", "cliente"]}
+          onClearFilters={() => setFiltered(false)}
+          clearFiltersDisabled={!filtered}
+          downloadable
+          pagination={{ pageSize: 5, pageSizeOptions: [5, 10, 20] }}
+          showRowCount
+        />
       )
     }
     return <Wrapper />
@@ -498,17 +495,16 @@ export const FullToolbar: Story = {
 }
 
 export const ToolbarSlots: Story = {
+  decorators: [frame({ padding: 16 })],
   render: () => (
-    <div className="p-4">
-      <DataTable
-        aria-label="Contratos"
-        columns={columns}
-        data={contratos}
-        searchableColumns={["numero", "cliente"]}
-        toolbarStart={<Button variant="outline">Exibir vencidos</Button>}
-        toolbarEnd={<Button>Novo contrato</Button>}
-      />
-    </div>
+    <DataTable
+      aria-label="Contratos"
+      columns={columns}
+      data={contratos}
+      searchableColumns={["numero", "cliente"]}
+      toolbarStart={<Button variant="outline">Exibir vencidos</Button>}
+      toolbarEnd={<Button>Novo contrato</Button>}
+    />
   ),
   parameters: {
     docs: {
@@ -521,15 +517,14 @@ export const ToolbarSlots: Story = {
 }
 
 export const ToolbarSlotsWithoutSearch: Story = {
+  decorators: [frame({ padding: 16 })],
   render: () => (
-    <div className="p-4">
-      <DataTable
-        aria-label="Contratos"
-        columns={columns}
-        data={contratos}
-        toolbarEnd={<Button>Novo contrato</Button>}
-      />
-    </div>
+    <DataTable
+      aria-label="Contratos"
+      columns={columns}
+      data={contratos}
+      toolbarEnd={<Button>Novo contrato</Button>}
+    />
   ),
   parameters: {
     docs: {
@@ -542,20 +537,19 @@ export const ToolbarSlotsWithoutSearch: Story = {
 }
 
 export const ControlledGlobalFilterWithoutList: Story = {
+  decorators: [frame({ padding: 16 })],
   render: () => {
     function Wrapper() {
       const [busca, setBusca] = useState("")
       return (
-        <div className="p-4">
-          <DataTable
-            aria-label="Contratos"
-            columns={columns}
-            data={contratos}
-            searchable
-            globalFilter={busca}
-            onGlobalFilterChange={setBusca}
-          />
-        </div>
+        <DataTable
+          aria-label="Contratos"
+          columns={columns}
+          data={contratos}
+          searchable
+          globalFilter={busca}
+          onGlobalFilterChange={setBusca}
+        />
       )
     }
     return <Wrapper />
@@ -584,21 +578,20 @@ const enderecos: Endereco[] = [
 ]
 
 export const TruncatedText: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        aria-label="Endereços"
-        columns={[
-          { accessorKey: "numero", header: "Número" },
-          formattedColumn<Endereco, string>({
-            accessorKey: "endereco",
-            header: "Endereço",
-            truncate: { max: 24 },
-          }),
-        ]}
-        data={enderecos}
-      />
-    </div>
+    <DataTable
+      aria-label="Endereços"
+      columns={[
+        { accessorKey: "numero", header: "Número" },
+        formattedColumn<Endereco, string>({
+          accessorKey: "endereco",
+          header: "Endereço",
+          truncate: { max: 24 },
+        }),
+      ]}
+      data={enderecos}
+    />
   ),
   parameters: {
     docs: {
@@ -611,17 +604,16 @@ export const TruncatedText: Story = {
 }
 
 export const FilenameByScope: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        columns={columns}
-        data={contratos}
-        searchableColumns={["numero", "cliente"]}
-        downloadable={{
-          filename: (scope) => `contratos-${scope}.xlsx`,
-        }}
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      data={contratos}
+      searchableColumns={["numero", "cliente"]}
+      downloadable={{
+        filename: (scope) => `contratos-${scope}.xlsx`,
+      }}
+    />
   ),
   parameters: {
     docs: {
@@ -634,16 +626,15 @@ export const FilenameByScope: Story = {
 }
 
 export const Searchable: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        columns={columns}
-        data={contratos}
-        searchableColumns={["numero", "cliente"]}
-        sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-        searchPlaceholder="Buscar por número ou cliente..."
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      data={contratos}
+      searchableColumns={["numero", "cliente"]}
+      sortableColumns={["numero", "cliente", "vencimento", "valor"]}
+      searchPlaceholder="Buscar por número ou cliente..."
+    />
   ),
   parameters: {
     docs: {
@@ -655,16 +646,15 @@ export const Searchable: Story = {
 }
 
 export const Paginated: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        columns={columns}
-        data={contratos}
-        sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-        pagination={{ pageSize: 5 }}
-        showRowCount
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      data={contratos}
+      sortableColumns={["numero", "cliente", "vencimento", "valor"]}
+      pagination={{ pageSize: 5 }}
+      showRowCount
+    />
   ),
   parameters: {
     docs: {
@@ -676,22 +666,21 @@ export const Paginated: Story = {
 }
 
 export const PaginatedWithPageSizeSelector: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        columns={columns}
-        data={contratos}
-        sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-        pagination={{ pageSize: 5, pageSizeOptions: [5, 10, 20, 50] }}
-        showRowCount
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      data={contratos}
+      sortableColumns={["numero", "cliente", "vencimento", "valor"]}
+      pagination={{ pageSize: 5, pageSizeOptions: [5, 10, 20, 50] }}
+      showRowCount
+    />
   ),
   parameters: {
     docs: {
       description: {
         story: [
-          "Passe `pagination.pageSizeOptions` para renderizar um `<select>` 'Linhas por página' no footer.",
+          "Passe `pagination.pageSizeOptions` para renderizar o `Select` 'Linhas por página' no footer.",
           "Trocar a opção reseta o cursor pra página 1 (de forma atômica via `setPagination`) e propaga via `onPaginationChange`. Funciona em client- e server-side.",
           "",
           "```tsx",
@@ -709,6 +698,7 @@ export const PaginatedWithPageSizeSelector: Story = {
 }
 
 export const PaginatedWithPageSizeSelectorServerSide: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => {
     function Wrapper() {
       const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
@@ -719,12 +709,11 @@ export const PaginatedWithPageSizeSelectorServerSide: Story = {
       const pageCount = Math.ceil(total / pageSize)
       const visible = contratos.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize)
       return (
-        <div className="space-y-2 p-6">
-          <p className="text-muted-foreground text-xs">
-            Server-side com seletor de tamanho de página. Página{" "}
-            <strong className="text-foreground">{pageIndex + 1}</strong> de {pageCount} ·{" "}
-            <strong className="text-foreground">{pageSize}</strong> linhas/página.
-          </p>
+        <Stack gap="sm">
+          <Typography variant="caption" as="p">
+            Server-side com seletor de tamanho de página. Página <strong>{pageIndex + 1}</strong> de{" "}
+            {pageCount} · <strong>{pageSize}</strong> linhas/página.
+          </Typography>
           <DataTable
             columns={columns}
             data={visible}
@@ -745,7 +734,7 @@ export const PaginatedWithPageSizeSelectorServerSide: Story = {
             rowCount={total}
             showRowCount
           />
-        </div>
+        </Stack>
       )
     }
     return <Wrapper />
@@ -761,15 +750,14 @@ export const PaginatedWithPageSizeSelectorServerSide: Story = {
 }
 
 export const Sortable: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        aria-label="Contratos"
-        columns={columns}
-        data={contratos.slice(0, 8)}
-        sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-      />
-    </div>
+    <DataTable
+      aria-label="Contratos"
+      columns={columns}
+      data={contratos.slice(0, 8)}
+      sortableColumns={["numero", "cliente", "vencimento", "valor"]}
+    />
   ),
   parameters: {
     docs: {
@@ -782,16 +770,15 @@ export const Sortable: Story = {
 }
 
 export const Empty: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        columns={columns}
-        data={[]}
-        searchableColumns={["numero", "cliente"]}
-        sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-        emptyMessage="Nenhum contrato cadastrado."
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      data={[]}
+      searchableColumns={["numero", "cliente"]}
+      sortableColumns={["numero", "cliente", "vencimento", "valor"]}
+      emptyMessage="Nenhum contrato cadastrado."
+    />
   ),
   parameters: {
     docs: {
@@ -803,6 +790,7 @@ export const Empty: Story = {
 }
 
 export const ServerSide: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => {
     function Wrapper() {
       const pageSize = 5
@@ -811,12 +799,11 @@ export const ServerSide: Story = {
       const pageCount = Math.ceil(total / pageSize)
       const visible = contratos.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize)
       return (
-        <div className="space-y-2 p-6">
-          <p className="text-muted-foreground text-xs">
+        <Stack gap="sm">
+          <Typography variant="caption" as="p">
             Server-side: `manualPagination` ON, `pageCount={pageCount}` controla o total de páginas.
-            Página atual: <strong className="text-foreground">{pageIndex + 1}</strong> de{" "}
-            {pageCount}.
-          </p>
+            Página atual: <strong>{pageIndex + 1}</strong> de {pageCount}.
+          </Typography>
           <DataTable
             columns={columns}
             data={visible}
@@ -838,7 +825,7 @@ export const ServerSide: Story = {
             rowCount={total}
             showRowCount
           />
-        </div>
+        </Stack>
       )
     }
     return <Wrapper />
@@ -854,36 +841,35 @@ export const ServerSide: Story = {
 }
 
 export const English: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        columns={columns}
-        data={contratos.slice(0, 8)}
-        searchableColumns={["numero", "cliente"]}
-        sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-        pagination={{ pageSize: 5 }}
-        showRowCount
-        downloadable
-        labels={{
-          search: "Search...",
-          searchAriaLabel: "Search the table",
-          empty: "No results.",
-          loading: "Loading data…",
-          paginationPrevious: "Previous page",
-          paginationNext: "Next page",
-          rowCount: (filtered, total) =>
-            filtered === total
-              ? `${total} record${total === 1 ? "" : "s"}`
-              : `${filtered} of ${total} records`,
-          pageIndicator: (idx, total) => `Page ${idx + 1} of ${total}`,
-          sortBy: (h) => `Sort by ${h}`,
-          exportTrigger: "Export to Excel",
-          exportFiltered: "Export filtered data",
-          exportPage: "Export current page",
-          exportAll: "Export all data",
-        }}
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      data={contratos.slice(0, 8)}
+      searchableColumns={["numero", "cliente"]}
+      sortableColumns={["numero", "cliente", "vencimento", "valor"]}
+      pagination={{ pageSize: 5 }}
+      showRowCount
+      downloadable
+      labels={{
+        search: "Search...",
+        searchAriaLabel: "Search the table",
+        empty: "No results.",
+        loading: "Loading data…",
+        paginationPrevious: "Previous page",
+        paginationNext: "Next page",
+        rowCount: (filtered, total) =>
+          filtered === total
+            ? `${total} record${total === 1 ? "" : "s"}`
+            : `${filtered} of ${total} records`,
+        pagination: { pageOf: (page, total) => `Page ${page} of ${total}` },
+        sortBy: (h) => `Sort by ${h}`,
+        exportTrigger: "Export to Excel",
+        exportFiltered: "Export filtered data",
+        exportPage: "Export current page",
+        exportAll: "Export all data",
+      }}
+    />
   ),
   parameters: {
     docs: {
@@ -896,24 +882,23 @@ export const English: Story = {
 }
 
 export const CustomLabels: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        columns={columns}
-        data={contratos.slice(0, 6)}
-        searchableColumns={["numero", "cliente"]}
-        sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-        showRowCount
-        labels={{
-          search: "Procurar contrato...",
-          empty: "Sem contratos cadastrados.",
-          rowCount: (filtered, total) =>
-            filtered === total
-              ? `${total} contrato${total === 1 ? "" : "s"} no total`
-              : `Exibindo ${filtered} de ${total} contratos`,
-        }}
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      data={contratos.slice(0, 6)}
+      searchableColumns={["numero", "cliente"]}
+      sortableColumns={["numero", "cliente", "vencimento", "valor"]}
+      showRowCount
+      labels={{
+        search: "Procurar contrato...",
+        empty: "Sem contratos cadastrados.",
+        rowCount: (filtered, total) =>
+          filtered === total
+            ? `${total} contrato${total === 1 ? "" : "s"} no total`
+            : `Exibindo ${filtered} de ${total} contratos`,
+      }}
+    />
   ),
   parameters: {
     docs: {
@@ -926,15 +911,14 @@ export const CustomLabels: Story = {
 }
 
 export const WithRowCount: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        columns={columns}
-        data={contratos.slice(0, 8)}
-        sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-        showRowCount
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      data={contratos.slice(0, 8)}
+      sortableColumns={["numero", "cliente", "vencimento", "valor"]}
+      showRowCount
+    />
   ),
   parameters: {
     docs: {
@@ -996,23 +980,22 @@ const pedidoColumns: ColumnDef<Pedido>[] = [
 ]
 
 export const WithDateColumns: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="space-y-2 p-6">
-      <p className="text-muted-foreground text-xs">
-        Coluna <strong className="text-foreground">Vencimento</strong> usa ISO date-only
-        (`2026-06-15`) → renderiza `dd/MM/yyyy`.{" "}
-        <strong className="text-foreground">Criado em</strong> usa ISO datetime → renderiza
-        `dd/MM/yyyy HH:mm`. Clique nos headers para ordenar — o sort compara timestamps, não
-        strings, então a ordenação cronológica é correta mesmo quando a string formatada não está em
-        ordem alfabética.
-      </p>
+    <Stack gap="sm">
+      <Typography variant="caption" as="p">
+        Coluna <strong>Vencimento</strong> usa ISO date-only (`2026-06-15`) → renderiza
+        `dd/MM/yyyy`. <strong>Criado em</strong> usa ISO datetime → renderiza `dd/MM/yyyy HH:mm`.
+        Clique nos headers para ordenar — o sort compara timestamps, não strings, então a ordenação
+        cronológica é correta mesmo quando a string formatada não está em ordem alfabética.
+      </Typography>
       <DataTable
         columns={pedidoColumns}
         data={pedidos}
         sortableColumns={["vencimento", "criadoEm"]}
         showRowCount
       />
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -1038,32 +1021,33 @@ export const WithDateColumns: Story = {
 }
 
 export const WithRowClick: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => {
     function Wrapper() {
       const [selected, setSelected] = useState<Contrato | null>(null)
       return (
-        <div className="space-y-2 p-6">
-          <p className="text-muted-foreground text-xs">
+        <Stack gap="sm">
+          <Typography variant="caption" as="p">
             Clique em uma linha (ou Tab até o número + Enter) para selecionar o contrato.
             {selected ? (
               <>
                 {" "}
                 Selecionado:{" "}
-                <strong className="text-foreground">
+                <strong>
                   {selected.numero} — {selected.cliente}
                 </strong>
               </>
             ) : (
               " Nenhum selecionado."
             )}
-          </p>
+          </Typography>
           <DataTable
             columns={columns}
             data={contratos.slice(0, 8)}
             sortableColumns={["numero", "cliente", "vencimento", "valor"]}
             onRowClick={(row) => setSelected(row)}
           />
-        </div>
+        </Stack>
       )
     }
     return <Wrapper />
@@ -1079,6 +1063,7 @@ export const WithRowClick: Story = {
 }
 
 export const WithRowClickAndActions: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => {
     function Wrapper() {
       const [opened, setOpened] = useState<string | null>(null)
@@ -1111,17 +1096,17 @@ export const WithRowClickAndActions: Story = {
         },
       ]
       return (
-        <div className="space-y-2 p-6">
-          <p className="text-muted-foreground text-xs" data-testid="row-click-state">
-            Linha aberta: <strong className="text-foreground">{opened ?? "nenhuma"}</strong>. Ação:{" "}
-            <strong className="text-foreground">{action ?? "nenhuma"}</strong>.
-          </p>
+        <Stack gap="sm">
+          <Typography variant="caption" as="p" data-testid="row-click-state">
+            Linha aberta: <strong>{opened ?? "nenhuma"}</strong>. Ação:{" "}
+            <strong>{action ?? "nenhuma"}</strong>.
+          </Typography>
           <DataTable
             columns={actionColumns}
             data={contratos.slice(0, 4)}
             onRowClick={(row) => setOpened(row.numero)}
           />
-        </div>
+        </Stack>
       )
     }
     return <Wrapper />
@@ -1137,56 +1122,53 @@ export const WithRowClickAndActions: Story = {
 }
 
 export const WithRowColoring: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        columns={columns}
-        data={contratos.slice(0, 10)}
-        sortableColumns={["numero", "cliente", "vencimento", "valor"]}
-        rowClassName={(row) => {
-          if (row.status === "vencido") return "bg-muted"
-          return undefined
-        }}
-      />
-    </div>
+    <DataTable
+      columns={columns}
+      data={contratos.slice(0, 10)}
+      sortableColumns={["numero", "cliente", "vencimento", "valor"]}
+      rowTone={(row) => (row.status === "vencido" ? "muted" : undefined)}
+    />
   ),
   parameters: {
     docs: {
       description: {
         story:
-          "`rowClassName(row, index)` permite estilizar linhas individualmente. Aqui as linhas `vencido` ganham o fundo neutro (`bg-muted`); quem diz o status é o ponto colorido da célula. A paleta não tem fundo claro de status. Retorne `undefined` para manter o estilo padrão.",
+          '`rowTone(row, index)` pinta a superfície da linha com um tom fechado (`muted` / `accent`). Aqui as linhas `vencido` usam `"muted"`; quem diz o status é o ponto colorido da célula. Retorne `undefined` ou `"default"` para o estilo padrão.',
       },
     },
   },
 }
 
 export const ClickableAndColored: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => {
     function Wrapper() {
       const [selected, setSelected] = useState<string | null>(null)
       return (
-        <div className="space-y-2 p-6">
-          <p className="text-muted-foreground text-xs">
+        <Stack gap="sm">
+          <Typography variant="caption" as="p">
             Combinação: linhas coloridas por status + clique para selecionar.
             {selected ? (
               <>
                 {" "}
-                Selecionado: <strong className="text-foreground">{selected}</strong>
+                Selecionado: <strong>{selected}</strong>
               </>
             ) : null}
-          </p>
+          </Typography>
           <DataTable
             columns={columns}
             data={contratos.slice(0, 8)}
             sortableColumns={["numero", "cliente", "vencimento", "valor"]}
             onRowClick={(row) => setSelected(row.numero)}
-            rowClassName={(row) => {
-              if (row.numero === selected) return "bg-accent text-accent-foreground"
-              if (row.status === "vencido") return "bg-muted"
+            rowTone={(row) => {
+              if (row.numero === selected) return "accent"
+              if (row.status === "vencido") return "muted"
               return undefined
             }}
           />
-        </div>
+        </Stack>
       )
     }
     return <Wrapper />
@@ -1195,21 +1177,21 @@ export const ClickableAndColored: Story = {
     docs: {
       description: {
         story:
-          "`onRowClick` e `rowClassName` se combinam: a linha selecionada usa `bg-accent text-accent-foreground`, e as vencidas, o fundo neutro.",
+          '`onRowClick` e `rowTone` se combinam: a linha selecionada usa `"accent"`, e as vencidas `"muted"`.',
       },
     },
   },
 }
 
 export const WithDownload: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="space-y-6 p-6">
-      <section className="space-y-2">
-        <p className="text-muted-foreground text-xs">
-          <strong className="text-foreground">Toolbar com busca + download</strong> — busca à
-          esquerda, botão `Exportar para Excel` (ghost) à direita. Clique pra abrir o menu com os
-          escopos.
-        </p>
+    <Stack gap="lg">
+      <Stack gap="sm">
+        <Typography variant="caption" as="p">
+          <strong>Toolbar com busca + download</strong> — busca à esquerda, botão `Exportar para
+          Excel` (outline) à direita. Clique pra abrir o menu com os escopos.
+        </Typography>
         <DataTable
           columns={columns}
           data={contratos}
@@ -1222,27 +1204,27 @@ export const WithDownload: Story = {
             sheetName: "Contratos",
           }}
         />
-      </section>
+      </Stack>
 
-      <section className="space-y-2">
-        <p className="text-muted-foreground text-xs">
-          <strong className="text-foreground">Só download (sem busca)</strong> — botão ainda fica à
-          direita; o lado esquerdo do toolbar fica vazio.
-        </p>
+      <Stack gap="sm">
+        <Typography variant="caption" as="p">
+          <strong>Só download (sem busca)</strong> — botão ainda fica à direita; o lado esquerdo do
+          toolbar fica vazio.
+        </Typography>
         <DataTable
           columns={columns}
           data={contratos.slice(0, 6)}
           sortableColumns={["numero", "cliente", "vencimento", "valor"]}
           downloadable
         />
-      </section>
-    </div>
+      </Stack>
+    </Stack>
   ),
   parameters: {
     docs: {
       description: {
         story: [
-          "Passe `downloadable` para expor um botão `Exportar para Excel` (variante ghost, ícone Download) à direita do toolbar.",
+          "Passe `downloadable` para expor um botão `Exportar para Excel` (variante outline, ícone Download) à direita do toolbar.",
           "",
           "O click abre um menu (`DropdownMenu`) com até 3 itens:",
           "1. **Exportar dados filtrados** — todas as linhas que passam pela busca (`getFilteredRowModel`), ignorando paginação.",
@@ -1301,15 +1283,14 @@ const groupedColumns: ColumnDef<Contrato>[] = [
 ]
 
 export const GroupedHeaders: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        aria-label="Contratos"
-        columns={groupedColumns}
-        data={contratos.slice(0, 5)}
-        sortableColumns={["numero", "cliente", "valor"]}
-      />
-    </div>
+    <DataTable
+      aria-label="Contratos"
+      columns={groupedColumns}
+      data={contratos.slice(0, 5)}
+      sortableColumns={["numero", "cliente", "valor"]}
+    />
   ),
   parameters: {
     docs: {
@@ -1338,15 +1319,14 @@ const totalColumns: ColumnDef<Contrato>[] = [
 ]
 
 export const WithTotals: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        aria-label="Contratos"
-        columns={totalColumns}
-        data={contratos.slice(0, 5)}
-        searchableColumns={["numero", "cliente"]}
-      />
-    </div>
+    <DataTable
+      aria-label="Contratos"
+      columns={totalColumns}
+      data={contratos.slice(0, 5)}
+      searchableColumns={["numero", "cliente"]}
+    />
   ),
   parameters: {
     docs: {
@@ -1379,14 +1359,13 @@ const assinaturaColumns: ColumnDef<Assinatura>[] = [
 ]
 
 export const ExportDates: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        columns={assinaturaColumns}
-        data={assinaturas}
-        downloadable={{ filename: "assinaturas.xlsx" }}
-      />
-    </div>
+    <DataTable
+      columns={assinaturaColumns}
+      data={assinaturas}
+      downloadable={{ filename: "assinaturas.xlsx" }}
+    />
   ),
   parameters: {
     docs: {
@@ -1410,14 +1389,9 @@ const csvContratos: Contrato[] = [
 ]
 
 export const ExportCsv: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="p-6">
-      <DataTable
-        columns={columns}
-        data={csvContratos}
-        downloadable={{ filename: "contratos.csv" }}
-      />
-    </div>
+    <DataTable columns={columns} data={csvContratos} downloadable={{ filename: "contratos.csv" }} />
   ),
   parameters: {
     docs: {
@@ -1430,23 +1404,22 @@ export const ExportCsv: Story = {
 }
 
 export const WithError: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => {
     function Wrapper() {
       const [state, setState] = useState<"error" | "loading" | "ready">("error")
       return (
-        <div className="p-6">
-          <DataTable
-            columns={columns}
-            data={state === "ready" ? contratos.slice(0, 5) : []}
-            loading={state === "loading"}
-            error={state === "error" ? "Não foi possível carregar os contratos." : undefined}
-            onRetry={() => {
-              setState("loading")
-              window.setTimeout(() => setState("ready"), 600)
-            }}
-            pagination={{ pageSize: 5 }}
-          />
-        </div>
+        <DataTable
+          columns={columns}
+          data={state === "ready" ? contratos.slice(0, 5) : []}
+          loading={state === "loading"}
+          error={state === "error" ? "Não foi possível carregar os contratos." : undefined}
+          onRetry={() => {
+            setState("loading")
+            window.setTimeout(() => setState("ready"), 1200)
+          }}
+          pagination={{ pageSize: 5 }}
+        />
       )
     }
     return <Wrapper />
@@ -1462,27 +1435,28 @@ export const WithError: Story = {
 }
 
 export const Loading: Story = {
+  decorators: [frame({ padding: 24 })],
   render: () => (
-    <div className="space-y-6 p-6">
-      <section className="space-y-2">
-        <p className="text-muted-foreground text-xs">
-          <strong className="text-foreground">Loading básico</strong> — sem busca, sem paginação.
-          Renderiza 5 linhas skeleton (default).
-        </p>
+    <Stack gap="lg">
+      <Stack gap="sm">
+        <Typography variant="caption" as="p">
+          <strong>Loading básico</strong> — sem busca, sem paginação. Renderiza 5 linhas skeleton
+          (default).
+        </Typography>
         <DataTable
           columns={columns}
           data={[]}
           loading
           sortableColumns={["numero", "cliente", "vencimento", "valor"]}
         />
-      </section>
+      </Stack>
 
-      <section className="space-y-2">
-        <p className="text-muted-foreground text-xs">
-          <strong className="text-foreground">Com busca + paginação</strong> — o input de busca
-          também vira skeleton; o número de linhas vem de `pagination.pageSize` (aqui 8); botões de
-          página ficam disabled; contagem no footer também é skeleton.
-        </p>
+      <Stack gap="sm">
+        <Typography variant="caption" as="p">
+          <strong>Com busca + paginação</strong> — o input de busca continua utilizável (o ícone
+          pulsa); o número de linhas vem de `pagination.pageSize` (aqui 8); a paginação fica
+          desabilitada; a contagem no footer vira skeleton.
+        </Typography>
         <DataTable
           columns={columns}
           data={[]}
@@ -1492,8 +1466,8 @@ export const Loading: Story = {
           pagination={{ pageSize: 8 }}
           showRowCount
         />
-      </section>
-    </div>
+      </Stack>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -1503,8 +1477,8 @@ export const Loading: Story = {
           "",
           "- Renderiza tantas linhas skeleton quanto o tamanho de página atual (5 sem paginação), cada uma com `columns.length` células (larguras variando entre 5 valores pra parecer natural).",
           '- Anuncia `labels.loading` ("Carregando dados…") pela região de status da tabela, que fica no DOM desde o início.',
-          "- Se `searchableColumns` estiver definido, troca o `<Input>` de busca por um skeleton equivalente — sem perda de layout.",
-          "- Footer: contagem (`showRowCount`) e indicador de página viram skeletons; botões prev/next ficam disabled.",
+          "- O campo de busca continua montado e utilizável (quem digita não perde o foco); só o ícone de busca pulsa.",
+          "- Footer: a contagem (`showRowCount`) vira skeleton e a paginação fica desabilitada. O botão de exportar (`downloadable`) também vira skeleton.",
           "- Cabeçalho permanece — colunas são conhecidas estaticamente.",
           '- `aria-busy="true"` no wrapper externo para assistive tech anunciar uma única vez.',
           "",

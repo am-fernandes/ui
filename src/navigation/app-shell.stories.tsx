@@ -1,37 +1,46 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import {
   Bell,
   Calculator,
   CalendarRange,
   ClipboardList,
   FileText,
-  LogOut,
   Monitor,
   RefreshCw,
   Search,
   Table2,
   Users,
 } from "lucide-react"
+import { expect, userEvent, within } from "storybook/test"
 
-import { Tooltip } from "../overlays/tooltip"
-import { Avatar } from "../primitives/avatar"
+import { StoryFrame } from "../../.storybook/frame"
+import { MapPlaceholder, WindowTitleBar } from "../../.storybook/stand-ins"
+import { Card } from "../data/card"
+import { Table } from "../data/table"
+import { Badge } from "../primitives/badge"
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
+import { IconButton } from "../primitives/icon-button"
 import { Input } from "../primitives/input"
+import { Skeleton, SkeletonGroup } from "../primitives/skeleton"
+import { Typography } from "../primitives/typography"
 import { AppShell, type AppShellItem, useAppShell } from "./app-shell"
+import { PageLayout } from "./page-layout"
 
 const STORAGE_KEY = "amf-ui:sidebar:collapsed"
 
-function CountBadge({ value }: { value: number }) {
-  return (
-    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-medium text-destructive-foreground">
-      {value}
-    </span>
-  )
-}
-
 const items: AppShellItem[] = [
-  { id: "leads", label: "Leads", icon: Users, href: "#leads", badge: <CountBadge value={3} /> },
+  {
+    id: "leads",
+    label: "Leads",
+    icon: Users,
+    href: "#leads",
+    badge: (
+      <Badge variant="destructive" shape="counter">
+        3
+      </Badge>
+    ),
+  },
   { id: "calculadora", label: "Calculadora", icon: Calculator, href: "#calculadora" },
   {
     id: "propostas",
@@ -43,7 +52,11 @@ const items: AppShellItem[] = [
         id: "pendentes",
         label: "Pendentes",
         href: "#pendentes",
-        badge: <CountBadge value={2} />,
+        badge: (
+          <Badge variant="destructive" shape="counter">
+            2
+          </Badge>
+        ),
       },
       { id: "aprovadas", label: "Aprovadas", href: "#aprovadas" },
       { id: "vendidas", label: "Vendidas", href: "#vendidas" },
@@ -55,109 +68,99 @@ const items: AppShellItem[] = [
   { id: "cronograma", label: "Cronograma de Obra", icon: CalendarRange, href: "#cronograma" },
 ]
 
+// The app's logo: an `<img>` or `<svg>` with no class, sized by the shell.
 const brand = (
-  <div
-    aria-hidden
-    className="grid size-full place-items-center bg-primary font-mono text-sm font-semibold text-primary-foreground"
-  >
-    D
-  </div>
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" fill="var(--primary)" />
+    <text
+      x="16"
+      y="16"
+      dominantBaseline="central"
+      textAnchor="middle"
+      fill="var(--primary-foreground)"
+      fontFamily="var(--font-mono)"
+      fontSize="14"
+      fontWeight="600"
+    >
+      D
+    </text>
+  </svg>
 )
 
 function NavbarContent() {
   const { isMobile } = useAppShell()
+  const notifications = (
+    <IconButton
+      variant="ghost"
+      size={isMobile ? "lg" : "md"}
+      icon={<Bell />}
+      label="Notificações"
+    />
+  )
+  if (isMobile) {
+    return (
+      <ButtonGroup align="end">
+        <IconButton variant="ghost" size="lg" icon={<Search />} label="Buscar no sistema" />
+        {notifications}
+      </ButtonGroup>
+    )
+  }
   return (
     <>
-      {isMobile ? (
-        <Button variant="ghost" className="ml-auto size-11 p-0" aria-label="Buscar no sistema">
-          <Search className="size-5" />
-        </Button>
-      ) : (
-        <div className="w-80 max-w-full">
-          <Input
-            label="Buscar no sistema"
-            labelPosition="hidden"
-            placeholder="Buscar no sistema"
-            leadingIcon={<Search className="size-4" />}
-          />
-        </div>
-      )}
-      <Button
-        variant="ghost"
-        className={isMobile ? "size-11 p-0" : "ml-auto size-9 p-0"}
-        aria-label="Notificações"
-      >
-        <Bell className="size-5" />
-      </Button>
+      <Input
+        label="Buscar no sistema"
+        labelPosition="hidden"
+        placeholder="Buscar no sistema"
+        leadingIcon={<Search />}
+      />
+      <ButtonGroup align="end">{notifications}</ButtonGroup>
     </>
   )
 }
 
-function AccountFooter() {
-  const { collapsed } = useAppShell()
-  const avatar = <Avatar alt="Usuário" fallback="U" className="size-8 text-xs" />
-  if (collapsed) {
-    return (
-      <div className="flex justify-center">
-        <Tooltip content="Usuário" side="right">
-          <button type="button" aria-label="Usuário" className="cursor-pointer rounded-full">
-            {avatar}
-          </button>
-        </Tooltip>
-      </div>
-    )
-  }
-  return (
-    <div className="flex items-center gap-2">
-      {avatar}
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">Usuário</span>
-      <Button variant="ghost" className="size-8 shrink-0 p-0" aria-label="Sair">
-        <LogOut className="h-4 w-4" />
-      </Button>
-    </div>
-  )
+const account = { name: "Usuário", onSignOut: () => {} }
+
+interface Lead {
+  id: string
+  nome: string
+  telefone: string
+  origem: string
+  status: string
 }
 
-function LeadsPage({ rows = 24 }: { rows?: number }) {
+// More rows than the 640px frame holds: the content scrolls, the shell stays.
+const leads: Lead[] = Array.from({ length: 24 }, (_, i) => ({
+  id: String(i + 1),
+  nome: `Lead ${i + 1}`,
+  telefone: `(11) 9${String(i).padStart(4, "0")}-0000`,
+  origem: "Site",
+  status: "Novo",
+}))
+
+function LeadsPage() {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Leads</h1>
-        <Button>Novo lead</Button>
-      </div>
-      {/* On narrow screens the table scrolls sideways: the scroll region must
-          be reachable by keyboard (axe scrollable-region-focusable). */}
-      <section
-        aria-label="Tabela de leads"
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard access to a scrollable region
-        tabIndex={0}
-        className="overflow-x-auto rounded-md border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <table className="w-full min-w-[560px] text-left text-sm">
-          <thead className="bg-muted text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2.5 font-medium">Nome</th>
-              <th className="px-3 py-2.5 font-medium">Telefone</th>
-              <th className="px-3 py-2.5 font-medium">Origem</th>
-              <th className="px-3 py-2.5 font-medium">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Array.from({ length: rows }, (_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: static demo rows
-              <tr key={i} className="border-t">
-                <td className="px-3 py-2.5">Lead {i + 1}</td>
-                <td className="px-3 py-2.5 font-mono tabular-nums">
-                  (11) 9{String(i).padStart(4, "0")}-0000
-                </td>
-                <td className="px-3 py-2.5">Site</td>
-                <td className="px-3 py-2.5">Novo</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-    </div>
+    <PageLayout title="Leads" actions={<Button>Novo lead</Button>}>
+      <Card padding="none">
+        <Table
+          aria-label="Tabela de leads"
+          columns={[
+            { header: "Nome", cell: (lead: Lead) => lead.nome },
+            {
+              header: "Telefone",
+              cell: (lead: Lead) => (
+                <Typography as="span" mono tabular>
+                  {lead.telefone}
+                </Typography>
+              ),
+            },
+            { header: "Origem", cell: (lead: Lead) => lead.origem },
+            { header: "Status", cell: (lead: Lead) => lead.status },
+          ]}
+          rows={leads}
+          getRowId={(lead) => lead.id}
+        />
+      </Card>
+    </PageLayout>
   )
 }
 
@@ -172,14 +175,19 @@ const meta: Meta<typeof AppShell> = {
         component: [
           "Moldura da aplicação: menu lateral, navbar opcional e a área de conteúdo — a única que rola.",
           "",
-          "- **Menu** — header opcional (`brand` + `brandText`), os `items` e um `footer` livre. O botão de recolher fica sempre no pé do menu; a escolha vai para o localStorage (`storageKey` troca a chave, `false` desliga) ou fica com você (`collapsed` + `onCollapsedChange`).",
+          "- **Menu** — header opcional (`brand` + `brandText`), os `items`, um `footer` livre e, colada no pé, a linha da conta. O botão de recolher fica acima dela; a escolha vai para o localStorage (`storageKey` troca a chave, `false` desliga) ou fica com você (`collapsed` + `onCollapsedChange`).",
+          "- **Conta e tema** — `account` desenha avatar, nome e sair, sempre nessa ordem, com o seletor de tema entre o nome e o sair. Sem `account`, fica só o tema. `avatar: false` tira o círculo. Não há prop para mover nada disso. `theme` aponta a instância do `createTheme` quando a chave não é a padrão.",
           "- **Navbar** — barra fixa opcional acima do conteúdo, com 64px, a mesma altura do header do menu: as duas bordas ficam na mesma linha.",
           '- **Conteúdo** — `children` dentro de `<main id="conteudo">`, com padding padrão (24px no desktop, 16px no mobile). `contentPadding={false}` desliga.',
           "- **Mobile (< 768px)** — barra de 64px com botão de menu, marca e a navbar à direita. O menu abre num painel à esquerda e fecha ao escolher um item.",
           "",
           "`useAppShell()` devolve `{ collapsed, isMobile, closeMenu, toggle }` para o footer, a navbar e a página adaptarem o próprio conteúdo (`toggle` recolhe ou expande, para um atalho de teclado).",
           "",
-          'O shell ocupa a altura da tela (`h-dvh`). Embaixo de outra barra (ex.: title bar do Electron), passe `className="h-full"`.',
+          'Altura: `height="viewport"` (padrão, `h-dvh`) ou `height="container"` (`h-full`) sob outra barra fixa. Não há `className`.',
+          "- **Loading** — `loading` skeletoniza as peças do shell: os itens do menu, os botões de recolher e de menu do celular, o `brandText` dado como texto e a faixa da conta. A marca (`brand`), o `footer` e a `navbar` são seus. `accountLoading` skeletoniza só a faixa da conta, quando só o usuário ainda não chegou.",
+          "- **Roteador** — o `renderLink` do `UIProvider` vale para os itens do menu (e para `Button`, `Breadcrumb` e todo link da lib).",
+          "- **Tema** — com `UIProvider theme={false}` (`next-themes` dono da classe), o shell não desenha o seletor no pé do menu; `themeToggle` traz de volta.",
+          "Preferível montar `<UIProvider>` na raiz: o shell herda o tema automaticamente.",
         ].join("\n"),
       },
     },
@@ -194,17 +202,130 @@ const meta: Meta<typeof AppShell> = {
         // Storage blocked: nothing to reset.
       }
       return (
-        <div data-testid="app-shell-frame" className="h-[640px] overflow-hidden border">
-          <Story />
+        <div data-testid="app-shell-frame">
+          <StoryFrame height={640}>
+            <Story />
+          </StoryFrame>
         </div>
       )
     },
   ],
   args: {
     items,
-    className: "h-full",
     isActive: (item) => item.id === "leads",
     children: <LeadsPage />,
+    height: "container",
+  },
+  argTypes: {
+    height: {
+      control: "inline-radio",
+      options: ["viewport", "container"],
+      description: "`viewport` = `h-dvh`; `container` = `h-full` sob outra barra fixa.",
+      table: {
+        type: { summary: '"viewport" | "container"' },
+        defaultValue: { summary: '"viewport"' },
+      },
+    },
+    contentPadding: {
+      control: "boolean",
+      description: "Padding de 24px no desktop e 16px no mobile no `<main>`.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "true" } },
+    },
+    themeToggle: {
+      control: "boolean",
+      description: "Desenha o seletor de tema na faixa da conta.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "true" } },
+    },
+    defaultCollapsed: {
+      control: "boolean",
+      description: "Estado inicial do menu quando não há escolha salva.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "true" } },
+    },
+    collapsed: {
+      control: "boolean",
+      description: "Modo controlado do menu recolhido; use com `onCollapsedChange`.",
+      table: { type: { summary: "boolean" } },
+    },
+    loading: {
+      control: "boolean",
+      description: "Skeletoniza as peças do shell; a conta usa `accountLoading`.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    accountLoading: {
+      control: "boolean",
+      description: "Skeletoniza só a faixa da conta, sem mexer no resto do shell.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    storageKey: {
+      control: "text",
+      description: "Chave do localStorage do menu recolhido; `false` não persiste.",
+      table: { type: { summary: "string | false" } },
+    },
+    items: {
+      control: false,
+      description: "Itens do menu (`AppShellItem[]`).",
+      table: { type: { summary: "AppShellItem[]" } },
+    },
+    isActive: {
+      control: false,
+      description: "Marca o item da página atual.",
+      table: { type: { summary: "(item) => boolean" } },
+    },
+    brand: {
+      control: false,
+      description: "Marca no topo do menu e na barra mobile.",
+      table: { type: { summary: "ReactNode" } },
+    },
+    brandText: {
+      control: false,
+      description: "Nome do produto ao lado da marca.",
+      table: { type: { summary: "ReactNode" } },
+    },
+    onBrandClick: {
+      control: false,
+      description: "Torna a marca um botão.",
+      table: { category: "Eventos" },
+    },
+    navbar: {
+      control: false,
+      description: "Barra fixa acima do conteúdo.",
+      table: { type: { summary: "ReactNode" } },
+    },
+    footer: {
+      control: false,
+      description: "Área livre acima da faixa da conta.",
+      table: { type: { summary: "ReactNode" } },
+    },
+    account: {
+      control: false,
+      description: "Conta no pé do menu (`name`, `onSignOut`, `src`, `avatar`).",
+      table: { type: { summary: "AppShellAccount" } },
+    },
+    theme: {
+      control: false,
+      description: "Store de tema; herda do `UIProvider`.",
+      table: { type: { summary: "Theme" } },
+    },
+    onCollapsedChange: {
+      control: false,
+      description: "Avisa a troca do menu recolhido.",
+      table: { category: "Eventos" },
+    },
+    labels: {
+      control: false,
+      description: "Textos do shell.",
+      table: { type: { summary: "Partial<AppShellLabels>" } },
+    },
+    mainRef: {
+      control: false,
+      description: "Ref do `<main>` que rola.",
+      table: { type: { summary: "Ref<HTMLElement>" } },
+    },
+    children: {
+      control: false,
+      description: "Conteúdo dentro do `<main>`.",
+      table: { type: { summary: "ReactNode" } },
+    },
   },
 }
 export default meta
@@ -216,7 +337,57 @@ export const Default: Story = {
     brandText: "Dash",
     defaultCollapsed: false,
     navbar: <NavbarContent />,
-    footer: <AccountFooter />,
+    account,
+  },
+}
+
+/**
+ * Carregando (a sessão sendo conferida): as peças do próprio shell viram
+ * blocos e barras nos mesmos lugares; marca, navbar e página são do app.
+ */
+export const Loading: Story = {
+  args: {
+    loading: true,
+    brand: <Skeleton width="8" height="8" />,
+    brandText: "Dash",
+    defaultCollapsed: false,
+    account,
+    children: (
+      <SkeletonGroup labels={{ loading: "Carregando leads…" }}>
+        <Skeleton height="8" width="48" />
+        <Skeleton height="4" width="96" />
+        <Skeleton height="64" width="full" />
+      </SkeletonGroup>
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`loading` troca as peças do shell por skeletons, fora da ordem do Tab: o botão de recolher, o botão de menu do celular, cada item (bloco do ícone e barra da largura do rótulo) e o `brandText` em texto. A faixa da conta também vira skeleton, como com `accountLoading`. Marca, `footer`, `navbar` e a página são seus: passe skeletons neles também, e a página dentro de um `SkeletonGroup`.",
+      },
+    },
+  },
+}
+
+/**
+ * Só a conta ainda não chegou: o restante do shell (itens, marca) já é usável.
+ */
+export const AccountLoading: Story = {
+  args: {
+    brand,
+    brandText: "Dash",
+    defaultCollapsed: false,
+    navbar: <NavbarContent />,
+    accountLoading: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`accountLoading` skeletoniza só a faixa da conta no pé do menu, sem misturar com `loading` do restante do shell. Use quando a sessão/usuário ainda está a caminho e o menu já pode ser mostrado.",
+      },
+    },
   },
 }
 
@@ -226,13 +397,13 @@ export const Collapsed: Story = {
     brandText: "Dash",
     defaultCollapsed: true,
     navbar: <NavbarContent />,
-    footer: <AccountFooter />,
+    account,
   },
   parameters: {
     docs: {
       description: {
         story:
-          "Trilho de 64px com tooltip nos itens. O footer usa `useAppShell().collapsed` para mostrar só o avatar.",
+          "Trilho de 64px com tooltip nos itens. A conta fica em coluna: avatar, tema e sair. O nome some.",
       },
     },
   },
@@ -255,7 +426,11 @@ export const WithSections: Story = {
             label: "Leads",
             icon: Users,
             href: "#leads",
-            badge: <CountBadge value={3} />,
+            badge: (
+              <Badge variant="destructive" shape="counter">
+                3
+              </Badge>
+            ),
           },
           { id: "calculadora", label: "Calculadora", icon: Calculator, href: "#calculadora" },
         ],
@@ -299,7 +474,16 @@ export const RailWithoutIcons: Story = {
   args: {
     defaultCollapsed: true,
     items: [
-      { id: "leads", label: "Leads", href: "#leads", badge: <CountBadge value={3} /> },
+      {
+        id: "leads",
+        label: "Leads",
+        href: "#leads",
+        badge: (
+          <Badge variant="destructive" shape="counter">
+            3
+          </Badge>
+        ),
+      },
       { id: "propostas", label: "Propostas", href: "#propostas" },
       { id: "obras", label: "Obras", href: "#obras" },
     ],
@@ -323,7 +507,7 @@ export const OnlyItems: Story = {
     docs: {
       description: {
         story:
-          "Só `items` é obrigatório. Sem header, navbar e footer, o menu começa direto nos itens.",
+          "Só `items` é obrigatório. Sem header, navbar, footer e conta, o menu começa direto nos itens. O tema continua no pé.",
       },
     },
   },
@@ -358,11 +542,7 @@ export const WithoutContentPadding: Story = {
     brandText: "Dash",
     defaultCollapsed: true,
     contentPadding: false,
-    children: (
-      <div className="grid h-full min-h-[480px] place-items-center bg-muted text-sm text-muted-foreground">
-        Mapa / quadro de borda a borda
-      </div>
-    ),
+    children: <MapPlaceholder />,
   },
 }
 
@@ -372,22 +552,25 @@ export const UnderTitleBar: Story = {
     brandText: "Nexus",
     defaultCollapsed: false,
     navbar: <NavbarContent />,
+    height: "container",
   },
-  render: (args) => (
-    <div className="flex h-full flex-col overflow-hidden">
-      <div className="flex h-8 shrink-0 items-center border-b px-2.5 text-xs font-medium">
-        Nexus Tickets
-      </div>
-      <div className="min-h-0 flex-1 overflow-hidden">
-        <AppShell {...args} className="h-full" />
-      </div>
-    </div>
-  ),
+  // The window around the shell: a 32px title bar over the 640px frame, and
+  // the shell (`height="container"`) in the 608px left under it.
+  decorators: [
+    (Story) => (
+      <>
+        <WindowTitleBar title="Nexus Tickets" />
+        <StoryFrame height={608}>
+          <Story />
+        </StoryFrame>
+      </>
+    ),
+  ],
   parameters: {
     docs: {
       description: {
         story:
-          'Embaixo de uma barra de título própria (Electron), o shell usa `className="h-full"` para ocupar só o espaço que sobra — com `h-dvh` ele passaria 32px do pai e o fim do menu ficaria cortado.',
+          'Sob uma barra fixa (a barra de título do Electron, um aviso global), passe `height="container"`: o shell preenche a caixa que sobra embaixo dela (`h-full`), em vez da altura da tela (`h-dvh`).',
       },
     },
   },
@@ -399,7 +582,7 @@ export const CollapseInteraction: Story = {
     brandText: "Dash",
     defaultCollapsed: false,
     navbar: <NavbarContent />,
-    footer: <AccountFooter />,
+    account,
   },
   parameters: {
     docs: {

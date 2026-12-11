@@ -1,0 +1,8 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "plugins": [
+    "./node_modules/@amfernandesinc/ui/lint/amf-ui.grit",
+    "./node_modules/@amfernandesinc/ui/lint/amf-ui-css.grit"
+  ],
+  "css": { "parser": { "tailwindDirectives": true } }
+}

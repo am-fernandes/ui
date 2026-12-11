@@ -3,13 +3,17 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { Tooltip } from "../overlays/tooltip"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import {
   ChartFrame,
+  type ChartHeight,
   type ChartLabels,
   ChartLegend,
   type ChartSeries,
   ChartTable,
   ChartTooltip,
+  chartHeightPx,
   defaultChartLabels,
   fillClass,
   useChartCursor,
@@ -38,7 +42,7 @@ import {
   truncateToWidth,
 } from "./_internal/chart-scale"
 
-export type { ChartLabels, ChartSeries }
+export type { ChartHeight, ChartLabels, ChartSeries }
 export { defaultChartLabels } from "./_internal/chart-frame"
 
 export interface BarChartProps<T extends Record<string, unknown> = Record<string, unknown>> {
@@ -55,10 +59,11 @@ export interface BarChartProps<T extends Record<string, unknown> = Record<string
   /** Format of values in the tooltip and table (money, units). Axis ticks stay compact. */
   formatValue?: (value: number) => string
   /**
-   * Height of the plot with its axes, in px. @default 280 (vertical), or 36px
-   * per category (horizontal)
+   * Height of the plot with its axes, on the closed scale: `sm` 200px, `md`
+   * 280px, `lg` 360px. Without it: `md` standing, and 36px per category
+   * lying down (`orientation="horizontal"`), so every bar has its line.
    */
-  height?: number
+  height?: ChartHeight
   /** The chart's accessible name, shown above it. */
   title: string
   description?: React.ReactNode
@@ -69,7 +74,6 @@ export interface BarChartProps<T extends Record<string, unknown> = Record<string
   emptyMessage?: React.ReactNode
   loading?: boolean
   id?: string
-  className?: string
 }
 
 const MARGIN = { top: 8, right: 8, gapToLabels: 8 }
@@ -90,10 +94,9 @@ function BarChart<T extends Record<string, unknown>>({
   emptyMessage,
   loading = false,
   id,
-  className,
 }: BarChartProps<T>) {
   checkSeriesCount(series.length, "BarChart")
-  const labels = { ...defaultChartLabels, ...labelsProp }
+  const labels = { ...defaultChartLabels, ...useLibraryLabels("chart"), ...labelsProp }
   const autoId = React.useId()
   const baseId = id ?? autoId
   const titleId = `${baseId}-title`
@@ -111,7 +114,12 @@ function BarChart<T extends Record<string, unknown>>({
   const rows = data.map((record) => visible.map((s) => readValue(record, s.key)))
   const cursor = useChartCursor(data.length)
 
-  const height = heightProp ?? (horizontal ? Math.max(160, data.length * 36 + AXIS_BAND) : 280)
+  const height =
+    heightProp != null
+      ? chartHeightPx[heightProp]
+      : horizontal
+        ? Math.max(160, data.length * 36 + AXIS_BAND)
+        : chartHeightPx.md
   const narrow = width < 480
   const empty = data.length === 0
 
@@ -306,11 +314,11 @@ function BarChart<T extends Record<string, unknown>>({
       announcement={
         loading ? labels.loading : active != null && cursor.fromKeyboard ? describe(active) : ""
       }
-      className={className}
     >
       <span id={hintId} hidden>
         {labels.keyboardHint}
       </span>
+      {/* biome-ignore lint/a11y/noSvgWithoutTitle: named by aria-labelledby (the visible title); a <title> would also open the browser's tooltip over the chart's. */}
       <svg
         role="img"
         // Focusable: the arrows move through the categories, showing each value.
@@ -326,8 +334,6 @@ function BarChart<T extends Record<string, unknown>>({
         onBlur={cursor.clear}
         onPointerLeave={cursor.clear}
       >
-        {/* role="img" makes everything inside presentational; the title names it. */}
-        <title>{title}</title>
         {/* Grid: hairlines on the value ticks, the zero line a step stronger. */}
         <g>
           {scale.ticks.map((tick) => {
@@ -372,7 +378,7 @@ function BarChart<T extends Record<string, unknown>>({
           {categories.map((name, i) => {
             if (i % stride !== 0) return null
             const shown = truncateToWidth(name, labelRoom, (t) => measureText(t))
-            return (
+            const label = (
               <text
                 // biome-ignore lint/suspicious/noArrayIndexKey: categories may repeat a name.
                 key={i}
@@ -383,9 +389,18 @@ function BarChart<T extends Record<string, unknown>>({
                 dominantBaseline={horizontal ? "middle" : "auto"}
                 className="fill-muted-foreground text-xs forced-colors:fill-[CanvasText]"
               >
-                {shown !== name ? <title>{name}</title> : null}
                 {shown}
               </text>
+            )
+            // A cut name shows whole in the lib's tooltip, on hover (the
+            // keyboard reaches it in the chart's own tooltip, with the arrows).
+            return shown === name ? (
+              label
+            ) : (
+              // biome-ignore lint/suspicious/noArrayIndexKey: categories may repeat a name.
+              <Tooltip key={i} content={name}>
+                {label}
+              </Tooltip>
             )
           })}
         </g>

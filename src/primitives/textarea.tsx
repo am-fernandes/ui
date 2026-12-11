@@ -6,9 +6,13 @@ import { cn } from "@/lib/utils"
 import { useAnnounceWhen } from "./_internal/announce"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlMinHeight, controlPaddingX } from "./_internal/control-size"
+import type { ClosedDomProps, FieldDomProp } from "./_internal/dom-props"
 import { FieldShell, type LabelPosition, fieldReadOnlyClass } from "./_internal/field-shell"
+import { useLibraryLabels } from "./_internal/library-labels"
 import { observeValue } from "./_internal/observe-value"
+import { omitStyleProps } from "./_internal/strip-style-props"
 import { useFieldIds } from "./_internal/use-field-ids"
+import { useNativeError } from "./_internal/use-native-error"
 
 // A textarea grows with its content, so the size is a minimum height. The
 // vertical padding makes one row (a 20px line) exactly the control height,
@@ -31,7 +35,8 @@ export const defaultTextareaLabels: TextareaLabels = {
   limitReached: (max) => `Limite de ${max} caracteres atingido`,
 }
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextareaProps
+  extends ClosedDomProps<React.TextareaHTMLAttributes<HTMLTextAreaElement>, FieldDomProp | "rows"> {
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode
@@ -62,13 +67,12 @@ function Textarea({
   label,
   labelPosition,
   description,
-  error,
+  error: errorProp,
   required,
   autoResize,
   size = "md",
   maxLength,
   labels,
-  className,
   disabled,
   readOnly,
   "aria-describedby": describedBy,
@@ -79,9 +83,10 @@ function Textarea({
   ...props
 }: TextareaProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const hasError = error != null && error !== ""
   const hasDescription = description != null && description !== ""
-  const l: TextareaLabels = { ...defaultTextareaLabels, ...labels }
+  const l: TextareaLabels = { ...defaultTextareaLabels, ...useLibraryLabels("textarea"), ...labels }
 
   const isControlled = value !== undefined
   // The counter of an uncontrolled textarea follows the DOM, not `onChange`:
@@ -214,6 +219,7 @@ function Textarea({
         syncFromDom()
         onChange?.(e)
       }}
+      {...omitStyleProps(props)}
       className={cn(
         "w-full rounded-element border border-border-strong bg-card text-sm field-states",
         fieldReadOnlyClass,
@@ -222,9 +228,7 @@ function Textarea({
         "disabled:cursor-default",
         hasError && "border-destructive-text field-error",
         autoResize && "resize-none overflow-hidden",
-        className,
       )}
-      {...props}
       // Read-only, no placeholder: a hint to type in a field that takes no
       // typing, drawn on the muted fill below 4.5:1.
       placeholder={readOnly && !disabled ? undefined : props.placeholder}
@@ -233,6 +237,7 @@ function Textarea({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}

@@ -1,13 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
+import { expect, userEvent, within } from "storybook/test"
 
+import { formatBRL } from "@/lib/currency"
+import { formatDate } from "@/lib/date"
+import { frame } from "../../../.storybook/frame"
+import { Card } from "../../data/card"
+import { DescriptionList } from "../../data/description-list"
 import { CurrencyInput } from "../../domain/currency-input"
 import { Combobox, type ComboboxOption } from "../../forms/combobox"
 import { DateInput } from "../../forms/date-input"
+import { FormLayout } from "../../forms/form-layout"
 import { Button } from "../../primitives/button"
 import { Input } from "../../primitives/input"
+import { Stack } from "../../primitives/stack"
 import { Switch } from "../../primitives/switch"
 
 const estadoOptions: ComboboxOption[] = [
@@ -30,6 +37,8 @@ type FormValues = {
 
 const meta: Meta = {
   title: "Form Integration/RHF Form",
+  tags: ["autodocs"],
+  decorators: [frame({ width: 420 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -67,114 +76,128 @@ function RhfForm() {
   const onSubmit = (data: FormValues) => setSubmitted(data)
 
   return (
-    <div className="flex w-[420px] flex-col gap-6">
-      {/* noValidate: sem ele o navegador barra o envio com o balão dele e as
-            mensagens da lib (regras do react-hook-form) nunca aparecem. */}
-      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-        <Input
-          label="E-mail"
-          type="email"
-          required
-          placeholder="voce@empresa.com"
-          {...register("email", {
-            required: "Informe o e-mail",
-            pattern: {
-              value: /\S+@\S+\.\S+/,
-              message: "Formato de e-mail inválido",
-            },
-          })}
-          error={errors.email?.message}
-        />
+    <Stack gap="lg">
+      {/* noValidate: sem ele o navegador barra o envio antes do react-hook-form,
+            e os campos mostram as mensagens da validação nativa da lib, não as das regras. */}
+      <form noValidate onSubmit={handleSubmit(onSubmit)}>
+        <FormLayout
+          columns={1}
+          actions={
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  reset()
+                  setSubmitted(null)
+                }}
+              >
+                Limpar
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                Enviar
+              </Button>
+            </>
+          }
+        >
+          <Input
+            label="E-mail"
+            type="email"
+            required
+            placeholder="voce@empresa.com"
+            {...register("email", {
+              required: "Informe o e-mail",
+              pattern: {
+                value: /\S+@\S+\.\S+/,
+                message: "Formato de e-mail inválido",
+              },
+            })}
+            error={errors.email?.message}
+          />
 
-        <Controller
-          control={control}
-          name="estado"
-          rules={{ required: "Selecione um estado" }}
-          render={({ field, fieldState }) => (
-            <Combobox
-              label="Estado"
-              required
-              options={estadoOptions}
-              value={field.value}
-              onValueChange={field.onChange}
-              error={fieldState.error?.message}
-              placeholder="Selecione um estado"
-            />
-          )}
-        />
+          <Controller
+            control={control}
+            name="estado"
+            rules={{ required: "Selecione um estado" }}
+            render={({ field, fieldState }) => (
+              <Combobox
+                label="Estado"
+                required
+                options={estadoOptions}
+                value={field.value}
+                onValueChange={field.onChange}
+                error={fieldState.error?.message}
+                placeholder="Selecione um estado"
+              />
+            )}
+          />
 
-        <Controller
-          control={control}
-          name="nascimento"
-          rules={{ required: "Informe a data de nascimento" }}
-          render={({ field, fieldState }) => (
-            <DateInput
-              label="Data de nascimento"
-              required
-              value={field.value ?? ""}
-              onChange={field.onChange}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
+          <Controller
+            control={control}
+            name="nascimento"
+            rules={{ required: "Informe a data de nascimento" }}
+            render={({ field, fieldState }) => (
+              <DateInput
+                label="Data de nascimento"
+                required
+                value={field.value ?? ""}
+                onValueChange={field.onChange}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
 
-        <Controller
-          control={control}
-          name="salario"
-          rules={{
-            required: "Informe o salário",
-            min: { value: 0.01, message: "Deve ser maior que zero" },
-          }}
-          render={({ field, fieldState }) => (
-            <CurrencyInput
-              label="Salário pretendido"
-              required
-              value={field.value ?? 0}
-              onValueChange={field.onChange}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-
-        <Controller
-          control={control}
-          name="aceitaTermos"
-          rules={{
-            validate: (value) => value === true || "Você precisa aceitar os termos",
-          }}
-          render={({ field, fieldState }) => (
-            <Switch
-              label="Aceito os termos de uso"
-              checked={field.value}
-              onCheckedChange={field.onChange}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-
-        <div className="flex gap-2">
-          <Button type="submit" disabled={isSubmitting}>
-            Enviar
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              reset()
-              setSubmitted(null)
+          <Controller
+            control={control}
+            name="salario"
+            rules={{
+              required: "Informe o salário",
+              min: { value: 0.01, message: "Deve ser maior que zero" },
             }}
-          >
-            Limpar
-          </Button>
-        </div>
+            render={({ field, fieldState }) => (
+              <CurrencyInput
+                label="Salário pretendido"
+                required
+                value={field.value ?? 0}
+                onValueChange={field.onChange}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+
+          <Controller
+            control={control}
+            name="aceitaTermos"
+            rules={{
+              validate: (value) => value === true || "Você precisa aceitar os termos",
+            }}
+            render={({ field, fieldState }) => (
+              <Switch
+                label="Aceito os termos de uso"
+                checked={field.value}
+                onCheckedChange={field.onChange}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+        </FormLayout>
       </form>
 
       {submitted ? (
-        <pre className="rounded-md border bg-muted p-3 text-xs">
-          {JSON.stringify(submitted, null, 2)}
-        </pre>
+        <Card title="Dados enviados">
+          <DescriptionList
+            columns={1}
+            items={[
+              { label: "E-mail", value: submitted.email },
+              { label: "Estado", value: submitted.estado },
+              { label: "Data de nascimento", value: formatDate(submitted.nascimento) },
+              { label: "Salário pretendido", value: formatBRL(submitted.salario) },
+              { label: "Aceito os termos", value: submitted.aceitaTermos ? "Sim" : "Não" },
+            ]}
+          />
+        </Card>
       ) : null}
-    </div>
+    </Stack>
   )
 }
 
@@ -190,7 +213,7 @@ export const EnvioVazio: Story = {
     docs: {
       description: {
         story:
-          "Com `noValidate` no `<form>`, enviar vazio mostra as mensagens das regras do react-hook-form em cada campo e leva o foco ao primeiro inválido. Sem `noValidate`, o navegador barra o envio com o balão nativo e nenhuma mensagem da lib aparece.",
+          'Com `noValidate` no `<form>`, enviar vazio mostra as mensagens das regras do react-hook-form em cada campo e leva o foco ao primeiro inválido. Sem `noValidate`, o navegador barra o envio antes do react-hook-form: os campos mostram a mensagem da validação nativa da lib ("Preencha este campo.", sem o balão), não a das regras.',
       },
     },
   },

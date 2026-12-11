@@ -62,12 +62,12 @@ describe("required fields are announced as required once", () => {
   it("DateRangePicker: its button cannot say required, so the name does, in the labels' words", () => {
     const { unmount } = render(<DateRangePicker label="Período" required />)
     expect(computeAccessibleName(screen.getByRole("button", { name: /Período/ }))).toBe(
-      "Período obrigatório",
+      "Período obrigatório Selecione um período",
     )
     unmount()
     render(<DateRangePicker label="Period" required labels={{ required: "required" }} />)
     expect(computeAccessibleName(screen.getByRole("button", { name: /Period/ }))).toBe(
-      "Period required",
+      "Period required Selecione um período",
     )
   })
 

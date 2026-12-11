@@ -3,7 +3,7 @@ import * as React from "react"
 import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { createTheme } from "./use-theme"
+import { DEFAULT_THEME_STORAGE_KEY, createTheme, defaultTheme } from "./use-theme"
 
 const STORAGE_KEY = "app:theme"
 const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)"
@@ -23,7 +23,9 @@ beforeEach(() => {
     media: query,
     addEventListener: (_event: string, listener: () => void) =>
       schemeChangeListeners.push(listener),
-    removeEventListener: vi.fn(),
+    removeEventListener: (_event: string, listener: () => void) => {
+      schemeChangeListeners = schemeChangeListeners.filter((current) => current !== listener)
+    },
   })) as unknown as typeof window.matchMedia
 })
 
@@ -68,10 +70,10 @@ describe("createTheme", () => {
   })
 
   it("mantém a escolha manual quando o sistema muda com o armazenamento bloqueado", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
       throw new DOMException("bloqueado", "SecurityError")
     })
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
       throw new DOMException("bloqueado", "SecurityError")
     })
     vi.spyOn(console, "warn").mockImplementation(() => {})
@@ -101,7 +103,7 @@ describe("createTheme", () => {
   })
 
   it("não quebra quando a leitura do armazenamento é bloqueada e segue o sistema", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
       throw new DOMException("bloqueado", "SecurityError")
     })
     systemPrefersDark = true
@@ -113,7 +115,7 @@ describe("createTheme", () => {
   })
 
   it("mantém a troca quando a escrita é bloqueada, avisando no console", () => {
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
       throw new DOMException("bloqueado", "SecurityError")
     })
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
@@ -176,7 +178,7 @@ describe("createTheme", () => {
   })
 
   it("setPreference aplica a escolha mesmo quando a escrita é bloqueada, avisando no console", () => {
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
       throw new DOMException("bloqueado", "SecurityError")
     })
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
@@ -205,6 +207,18 @@ describe("createTheme", () => {
     expect(schemeChangeListeners).toHaveLength(1)
   })
 
+  it("uninstallTheme só remove os listeners quando o último provider sai", () => {
+    const theme = createTheme({ storageKey: STORAGE_KEY })
+    theme.installTheme()
+    theme.installTheme()
+
+    theme.uninstallTheme()
+    expect(schemeChangeListeners).toHaveLength(1)
+
+    theme.uninstallTheme()
+    expect(schemeChangeListeners).toHaveLength(0)
+  })
+
   it("acompanha a escolha salva em outra aba", () => {
     const theme = createTheme({ storageKey: STORAGE_KEY })
     theme.installTheme()
@@ -222,6 +236,15 @@ describe("createTheme", () => {
     window.localStorage.setItem("outro-app", "dark")
     window.dispatchEvent(new StorageEvent("storage", { key: "outro-app" }))
 
+    expect(isDarkApplied()).toBe(false)
+  })
+
+  it("defaultTheme guarda a escolha na chave padrão", () => {
+    defaultTheme.toggleTheme()
+    expect(isDarkApplied()).toBe(true)
+    expect(window.localStorage.getItem(DEFAULT_THEME_STORAGE_KEY)).toBe("dark")
+
+    defaultTheme.setPreference("system")
     expect(isDarkApplied()).toBe(false)
   })
 

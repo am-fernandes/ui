@@ -2,11 +2,11 @@
 
 # API: Hooks
 
-## `hooks/use-copy-to-clipboard`
+## `hooks/use-copy-to-clipboard` — `@amfernandesinc/ui/hooks/use-copy-to-clipboard`
 
 ### useCopyToClipboard
 
-`import { useCopyToClipboard } from "@amfernandesinc/ui"`
+`import { useCopyToClipboard } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/hooks/use-copy-to-clipboard"`
 
 Copies text to the clipboard and tells the user. `copy(text)` resolves to `true` when it worked. `copied` turns `true` for `resetAfter` milliseconds after a copy, so a button can swap its icon for a check. The error toast stays until it is closed (the library's `toast`). Outside a secure context (plain http), where `navigator.clipboard` does not exist, it falls back to the browser's copy command. Pass the options inline or memoised; a new object every render is fine, the hook reads them through a ref.
 
@@ -14,11 +14,26 @@ Copies text to the clipboard and tells the user. `copy(text)` resolves to `true`
 useCopyToClipboard(options: UseCopyToClipboardOptions = {}): { copy: (text: string) => Promise<boolean>; copied: boolean; }
 ```
 
-## `hooks/use-debounce`
+### UseCopyToClipboardOptions
+
+`import type { UseCopyToClipboardOptions } from "@amfernandesinc/ui"`
+
+```ts
+export interface UseCopyToClipboardOptions {
+  /** Toast after a copy. `false` shows nothing. @default "Copiado!" */
+  successMessage?: string | false
+  /** Toast when the copy fails. `false` shows nothing. @default "Erro ao copiar" */
+  errorMessage?: string | false
+  /** How long `copied` stays `true`, in milliseconds. @default 2000 */
+  resetAfter?: number
+}
+```
+
+## `hooks/use-debounce` — `@amfernandesinc/ui/hooks/use-debounce`
 
 ### useDebounce
 
-`import { useDebounce } from "@amfernandesinc/ui"`
+`import { useDebounce } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/hooks/use-debounce"`
 
 ```ts
 useDebounce<T>(value: T, delay: number): T
@@ -36,11 +51,11 @@ useDebounce<T>(value: T, delay: number): T
 useIsMobile(): boolean
 ```
 
-## `hooks/use-table-pagination`
+## `hooks/use-table-pagination` — `@amfernandesinc/ui/hooks/use-table-pagination`
 
 ### useTablePagination
 
-`import { useTablePagination } from "@amfernandesinc/ui"`
+`import { useTablePagination } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/hooks/use-table-pagination"`
 
 Volta à página 0 quando os valores de `resetDeps` mudam, comparados pelo JSON. Set e Map viram `{}`: passe um array (`[...filtros]`). Em um array, função e `undefined` viram `null`; em um objeto, essas propriedades somem. BigInt e referência circular lançam erro no render.
 
@@ -58,6 +73,16 @@ useTablePagination(resetDeps: readonly unknown[]): { pageIndex: number; onPagina
 createTheme({ storageKey }: ThemeOptions): Theme
 ```
 
+### defaultTheme
+
+`import { defaultTheme } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/hooks/use-theme"`
+
+The theme `<AppShell>` and `<UIProvider>` use when the app does not pass its own.
+
+```ts
+const defaultTheme: Theme
+```
+
 ### Theme
 
 `import type { Theme } from "@amfernandesinc/ui"`
@@ -65,6 +90,8 @@ createTheme({ storageKey }: ThemeOptions): Theme
 ```ts
 export interface Theme {
   installTheme: () => void
+  /** Stops the listeners `installTheme` added. Several providers can share one store. */
+  uninstallTheme: () => void
   toggleTheme: () => void
   setPreference: (preference: ThemePreference) => void
   usePreference: () => ThemePreference

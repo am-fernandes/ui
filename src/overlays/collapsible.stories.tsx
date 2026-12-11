@@ -1,8 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 
+import { frame } from "../../.storybook/frame"
+import { Card } from "../data/card"
+import { FormLayout } from "../forms/form-layout"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { Collapsible } from "./collapsible"
 
 const meta: Meta<typeof Collapsible> = {
@@ -46,13 +51,7 @@ const meta: Meta<typeof Collapsible> = {
     defaultOpen: { control: "boolean" },
     open: { control: "boolean" },
   },
-  decorators: [
-    (Story) => (
-      <div className="w-[28rem]">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 448 })],
 }
 export default meta
 type Story = StoryObj<typeof Collapsible>
@@ -61,11 +60,11 @@ export const Default: Story = {
   args: {
     title: "Detalhes técnicos",
     children: (
-      <div className="rounded-md border p-3 text-sm">
-        <p>Versão: 8.1.0</p>
-        <p>Build: a1b2c3</p>
-        <p>Ambiente: production</p>
-      </div>
+      <Card padding="compact">
+        <Typography>Versão: 8.1.0</Typography>
+        <Typography>Build: a1b2c3</Typography>
+        <Typography>Ambiente: production</Typography>
+      </Card>
     ),
   },
 }
@@ -75,9 +74,9 @@ export const TriggerLeft: Story = {
     title: "Chevron à esquerda",
     triggerSide: "left",
     children: (
-      <div className="rounded-md border p-3 text-sm">
-        O chevron fica antes do texto via `flex-row-reverse`.
-      </div>
+      <Card padding="compact">
+        <Typography>O chevron fica antes do texto via `flex-row-reverse`.</Typography>
+      </Card>
     ),
   },
 }
@@ -86,7 +85,11 @@ export const DefaultOpen: Story = {
   args: {
     title: "Aberto por padrão",
     defaultOpen: true,
-    children: <div className="rounded-md border p-3 text-sm">Esta seção começa expandida.</div>,
+    children: (
+      <Card padding="compact">
+        <Typography>Esta seção começa expandida.</Typography>
+      </Card>
+    ),
   },
 }
 
@@ -94,9 +97,9 @@ export const CustomTrigger: Story = {
   args: {
     trigger: <Button variant="outline">Trigger customizado</Button>,
     children: (
-      <div className="mt-2 rounded-md border p-3 text-sm">
-        Trigger substituído via prop `trigger`.
-      </div>
+      <Card padding="compact">
+        <Typography>Trigger substituído via prop `trigger`.</Typography>
+      </Card>
     ),
   },
   parameters: {
@@ -113,17 +116,19 @@ export const Controlled: Story = {
   render: () => {
     const [open, setOpen] = useState(false)
     return (
-      <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground">open = {String(open)}</p>
+      <Stack gap="sm">
+        <Typography tone="muted">open = {String(open)}</Typography>
         <Collapsible title="Seção controlada" open={open} onOpenChange={setOpen}>
-          <div className="rounded-md border p-3 text-sm">
-            Você pode abrir/fechar por código — útil para sincronizar com URL/state global.
-          </div>
+          <Card padding="compact">
+            <Typography>
+              Você pode abrir/fechar por código — útil para sincronizar com URL/state global.
+            </Typography>
+          </Card>
         </Collapsible>
         <Button variant="outline" onClick={() => setOpen(!open)}>
           {open ? "Fechar" : "Abrir"} programaticamente
         </Button>
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -134,14 +139,16 @@ export const Controlled: Story = {
 export const Nested: Story = {
   render: () => (
     <Collapsible title="Seção pai" defaultOpen>
-      <div className="ml-4 flex flex-col gap-2 border-l pl-4 pt-2">
-        <Collapsible title="Subseção A">
-          <p className="text-sm">Conteúdo A</p>
-        </Collapsible>
-        <Collapsible title="Subseção B">
-          <p className="text-sm">Conteúdo B</p>
-        </Collapsible>
-      </div>
+      <Card padding="compact">
+        <Stack gap="sm">
+          <Collapsible title="Subseção A">
+            <Typography>Conteúdo A</Typography>
+          </Collapsible>
+          <Collapsible title="Subseção B">
+            <Typography>Conteúdo B</Typography>
+          </Collapsible>
+        </Stack>
+      </Card>
     </Collapsible>
   ),
   parameters: {
@@ -150,15 +157,14 @@ export const Nested: Story = {
 }
 
 export const KeepMounted: Story = {
+  decorators: [frame({ width: 384 })],
   render: () => (
-    <div className="flex w-96 flex-col gap-2">
-      <Collapsible title="Dados do comprador" keepMounted defaultOpen>
-        <div className="flex flex-col gap-3 pb-2">
-          <Input label="Nome" />
-          <Input label="E-mail" type="email" />
-        </div>
-      </Collapsible>
-    </div>
+    <Collapsible title="Dados do comprador" keepMounted defaultOpen>
+      <FormLayout columns={1}>
+        <Input label="Nome" />
+        <Input label="E-mail" type="email" />
+      </FormLayout>
+    </Collapsible>
   ),
   parameters: {
     docs: {

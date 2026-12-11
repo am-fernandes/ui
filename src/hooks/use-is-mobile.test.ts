@@ -1,7 +1,8 @@
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { MOBILE_QUERY, useIsMobile } from "./use-is-mobile"
+import { MOBILE_QUERY } from "./_internal/mobile-query"
+import { useIsMobile } from "./use-is-mobile"
 
 type Listener = (event: MediaQueryListEvent) => void
 

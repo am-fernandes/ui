@@ -6,67 +6,86 @@ import { Meta } from "@storybook/addon-docs/blocks"
 
 ## Visão geral
 
-A lib é **pt-BR por padrão**. Cada componente com strings visíveis ao usuário expõe uma prop `labels?: Partial<XLabels>` que permite sobrescrever qualquer string individual sem precisar substituir todas.
+A lib é **pt-BR por padrão**. Todo texto que um componente escreve sozinho (botões, nomes acessíveis, mensagens, `placeholder`) sai de um objeto de `labels`, e há dois lugares para trocá-lo:
 
-Decisões deliberadas:
+- **No app inteiro, uma vez:** `<UIProvider labels={{ … }}>` na raiz, com uma chave por componente (`dataTable`, `combobox`, `dialog`…). É onde entra uma tradução.
+- **Numa instância:** a prop `labels?: Partial<XLabels>` do componente, para o texto daquela tela.
 
-- **Sem Provider global, sem Context.** A configuração é por instância, via prop. Reduz mágica, evita re-renders desnecessários e mantém o tree-shaking limpo (quem não usa um componente não paga pelos seus defaults).
-- **Defaults exportados.** Cada componente exporta também `defaultXLabels` para que consumers possam compor traduções completas a partir do default pt-BR (útil quando 90% das strings já está OK e você só quer trocar 1 ou 2).
-- **`Partial` na prop.** Você sempre passa só o que quer mudar; o componente faz `merge` interno com o default.
+A ordem é a instância, depois o `UIProvider`, depois o padrão pt-BR. Os dois aceitam objetos parciais: você passa só o que quer mudar, e o resto continua vindo do padrão.
 
-31 objetos de `labels`, em 32 componentes (`BarChart` e `LineChart` dividem o mesmo):
+```tsx
+<UIProvider
+  labels={{
+    dataTable: { search: "Search…", empty: "No results." },
+    dialog: { close: "Close" },
+    validation: { valueMissing: "Fill in this field." },
+  }}
+>
+  <App />
+</UIProvider>
+```
+
+Cada objeto tem o tipo e o padrão exportados (`XLabels` e `defaultXLabels`), para compor uma tradução a partir do pt-BR.
 
 ## Tabela de componentes localizáveis
 
+37 objetos de `labels`. Todos têm chave no `UIProvider`, menos o `Timeline`, que renderiza no servidor (sem contexto) e só lê a prop.
+
 **Formulários**
 
-| Componente | Tipo | Default | Strings |
+| Componente | Chave no `UIProvider` | Tipo | Chaves |
 |---|---|---|---:|
-| `Button` | `ButtonLabels` | `defaultButtonLabels` | 1 |
-| `Textarea` | `TextareaLabels` | `defaultTextareaLabels` | 2 |
-| `NumberInput` | `NumberInputLabels` | `defaultNumberInputLabels` | 4 |
-| `CurrencyInput` | `CurrencyInputLabels` | `defaultCurrencyInputLabels` | 2 |
-| `PercentageInput` | `PercentageInputLabels` | `defaultPercentageInputLabels` | 2 |
-| `Slider` | `SliderLabels` | `defaultSliderLabels` | 2 |
-| `Select` | `SelectLabels` | `defaultSelectLabels` | 1 |
-| `Combobox` | `ComboboxLabels` | `defaultComboboxLabels` | 9 |
-| `Calendar` | `CalendarLabels` | `defaultCalendarLabels` | 3 |
-| `DateInput` | `DateInputLabels` | `defaultDateInputLabels` | 6 |
-| `DateRangePicker` | `DateRangePickerLabels` | `defaultDateRangePickerLabels` | 3 |
-| `TimePicker` | `TimePickerLabels` | `defaultTimePickerLabels` | 3 |
-| `MultiInput` | `MultiInputLabels` | `defaultMultiInputLabels` | 5 |
-| `CEPInput` | `CEPInputLabels` | `defaultCEPInputLabels` | 1 |
-| `FileUpload` | `FileUploadLabels` | `defaultFileUploadLabels` | 33 |
+| campos com validação nativa | `validation` | `ValidationLabels` | 14 |
+| `Button`, `IconButton` | `button` | `ButtonLabels` | 1 |
+| `Textarea` | `textarea` | `TextareaLabels` | 2 |
+| `NumberInput` | `numberInput` | `NumberInputLabels` | 4 |
+| `CurrencyInput` | `currencyInput` | `CurrencyInputLabels` | 2 |
+| `PercentageInput` | `percentageInput` | `PercentageInputLabels` | 2 |
+| `Slider` | `slider` | `SliderLabels` | 2 |
+| `CheckboxGroup` | `checkboxGroup` | `CheckboxGroupLabels` | 1 |
+| `Select` | `select` | `SelectLabels` | 1 |
+| `Combobox` | `combobox` | `ComboboxLabels` | 10 |
+| `Calendar` | `calendar` | `CalendarLabels` | 3 |
+| `DateInput` | `dateInput` | `DateInputLabels` | 6 |
+| `DateRangePicker` | `dateRangePicker` | `DateRangePickerLabels` | 5 |
+| `TimePicker` | `timePicker` | `TimePickerLabels` | 4 |
+| `MultiInput` | `multiInput` | `MultiInputLabels` | 5 |
+| `CEPInput` | `cepInput` | `CEPInputLabels` | 1 |
+| `FileUpload` | `fileUpload` | `FileUploadLabels` | 32 |
 
 **Dados**
 
-| Componente | Tipo | Default | Strings |
+| Componente | Chave no `UIProvider` | Tipo | Chaves |
 |---|---|---|---:|
-| `DataTable` | `DataTableLabels` | `defaultDataTableLabels` | 24 |
-| `Schedule` | `ScheduleLabels` | `defaultScheduleLabels` | 11 |
-| `Tree` | `TreeLabels` | `defaultTreeLabels` | 3 |
-| `Timeline` | `TimelineLabels` | `defaultTimelineLabels` | 3 |
-| `BarChart`, `LineChart` | `ChartLabels` | `defaultChartLabels` | 6 |
-| `Image` | `ImageLabels` | `defaultImageLabels` | 2 |
-| `Video` | `VideoLabels` | `defaultVideoLabels` | 3 |
-| `Skeleton` | `SkeletonLabels` | `defaultSkeletonLabels` | 1 |
-| `Token` | `TokenLabels` | `defaultTokenLabels` | 1 |
+| `DataTable` | `dataTable` | `DataTableLabels` | 24 |
+| `Schedule` | `schedule` | `ScheduleLabels` | 11 |
+| `Tree` | `tree` | `TreeLabels` | 3 |
+| `Timeline` | — (só a prop) | `TimelineLabels` | 3 |
+| `BarChart`, `LineChart` | `chart` | `ChartLabels` | 6 |
+| `Image` | `image` | `ImageLabels` | 2 |
+| `Video` | `video` | `VideoLabels` | 3 |
+| `Skeleton` | `skeleton` | `SkeletonLabels` | 1 |
+| `Token` | `token` | `TokenLabels` | 1 |
+| `TextLink` | `textLink` | `TextLinkLabels` | 1 |
 
 **Navegação e overlays**
 
-| Componente | Tipo | Default | Strings |
+| Componente | Chave no `UIProvider` | Tipo | Chaves |
 |---|---|---|---:|
-| `AppShell` | `AppShellLabels` | `defaultAppShellLabels` | 8 |
-| `Breadcrumb` | `BreadcrumbLabels` | `defaultBreadcrumbLabels` | 2 |
-| `Pagination` | `PaginationLabels` | `defaultPaginationLabels` | 9 |
-| `Stepper` | `StepperLabels` | `defaultStepperLabels` | 9 |
-| `CommandPalette` | `CommandPaletteLabels` | `defaultCommandPaletteLabels` | 4 |
-| `Tour` | `TourLabels` | `defaultTourLabels` | 5 |
-| `Toaster` | `ToasterLabels` | `defaultToasterLabels` | 2 |
+| `AppShell` | `appShell` | `AppShellLabels` | 11 |
+| `Breadcrumb` | `breadcrumb` | `BreadcrumbLabels` | 2 |
+| `Pagination` | `pagination` | `PaginationLabels` | 9 |
+| `Stepper` | `stepper` | `StepperLabels` | 9 |
+| `CommandPalette` | `commandPalette` | `CommandPaletteLabels` | 4 |
+| `Tour` | `tour` | `TourLabels` | 6 |
+| `Toaster` | `toaster` | `ToasterLabels` | 2 |
+| `Dialog`, `Sheet` | `dialog` | `DialogLabels` | 1 |
+| `AlertDialog` | `alertDialog` | `AlertDialogLabels` | 2 |
+| `Collapsible` | `collapsible` | `CollapsibleLabels` | 1 |
 
-Alguns componentes têm um texto só e o recebem por prop direta, sem objeto: `Dialog` e `Sheet` (`closeLabel`, padrão "Fechar"), `AlertDialog` (`confirmLabel`, `cancelLabel`) e `Collapsible` (`triggerLabel`).
+`Dialog`, `Sheet`, `AlertDialog` e `Collapsible` não têm a prop `labels`: o texto de uma instância vai na prop própria, que vence o `UIProvider` (`closeLabel`, `confirmLabel`, `cancelLabel`, `triggerLabel`). O mesmo vale para `placeholder` nos campos e para `selectedCountLabel` no `Combobox`.
 
-Todos os tipos e defaults estão exportados no barrel principal:
+Os tipos e os padrões estão no barrel principal:
 
 ```ts
 import {
@@ -78,13 +97,13 @@ import {
 
 ### `locale`: nomes de dias e meses
 
-`labels` cobre os textos fixos. Onde o componente escreve nomes de dias e meses, o idioma vem de outra prop: `Schedule` aceita `locale` (BCP 47, padrão `"pt-BR"`), e os nomes e a ordem das datas saem do `Intl` do navegador. Os gráficos formatam números em pt-BR por padrão; para outro formato, passe `formatValue` e `formatX`.
+`labels` cobre os textos fixos. Onde o componente escreve nomes de dias e meses, o idioma vem de outra prop: `Schedule` aceita `locale` (BCP 47, padrão `"pt-BR"`), e os nomes e a ordem das datas saem do `Intl` do navegador. Os gráficos formatam números em pt-BR por padrão; para outro formato, passe `formatValue` (`BarChart` e `LineChart`) e, só no `LineChart`, `formatX` para o eixo X.
 
 ## Pattern de uso
 
-### Override parcial
+### Override parcial numa instância
 
-Para trocar uma ou duas strings, passe um objeto parcial:
+Para trocar uma ou duas strings numa tela, passe um objeto parcial:
 
 ```tsx
 <CommandPalette
@@ -96,44 +115,34 @@ Para trocar uma ou duas strings, passe um objeto parcial:
 />
 ```
 
-As demais chaves continuam vindo do default pt-BR — você nunca precisa repetir o que já está OK.
+As demais chaves continuam vindo do `UIProvider` e, depois, do padrão pt-BR.
 
-### Override completo (locale en-US)
+### Tradução completa (en-US)
 
-Para uma tradução full, componha a partir do default e exporte como um objeto reutilizável:
+Para uma tradução inteira, escreva o objeto com o tipo completo (não `Partial`) e entregue no `UIProvider`:
 
 ```ts
-import {
-  DataTable,
-  defaultDataTableLabels,
-  type DataTableLabels,
-} from "@amfernandesinc/ui"
+import { type PaginationLabels, UIProvider } from "@amfernandesinc/ui"
 
-export const dataTableLabelsEnUS: DataTableLabels = {
-  ...defaultDataTableLabels,
-  search: "Search...",
-  searchAriaLabel: "Search the table",
-  empty: "No results.",
-  loading: "Loading…",
-  paginationPrevious: "Previous page",
-  paginationNext: "Next page",
-  rowCount: (filtered, total) =>
-    filtered === total
-      ? `${total} record${total === 1 ? "" : "s"}`
-      : `${filtered} of ${total} records`,
-  pageIndicator: (pageIndex, pageCount) => `Page ${pageIndex + 1} of ${pageCount}`,
-  sortBy: (header) => `Sort by ${header}`,
-  exportTrigger: "Export to Excel",
-  exportFiltered: "Export filtered data",
-  exportPage: "Export current page",
-  exportAll: "Export all data",
+const fmt = new Intl.NumberFormat("en-US")
+
+export const paginationEnUS: PaginationLabels = {
+  navigation: "Pagination",
+  previous: "Previous page",
+  next: "Next page",
+  first: "First page",
+  last: "Last page",
+  page: (page) => `Page ${fmt.format(page)}`,
+  pageOf: (page, total) => `Page ${fmt.format(page)} of ${fmt.format(total)}`,
+  range: (from, to, total) => `${fmt.format(from)}–${fmt.format(to)} of ${fmt.format(total)}`,
+  pageSize: "Items per page",
 }
 
-// uso
-<DataTable data={rows} columns={columns} labels={dataTableLabelsEnUS} />
+// na raiz
+<UIProvider labels={{ pagination: paginationEnUS }}>…</UIProvider>
 ```
 
-A vantagem desse padrão: TypeScript exige que o objeto seja **completo** (`DataTableLabels` não é `Partial`), então o compilador acusa se a lib adicionar uma chave nova e o seu pacote de tradução ficar desatualizado.
+A vantagem: sem espalhar o `defaultPaginationLabels`, o TypeScript exige **todas** as chaves, e acusa quando a lib adiciona uma nova e a sua tradução fica para trás. Com `...defaultPaginationLabels` no começo, a chave nova vem em pt-BR sem aviso.
 
 ## Pluralização
 
@@ -165,11 +174,11 @@ A regra: **strings simples** quando não há variação; **funções** quando h�
 
 ## Calendar e date pickers
 
-`Calendar`, `DateInput`, `DateRangePicker` e `TimePicker` têm `labels` para os seus textos (botões, nomes acessíveis, mensagens). Os nomes de meses e dias da semana do calendário continuam em pt-BR: vêm do `ptBR` do `react-day-picker`, fixo no componente.
+`Calendar`, `DateInput`, `DateRangePicker` e `TimePicker` têm `labels` para os seus textos (botões, nomes acessíveis, mensagens). A chave `calendar` do `UIProvider` aceita também os `Labels` do `react-day-picker` (`labelNext`, `labelPrevious`, `labelDayButton`…), e vale para o calendário dentro do `DateInput` e do `DateRangePicker`. Os nomes de meses e dias da semana continuam em pt-BR: vêm do `ptBR` do `react-day-picker`, fixo no componente.
 
 ## Quando criar um novo `XLabels`?
 
-Se você está estendendo um componente da lib (ou propondo um novo) que tenha **strings visíveis ao usuário** — incluindo `aria-label` e `placeholder` —, adicione um tipo `XLabels`, um `defaultXLabels`, e a prop `labels?: Partial<XLabels>`. Não hardcode pt-BR no JSX. Isso garante:
+Se você está estendendo um componente da lib (ou propondo um novo) que tenha **strings visíveis ao usuário** — incluindo `aria-label` e `placeholder` —, adicione um tipo `XLabels`, um `defaultXLabels`, a prop `labels?: Partial<XLabels>` e a chave no `UIProviderLabels`, lida com `useLibraryLabels("x")` (o contrato `global-labels` confere). Não hardcode pt-BR no JSX. Isso garante:
 
 1. Apps multi-locale podem usar a lib sem fork.
 2. QA pode escrever testes em qualquer idioma.

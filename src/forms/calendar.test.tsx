@@ -23,6 +23,30 @@ describe("Calendar", () => {
     expect(screen.getByRole("grid", { name: /janeiro 2025/i })).toBeInTheDocument()
   })
 
+  it("keeps pt-BR, the library's look and its parts whatever is passed at runtime", () => {
+    const { enUS } = require("react-day-picker/locale") as typeof import("react-day-picker/locale")
+    const smuggled = {
+      locale: enUS,
+      weekStartsOn: 1,
+      formatters: { formatCaption: () => "legenda-do-app" },
+      classNames: { root: "hack" },
+      components: { Day: () => <td data-testid="dia-do-app" /> },
+      footer: <p>rodape-do-app</p>,
+      showWeekNumber: true,
+      timeZone: "Asia/Tokyo",
+    } as Record<string, unknown>
+    render(<Calendar mode="single" defaultMonth={new Date(2025, 0, 15)} {...smuggled} />)
+    expect(screen.getByRole("grid", { name: /janeiro 2025/i })).toBeInTheDocument()
+    expect(screen.queryByText("legenda-do-app")).toBeNull()
+    expect(screen.queryByText("rodape-do-app")).toBeNull()
+    expect(screen.queryByTestId("dia-do-app")).toBeNull()
+    expect(document.querySelector(".hack")).toBeNull()
+    // The week starts on Sunday ("domingo"), and there is no week-number column.
+    const headers = document.querySelectorAll("thead th")
+    expect(headers).toHaveLength(7)
+    expect(headers[0]).toHaveAttribute("aria-label", "domingo")
+  })
+
   it("renders a grid", () => {
     render(<Calendar mode="single" defaultMonth={new Date(2025, 0, 15)} />)
     expect(screen.getByRole("grid")).toBeInTheDocument()

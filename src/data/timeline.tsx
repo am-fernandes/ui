@@ -2,6 +2,8 @@ import type { LucideIcon } from "lucide-react"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Avatar } from "../primitives/avatar"
 
 export interface TimelineItemData {
@@ -24,7 +26,8 @@ export const defaultTimelineLabels: TimelineLabels = {
   systemInitials: "SI",
 }
 
-export interface TimelineProps extends Omit<React.ComponentPropsWithoutRef<"ol">, "children"> {
+export interface TimelineProps
+  extends Omit<ClosedDomProps<React.ComponentPropsWithoutRef<"ol">>, "children"> {
   items: TimelineItemData[]
   allowedProtocols?: string[]
   orientation?: "horizontal" | "vertical"
@@ -65,13 +68,15 @@ function Marker({
   const words = item.actorName?.split(/\s+/).filter(Boolean) ?? []
   const named = words.length > 0
   return (
-    <Avatar
-      src={item.avatarUrl ?? undefined}
-      alt={named ? words.join(" ") : labels.system}
-      fallback={named ? initialsOf(words) : labels.systemInitials}
-      allowedProtocols={allowedProtocols}
-      className="size-8 border-2 border-connector font-medium"
-    />
+    <span className="inline-flex shrink-0 rounded-full ring-2 ring-connector font-medium">
+      <Avatar
+        size="sm"
+        src={item.avatarUrl ?? undefined}
+        alt={named ? words.join(" ") : labels.system}
+        fallback={named ? initialsOf(words) : labels.systemInitials}
+        allowedProtocols={allowedProtocols}
+      />
+    </span>
   )
 }
 
@@ -80,7 +85,6 @@ function Timeline({
   orientation = "vertical",
   allowedProtocols,
   labels,
-  className,
   "aria-label": ariaLabel,
   ref,
   ...props
@@ -94,8 +98,8 @@ function Timeline({
       aria-label={ariaLabel ?? l.list}
       data-slot="timeline"
       data-orientation={orientation}
-      className={cn("flex", vertical ? "flex-col" : "w-full", className)}
-      {...props}
+      {...omitStyleProps(props)}
+      className={cn("flex", vertical ? "flex-col" : "w-full")}
     >
       {items.map((item, index) => {
         const hasNext = index < items.length - 1
@@ -119,6 +123,8 @@ function Timeline({
               data-slot="timeline-content"
               className={cn(
                 "min-w-0 flex-1 break-words text-sm leading-6",
+                // Text someone typed (a note, a message) keeps its line breaks.
+                typeof item.content === "string" && "whitespace-pre-wrap",
                 vertical && "pt-1",
                 hasNext && (vertical ? "pb-6" : "pr-6"),
               )}

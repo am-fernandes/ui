@@ -7,11 +7,15 @@ import { cn } from "@/lib/utils"
 import { Tooltip } from "../overlays/tooltip"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlHeight } from "./_internal/control-size"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import type { LabelPosition } from "./_internal/field-shell"
 import { Label } from "./_internal/label"
+import { RequiredProxy } from "./_internal/required-proxy"
+import { omitStyleProps } from "./_internal/strip-style-props"
 import { useControllableState } from "./_internal/use-controllable-state"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useFormReset } from "./_internal/use-form-reset"
+import { useNativeError } from "./_internal/use-native-error"
 
 // Horizontal padding and text of a segment. The height comes from the track
 // (the control height minus its 4px of padding on each side).
@@ -42,8 +46,8 @@ export interface SegmentedControlOption {
 
 export interface SegmentedControlProps
   extends Omit<
-    React.HTMLAttributes<HTMLDivElement>,
-    "defaultValue" | "onChange" | "children" | "dir"
+    ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>,
+    "onChange" | "children" | "dir"
   > {
   /** 2–5 mutually exclusive options, always visible. */
   options: SegmentedControlOption[]
@@ -63,8 +67,6 @@ export interface SegmentedControlProps
   description?: React.ReactNode
   /** Error message under the control: marks the group invalid and is read with it. */
   error?: string
-  /** Classes for the field around the control, label and messages. */
-  fieldClassName?: string
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole track, the same
    * as a `Button` or an `Input` of that size. @default "md"
@@ -77,8 +79,9 @@ export interface SegmentedControlProps
   disabled?: boolean
   /** Form field name. Renders a hidden input, so the choice is submitted with the form. */
   name?: string
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   required?: boolean
-  className?: string
   ref?: React.Ref<HTMLDivElement>
 }
 
@@ -100,8 +103,7 @@ function SegmentedControl({
   label,
   labelPosition = "hidden",
   description,
-  error,
-  fieldClassName,
+  error: errorProp,
   id,
   "aria-describedby": describedBy,
   size = "md",
@@ -109,18 +111,19 @@ function SegmentedControl({
   iconOnly = false,
   disabled,
   name,
+  form,
   required,
-  className,
   ref,
   ...props
 }: SegmentedControlProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const hasDescription = description != null && description !== ""
   const hasError = error != null && error !== ""
   const showLabel = labelPosition !== "hidden"
   // Nothing drawn around the control: the field takes no box of its own
   // (`contents`), so the control sits in its parent's layout as if alone (a
-  // toolbar, `ml-auto` in its `className`) and still does when an error
+  // toolbar, a `ButtonGroup`) and still does when an error
   // shows up later, with no remount.
   const drawsSomething = showLabel || hasDescription || hasError
   // `null`: no segment chosen (Radix takes `undefined` as "uncontrolled").
@@ -137,7 +140,7 @@ function SegmentedControl({
   const initialValue = React.useRef(value)
   const [node, setNode] = React.useState<HTMLDivElement | null>(null)
   const composedRef = useComposedRefs(ref, setNode)
-  useFormReset(node, () => setValue(initialValue.current))
+  useFormReset(node, () => setValue(initialValue.current), form)
 
   // Radix selects the focused radio only if the arrow key is *still down*
   // when its deferred focus lands. A short tap on a busy page can release the
@@ -167,7 +170,7 @@ function SegmentedControl({
 
   const control = (
     <RadioGroupPrimitive.Root
-      {...props}
+      {...omitStyleProps(props)}
       id={ids.controlId}
       onKeyDownCapture={(event) => {
         if (ARROW_KEYS.has(event.key)) lastArrowAt.current = performance.now()
@@ -188,7 +191,11 @@ function SegmentedControl({
       // Radix disables each segment; the group says it too.
       aria-disabled={disabled || undefined}
       name={name}
-      required={required}
+      form={form}
+      // Not Radix's `required`: without a `name`, each hidden radio is a
+      // group of its own and the unchecked ones stay "missing" after a
+      // choice. The proxy beside the control stands for the whole group.
+      aria-required={Boolean(required)}
       // No `orientation`: with one, Radix drops the arrows of the other axis,
       // and a radio group answers to all four.
       loop
@@ -202,7 +209,6 @@ function SegmentedControl({
         // Disabled dims once: here when the control is alone, on the field
         // when it has a label or messages.
         disabled && !drawsSomething && "opacity-50",
-        className,
       )}
     >
       {options.map((option) => {
@@ -256,6 +262,7 @@ function SegmentedControl({
 
   return (
     <div
+      ref={fieldRef}
       data-slot="segmented-control-field"
       data-label-position={labelPosition}
       className={cn(
@@ -264,7 +271,6 @@ function SegmentedControl({
           (labelPosition === "left" ? "flex items-start gap-3" : "flex flex-col gap-1.5"),
         drawsSomething && (fill ? "w-full" : "max-w-full"),
         disabled && drawsSomething && "opacity-50",
-        fieldClassName,
       )}
     >
       {showLabel ? (
@@ -284,6 +290,9 @@ function SegmentedControl({
         )}
       >
         {control}
+        {required && !disabled && value == null ? (
+          <RequiredProxy kind="choice" form={form} />
+        ) : null}
         {hasDescription ? (
           <p id={ids.descriptionId} className="text-xs text-muted-foreground">
             {description}

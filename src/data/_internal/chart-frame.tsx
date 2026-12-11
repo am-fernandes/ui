@@ -5,7 +5,12 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useHydrated } from "../../primitives/_internal/use-hydrated"
 import { Skeleton } from "../../primitives/skeleton"
-import { tableStyles } from "../table-styles"
+import { tableStyles } from "./table-styles"
+
+/** Height of a chart with its axes, on a closed scale: `sm` 200px, `md` 280px, `lg` 360px. */
+export type ChartHeight = "sm" | "md" | "lg"
+
+export const chartHeightPx: Record<ChartHeight, number> = { sm: 200, md: 280, lg: 360 }
 
 export interface ChartSeries {
   /** Key of the values in each data record. */
@@ -426,7 +431,9 @@ export function ChartFrame({
       {legendBelow || loading || empty ? null : legend}
       <div ref={containerRef} data-slot="chart-plot" className="relative w-full" style={{ height }}>
         {loading ? (
-          <Skeleton aria-hidden="true" className="absolute inset-0" />
+          <div aria-hidden="true" className="absolute inset-0">
+            <Skeleton width="full" height="full" />
+          </div>
         ) : empty ? (
           <div
             data-slot="chart-empty"

@@ -94,11 +94,6 @@ describe("Stepper", () => {
       expect(within(items()[1]!).getByText("B").closest("div")).toHaveClass("opacity-50")
       expect(within(items()[0]!).getByText("A").closest("div")).not.toHaveClass("opacity-50")
     })
-
-    it("merges className", () => {
-      const { container } = renderStepper({ className: "mt-8" })
-      expect(container.querySelector('[data-slot="stepper"]')).toHaveClass("mt-8", "@container")
-    })
   })
 
   describe("horizontal", () => {
@@ -187,17 +182,14 @@ describe("Stepper", () => {
       expect(within(status).getByText("RG vencido")).toBeInTheDocument()
     })
 
-    it("gives a cut label its full text as a title, only when it is cut", () => {
+    it("shows the full text in the library Tooltip when cut, never a native title", async () => {
       renderStepper()
       const label = within(items()[1]!).getByText("Endereço", { exact: false })
-      // jsdom does no layout: say the text overflows its box.
       Object.defineProperty(label, "scrollWidth", { configurable: true, value: 200 })
       Object.defineProperty(label, "clientWidth", { configurable: true, value: 120 })
-      fireEvent.pointerEnter(label)
-      expect(label).toHaveAttribute("title", "Endereço")
-      Object.defineProperty(label, "scrollWidth", { configurable: true, value: 120 })
-      fireEvent.pointerEnter(label)
+      await userEvent.hover(label)
       expect(label).not.toHaveAttribute("title")
+      expect(await screen.findByRole("tooltip")).toHaveTextContent("Endereço")
     })
 
     it("colours error and warning segments in the compact track", () => {

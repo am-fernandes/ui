@@ -650,8 +650,11 @@ test.describe("TimePicker: digitar", () => {
     await expect(page.getByText("Valor: 09:30")).toBeVisible()
   })
 
-  test("colar 14:30 preenche hora e minutos", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test("colar 14:30 preenche hora e minutos", async ({ page, context, browserName }) => {
+    // WebKit has no clipboard permissions to grant: it lets the page write.
+    if (browserName === "chromium") {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"])
+    }
     await gotoStory(page, "forms-timepicker--empty", "Valor: (vazio)")
     const hour = page.getByRole("textbox", { name: "Horas" })
     await hour.click()
@@ -747,10 +750,10 @@ test.describe("Combobox: alvo do × dos itens", () => {
       [11.5, -11.5],
       [-11.5, 11.5],
       [11.5, 11.5],
-    ]) {
+    ] as const) {
       const hit = await page.evaluate(
         ([x, y]) => document.elementFromPoint(x, y)?.closest("button")?.getAttribute("aria-label"),
-        [cx + dx, cy + dy],
+        [cx + dx, cy + dy] as const,
       )
       expect(hit, `${dx},${dy}`).toBe("Remover Advocacia")
     }
@@ -857,5 +860,32 @@ test.describe("Navegação rápida: Escape", () => {
     await page.keyboard.press("Escape")
     await expect(page.getByRole("grid")).toHaveCount(0)
     await expect(page.getByRole("button", { name: "Abrir calendário" })).toBeFocused()
+  })
+})
+
+test.describe("FormLayout", () => {
+  test("its columns follow its own width; a Textarea takes the whole row", async ({ page }) => {
+    await gotoStory(page, "forms-formlayout--follows-its-own-width", "800px: duas colunas")
+    const wide = page.getByRole("region", { name: "Largo" })
+    const narrow = page.getByRole("region", { name: "Estreito" })
+
+    const box = async (scope: typeof wide, label: string) => {
+      const found = await scope.getByLabel(label).boundingBox()
+      if (!found) throw new Error(`no box for ${label}`)
+      return found
+    }
+    const nome = await box(wide, "Nome")
+    const email = await box(wide, "E-mail")
+    const notes = await box(wide, "Observações")
+    expect(Math.abs(nome.y - email.y)).toBeLessThan(1)
+    expect(email.x).toBeGreaterThan(nome.x + nome.width)
+    expect(notes.y).toBeGreaterThan(nome.y + nome.height)
+    expect(notes.width).toBeGreaterThan(nome.width * 1.9)
+
+    // The same columns={2} in a 400px container: one column.
+    const city = await box(narrow, "Cidade")
+    const state = await box(narrow, "UF")
+    expect(state.y).toBeGreaterThan(city.y + city.height)
+    expect(Math.abs(state.width - city.width)).toBeLessThan(1)
   })
 })

@@ -192,7 +192,7 @@ Um verde puxado para o azul vira cinza e se separa:
 
 A simulação mostra a cor que uma pessoa de visão típica veria como parecida com a que o dicromata vê. É uma aproximação boa para comparar pares, não uma reprodução exata da experiência de ninguém.
 
-`bun run audit:contrast` aplica esses limites aos tokens: os quatro status e os nove pontos de categoria precisam de 0,08 ou mais em qualquer par, e as séries de gráfico vizinhas também. Abaixo disso, o comando falha.
+`bun run audit:contrast` aplica esses limites aos tokens, na visão típica, na protanopia e na deuteranopia: os quatro status e os nove pontos de categoria precisam de 0,08 ou mais em qualquer par, e as séries de gráfico vizinhas também (na visão típica, 0,15). Abaixo disso, o comando falha. A tritanopia, rara, só aparece no relatório (os pares de status): abaixo do alvo, o comando não falha.
 
 ## Os status desta versão da lib
 

@@ -1,12 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import * as React from "react"
+import { expect, userEvent, within } from "storybook/test"
+import { frame } from "../../.storybook/frame"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { CurrencyInput } from "./currency-input"
 
 const meta = {
   title: "Domain/CurrencyInput",
   component: CurrencyInput,
   tags: ["autodocs"],
+  decorators: [frame({ width: 320 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -27,9 +31,9 @@ const meta = {
           "- `size` — altura do campo: `sm` (32px), `md` (40px, padrão) ou `lg` (44px).",
           "- `readOnly` — somente leitura: o valor fica legível, recebe foco e é enviado, mas não é editável.",
           "- `disabled` — desabilita a edição e aplica estilo desativado.",
-          "- Demais props do `<input>` nativo (exceto `value`, `onChange`, `type`) são repassadas, incluindo `id`, `aria-*`, `className`.",
+          "- Do `<input>` nativo, aceita só uma lista fechada: os atributos globais (`id`, `aria-*`, `data-*`, eventos `on*`) e os de campo (`placeholder`, `autoComplete`, `required`, `form`…).",
           "",
-          "**Rótulo:** prefira a prop `label` (renderizada internamente pelo `FieldShell` como `<label htmlFor>`) em vez de um `<Label>` externo.",
+          "**Rótulo:** use a prop `label`, renderizada internamente pelo `FieldShell` como `<label htmlFor>`.",
           "",
           "**Exemplo de uso:**",
           "",
@@ -77,7 +81,7 @@ const meta = {
     label: {
       control: "text",
       description:
-        "Rótulo renderizado pelo próprio componente via `FieldShell`. Use em vez de `<Label>` externo.",
+        "Rótulo renderizado pelo próprio componente via `FieldShell`, já ligado ao campo.",
       table: { type: { summary: "ReactNode" } },
     },
   },
@@ -101,7 +105,7 @@ export const Playground: Story = {
       setValue(initial ?? 0)
     }, [initial])
     return (
-      <div className="flex flex-col gap-2 w-80">
+      <Stack gap="sm">
         <CurrencyInput
           {...args}
           id="contract-value"
@@ -112,8 +116,10 @@ export const Playground: Story = {
             onValueChange?.(next)
           }}
         />
-        <p className="text-xs text-muted-foreground">Valor interno: {value}</p>
-      </div>
+        <Typography variant="caption" as="p">
+          Valor interno: {value}
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -126,14 +132,12 @@ export const Default: Story = {
   render: () => {
     const [value, setValue] = React.useState<number>(0)
     return (
-      <div className="w-80">
-        <CurrencyInput
-          id="contract-value"
-          label="Valor do contrato (R$)"
-          value={value}
-          onValueChange={setValue}
-        />
-      </div>
+      <CurrencyInput
+        id="contract-value"
+        label="Valor do contrato (R$)"
+        value={value}
+        onValueChange={setValue}
+      />
     )
   },
   play: async ({ canvasElement }) => {
@@ -150,7 +154,7 @@ export const ReadOnly: Story = {
   render: () => {
     const [value, setValue] = React.useState<number>(1234.56)
     return (
-      <div className="flex w-80 flex-col gap-4">
+      <Stack>
         <CurrencyInput
           id="valor-editable"
           label="Valor do contrato (editável)"
@@ -164,7 +168,7 @@ export const ReadOnly: Story = {
           onValueChange={setValue}
           readOnly
         />
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -182,7 +186,7 @@ export const Sizes: Story = {
   render: () => {
     const [value, setValue] = React.useState<number>(1234.56)
     return (
-      <div className="flex w-80 flex-col gap-4">
+      <Stack>
         <CurrencyInput
           id="valor-sm"
           label="Valor (sm)"
@@ -204,7 +208,7 @@ export const Sizes: Story = {
           value={value}
           onValueChange={setValue}
         />
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -222,7 +226,7 @@ export const Negative: Story = {
   render: () => {
     const [value, setValue] = React.useState<number>(-150)
     return (
-      <div className="flex w-80 flex-col gap-2">
+      <Stack gap="sm">
         <CurrencyInput
           id="adjustment"
           label="Ajuste de saldo (R$)"
@@ -231,8 +235,10 @@ export const Negative: Story = {
           value={value}
           onValueChange={setValue}
         />
-        <p className="text-xs text-muted-foreground">Valor interno: {value}</p>
-      </div>
+        <Typography variant="caption" as="p">
+          Valor interno: {value}
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -250,7 +256,7 @@ export const Empty: Story = {
   render: () => {
     const [value, setValue] = React.useState<number | null>(null)
     return (
-      <div className="flex w-80 flex-col gap-2">
+      <Stack gap="sm">
         <CurrencyInput
           id="entry-value"
           label="Valor de entrada (R$)"
@@ -259,8 +265,10 @@ export const Empty: Story = {
           value={value}
           onValueChange={setValue}
         />
-        <p className="text-xs text-muted-foreground">Valor interno: {String(value)}</p>
-      </div>
+        <Typography variant="caption" as="p">
+          Valor interno: {String(value)}
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -278,7 +286,7 @@ export const MinMax: Story = {
   render: () => {
     const [value, setValue] = React.useState<number>(0)
     return (
-      <div className="flex w-80 flex-col gap-2">
+      <Stack gap="sm">
         <CurrencyInput
           id="installment"
           label="Valor da parcela (R$)"
@@ -288,8 +296,10 @@ export const MinMax: Story = {
           value={value}
           onValueChange={setValue}
         />
-        <p className="text-xs text-muted-foreground">Valor interno: {value}</p>
-      </div>
+        <Typography variant="caption" as="p">
+          Valor interno: {value}
+        </Typography>
+      </Stack>
     )
   },
   parameters: {

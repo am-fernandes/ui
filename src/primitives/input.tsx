@@ -5,8 +5,11 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlHeight, controlPaddingX } from "./_internal/control-size"
+import type { ClosedDomProps, FieldDomProp } from "./_internal/dom-props"
 import { FieldShell, type LabelPosition, fieldReadOnlyClass } from "./_internal/field-shell"
+import { omitStyleProps } from "./_internal/strip-style-props"
 import { useFieldIds } from "./_internal/use-field-ids"
+import { useNativeError } from "./_internal/use-native-error"
 
 // The icon slots take the horizontal padding of the size on their outer side.
 const affixPadding: Record<ControlSize, { leading: string; trailing: string }> = {
@@ -15,13 +18,42 @@ const affixPadding: Record<ControlSize, { leading: string; trailing: string }> =
   lg: { leading: "pl-4", trailing: "pr-4" },
 }
 
-export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
+/**
+ * The text kinds of `<input>`. Every other `type` draws the browser's own UI
+ * (a date or colour picker, a range, a file chooser, number spinners), which
+ * the library replaces: `DateInput`, `TimePicker`, `Slider`, `FileUpload`,
+ * `NumberInput`, `Checkbox`.
+ */
+export type InputType = "text" | "email" | "password" | "search" | "tel" | "url"
+
+const INPUT_TYPES: ReadonlySet<string> = new Set<InputType>([
+  "text",
+  "email",
+  "password",
+  "search",
+  "tel",
+  "url",
+])
+
+export interface InputProps
+  extends ClosedDomProps<React.InputHTMLAttributes<HTMLInputElement>, FieldDomProp> {
+  /**
+   * The kind of text. Only text kinds: the others draw the browser's own
+   * picker, and the library has a component for each.
+   * @default "text"
+   */
+  type?: InputType
   label?: React.ReactNode
   labelPosition?: LabelPosition
   description?: React.ReactNode
   error?: string
   required?: boolean
+  /** Icon at the start of the box (`<SearchIcon />`): the field sizes it to 16px. */
   leadingIcon?: React.ReactNode
+  /**
+   * Icon or `IconButton` at the end of the box (show password, clear). An
+   * icon is sized to 16px.
+   */
   trailingIcon?: React.ReactNode
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the bordered box, the same
@@ -29,16 +61,6 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
    * @default "md"
    */
   size?: ControlSize
-  /**
-   * Classes for the `<input>` itself: text alignment, `tabular-nums`, the
-   * placeholder. The bordered box is `wrapperClassName`, and the field
-   * around label and messages (width, margins) is `fieldClassName`.
-   */
-  className?: string
-  /** Classes for the box that draws the border and the fill (`data-slot="input-wrapper"`). */
-  wrapperClassName?: string
-  /** Classes for the whole field: label, box and messages (`data-slot="field-shell"`). */
-  fieldClassName?: string
   ref?: React.Ref<HTMLInputElement>
 }
 
@@ -47,21 +69,29 @@ function Input({
   label,
   labelPosition,
   description,
-  error,
+  error: errorProp,
   required,
   leadingIcon,
   trailingIcon,
   size = "md",
-  className,
-  wrapperClassName,
-  fieldClassName,
+  type,
   disabled,
   readOnly,
   "aria-describedby": describedBy,
   ref,
-  ...props
+  ...rawProps
 }: InputProps) {
+  // `list` opens the browser's own suggestion box: `Combobox` is the one.
+  const { list: _list, ...props } = omitStyleProps(rawProps) as typeof rawProps & { list?: string }
+  const safeType = type == null || INPUT_TYPES.has(type) ? type : "text"
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === "production" || type == null || INPUT_TYPES.has(type)) return
+    console.warn(
+      `[Input] type="${type}" draws the browser's own picker and is not supported: rendering a text field. Use DateInput, TimePicker, Slider, FileUpload or NumberInput.`,
+    )
+  }, [type])
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const inputRef = React.useRef<HTMLInputElement | null>(null)
   const mergedRef = useComposedRefs(inputRef, ref)
   // Disabled wins: a disabled field is dimmed, not filled.
@@ -91,13 +121,15 @@ function Input({
         controlHeight[size],
         hasError && "border-destructive-text field-error",
         disabled && "cursor-default",
-        wrapperClassName,
       )}
     >
       {leadingIcon ? (
         <span
           data-slot="input-leading"
-          className={cn("flex items-center text-muted-foreground", affixPadding[size].leading)}
+          className={cn(
+            "flex items-center text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0",
+            affixPadding[size].leading,
+          )}
         >
           {leadingIcon}
         </span>
@@ -111,17 +143,19 @@ function Input({
           { description: hasDescription, error: hasError },
           describedBy,
         )}
+        type={safeType}
         disabled={disabled}
         readOnly={readOnly}
         required={required}
+        {...props}
         className={cn(
           "h-full w-full min-w-0 bg-transparent placeholder:text-placeholder outline-none disabled:cursor-default",
           controlPaddingX[size],
           leadingIcon && "pl-2",
           trailingIcon && "pr-2",
-          className,
+          // A number keeps columns, and 16px on a coarse pointer so iOS does not zoom in.
+          props.role === "spinbutton" && "tabular-nums pointer-coarse:text-base",
         )}
-        {...props}
         // Read-only, no placeholder: a hint to type in a field that takes no
         // typing, drawn on the muted fill below 4.5:1.
         placeholder={isReadOnly ? undefined : props.placeholder}
@@ -129,7 +163,10 @@ function Input({
       {trailingIcon ? (
         <span
           data-slot="input-trailing"
-          className={cn("flex items-center text-muted-foreground", affixPadding[size].trailing)}
+          className={cn(
+            "flex items-center text-muted-foreground [&>svg]:size-4 [&>svg]:shrink-0",
+            affixPadding[size].trailing,
+          )}
         >
           {trailingIcon}
         </span>
@@ -139,6 +176,7 @@ function Input({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
@@ -151,7 +189,6 @@ function Input({
       nativeRequired
       disabled={disabled}
       size={size}
-      className={fieldClassName}
     >
       {inputEl}
     </FieldShell>

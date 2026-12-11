@@ -2,6 +2,47 @@
 
 # API: Overlays e feedback
 
+## `overlays/_internal/content-props`
+
+### OverlayContentProps
+
+`import type { OverlayContentProps } from "@amfernandesinc/ui"`
+
+Attributes for an overlay's content panel: `id`, `data-*`, `aria-*`, `title`, `lang` and handlers, the same closed list as every component (`ClosedDomProps`). Spread before the overlay's own props, so what the overlay needs to work (its `data-slot`, its handlers, its classes) wins.
+
+```ts
+export type OverlayContentProps = Omit<
+  ClosedDomProps<React.ComponentPropsWithoutRef<"div">>,
+  "children" | "dir"
+> & { [key: `data-${string}`]: string | undefined }
+```
+
+## `overlays/_internal/modal-state`
+
+### ModalFooter
+
+`import type { ModalFooter } from "@amfernandesinc/ui"`
+
+What the footer of a modal (Dialog, Sheet) can be.
+
+```ts
+export type ModalFooter = React.ReactNode | ((helpers: ModalFooterHelpers) => React.ReactNode)
+```
+
+### ModalFooterHelpers
+
+`import type { ModalFooterHelpers } from "@amfernandesinc/ui"`
+
+```ts
+export interface ModalFooterHelpers {
+  /**
+   * Closes the modal, as the X does: `onOpenChange(false)` is called and
+   * focus goes back. For "Cancelar" in an uncontrolled modal.
+   */
+  close: () => void
+}
+```
+
 ## `overlays/alert` — `@amfernandesinc/ui/alert`
 
 ### Alert
@@ -10,24 +51,14 @@
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
+| `variant` | `AlertVariant` | `"default"` | — |
 | `title` | `React.ReactNode` | — | — |
 | `description` | `React.ReactNode` | — | — |
 | `icon` | `React.ReactNode` | — | — |
 | `action` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
-| `variant` | `"default" \| "info" \| "success" \| "warning" \| "destructive"` | `"default"` | — |
 
-Repassa também: atributos HTML do React (`HTMLAttributes`).
-
-### alertVariants
-
-`import { alertVariants } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/alert"`
-
-Gera as classes do componente (class-variance-authority).
-
-Variantes:
-
-- `variant`: `default`, `info`, `success`, `warning`, `destructive` (padrão `"default"`)
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### AlertProps
 
@@ -35,14 +66,25 @@ Variantes:
 
 ```ts
 export interface AlertProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title">,
-    VariantProps<typeof alertVariants> {
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
+  /** @default "default" */
+  variant?: AlertVariant
   title?: React.ReactNode
   description?: React.ReactNode
   icon?: React.ReactNode
   action?: React.ReactNode
   ref?: React.Ref<HTMLDivElement>
 }
+```
+
+### AlertVariant
+
+`import type { AlertVariant } from "@amfernandesinc/ui"`
+
+The tone of an `Alert`: neutral, or the status it reports.
+
+```ts
+export type AlertVariant = NonNullable<VariantProps<typeof alertVariants>["variant"]>
 ```
 
 ## `overlays/alert-dialog` — `@amfernandesinc/ui/alert-dialog`
@@ -61,14 +103,39 @@ export interface AlertProps
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `onConfirm` | `() => void \| Promise<unknown>` | **obrigatória** | Called on the confirm button. Return a Promise (the request behind "Aprovar") and the dialog waits for it: the button shows a spinner, both buttons and Escape are ignored, the dialog closes when it resolves and stays open when it rejects, so the consumer can show the error inside it (in `children`) or in a toast and the user can try again. |
 | `onCancel` | `() => void` | — | Called on "Cancelar" and on Escape. |
-| `confirmLabel` | `string` | `"Confirmar"` | — |
-| `cancelLabel` | `string` | `"Cancelar"` | — |
-| `confirmVariant` | `ButtonProps["variant"]` | `"default"` | — |
+| `confirmLabel` | `string` | — | The confirm button, as a verb ("Excluir proposta"). Defaults to the `UIProvider`'s `labels.alertDialog.confirm`, or "Confirmar". |
+| `cancelLabel` | `string` | — | Defaults to the `UIProvider`'s `labels.alertDialog.cancel`, or "Cancelar". |
+| `tone` | `AlertDialogTone` | `"default"` | What the confirmation does: `"destructive"` (delete, cancel a contract, remove access) paints the confirm button red; `"default"` for the rest (publish, send, activate). A confirmation is never a ghost or a link. |
 | `children` | `React.ReactNode` | — | — |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o diálogo abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
-| `className` | `string` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="alert-dialog-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
+
+### defaultAlertDialogLabels
+
+`import { defaultAlertDialogLabels } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/alert-dialog"`
+
+```ts
+const defaultAlertDialogLabels: AlertDialogLabels = {
+  confirm: "Confirmar",
+  cancel: "Cancelar",
+}
+```
+
+### AlertDialogLabels
+
+`import type { AlertDialogLabels } from "@amfernandesinc/ui"`
+
+The library's texts in `AlertDialog`, when it gives no labels of its own.
+
+```ts
+export interface AlertDialogLabels {
+  /** The confirm button. `confirmLabel` wins over it. */
+  confirm: string
+  /** The cancel button. `cancelLabel` wins over it. */
+  cancel: string
+}
+```
 
 ### AlertDialogProps
 
@@ -98,9 +165,20 @@ export interface AlertDialogProps {
   onConfirm: () => void | Promise<unknown>
   /** Called on "Cancelar" and on Escape. */
   onCancel?: () => void
+  /**
+   * The confirm button, as a verb ("Excluir proposta"). Defaults to the
+   * `UIProvider`'s `labels.alertDialog.confirm`, or "Confirmar".
+   */
   confirmLabel?: string
+  /** Defaults to the `UIProvider`'s `labels.alertDialog.cancel`, or "Cancelar". */
   cancelLabel?: string
-  confirmVariant?: ButtonProps["variant"]
+  /**
+   * What the confirmation does: `"destructive"` (delete, cancel a contract,
+   * remove access) paints the confirm button red; `"default"` for the rest
+   * (publish, send, activate). A confirmation is never a ghost or a link.
+   * @default "default"
+   */
+  tone?: AlertDialogTone
   children?: React.ReactNode
   /**
    * Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem
@@ -109,7 +187,6 @@ export interface AlertDialogProps {
    * Chame `event.preventDefault()` para mandar o foco para outro lugar.
    */
   onCloseAutoFocus?: (event: Event) => void
-  className?: string
   /** The content panel (`[data-slot="alert-dialog-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -118,6 +195,16 @@ export interface AlertDialogProps {
    */
   contentProps?: OverlayContentProps
 }
+```
+
+### AlertDialogTone
+
+`import type { AlertDialogTone } from "@amfernandesinc/ui"`
+
+What an `AlertDialog` confirms: an ordinary action, or one that destroys.
+
+```ts
+export type AlertDialogTone = "default" | "destructive"
 ```
 
 ## `overlays/collapsible` — `@amfernandesinc/ui/collapsible`
@@ -133,13 +220,12 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `triggerSide` | `"left" \| "right"` | `"right"` | — |
-| `triggerLabel` | `string` | `"Alternar seção"` | — |
+| `triggerLabel` | `string` | — | Name of the default trigger when it has no `title`. Defaults to the `UIProvider`'s `labels.collapsible.toggle`, or "Alternar seção". |
 | `defaultOpen` | `boolean` | — | — |
 | `open` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `disabled` | `boolean` | — | The section cannot be opened or closed: the trigger is disabled (and the default one looks it). An open section stays readable. |
 | `keepMounted` | `boolean` | `false` | Keep the content in the DOM while closed (hidden, out of the tab order), so the uncontrolled fields of a collapsed section keep what was typed. Closing then happens at once, without the collapse animation. |
-| `className` | `string` | — | — |
 | `children` | `React.ReactNode` | **obrigatória** | — |
 | `title` | `React.ReactNode` | — | Text of the default trigger. |
 | `trigger` | `never` | — | — |
@@ -149,17 +235,39 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `triggerSide` | `"left" \| "right"` | `"right"` | — |
-| `triggerLabel` | `string` | `"Alternar seção"` | — |
+| `triggerLabel` | `string` | — | Name of the default trigger when it has no `title`. Defaults to the `UIProvider`'s `labels.collapsible.toggle`, or "Alternar seção". |
 | `defaultOpen` | `boolean` | — | — |
 | `open` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `disabled` | `boolean` | — | The section cannot be opened or closed: the trigger is disabled (and the default one looks it). An open section stays readable. |
 | `keepMounted` | `boolean` | `false` | Keep the content in the DOM while closed (hidden, out of the tab order), so the uncontrolled fields of a collapsed section keep what was typed. Closing then happens at once, without the collapse animation. |
-| `className` | `string` | — | — |
 | `children` | `React.ReactNode` | **obrigatória** | — |
 | `trigger` | `React.ReactNode` | **obrigatória** | Replaces the default chevron button: one element that takes a ref and spreads props (a `Button`). It gets `aria-expanded` and `disabled`. |
 | `title` | `never` | — | — |
 
+
+### defaultCollapsibleLabels
+
+`import { defaultCollapsibleLabels } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/collapsible"`
+
+```ts
+const defaultCollapsibleLabels: CollapsibleLabels = {
+  toggle: "Alternar seção",
+}
+```
+
+### CollapsibleLabels
+
+`import type { CollapsibleLabels } from "@amfernandesinc/ui"`
+
+The library's texts in `Collapsible`.
+
+```ts
+export interface CollapsibleLabels {
+  /** Name of the default trigger when it has no `title`. `triggerLabel` wins over it. */
+  toggle: string
+}
+```
 
 ### CollapsibleProps
 
@@ -183,18 +291,43 @@ export type CollapsibleProps = CollapsibleBaseProps &
 | `description` | `React.ReactNode` | — | — |
 | `children` | `React.ReactNode` | — | Body content, between the header and the footer. The dialog never grows past the screen: when the body is taller than the room left, it scrolls and title, description and footer stay in place. |
 | `footer` | `ModalFooter` | — | Footer slot (renders flex-end justify with gap-2). Stays at the bottom. Also takes a function, which receives `close`: the way an uncontrolled modal closes from "Cancelar". ```tsx footer={({ close }) => ( <> <Button variant="outline" onClick={close}>Cancelar</Button> <Button type="submit" form="proposta">Salvar</Button> </> )} ``` |
+| `primaryAction` | `PrimaryActionSpec` | — | The main action, as data: the library draws the filled button (red with `tone: "destructive"`) at the right of the footer. It closes the modal when its `onClick` returns or its Promise resolves (with a spinner meanwhile), and stays open when it throws or rejects. With `form`, it submits the form in the body and your `onSubmit` decides. Prefer this to `footer`. |
+| `secondaryAction` | `ActionSpec` | — | The second action, outlined, before the main one. Without `onClick`, `href` or `form`, it only closes the modal: `{ label: "Cancelar" }`. With an `onClick` ("Limpar"), it runs it and the modal stays open. |
 | `open` | `boolean` | — | — |
 | `defaultOpen` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `dismissible` | `boolean` | `true` | When `false`, prevents Escape key and overlay click from closing the dialog, and hides the X close button. Useful for required confirmations or step flows. Default `true`. |
 | `hideCloseButton` | `boolean` | `false` | — |
-| `closeLabel` | `string` | `DEFAULT_CLOSE_LABEL` | Name of the X. |
+| `closeLabel` | `string` | — | Name of the X. Defaults to the `UIProvider`'s `labels.dialog.close`, or `defaultDialogLabels.close` ("Fechar"). |
 | `onOpenAutoFocus` | `(event: Event) => void` | — | Handler do auto-focus do Radix ao abrir (ex.: direcionar o foco inicial). |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o diálogo abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
 | `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Visual size of the modal. |
-| `className` | `string` | — | Extra class on the content element. |
+| `padding` | `"default" \| "compact" \| "none"` | `"default"` | Inner spacing of the panel, on the same scale as `Card` and `Popover`: `"default"` 24px, `"compact"` 16px (a short confirmation, a dense form), `"none"` for edge-to-edge content (command lists, media lightboxes). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="dialog-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
+
+### defaultDialogLabels
+
+`import { defaultDialogLabels } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/dialog"`
+
+```ts
+const defaultDialogLabels: DialogLabels = {
+  close: "Fechar",
+}
+```
+
+### DialogLabels
+
+`import type { DialogLabels } from "@amfernandesinc/ui"`
+
+The library's texts in `Dialog` and `Sheet`.
+
+```ts
+export interface DialogLabels {
+  /** Name of the X. A modal's own `closeLabel` wins over it. */
+  close: string
+}
+```
 
 ### DialogProps
 
@@ -229,6 +362,21 @@ export interface DialogProps {
    * ```
    */
   footer?: ModalFooter
+  /**
+   * The main action, as data: the library draws the filled button (red with
+   * `tone: "destructive"`) at the right of the footer. It closes the modal
+   * when its `onClick` returns or its Promise resolves (with a spinner
+   * meanwhile), and stays open when it throws or rejects. With `form`, it
+   * submits the form in the body and your `onSubmit` decides. Prefer this to
+   * `footer`.
+   */
+  primaryAction?: PrimaryActionSpec
+  /**
+   * The second action, outlined, before the main one. Without `onClick`,
+   * `href` or `form`, it only closes the modal: `{ label: "Cancelar" }`.
+   * With an `onClick` ("Limpar"), it runs it and the modal stays open.
+   */
+  secondaryAction?: ActionSpec
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -239,7 +387,10 @@ export interface DialogProps {
    */
   dismissible?: boolean
   hideCloseButton?: boolean
-  /** Name of the X. @default "Fechar" */
+  /**
+   * Name of the X. Defaults to the `UIProvider`'s `labels.dialog.close`, or
+   * `defaultDialogLabels.close` ("Fechar").
+   */
   closeLabel?: string
   /** Handler do auto-focus do Radix ao abrir (ex.: direcionar o foco inicial). */
   onOpenAutoFocus?: (event: Event) => void
@@ -252,8 +403,13 @@ export interface DialogProps {
   onCloseAutoFocus?: (event: Event) => void
   /** Visual size of the modal. */
   size?: "sm" | "md" | "lg" | "xl"
-  /** Extra class on the content element. */
-  className?: string
+  /**
+   * Inner spacing of the panel, on the same scale as `Card` and `Popover`:
+   * `"default"` 24px, `"compact"` 16px (a short confirmation, a dense form),
+   * `"none"` for edge-to-edge content (command lists, media lightboxes).
+   * @default "default"
+   */
+  padding?: "default" | "compact" | "none"
   /** The content panel (`[data-slot="dialog-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -279,11 +435,9 @@ Menu of actions anchored to a trigger. Data-driven: describe the rows in `items`
 | `open` | `boolean` | — | — |
 | `defaultOpen` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
-| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | — |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | Where the menu opens. The gap to the trigger (4px) is the library's. |
 | `align` | `"start" \| "center" \| "end"` | `"start"` | — |
-| `sideOffset` | `number` | `4` | — |
 | `modal` | `boolean` | `true` | When `true` (default) the rest of the page is inert while the menu is open: a click outside only closes it. Set `false` for the "…" menu of a table row: with one row's menu open, a click on another row's "…" closes it and opens that one at once (with `modal`, it takes two clicks). Also for a menu inside a toolbar that must keep scrolling. |
-| `className` | `string` | — | Classes for the menu panel (e.g. a fixed width). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The menu panel (`[data-slot="dropdown-menu-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the menu panel: `id`, `data-*`, `aria-*`, handlers. The menu's own props win over these (its key and pointer handlers among them). |
 
@@ -385,12 +539,13 @@ export interface DropdownMenuProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** @default "bottom" */
+  /**
+   * Where the menu opens. The gap to the trigger (4px) is the library's.
+   * @default "bottom"
+   */
   side?: "top" | "right" | "bottom" | "left"
   /** @default "start" */
   align?: "start" | "center" | "end"
-  /** @default 4 */
-  sideOffset?: number
   /**
    * When `true` (default) the rest of the page is inert while the menu is
    * open: a click outside only closes it.
@@ -402,8 +557,6 @@ export interface DropdownMenuProps {
    * @default true
    */
   modal?: boolean
-  /** Classes for the menu panel (e.g. a fixed width). */
-  className?: string
   /** The menu panel (`[data-slot="dropdown-menu-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -489,11 +642,10 @@ export interface DropdownMenuSubmenu {
 | `defaultOpen` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | — |
-| `side` | `"top" \| "right" \| "bottom" \| "left"` | — | — |
-| `sideOffset` | `number` | `4` | — |
-| `collisionPadding` | `PopoverContentProps["collisionPadding"]` | — | Minimum distance in px kept between the content and the viewport edges when it flips or shifts on collision. Uses the Radix default (`0`) when omitted. |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | — | Where the panel opens. The gap to the trigger (4px) and the room kept from the edges of the screen (8px) are the library's. |
+| `width` | `PopoverWidth` | `"md"` | Panel width on the closed scale: `sm` 224px, `md` 288px, `lg` 384px, `auto` hugs content, `trigger` matches the trigger width. |
+| `padding` | `PopoverPadding` | `"default"` | Inner spacing: `"default"` 16px, `"compact"` 5px (lists, mini calendars), `"none"` 0px (edge-to-edge panels). |
 | `modal` | `boolean` | — | — |
-| `className` | `string` | — | — |
 | `aria-label` | `string` | — | Name of the popover, which is a `role="dialog"`: "Filtros", "Cidades". Without this or `aria-labelledby` it is named by its trigger; with neither a name nor a trigger, a warning in development. |
 | `aria-labelledby` | `string` | — | Id of the element that names the popover (its title). |
 | `onInteractOutside` | `PopoverContentProps["onInteractOutside"]` | — | — |
@@ -502,6 +654,14 @@ export interface DropdownMenuSubmenu {
 | `onEscapeKeyDown` | `PopoverContentProps["onEscapeKeyDown"]` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="popover-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
+
+### PopoverPadding
+
+`import type { PopoverPadding } from "@amfernandesinc/ui"`
+
+```ts
+export type PopoverPadding = "default" | "compact" | "none"
+```
 
 ### PopoverProps
 
@@ -523,12 +683,24 @@ export interface PopoverProps {
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
   align?: "start" | "center" | "end"
+  /**
+   * Where the panel opens. The gap to the trigger (4px) and the room kept
+   * from the edges of the screen (8px) are the library's.
+   */
   side?: "top" | "right" | "bottom" | "left"
-  sideOffset?: number
-  /** Minimum distance in px kept between the content and the viewport edges when it flips or shifts on collision. Uses the Radix default (`0`) when omitted. */
-  collisionPadding?: PopoverContentProps["collisionPadding"]
+  /**
+   * Panel width on the closed scale: `sm` 224px, `md` 288px, `lg` 384px,
+   * `auto` hugs content, `trigger` matches the trigger width.
+   * @default "md"
+   */
+  width?: PopoverWidth
+  /**
+   * Inner spacing: `"default"` 16px, `"compact"` 5px (lists, mini calendars),
+   * `"none"` 0px (edge-to-edge panels).
+   * @default "default"
+   */
+  padding?: PopoverPadding
   modal?: boolean
-  className?: string
   /**
    * Name of the popover, which is a `role="dialog"`: "Filtros", "Cidades".
    * Without this or `aria-labelledby` it is named by its trigger; with
@@ -551,6 +723,14 @@ export interface PopoverProps {
 }
 ```
 
+### PopoverWidth
+
+`import type { PopoverWidth } from "@amfernandesinc/ui"`
+
+```ts
+export type PopoverWidth = "sm" | "md" | "lg" | "auto" | "trigger"
+```
+
 ## `overlays/progress` — `@amfernandesinc/ui/progress`
 
 ### Progress
@@ -561,9 +741,11 @@ export interface PopoverProps {
 |---|---|---|---|
 | `value` | `number \| null` | — | How far it got, from 0 to `max`. `null` or `undefined`: indeterminate (it is running, nobody knows how long it takes), drawn as a moving segment. |
 | `max` | `number` | `100` | The value of "done": 7 for step 3 of 7. |
+| `size` | `ProgressSize` | `"md"` | Track height: `"sm"` 4px (compact rows, uploads), `"md"` 8px (default). |
+| `label` | `string` | — | What is running ("Enviando documentos"), shown above the bar and naming it. Without it, name the bar with `aria-label` or `aria-labelledby`. |
 | `ref` | `React.Ref<React.ComponentRef<typeof ProgressPrimitive.Root>>` | — | — |
 
-Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react-progress` (`ProgressProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-progress` (`ProgressProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### ProgressProps
 
@@ -571,7 +753,14 @@ Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react
 
 ```ts
 export interface ProgressProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>, "value" | "max"> {
+  extends Omit<
+    ClosedDomProps<
+      React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
+      never,
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "value" | "max" | "asChild"
+  > {
   /**
    * How far it got, from 0 to `max`. `null` or `undefined`: indeterminate (it
    * is running, nobody knows how long it takes), drawn as a moving segment.
@@ -579,8 +768,23 @@ export interface ProgressProps
   value?: number | null
   /** The value of "done": 7 for step 3 of 7. @default 100 */
   max?: number
+  /** Track height: `"sm"` 4px (compact rows, uploads), `"md"` 8px (default). @default "md" */
+  size?: ProgressSize
+  /**
+   * What is running ("Enviando documentos"), shown above the bar and naming
+   * it. Without it, name the bar with `aria-label` or `aria-labelledby`.
+   */
+  label?: string
   ref?: React.Ref<React.ComponentRef<typeof ProgressPrimitive.Root>>
 }
+```
+
+### ProgressSize
+
+`import type { ProgressSize } from "@amfernandesinc/ui"`
+
+```ts
+export type ProgressSize = "sm" | "md"
 ```
 
 ## `overlays/sheet` — `@amfernandesinc/ui/sheet`
@@ -591,31 +795,34 @@ export interface ProgressProps
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
+| `side` | `SheetSide` | `"right"` | — |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Width of a side panel (`left`, `right`) from the `sm` breakpoint up: `sm` 320px, `md` 384px, `lg` 672px. Below it, 3/4 of the screen. Top and bottom panels take the whole width. |
 | `trigger` | `React.ReactNode` | — | — |
 | `title` | `React.ReactNode` | **obrigatória** | — |
 | `description` | `React.ReactNode` | — | — |
 | `children` | `React.ReactNode` | — | Body of the panel. It takes the room between the header and the footer and scrolls when its content is taller than that. |
 | `footer` | `ModalFooter` | — | Footer slot, at the bottom of the panel (flex-end, gap-2). Also takes a function, which receives `close`: the way an uncontrolled modal closes from "Cancelar". ```tsx footer={({ close }) => ( <> <Button variant="outline" onClick={close}>Cancelar</Button> <Button type="submit" form="proposta">Salvar</Button> </> )} ``` |
+| `primaryAction` | `PrimaryActionSpec` | — | The main action, as data: the library draws the filled button (red with `tone: "destructive"`) at the right of the footer. It closes the modal when its `onClick` returns or its Promise resolves (with a spinner meanwhile), and stays open when it throws or rejects. With `form`, it submits the form in the body and your `onSubmit` decides. Prefer this to `footer`. |
+| `secondaryAction` | `ActionSpec` | — | The second action, outlined, before the main one. Without `onClick`, `href` or `form`, it only closes the modal: `{ label: "Cancelar" }`. With an `onClick` ("Limpar"), it runs it and the modal stays open. |
 | `open` | `boolean` | — | — |
 | `defaultOpen` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `dismissible` | `boolean` | `true` | When `false`, Escape and a press outside do not close the panel, and the X is hidden: for a step that has to end on one of the footer's buttons. |
-| `closeLabel` | `string` | `DEFAULT_CLOSE_LABEL` | Name of the X. |
+| `closeLabel` | `string` | — | Name of the X. Defaults to the `UIProvider`'s `labels.dialog.close`, or `defaultDialogLabels.close` ("Fechar"). |
 | `hideCloseButton` | `boolean` | `false` | — |
 | `onOpenAutoFocus` | `(event: Event) => void` | — | Radix's auto-focus on open (e.g. to choose the first focused field). |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o painel abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
-| `className` | `string` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="sheet-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
-| `side` | `"bottom" \| "left" \| "right" \| "top"` | `"right"` | — |
 
 ### SheetProps
 
 `import type { SheetProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "size"> {
+export interface SheetProps {
+  /** @default "right" */
+  side?: SheetSide
   /**
    * Width of a side panel (`left`, `right`) from the `sm` breakpoint up:
    * `sm` 320px, `md` 384px, `lg` 672px. Below it, 3/4 of the screen. Top and
@@ -647,6 +854,21 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
    * ```
    */
   footer?: ModalFooter
+  /**
+   * The main action, as data: the library draws the filled button (red with
+   * `tone: "destructive"`) at the right of the footer. It closes the modal
+   * when its `onClick` returns or its Promise resolves (with a spinner
+   * meanwhile), and stays open when it throws or rejects. With `form`, it
+   * submits the form in the body and your `onSubmit` decides. Prefer this to
+   * `footer`.
+   */
+  primaryAction?: PrimaryActionSpec
+  /**
+   * The second action, outlined, before the main one. Without `onClick`,
+   * `href` or `form`, it only closes the modal: `{ label: "Cancelar" }`.
+   * With an `onClick` ("Limpar"), it runs it and the modal stays open.
+   */
+  secondaryAction?: ActionSpec
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -656,7 +878,10 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
    * @default true
    */
   dismissible?: boolean
-  /** Name of the X. @default "Fechar" */
+  /**
+   * Name of the X. Defaults to the `UIProvider`'s `labels.dialog.close`, or
+   * `defaultDialogLabels.close` ("Fechar").
+   */
   closeLabel?: string
   hideCloseButton?: boolean
   /** Radix's auto-focus on open (e.g. to choose the first focused field). */
@@ -668,7 +893,6 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
    * Chame `event.preventDefault()` para mandar o foco para outro lugar.
    */
   onCloseAutoFocus?: (event: Event) => void
-  className?: string
   /** The content panel (`[data-slot="sheet-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -679,20 +903,32 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
 }
 ```
 
+### SheetSide
+
+`import type { SheetSide } from "@amfernandesinc/ui"`
+
+The edge a `Sheet` slides in from.
+
+```ts
+export type SheetSide = NonNullable<VariantProps<typeof sheetVariants>["side"]>
+```
+
 ## `overlays/sonner` — `@amfernandesinc/ui/sonner`
 
 ### Toaster
 
 `import { Toaster } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/sonner"`
 
-Container of the toasts. Mount one at the root of the app and fire them with `toast()` from anywhere. It takes every prop of Sonner's `Toaster`. `className`, `style`, `icons` and `toastOptions` (with its `classNames`) are merged with the library's own, key by key: a prop given here adds to or replaces that one key, it does not throw the rest away.
+Container of the toasts. Mount one at the root of the app (or use `<UIProvider>`) and fire them with `toast()` from anywhere. Position (`bottom-right`), icons, colours, radius and z-index are owned by the design system and cannot be overridden per app.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
+| `richColors` | `boolean` | `false` | Paints typed toasts with the strong status fill (`success`, `error`, `warning`, `info`). Without it, the toast stays neutral and only the icon carries the status colour. |
 | `closeButton` | `boolean` | `true` | Shows an X on every toast. On by default: an error stays until it is closed, and nobody should have to wait for a toast to leave. |
-| `labels` | `Partial<ToasterLabels>` | — | Texts read by screen readers. Sonner's own `containerAriaLabel` and `toastOptions.closeButtonAriaLabel` still work, and win when given. |
-
-Repassa também: props de `sonner` (`ToasterProps`).
+| `duration` | `number` | — | Default lifetime (ms) of non-error toasts. Errors stay until closed. |
+| `expand` | `boolean` | — | Expand stacked toasts by default without hovering. |
+| `visibleToasts` | `number` | — | Maximum number of visible toasts at once. |
+| `labels` | `Partial<ToasterLabels>` | — | Texts read by screen readers. Defaults in `defaultToasterLabels`. |
 
 ### defaultToasterLabels
 
@@ -709,10 +945,23 @@ const defaultToasterLabels: ToasterLabels = {
 
 `import { toast } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/sonner"`
 
-Sonner's `toast`, with one difference: errors (`toast.error` and the error of `toast.promise`) stay until they are closed. Everything else is Sonner's.
+Sonner's `toast`, closed: a text message and the options of `ToastOptions`. Errors (`toast.error` and the error of `toast.promise`) stay until they are closed. Anything else given at runtime (styles, position, icons, JSX) is dropped, with a warning outside production for what was not text.
 
 ```ts
-const toast: typeof sonnerToast
+const toast: ToastFn
+```
+
+### ToastAction
+
+`import type { ToastAction } from "@amfernandesinc/ui"`
+
+A button inside a toast: the text and what it does. The look is the library's.
+
+```ts
+export interface ToastAction {
+  label: string
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void
+}
 ```
 
 ### ToasterLabels
@@ -733,20 +982,125 @@ export interface ToasterLabels {
 `import type { ToasterProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface ToasterProps extends SonnerToasterProps {
+export interface ToasterProps {
+  /**
+   * Paints typed toasts with the strong status fill (`success`, `error`,
+   * `warning`, `info`). Without it, the toast stays neutral and only the icon
+   * carries the status colour.
+   * @default false
+   */
+  richColors?: boolean
   /**
    * Shows an X on every toast. On by default: an error stays until it is
    * closed, and nobody should have to wait for a toast to leave.
    * @default true
    */
   closeButton?: boolean
-  /**
-   * Texts read by screen readers. Sonner's own `containerAriaLabel` and
-   * `toastOptions.closeButtonAriaLabel` still work, and win when given.
-   */
+  /** Default lifetime (ms) of non-error toasts. Errors stay until closed. */
+  duration?: number
+  /** Expand stacked toasts by default without hovering. */
+  expand?: boolean
+  /** Maximum number of visible toasts at once. */
+  visibleToasts?: number
+  /** Texts read by screen readers. Defaults in `defaultToasterLabels`. */
   labels?: Partial<ToasterLabels>
 }
 ```
+
+### ToastFn
+
+`import type { ToastFn } from "@amfernandesinc/ui"`
+
+```ts
+export interface ToastFn {
+  (message: string, data?: ToastOptions): string | number
+  success: (message: string, data?: ToastOptions) => string | number
+  info: (message: string, data?: ToastOptions) => string | number
+  warning: (message: string, data?: ToastOptions) => string | number
+  error: (message: string, data?: ToastOptions) => string | number
+  loading: (message: string, data?: ToastOptions) => string | number
+  message: (message: string, data?: ToastOptions) => string | number
+  promise: <ToastData>(
+    promise: Promise<ToastData> | (() => Promise<ToastData>),
+    data?: ToastPromiseOptions<ToastData>,
+  ) => ReturnType<typeof sonnerToast.promise>
+  dismiss: (id?: string | number) => string | number | undefined
+}
+```
+
+### ToastOptions
+
+`import type { ToastOptions } from "@amfernandesinc/ui"`
+
+What `toast()` accepts: the text and the behaviour, never the look. Position, icons, colours, radius and the buttons' style belong to the library; a toast says what happened and, at most, offers one action.
+
+```ts
+export interface ToastOptions {
+  /** Same `id` replaces the toast in place ("Salvando…" → "Salvo."). */
+  id?: string | number
+  /** A second line under the message. Text only. */
+  description?: string
+  /** Lifetime in ms. Errors stay until closed unless this is given. */
+  duration?: number
+  /**
+   * `false` keeps the toast until code dismisses it (`toast.dismiss(id)`):
+   * no X, no swipe and no timer, unless a `duration` is given. Not with
+   * `cancel`, which could not close it.
+   */
+  dismissible?: boolean
+  /** The one thing to do about it ("Desfazer", "Tentar de novo"). */
+  action?: ToastAction
+  /** A secondary button that closes the toast ("Fechar", "Agora não"). */
+  cancel?: ToastAction
+  /**
+   * Called when it is closed: the X, a swipe or `toast.dismiss(id)`. Not
+   * after `cancel`, whose own `onClick` already runs.
+   */
+  onDismiss?: () => void
+  /** Called when it leaves by itself, at the end of `duration`. */
+  onAutoClose?: () => void
+}
+```
+
+### ToastPromiseOptions
+
+`import type { ToastPromiseOptions } from "@amfernandesinc/ui"`
+
+What `toast.promise` shows while the promise runs and once it settles.
+
+```ts
+export interface ToastPromiseOptions<Data = unknown> {
+  loading?: string
+  success?: ToastPromiseResult | ((data: Data) => ToastPromiseResult | Promise<ToastPromiseResult>)
+  error?:
+    | ToastPromiseResult
+    // biome-ignore lint/suspicious/noExplicitAny: a rejection can be anything; `(e: Error) => e.message` has to type-check, as in Sonner.
+    | ((reason: any) => ToastPromiseResult | Promise<ToastPromiseResult>)
+  description?: string
+  duration?: number
+  id?: string | number
+}
+```
+
+### ToastPromiseResult
+
+`import type { ToastPromiseResult } from "@amfernandesinc/ui"`
+
+A result of `toast.promise`: the message, or the message with its options.
+
+```ts
+export type ToastPromiseResult = string | (ToastOptions & { message: string })
+```
+
+## `overlays/title-tooltips` — `@amfernandesinc/ui/title-tooltips`
+
+### TitleTooltips
+
+`import { TitleTooltips } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/title-tooltips"`
+
+Shows the `title` of any element in the lib's tooltip instead of the browser's: the same look, wait and placement as `Tooltip`. Mount it once, at the root, next to `<Toaster />` (or use `<UIProvider>`). The app keeps writing `title="…"`. The wait before opening is the library's (200ms, as `Tooltip`); right after a tooltip closes, the next one opens at once, and keyboard focus opens it at once. - Under the pointer the title is blank (`title=""`), so the browser shows nothing; its text stays on `aria-label` (when it was the element's only name, as on an icon button) or `aria-description`, and the title comes back when the pointer leaves. - On keyboard focus the tooltip opens too, which the browser's never does. - Fields (`input`, `select`, `textarea`), `iframe`, `object`, `embed` and `option` keep the native title: the browser uses it for something else. `data-native-title` on an element or an ancestor keeps it too. - Touch shows nothing, as in the browser: what matters cannot live only in a tooltip.
+
+_Sem props._
 
 ## `overlays/tooltip` — `@amfernandesinc/ui/tooltip`
 
@@ -761,11 +1115,8 @@ export interface ToasterProps extends SonnerToasterProps {
 | `open` | `boolean` | — | — |
 | `defaultOpen` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
-| `delayDuration` | `number` | `200` | — |
-| `side` | `"top" \| "right" \| "bottom" \| "left"` | — | — |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | — | Where the tooltip opens. The gap to the trigger (4px) and the wait on hover (200ms; keyboard focus opens at once) are the library's. |
 | `align` | `"start" \| "center" \| "end"` | — | — |
-| `sideOffset` | `number` | `4` | — |
-| `className` | `string` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="tooltip-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
 
@@ -791,11 +1142,12 @@ export interface TooltipProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  delayDuration?: number
+  /**
+   * Where the tooltip opens. The gap to the trigger (4px) and the wait on
+   * hover (200ms; keyboard focus opens at once) are the library's.
+   */
   side?: "top" | "right" | "bottom" | "left"
   align?: "start" | "center" | "end"
-  sideOffset?: number
-  className?: string
   /** The content panel (`[data-slot="tooltip-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -929,4 +1281,133 @@ export interface TourStep {
 
 ```ts
 export type TourTarget = React.RefObject<HTMLElement | null> | string | (() => HTMLElement | null)
+```
+
+## `overlays/ui-provider` — `@amfernandesinc/ui/ui-provider`
+
+### UIProvider
+
+`import { UIProvider } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/ui-provider"`
+
+Single root setup for `@amfernandesinc/ui`. Mount once at the root of the app to install the theme store, mount `<Toaster />` and `<TitleTooltips />`, and provide the theme store to `<AppShell>` automatically.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `children` | `React.ReactNode` | **obrigatória** | — |
+| `theme` | `Theme \| false` | `defaultTheme` | Theme store installed on mount (`installTheme()`) and shared with `<AppShell>` so the shell uses the same key automatically. Defaults to `defaultTheme` (`amf-ui:theme`). Pass `false` when another manager (`next-themes`) owns the `dark` class on `<html>`. |
+| `themeStorageKey` | `string` | `"amf-ui:theme"` | Key under which the person's light/dark choice is saved, for an app that already saved it under its own (`"meu-app:tema"`): the simple form of `theme`, with the store made and kept by the library. Use the same key in `themeInitScript`. Ignored when `theme` is given. |
+| `toaster` | `boolean \| ToasterProps` | `true` | Mount `<Toaster />` at the root. Pass an object to configure it (`richColors`, `closeButton`, `labels`), or `false` to disable. |
+| `titleTooltips` | `boolean` | `true` | Mount `<TitleTooltips />` at the root so every native `title="…"` renders in the library's `Tooltip`, or `false` to disable. |
+| `renderLink` | `RenderLink` | — | Your router's link, for every link of the library: `TextLink`, `Button`, `Badge` and `Token` with `href`, `Breadcrumb`, `Pagination` and the `AppShell` items. A click then navigates without reloading the page. Pass every prop on: they carry the classes, `aria-current` and the click handler. React Router: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Next.js: `renderLink={(props) => <Link {...props} />}`. Without it, links are plain `<a>`. |
+| `labels` | `UIProviderLabels` | — | Texts the whole app shares, one key per component (`validation`, `dataTable`, `pagination`…): for an app in another language, or with its own words. The library's pt-BR by default; a component's own `labels` prop still wins. |
+
+### UIProviderLabels
+
+`import type { UIProviderLabels } from "@amfernandesinc/ui"`
+
+Texts the whole app shares, swapped once at the root, one key per component (`dataTable`, `pagination`…). Each component merges its pt-BR defaults, then these, then its own `labels` prop. `Timeline` is left out: it renders on the server, where there is no context; give it `labels`.
+
+```ts
+export interface UIProviderLabels {
+  /**
+   * What a field says when the browser stops a submit on it ("Preencha este
+   * campo.", "Escolha uma opção."). Defaults in `defaultValidationLabels`.
+   */
+  validation?: Partial<ValidationLabels>
+  alertDialog?: Partial<AlertDialogLabels>
+  appShell?: Partial<AppShellLabels>
+  breadcrumb?: Partial<BreadcrumbLabels>
+  /** `Button` and `IconButton`. */
+  button?: Partial<ButtonLabels>
+  calendar?: Partial<CalendarDayPickerLabels> & Partial<CalendarLabels>
+  cepInput?: Partial<CEPInputLabels>
+  checkboxGroup?: Partial<CheckboxGroupLabels>
+  /** `BarChart` and `LineChart`. */
+  chart?: Partial<ChartLabels>
+  collapsible?: Partial<CollapsibleLabels>
+  combobox?: Partial<ComboboxLabels>
+  commandPalette?: Partial<CommandPaletteLabels>
+  currencyInput?: Partial<CurrencyInputLabels>
+  dataTable?: Partial<DataTableLabels>
+  dateInput?: Partial<DateInputLabels>
+  dateRangePicker?: Partial<DateRangePickerLabels>
+  /** `Dialog` and `Sheet`. */
+  dialog?: Partial<DialogLabels>
+  fileUpload?: Partial<FileUploadLabels>
+  image?: Partial<ImageLabels>
+  multiInput?: Partial<MultiInputLabels>
+  numberInput?: Partial<NumberInputLabels>
+  pagination?: Partial<PaginationLabels>
+  percentageInput?: Partial<PercentageInputLabels>
+  schedule?: Partial<ScheduleLabels>
+  select?: Partial<SelectLabels>
+  skeleton?: Partial<SkeletonLabels>
+  slider?: Partial<SliderLabels>
+  stepper?: Partial<StepperLabels>
+  textarea?: Partial<TextareaLabels>
+  textLink?: Partial<TextLinkLabels>
+  timePicker?: Partial<TimePickerLabels>
+  toaster?: Partial<ToasterLabels>
+  token?: Partial<TokenLabels>
+  tour?: Partial<TourLabels>
+  tree?: Partial<TreeLabels>
+  video?: Partial<VideoLabels>
+}
+```
+
+### UIProviderProps
+
+`import type { UIProviderProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface UIProviderProps {
+  children: React.ReactNode
+  /**
+   * Theme store installed on mount (`installTheme()`) and shared with
+   * `<AppShell>` so the shell uses the same key automatically. Defaults to
+   * `defaultTheme` (`amf-ui:theme`). Pass `false` when another manager
+   * (`next-themes`) owns the `dark` class on `<html>`.
+   * @default defaultTheme
+   */
+  theme?: Theme | false
+  /**
+   * Key under which the person's light/dark choice is saved, for an app that
+   * already saved it under its own (`"meu-app:tema"`): the simple form of
+   * `theme`, with the store made and kept by the library. Use the same key in
+   * `themeInitScript`. Ignored when `theme` is given.
+   * @default "amf-ui:theme"
+   */
+  themeStorageKey?: string
+  /**
+   * Mount `<Toaster />` at the root. Pass an object to configure it
+   * (`richColors`, `closeButton`, `labels`), or `false` to disable.
+   * @default true
+   */
+  toaster?: boolean | ToasterProps
+  /**
+   * Mount `<TitleTooltips />` at the root so every native `title="…"` renders
+   * in the library's `Tooltip`, or `false` to disable.
+   * @default true
+   */
+  titleTooltips?: boolean
+  /**
+   * Your router's link, for every link of the library: `TextLink`, `Button`,
+   * `Badge` and `Token` with `href`, `Breadcrumb`, `Pagination` and the
+   * `AppShell` items.
+   * A click then navigates without reloading the page. Pass every prop on:
+   * they carry the classes, `aria-current` and the click handler.
+   *
+   * React Router: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
+   * Next.js: `renderLink={(props) => <Link {...props} />}`.
+   * Without it, links are plain `<a>`.
+   */
+  renderLink?: RenderLink
+  /**
+   * Texts the whole app shares, one key per component (`validation`,
+   * `dataTable`, `pagination`…): for an app in another language, or with its
+   * own words. The library's pt-BR by default; a component's own `labels`
+   * prop still wins.
+   */
+  labels?: UIProviderLabels
+}
 ```

@@ -1,16 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { userEvent, within } from "@storybook/test"
 import { useEffect, useState } from "react"
+import { userEvent, within } from "storybook/test"
 
 import { mb } from "@/lib/size"
+import { frame } from "../../.storybook/frame"
 import { Toaster, toast } from "../overlays/sonner"
 import { Button } from "../primitives/button"
+import { Inline } from "../primitives/inline"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { FileUpload, type FileUploadItem, type FileUploadRejection } from "./file-upload"
 
 const meta = {
   title: "Domain/FileUpload",
   component: FileUpload,
   tags: ["autodocs"],
+  decorators: [frame({ width: 460 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -30,12 +35,13 @@ const meta = {
           "- Anexo com nome `.pdf` e `url` do próprio domínio abre em outra aba na origem da aplicação. O servidor precisa enviar `Content-Type: application/pdf` e `X-Content-Type-Options: nosniff`; sem isso, um HTML ou SVG renomeado roda script ali.",
           "- `onReject` — chamado com `{ file, reason: 'type' | 'size' | 'max-files' }[]`.",
           "- `showRejections` — mostra, embaixo da dropzone, por que cada arquivo da última tentativa foi recusado (padrão `true`; os textos ficam em `labels`). Passe `false` quando `onReject` já avisa, com um toast por exemplo.",
-          "- `label`, `description`, `error`, `className`, `dropzoneClassName` — customização visual.",
+          "- `label`, `description`, `error`, `required`, `disabled`, `readOnly` — campo com rótulo e estados. Não há `className` / `dropzoneClassName`.",
+          "- `labels` — textos trocáveis (pt-BR por padrão).",
           "",
           "**Exemplo de uso:**",
           "",
           "```tsx",
-          'import { FileUpload, mb, toast, Toaster } from "@amfernandesinc/ui"',
+          'import { FileUpload, mb, toast } from "@amfernandesinc/ui"',
           "",
           "<FileUpload",
           '  accept="application/pdf"',
@@ -43,6 +49,7 @@ const meta = {
           "  maxFiles={5}",
           "  maxSize={mb(10)}",
           "  onReject={(rs) => toast.error(`${rs.length} arquivo(s) recusado(s).`)}",
+          "  showRejections={false}",
           "/>",
           "```",
         ].join("\n"),
@@ -97,11 +104,7 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   args: {},
-  render: (args) => (
-    <div className="w-[460px]">
-      <FileUpload {...args} />
-    </div>
-  ),
+  render: (args) => <FileUpload {...args} />,
 }
 
 export const SingleFile: Story = {
@@ -110,11 +113,7 @@ export const SingleFile: Story = {
     label: "Anexar contrato assinado",
     description: "Apenas um arquivo. Para trocar, remova o atual.",
   },
-  render: (args) => (
-    <div className="w-[460px]">
-      <FileUpload {...args} />
-    </div>
-  ),
+  render: (args) => <FileUpload {...args} />,
 }
 
 export const ImageOnly: Story = {
@@ -124,11 +123,7 @@ export const ImageOnly: Story = {
     label: "Imagens do imóvel",
     maxSize: mb(2),
   },
-  render: (args) => (
-    <div className="w-[460px]">
-      <FileUpload {...args} />
-    </div>
-  ),
+  render: (args) => <FileUpload {...args} />,
 }
 
 export const PDFOnly: Story = {
@@ -138,11 +133,7 @@ export const PDFOnly: Story = {
     label: "Documentos do processo",
     description: "Somente PDFs assinados.",
   },
-  render: (args) => (
-    <div className="w-[460px]">
-      <FileUpload {...args} />
-    </div>
-  ),
+  render: (args) => <FileUpload {...args} />,
 }
 
 export const MultipleWithLimit: Story = {
@@ -154,11 +145,7 @@ export const MultipleWithLimit: Story = {
     label: "Comprovantes",
     description: "Até 3 arquivos · imagem ou PDF · 5 MB cada.",
   },
-  render: (args) => (
-    <div className="w-[460px]">
-      <FileUpload {...args} />
-    </div>
-  ),
+  render: (args) => <FileUpload {...args} />,
   parameters: {
     docs: {
       description: {
@@ -175,11 +162,7 @@ export const WithError: Story = {
     label: "Documentos obrigatórios",
     multiple: true,
   },
-  render: (args) => (
-    <div className="w-[460px]">
-      <FileUpload {...args} />
-    </div>
-  ),
+  render: (args) => <FileUpload {...args} />,
 }
 
 export const Disabled: Story = {
@@ -188,11 +171,7 @@ export const Disabled: Story = {
     label: "Upload indisponível",
     description: "Habilitado após assinatura digital.",
   },
-  render: (args) => (
-    <div className="w-[460px]">
-      <FileUpload {...args} />
-    </div>
-  ),
+  render: (args) => <FileUpload {...args} />,
 }
 
 export const AppendOnly: Story = {
@@ -200,11 +179,7 @@ export const AppendOnly: Story = {
     const [files] = useState(() => [
       new File(["conteúdo"], "contrato.pdf", { type: "application/pdf" }),
     ])
-    return (
-      <div className="w-[460px]">
-        <FileUpload multiple removable={false} value={files} label="Anexos do processo" />
-      </div>
-    )
+    return <FileUpload multiple removable={false} value={files} label="Anexos do processo" />
   },
   parameters: {
     docs: {
@@ -222,16 +197,18 @@ export const ReadOnly: Story = {
       new File(["conteúdo"], "contrato.pdf", { type: "application/pdf" }),
     ])
     return (
-      <form className="flex w-[460px] flex-col gap-6" onSubmit={(event) => event.preventDefault()}>
-        <FileUpload
-          readOnly
-          multiple
-          name="anexos"
-          value={files}
-          label="Anexos do processo"
-          description="Enviados pelo cliente; só a equipe jurídica altera."
-        />
-        <FileUpload readOnly label="Comprovante de renda" />
+      <form onSubmit={(event) => event.preventDefault()}>
+        <Stack gap="lg">
+          <FileUpload
+            readOnly
+            multiple
+            name="anexos"
+            value={files}
+            label="Anexos do processo"
+            description="Enviados pelo cliente; só a equipe jurídica altera."
+          />
+          <FileUpload readOnly label="Comprovante de renda" />
+        </Stack>
       </form>
     )
   },
@@ -249,10 +226,10 @@ export const WithDownload: Story = {
   render: () => {
     const [files] = useState(() => [new File(["x"], "foto.png", { type: "image/png" })])
     return (
-      <div className="w-[460px]">
+      <>
         <FileUpload downloadable accept="image/*" value={files} label="Evidências" />
         <Toaster />
-      </div>
+      </>
     )
   },
   parameters: {
@@ -286,7 +263,7 @@ function copyImage(url: string) {
 
 export const WithLightboxActions: Story = {
   render: () => (
-    <div className="w-[460px]">
+    <>
       <FileUpload
         accept="image/*"
         downloadable
@@ -299,7 +276,7 @@ export const WithLightboxActions: Story = {
         )}
       />
       <Toaster />
-    </div>
+    </>
   ),
   play: async ({ canvasElement }) => {
     const body = within(document.body)
@@ -324,11 +301,7 @@ export const WithCamera: Story = {
     label: "Fotografar documento",
     description: "Toque em 'Capturar foto' para usar a câmera do dispositivo.",
   },
-  render: (args) => (
-    <div className="w-[460px]">
-      <FileUpload {...args} />
-    </div>
-  ),
+  render: (args) => <FileUpload {...args} />,
   parameters: {
     docs: {
       description: {
@@ -343,7 +316,7 @@ export const Controlled: Story = {
   render: () => {
     const [files, setFiles] = useState<File[]>([])
     return (
-      <div className="flex w-[460px] flex-col gap-3">
+      <Stack>
         <FileUpload
           multiple
           maxFiles={5}
@@ -352,15 +325,15 @@ export const Controlled: Story = {
           value={files}
           onValueChange={setFiles}
         />
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>{files.length} arquivo(s) selecionado(s)</span>
+        <Inline align="between">
+          <Typography variant="caption">{files.length} arquivo(s) selecionado(s)</Typography>
           {files.length > 0 ? (
             <Button variant="ghost" onClick={() => setFiles([])}>
               Limpar
             </Button>
           ) : null}
-        </div>
-      </div>
+        </Inline>
+      </Stack>
     )
   },
   parameters: {
@@ -398,11 +371,7 @@ export const English: Story = {
       removeFile: (name) => `Remove ${name}`,
     },
   },
-  render: (args) => (
-    <div className="w-[460px]">
-      <FileUpload {...args} />
-    </div>
-  ),
+  render: (args) => <FileUpload {...args} />,
   parameters: {
     docs: {
       description: {
@@ -426,8 +395,8 @@ export const RejectionHandler: Story = {
       }
     }
     return (
-      <div className="w-[460px]">
-        <Toaster position="top-right" />
+      <>
+        <Toaster />
         <FileUpload
           multiple
           maxFiles={3}
@@ -441,7 +410,7 @@ export const RejectionHandler: Story = {
             }
           }}
         />
-      </div>
+      </>
     )
   },
   parameters: {
@@ -481,28 +450,26 @@ export const ExistingAttachments: Story = {
     }, [items])
 
     return (
-      <div className="w-[460px]">
-        <FileUpload
-          multiple
-          maxFiles={6}
-          label="Documentos do processo"
-          items={items}
-          onRemoveItem={(id) => setItems((current) => current.filter((item) => item.id !== id))}
-          value={[]}
-          onValueChange={(files) =>
-            setItems((current) => [
-              ...current,
-              ...files.map((file) => ({
-                id: `${file.name}-${file.lastModified}`,
-                name: file.name,
-                size: file.size,
-                status: "uploading" as const,
-                progress: 0,
-              })),
-            ])
-          }
-        />
-      </div>
+      <FileUpload
+        multiple
+        maxFiles={6}
+        label="Documentos do processo"
+        items={items}
+        onRemoveItem={(id) => setItems((current) => current.filter((item) => item.id !== id))}
+        value={[]}
+        onValueChange={(files) =>
+          setItems((current) => [
+            ...current,
+            ...files.map((file) => ({
+              id: `${file.name}-${file.lastModified}`,
+              name: file.name,
+              size: file.size,
+              status: "uploading" as const,
+              progress: 0,
+            })),
+          ])
+        }
+      />
     )
   },
   parameters: {
@@ -520,7 +487,6 @@ export const NativeForm: Story = {
     const [sent, setSent] = useState<string | null>(null)
     return (
       <form
-        className="flex w-[460px] flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault()
           const names = new FormData(e.currentTarget)
@@ -530,16 +496,18 @@ export const NativeForm: Story = {
           setSent(names.length > 0 ? names.join(", ") : "(nenhum arquivo)")
         }}
       >
-        <FileUpload multiple name="anexos" required label="Anexar documentos" />
-        <div className="flex items-center gap-3">
-          <Button type="submit">Enviar</Button>
-          <Button type="reset" variant="outline" onClick={() => setSent(null)}>
-            Limpar
-          </Button>
-          <output data-testid="form-data" className="text-sm text-muted-foreground">
-            {sent ?? ""}
-          </output>
-        </div>
+        <Stack>
+          <FileUpload multiple name="anexos" required label="Anexar documentos" />
+          <Inline>
+            <Button type="submit">Enviar</Button>
+            <Button type="reset" variant="outline" onClick={() => setSent(null)}>
+              Limpar
+            </Button>
+            <Typography tone="muted">
+              <output data-testid="form-data">{sent ?? ""}</output>
+            </Typography>
+          </Inline>
+        </Stack>
       </form>
     )
   },
@@ -559,7 +527,6 @@ export const NativeFormControlled: Story = {
     const [sent, setSent] = useState<string | null>(null)
     return (
       <form
-        className="flex w-[460px] flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault()
           const names = new FormData(e.currentTarget)
@@ -569,22 +536,24 @@ export const NativeFormControlled: Story = {
           setSent(names.length > 0 ? names.join(", ") : "(nenhum arquivo)")
         }}
       >
-        <FileUpload
-          multiple
-          name="anexos"
-          label="Anexar documentos"
-          value={files}
-          onValueChange={setFiles}
-        />
-        <div className="flex items-center gap-3">
-          <Button type="submit">Enviar</Button>
-          <Button type="reset" variant="outline">
-            Redefinir outros campos
-          </Button>
-          <output data-testid="form-data" className="text-sm text-muted-foreground">
-            {sent ?? ""}
-          </output>
-        </div>
+        <Stack>
+          <FileUpload
+            multiple
+            name="anexos"
+            label="Anexar documentos"
+            value={files}
+            onValueChange={setFiles}
+          />
+          <Inline>
+            <Button type="submit">Enviar</Button>
+            <Button type="reset" variant="outline">
+              Redefinir outros campos
+            </Button>
+            <Typography tone="muted">
+              <output data-testid="form-data">{sent ?? ""}</output>
+            </Typography>
+          </Inline>
+        </Stack>
       </form>
     )
   },

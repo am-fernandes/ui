@@ -9,7 +9,10 @@ import {
   controlPaddingX,
 } from "../primitives/_internal/control-size"
 import { FieldShell, type LabelPosition } from "../primitives/_internal/field-shell"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { RequiredProxy } from "../primitives/_internal/required-proxy"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { useNativeError } from "../primitives/_internal/use-native-error"
 import { assignRef } from "./_internal/assign-ref"
 
 const MIN_HOUR = 0
@@ -58,11 +61,8 @@ export interface TimePickerProps {
    * or out of range (the digits stay on screen to be fixed).
    */
   onValueChange?: (value: string) => void
-  /** @deprecated Use `onValueChange`; it receives the same value. */
-  onChange?: (value: string) => void
   disabled?: boolean
   id?: string
-  className?: string
   "aria-label"?: string
   label?: React.ReactNode
   description?: React.ReactNode
@@ -93,6 +93,8 @@ export interface TimePickerProps {
    * `""` while the time is incomplete; the two visible fields have no name.
    */
   name?: string
+  /** Id of a `<form>` elsewhere in the page that the value belongs to. */
+  form?: string
   /** Texts of the picker. Defaults in `defaultTimePickerLabels`. */
   labels?: Partial<TimePickerLabels>
   /** Forwarded to the hour input. */
@@ -188,6 +190,11 @@ function TimeField({
   readOnly,
   ref,
 }: TimeFieldProps) {
+  // A click that focuses the box selects its two digits, so typing replaces
+  // them. Safari puts the caret where the mouse went up, after the focus:
+  // the selection went, and "3" on "09" left "09". The mouseup of that click
+  // keeps it.
+  const focusedByPress = React.useRef(false)
   return (
     <input
       ref={ref}
@@ -207,7 +214,14 @@ function TimeField({
       onBlur={onBlur}
       onKeyDown={onKeyDown}
       onPaste={onPaste}
+      onMouseDown={(e) => {
+        focusedByPress.current = e.currentTarget.ownerDocument.activeElement !== e.currentTarget
+      }}
       onFocus={(e) => e.target.select()}
+      onMouseUp={(e) => {
+        if (focusedByPress.current) e.preventDefault()
+        focusedByPress.current = false
+      }}
       disabled={disabled}
       readOnly={readOnly}
       className={fieldClasses}
@@ -220,25 +234,29 @@ function TimePicker({
   value,
   defaultValue,
   onValueChange,
-  onChange,
   disabled,
   id,
-  className,
   "aria-label": ariaLabel,
   label,
   description,
-  error,
+  error: errorProp,
   labelPosition,
   required,
   size = "md",
   labels,
   name,
+  form,
   readOnly = false,
   onBlur,
   ref,
 }: TimePickerProps) {
-  const l: TimePickerLabels = { ...defaultTimePickerLabels, ...labels }
+  const l: TimePickerLabels = {
+    ...defaultTimePickerLabels,
+    ...useLibraryLabels("timePicker"),
+    ...labels,
+  }
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const minuteRef = React.useRef<HTMLInputElement>(null)
   const hourRef = React.useRef<HTMLInputElement | null>(null)
   const setHourRef = React.useCallback(
@@ -269,12 +287,12 @@ function TimePicker({
     emit(initial.hour, initial.minute)
   }
   React.useEffect(() => {
-    const form = hourRef.current?.form
-    if (form == null) return
+    const owner = form ? document.getElementById(form) : hourRef.current?.form
+    if (!(owner instanceof HTMLFormElement)) return
     const reset = () => onFormReset.current()
-    form.addEventListener("reset", reset)
-    return () => form.removeEventListener("reset", reset)
-  }, [])
+    owner.addEventListener("reset", reset)
+    return () => owner.removeEventListener("reset", reset)
+  }, [form])
 
   // The fields follow `value` when it changes from outside, but not when it
   // changes because this picker reported it: an invalid hour reported as ""
@@ -290,7 +308,6 @@ function TimePicker({
     setSynced(next)
     reported.current = next
     onValueChange?.(next)
-    onChange?.(next)
   }
   // The time last reported (or received): every edit reports what the two
   // fields now hold, once it differs. An hour left incomplete or out of range
@@ -419,6 +436,7 @@ function TimePicker({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
@@ -430,6 +448,7 @@ function TimePicker({
       required={required}
       requiredLabel={l.required}
       disabled={disabled}
+      size={size}
     >
       <div
         // biome-ignore lint/a11y/useSemanticElements: a <fieldset> would force a <legend>, breaking the inline flex layout intended.
@@ -450,11 +469,11 @@ function TimePicker({
           containerClasses,
           controlHeight[size],
           controlPaddingX[size],
+          hasError && "border-destructive-text field-error",
           disabled && "cursor-default",
           // Read-only: a muted box that does not answer to hover; the focus
           // look stays, because the fields still take focus.
           readOnly && "bg-muted [--field-hover-ring:transparent]!",
-          className,
         )}
       >
         <TimeField
@@ -494,7 +513,16 @@ function TimePicker({
           readOnly={readOnly}
         />
         {name != null && name !== "" ? (
-          <input type="hidden" name={name} value={timeOf(hour, minute)} disabled={disabled} />
+          <input
+            type="hidden"
+            name={name}
+            form={form}
+            value={timeOf(hour, minute)}
+            disabled={disabled}
+          />
+        ) : null}
+        {required && !disabled && !readOnly && timeOf(hour, minute) === "" ? (
+          <RequiredProxy form={form} />
         ) : null}
       </div>
     </FieldShell>

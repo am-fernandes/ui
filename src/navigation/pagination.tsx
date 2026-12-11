@@ -3,10 +3,13 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 import * as React from "react"
 
-import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
+import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
+import type { RenderLinkProps } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
-import { buttonVariants } from "../primitives/button"
+import { Select } from "../forms/select"
+import { buttonVariants } from "../primitives/_internal/button-with-class"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { IconButton } from "../primitives/icon-button"
 import { isModifiedClick } from "./_internal/link-click"
 
@@ -85,19 +88,10 @@ export interface PaginationProps {
    * fall back to buttons.
    */
   getPageHref?: (page: number) => string
-  /**
-   * With `getPageHref`, renders the links with your router's `<Link>`, so a
-   * page change does not reload the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes, `aria-current` and the click
-   * handler that reports the page.
-   */
-  renderLink?: RenderLink
   disabled?: boolean
   /** `md` = 40px controls (the `Button` height), `sm` = 32px. @default "md" */
   size?: "sm" | "md"
   labels?: Partial<PaginationLabels>
-  className?: string
 }
 
 type PageItem = number | "start-ellipsis" | "end-ellipsis"
@@ -176,13 +170,16 @@ function Pagination({
   siblingCount = 1,
   showFirstLast = false,
   getPageHref,
-  renderLink,
   disabled = false,
   size = "md",
   labels,
-  className,
 }: PaginationProps) {
-  const l: PaginationLabels = { ...defaultPaginationLabels, ...labels }
+  const renderLink = useRenderLink()
+  const l: PaginationLabels = {
+    ...defaultPaginationLabels,
+    ...useLibraryLabels("pagination"),
+    ...labels,
+  }
   const safePageSize = pageSize > 0 ? pageSize : 10
   const total = totalPageCount(totalItems, totalPages, safePageSize)
   const isCursor = total === undefined
@@ -439,10 +436,7 @@ function Pagination({
       aria-label={l.navigation}
       data-slot="pagination"
       // A container: the page numbers show only when they fit in one row.
-      className={cn(
-        "@container flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2",
-        className,
-      )}
+      className="@container flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2"
     >
       {summary !== null || sizes !== null ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -455,30 +449,26 @@ function Pagination({
             </span>
           ) : null}
           {sizes !== null ? (
-            // Same control as DataTable's "Linhas por página" select.
-            <label className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span>{l.pageSize}</span>
-              <select
-                data-slot="pagination-page-size"
-                value={safePageSize}
-                disabled={disabled}
-                onChange={(event) => {
-                  const next = Number(event.target.value)
-                  onPageSizeChange?.(next)
-                  if (current !== 1) onPageChange(1)
-                }}
-                className={cn(
-                  "rounded-element border border-border-strong bg-card px-2 text-xs text-foreground field-states disabled:cursor-default disabled:opacity-50",
-                  size === "sm" ? "h-8" : "h-9",
-                )}
-              >
-                {sizes.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div data-slot="pagination-page-size" className="flex items-center gap-2">
+              <span className="whitespace-nowrap text-xs text-muted-foreground">{l.pageSize}</span>
+              <div className="w-20">
+                <Select
+                  size={size}
+                  aria-label={l.pageSize}
+                  disabled={disabled}
+                  value={String(safePageSize)}
+                  onValueChange={(next) => {
+                    const parsed = Number(next)
+                    onPageSizeChange?.(parsed)
+                    if (current !== 1) onPageChange(1)
+                  }}
+                  options={sizes.map((option) => ({
+                    value: String(option),
+                    label: String(option),
+                  }))}
+                />
+              </div>
+            </div>
           ) : null}
         </div>
       ) : null}

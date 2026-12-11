@@ -101,15 +101,6 @@ describe("Collapsible", () => {
     await userEvent.click(screen.getByRole("button", { name: "Toggle" }))
     expect(onOpenChange).toHaveBeenCalledWith(true)
   })
-
-  it("applies className on the root", () => {
-    const { container } = render(
-      <Collapsible defaultOpen title="X" className="my-collapsible">
-        <p>body</p>
-      </Collapsible>,
-    )
-    expect(container.querySelector('[data-slot="collapsible"]')).toHaveClass("my-collapsible")
-  })
 })
 
 // Closing unmounted the content: an uncontrolled field in a collapsed section
@@ -209,5 +200,19 @@ describe("Collapsible disabled and the trigger props", () => {
       </Collapsible>,
     )
     expect(screen.getByRole("button", { name: "Y" })).toBeInTheDocument()
+  })
+})
+
+describe("Collapsible body", () => {
+  it("puts 8px between the trigger and the content, inside the part that opens", () => {
+    render(
+      <Collapsible title="Dados do cônjuge" defaultOpen>
+        <p>Nome</p>
+      </Collapsible>,
+    )
+    const body = screen.getByText("Nome").parentElement as HTMLElement
+    expect(body).toHaveAttribute("data-slot", "collapsible-body")
+    expect(body).toHaveClass("pt-2")
+    expect(body.parentElement).toHaveAttribute("data-slot", "collapsible-content")
   })
 })

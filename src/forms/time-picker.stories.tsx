@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { TimePicker } from "./time-picker"
 
 const meta = {
@@ -15,17 +17,20 @@ const meta = {
           'Picker de horário **24h** com dois inputs (horas / minutos). Não usa `<input type="time">` para garantir formato 24h consistente em qualquer locale do navegador.',
           "",
           "**Comportamento:**",
-          "- Digitar 2 dígitos em horas avança o foco automaticamente para minutos.",
-          "- `ArrowUp` / `ArrowDown` incrementa/decrementa o campo focado (clamp em 0–23 / 0–59).",
-          "- `:` em horas pula para minutos **apenas quando horas já tem 2 dígitos** — caso contrário é ignorado (evita o pad silencioso de `1` → `01` ao digitar `1:11`).",
-          "- Valores fora do range são clampados ao perder o foco.",
+          "- Digitar 2 dígitos válidos em horas (00–23) avança o foco para minutos.",
+          "- `ArrowUp` / `ArrowDown` incrementa/decrementa o campo focado e dá a volta nos extremos (depois de 23 vem 00).",
+          "- `:` em horas completa a hora e pula para minutos: `9:` vira `09`.",
+          "- Um valor fora do intervalo (hora 25, minuto 75) é apagado ao sair do campo, e o campo reporta `''`.",
           "",
           "**Props principais:**",
           "- `value` — string `HH:MM` (24h) ou `''` para vazio.",
-          "- `onValueChange(value)` (antes `onChange`, que segue funcionando) — emite `HH:MM` quando ambos os campos têm 2 dígitos válidos; emite `''` quando incompleto.",
+          "- `onValueChange(value)` — emite `HH:MM` quando ambos os campos têm 2 dígitos válidos; emite `''` quando incompleto ou fora do intervalo.",
+          "- `label`, `description`, `error`, `labelPosition`, `required` — wiring de `FieldShell`.",
           "- `disabled` — desabilita ambos os inputs.",
           "- `id` — encaminhado ao input de horas (FieldShell associa internamente com a `label`).",
-          "- `aria-label` — label do `<fieldset>` (default `'Horário'`).",
+          "- `aria-label` — nome do grupo dos dois campos (`role=\"group\"`); sem `label`, o padrão é `'Horário'`.",
+          "- `labels` — textos trocáveis (horas/minutos); padrão em pt-BR (`defaultTimePickerLabels`).",
+          "- Não há `className` / `style`.",
           "",
           "**Exemplo de uso:**",
           "",
@@ -52,6 +57,33 @@ const meta = {
       description: "Desabilita os dois inputs.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
+    readOnly: {
+      control: "boolean",
+      description: "Mostra a hora sem permitir edição; o valor segue no formulário.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    required: { control: "boolean", description: "Marca o campo e barra o envio vazio." },
+    label: { control: "text", description: "Rótulo visível do campo." },
+    description: { control: "text", description: "Ajuda abaixo do campo." },
+    error: { control: "text", description: "Mensagem de erro; também marca `aria-invalid`." },
+    labelPosition: {
+      control: "select",
+      options: ["up", "left", "hidden"],
+      table: { defaultValue: { summary: "'up'" } },
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
+      description: "Altura da caixa.",
+      table: { type: { summary: "'sm' | 'md' | 'lg'" }, defaultValue: { summary: "'md'" } },
+    },
+    defaultValue: {
+      control: "text",
+      description: "Hora inicial do modo não controlado (`HH:MM`).",
+      table: { type: { summary: "string" } },
+    },
+    name: { control: "text", description: "Nome no `FormData` (input escondido)." },
+    form: { control: "text", description: "Id de um `<form>` externo." },
     id: {
       control: "text",
       description: "Encaminhado ao input de horas (FieldShell associa com a `label` internamente).",
@@ -59,11 +91,10 @@ const meta = {
     },
     "aria-label": {
       control: "text",
-      description: "Label do `<fieldset>` (acessibilidade).",
+      description: 'Nome do grupo dos dois campos (`role="group"`), para acessibilidade.',
       table: { type: { summary: "string" }, defaultValue: { summary: "'Horário'" } },
     },
     onValueChange: { control: false, table: { category: "Eventos" } },
-    onChange: { control: false, table: { category: "Eventos", disable: true } },
   },
 } satisfies Meta<typeof TimePicker>
 
@@ -80,17 +111,17 @@ export const Playground: Story = {
   render: (args) => {
     const [value, setValue] = useState(args.value ?? "")
     return (
-      <div className="flex flex-col gap-2">
+      <Stack gap="sm">
         <TimePicker
-          id={args.id}
-          label="Horário"
+          {...args}
+          label={args.label ?? "Horário"}
           value={value}
           onValueChange={setValue}
-          disabled={args.disabled}
-          aria-label={args["aria-label"]}
         />
-        <span className="text-xs text-muted-foreground">Valor: {value || "(vazio)"}</span>
-      </div>
+        <Typography variant="caption" tabular>
+          Valor: {value || "(vazio)"}
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -99,15 +130,17 @@ export const Default: Story = {
   render: () => {
     const [value, setValue] = useState("09:30")
     return (
-      <div className="flex flex-col gap-2">
+      <Stack gap="sm">
         <TimePicker
           id="start-time"
           label="Horário de início"
           value={value}
           onValueChange={setValue}
         />
-        <span className="text-xs text-muted-foreground">Valor: {value || "(vazio)"}</span>
-      </div>
+        <Typography variant="caption" tabular>
+          Valor: {value || "(vazio)"}
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -122,11 +155,11 @@ export const Sizes: Story = {
     },
   },
   render: () => (
-    <div className="flex flex-col gap-4">
+    <Stack>
       {(["sm", "md", "lg"] as const).map((size) => (
         <TimePicker key={size} size={size} label={`Tamanho ${size}`} value="09:30" />
       ))}
-    </div>
+    </Stack>
   ),
 }
 
@@ -151,10 +184,12 @@ export const Empty: Story = {
   render: () => {
     const [value, setValue] = useState("")
     return (
-      <div className="flex flex-col gap-2">
+      <Stack gap="sm">
         <TimePicker id="empty-time" label="Horário" value={value} onValueChange={setValue} />
-        <span className="text-xs text-muted-foreground">Valor: {value || "(vazio)"}</span>
-      </div>
+        <Typography variant="caption" tabular>
+          Valor: {value || "(vazio)"}
+        </Typography>
+      </Stack>
     )
   },
 }

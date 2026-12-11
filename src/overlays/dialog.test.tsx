@@ -239,15 +239,6 @@ describe("Dialog", () => {
     expect(document.querySelector('[data-slot="dialog-content"]')).toHaveClass(cls)
   })
 
-  it("applies custom className on the content", () => {
-    render(
-      <Dialog open title="X" className="my-dialog-cls">
-        body
-      </Dialog>,
-    )
-    expect(document.querySelector('[data-slot="dialog-content"]')).toHaveClass("my-dialog-cls")
-  })
-
   it("renders without children body wrapper when children is omitted", () => {
     render(<Dialog open title="só título" />)
     expect(document.querySelector('[data-slot="dialog-body"]')).toBeNull()
@@ -289,6 +280,19 @@ describe("Dialog", () => {
       }
     })
 
+    it("padding compact is 16px, the Card's compact, with the X moved in to match", () => {
+      render(
+        <Dialog open title="Arquivar lead" padding="compact">
+          body
+        </Dialog>,
+      )
+      expect(document.querySelector('[data-slot="dialog-content"]')).toHaveClass("p-4", "gap-3")
+      expect(screen.getByRole("button", { name: "Fechar" }).parentElement).toHaveClass(
+        "right-2",
+        "top-3",
+      )
+    })
+
     it("lets the scrollbar reach the edge of the dialog with the default padding", () => {
       render(
         <Dialog open title="X">
@@ -297,34 +301,6 @@ describe("Dialog", () => {
       )
       expect(document.querySelector('[data-slot="dialog-body"]')).toHaveClass("-mx-6", "px-6")
     })
-
-    it.each(["p-0", "overflow-hidden p-0", "px-8", "sm:p-8"])(
-      "keeps the body inside a dialog with its own padding (className=%s)",
-      (className) => {
-        render(
-          <Dialog open title="X" className={className}>
-            body
-          </Dialog>,
-        )
-        const body = document.querySelector('[data-slot="dialog-body"]')
-        expect(body).not.toHaveClass("-mx-6")
-        expect(body).not.toHaveClass("px-6")
-        // Still room for a focus ring (2px, 3px away) on every side.
-        expect(body).toHaveClass("-mx-1.5", "px-1.5", "-my-1.5", "py-1.5")
-      },
-    )
-
-    it.each(["py-2", "max-w-3xl", "gap-0", "placeholder-shown:opacity-50 peer-focus:block"])(
-      "does not take className=%s for a padding override",
-      (className) => {
-        render(
-          <Dialog open title="X" className={className}>
-            body
-          </Dialog>,
-        )
-        expect(document.querySelector('[data-slot="dialog-body"]')).toHaveClass("-mx-6", "px-6")
-      },
-    )
   })
 })
 

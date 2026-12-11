@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
+import { Card } from "../data/card"
 import { Typography } from "./typography"
 
 describe("Typography", () => {
@@ -23,6 +25,25 @@ describe("Typography", () => {
     const el = screen.getByText("Sub")
     expect(el.tagName).toBe("H3")
     expect(el).toHaveClass("text-xl")
+  })
+
+  it("renders section as h3, the size of a Card or Dialog title", () => {
+    render(<Typography variant="section">Seção</Typography>)
+    const el = screen.getByText("Seção")
+    expect(el.tagName).toBe("H3")
+    expect(el).toHaveClass("text-lg", "font-semibold")
+  })
+
+  it("is the same scale the library's own panel titles use", () => {
+    render(
+      <>
+        <Typography variant="section">Painel do app</Typography>
+        <Card title="Painel da lib">x</Card>
+      </>,
+    )
+    expect(screen.getByText("Painel do app").className).toBe(
+      screen.getByText("Painel da lib").className,
+    )
   })
 
   it("renders lead as p", () => {
@@ -96,15 +117,88 @@ describe("Typography", () => {
     expect(screen.getByText("dv").tagName).toBe("DIV")
   })
 
-  it("merges custom className with the variant class", () => {
-    render(
-      <Typography variant="title" className="custom-tw">
-        With CN
+  it("as a label, names its control with htmlFor; elsewhere htmlFor is dropped", () => {
+    const { rerender } = render(
+      <>
+        <Typography as="label" htmlFor="cidade">
+          Cidade
+        </Typography>
+        <input id="cidade" />
+      </>,
+    )
+    expect(screen.getByRole("textbox", { name: "Cidade" })).toBeInTheDocument()
+    rerender(
+      <Typography as="span" htmlFor="cidade">
+        Cidade
       </Typography>,
     )
-    const el = screen.getByText("With CN")
-    expect(el).toHaveClass("text-2xl")
-    expect(el).toHaveClass("custom-tw")
+    expect(screen.getByText("Cidade")).not.toHaveAttribute("for")
+  })
+
+  it("paints tone, align, weight, tabular and truncate without a className", () => {
+    render(
+      <Typography variant="body" tone="muted" align="center" weight="medium" tabular truncate>
+        Secundário
+      </Typography>,
+    )
+    const el = screen.getByText("Secundário")
+    expect(el).toHaveClass(
+      "text-sm",
+      "text-muted-foreground",
+      "text-center",
+      "font-medium",
+      "tabular-nums",
+      "min-w-0",
+      "truncate",
+    )
+    expect(el).toHaveAttribute("data-tone", "muted")
+    expect(el).toHaveAttribute("data-align", "center")
+  })
+
+  it("sets an ID or a code in Geist Mono with `mono`", () => {
+    render(
+      <Typography as="span" variant="caption" mono>
+        CT-2026-0042
+      </Typography>,
+    )
+    expect(screen.getByText("CT-2026-0042")).toHaveClass("font-mono")
+  })
+
+  it("gives an inline caption a box when it needs truncation or alignment", () => {
+    render(
+      <Typography variant="caption" align="center" truncate>
+        Legenda longa
+      </Typography>,
+    )
+    const el = screen.getByText("Legenda longa")
+    expect(el.tagName).toBe("SPAN")
+    expect(el).toHaveClass("inline-block", "w-full", "max-w-full", "truncate", "text-center")
+  })
+
+  it("uses inherit tone to override caption muted colour and destructive for errors", () => {
+    const { rerender } = render(
+      <Typography variant="caption" tone="inherit">
+        Herdado
+      </Typography>,
+    )
+    expect(screen.getByText("Herdado")).toHaveClass("text-inherit")
+    expect(screen.getByText("Herdado")).not.toHaveClass("text-muted-foreground")
+
+    rerender(<Typography tone="destructive">Falhou</Typography>)
+    expect(screen.getByText("Falhou")).toHaveClass("text-destructive-text")
+  })
+
+  it("drops className and style smuggled at runtime without wiping variant classes", () => {
+    const smuggled = { className: "bg-pink-500", style: { color: "red" } }
+    render(
+      <Typography variant="title" {...(smuggled as Record<string, unknown>)}>
+        Título
+      </Typography>,
+    )
+    const el = screen.getByText("Título")
+    expect(el).toHaveClass("text-2xl", "font-semibold")
+    expect(el).not.toHaveClass("bg-pink-500")
+    expect(el.getAttribute("style")).toBeNull()
   })
 
   it("forwards arbitrary HTML attributes (id, data-*)", () => {
@@ -134,5 +228,38 @@ describe("Typography", () => {
     )
     expect(screen.getByText("Corpo").className).not.toMatch(/(^|\s)text-foreground(\s|$)/)
     expect(screen.getByText("Legenda")).toHaveClass("text-muted-foreground")
+  })
+
+  it("does not take raw HTML, editing or a CSS part from the app", () => {
+    const smuggled = {
+      dangerouslySetInnerHTML: { __html: "<img src=x data-testid='injetado'>" },
+      contentEditable: true,
+      popover: "auto",
+      part: "titulo",
+    } as Record<string, unknown>
+    render(<Typography {...smuggled}>texto</Typography>)
+    expect(screen.queryByTestId("injetado")).toBeNull()
+    const el = screen.getByText("texto")
+    expect(el).not.toHaveAttribute("contenteditable")
+    expect(el).not.toHaveAttribute("popover")
+    expect(el).not.toHaveAttribute("part")
+  })
+
+  it("truncate shows the whole text in the library Tooltip when it is cut", async () => {
+    render(<Typography truncate>Residencial Bosque das Araucárias — Torre Norte</Typography>)
+    const text = screen.getByText("Residencial Bosque das Araucárias — Torre Norte")
+    Object.defineProperty(text, "scrollWidth", { configurable: true, value: 300 })
+    Object.defineProperty(text, "clientWidth", { configurable: true, value: 120 })
+    await userEvent.hover(text)
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Residencial Bosque das Araucárias — Torre Norte",
+    )
+  })
+
+  it("truncate opens nothing when the text fits", async () => {
+    render(<Typography truncate>Curto</Typography>)
+    await userEvent.hover(screen.getByText("Curto"))
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    expect(screen.queryByRole("tooltip")).toBeNull()
   })
 })

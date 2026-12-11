@@ -4,50 +4,61 @@ import { Meta } from "@storybook/addon-docs/blocks"
 
 # Hooks
 
-Além dos componentes, `@amfernandesinc/ui` exporta um conjunto pequeno e estável de hooks React, utilitários de classes Tailwind, helpers financeiros (BRL/centavos), helpers de data, conversores de bytes, validadores e formatadores brasileiros, e constantes re-exportadas de libs upstream.
+Além dos componentes, `@amfernandesinc/ui` exporta um conjunto pequeno e estável de hooks React, helpers financeiros (BRL/centavos), helpers de data, conversores de bytes, validadores e formatadores brasileiros, e constantes re-exportadas de libs upstream.
 
 ## Sumário
 
 | Símbolo | Tipo | O que faz |
 |---|---|---|
-| `useIsMobile` | hook | `true` quando a viewport é menor que 768 px (reativo a resize) |
-| `useAppShell` | hook | estado do `AppShell` (`collapsed`, `isMobile`, `closeMenu`) para navbar, footer e página |
+| `useIsMobile` | hook | `true` abaixo do breakpoint `md:` (48rem, 768 px na fonte padrão), reativo a resize |
+| `useAppShell` | hook | estado do `AppShell` (`collapsed`, `isMobile`, `closeMenu`, `toggle`) para navbar, footer e página |
+| `useTablePagination` | hook | volta à página 0 quando as dependências de filtro mudam, para o `DataTable` |
 | `useDebounce` | hook | atrasa atualização de um valor até que o input pare por `delay` ms |
-| `useCopyToClipboard` | hook | copia texto para a área de transferência com feedback via toast |
+| `useCopyToClipboard` | hook | copia texto para a área de transferência com feedback via toast; devolve `copy` e `copied` |
 | `useComboboxOptions` | hook | converte `Array<{ id, nome }>` em `ComboboxOption[]` memoizado |
-| `cn` | function | merge de `className`s Tailwind via `clsx` + `tailwind-merge` |
-| `buttonVariants` | function (CVA) | classnames do `Button` por `variant` |
-| `badgeVariants` | function (CVA) | classnames do `Badge` por `variant` |
-| `alertVariants` | function (CVA) | classnames do `Alert` por `variant` |
-| `typographyVariants` | function (CVA) | classnames do `Typography` por `variant` |
-| `tableStyles` | function | objeto com classnames para `<table>` cru |
+| `createTheme` | function | cria um store de tema (`createTheme({ storageKey })`) com `toggleTheme`, `setPreference`, `usePreference`, `useIsDark`, `installTheme` e `uninstallTheme` |
+| `defaultTheme` | const | store padrão na chave `amf-ui:theme`, usado pelo `UIProvider`/`AppShell` |
+| `DEFAULT_THEME_STORAGE_KEY` | const | a chave do `defaultTheme`: `"amf-ui:theme"` |
+| `themeInitScript` | function | gera o script que aplica o tema antes da primeira pintura (SSR/SPA) |
+| `submitForm`, `reportFormValidity` | function | disparam a validação nativa com as mensagens da lib no lugar do balão |
 | `toCents`, `fromCents` | function | conversão float ↔ centavos inteiros |
 | `centsToDisplay` | function | centavos → string `"1.234,56"` |
 | `formatBRL` | function | float → string `"R$ 1.234,56"` |
 | `toBRLMoney` | function | float/string/null → `"1.234,56"` (sem `R$`) |
 | `parseMaskedValue` | function | `"1.234,56"` → `1234.56` |
+| `parseBRNumber` | function | lê um número escrito por um brasileiro (colado de planilha, e-mail, PDF): `"R$ 1.234,5"` → `1234.5`; sem número, `null` |
 | `percentOfTotal`, `percentFromValue` | function | cálculos percentuais centavos-safe |
 | `bytes`, `kb`, `mb`, `gb` | function | conversão ergonômica para bytes (binário) |
-| `formatCount` | function | formata contadores capando em `max` (`"999+"`) |
-| `formatDate` | function | formata Date/string: `brl`, `brl-full`, `us`, `time`, `iso` |
-| `parseDate` | function | cria Date UTC a partir de string |
+| `formatCount` | function | formata contadores capando em `max` (`"9999+"`) |
+| `normalizeText` | function | tira acentos e caixa: `"João Álvares"` → `"joao alvares"` |
+| `matchesSearch` | function | `true` quando o termo aparece no texto, sem diferenciar acento nem caixa |
+| `compareText` | function | comparador para ordenar texto em português (ignora acento e caixa, "Bloco 2" antes de "Bloco 10"); serve em `array.sort(compareText)` |
+| `DEFAULT_TIME_ZONE` | const | fuso padrão dos helpers de data: `"America/Sao_Paulo"` |
+| `formatDate` | function | formata Date/string no fuso de São Paulo: `brl`, `brl-full`, `us`, `time`, `iso` |
+| `parseDate` | function | cria o instante da meia-noite de São Paulo a partir de string |
 | `isValidDate` | function | verifica se o valor é data válida |
-| `addDays`, `subDays`, `addMonths` | function | aritmética UTC-safe |
+| `addDays`, `subDays`, `addMonths` | function | aritmética no fuso de São Paulo |
 | `diffInDays`, `compareDates`, `isSameDay` | function | comparação e diff de datas |
-| `startOfDay`, `endOfDay`, `startOfMonth`, `endOfMonth` | function | limites de período UTC |
+| `startOfDay`, `endOfDay`, `startOfMonth`, `endOfMonth` | function | limites de período no fuso de São Paulo |
 | `isPast`, `isFuture` | function | predicados relativos ao momento atual |
 | `isValidCPF`, `isValidCNPJ`, `isValidCEP`, `isValidPhone` | function | validadores brasileiros (DV oficial p/ CPF/CNPJ) |
 | `formatCPF`, `formatCNPJ`, `formatPhone`, `formatCEP` | function | formatadores para exibição |
+| `isAllowedUrl` | function | `true` quando a URL usa um protocolo da lista passada; `javascript:` é sempre recusado |
+| `DEFAULT_ALLOWED_LINK_PROTOCOLS`, `DEFAULT_ALLOWED_RESOURCE_PROTOCOLS` | const | listas padrão de protocolos: links (`http:`, `https:`, `mailto:`, `tel:`) e mídia de `Image`, `Video`, `Avatar` (`http:`, `https:`) |
+| `dateColumn`, `formattedColumn` | function | colunas prontas da `DataTable` (data, formato, `tone`, `mono`) |
+| `actionsColumn` | function | coluna das ações da linha na `DataTable`, à direita: cabeçalho só para leitor de tela, sem ordenação, fora do arquivo exportado |
+| `getPaginationItems` | function | as páginas que a `Pagination` mostra, com reticências: `getPaginationItems(5, 10)` → `[1, "start-ellipsis", 4, 5, 6, "end-ellipsis", 10]` |
+| `getScheduleRange` | function | o período (`{ start, end }`, fim exclusivo) que uma visão da `Schedule` mostra, o mesmo do `onRangeChange`: para buscar os eventos antes do primeiro render |
 | `defaultDataTableLabels` etc. | const | defaults pt-BR dos componentes com prop `labels` |
 | `REGEXP_ONLY_DIGITS` | const | regex `/^\d+$/` (re-export de `input-otp`) |
-| `toast` | function | API imperativa de toasts (re-export de `sonner`) |
+| `toast` | function | API imperativa de toasts; erros ficam abertos e opções de estilo são descartadas |
 
 Importação genérica:
 
 ```ts
 import {
-  useIsMobile, useAppShell, useDebounce, useCopyToClipboard, useComboboxOptions,
-  cn, buttonVariants, badgeVariants, alertVariants, typographyVariants, tableStyles,
+  useIsMobile, useAppShell, useTablePagination, useDebounce, useCopyToClipboard, useComboboxOptions,
+  createTheme, defaultTheme, themeInitScript, submitForm, reportFormValidity,
   toCents, fromCents, centsToDisplay, formatBRL, toBRLMoney, parseMaskedValue,
   percentOfTotal, percentFromValue,
   bytes, kb, mb, gb,
@@ -59,6 +70,7 @@ import {
   isPast, isFuture,
   isValidCPF, isValidCNPJ, isValidCEP, isValidPhone,
   formatCPF, formatCNPJ, formatPhone, formatCEP,
+  dateColumn, formattedColumn,
   REGEXP_ONLY_DIGITS, toast,
 } from "@amfernandesinc/ui"
 ```
@@ -69,7 +81,7 @@ import {
 
 ### `useIsMobile`
 
-Retorna `true` quando a viewport está abaixo do breakpoint mobile (768 px). Reativo a redimensionamento via `matchMedia` listener.
+Retorna `true` quando a viewport está abaixo do breakpoint `md:` do Tailwind (`48rem`, 768 px com a fonte padrão do navegador). Reativo a redimensionamento via `matchMedia` listener.
 
 **Signature:**
 
@@ -90,9 +102,9 @@ function ResponsiveNav() {
 
 **Notas:**
 
-- SSR-safe: retorna `false` no primeiro render (server + hidratação), atualiza no client após o `useEffect` rodar.
+- SSR-safe: `false` no servidor e durante a hidratação. No navegador, o valor já é certo no primeiro render (`useSyncExternalStore`): o que só existe de um lado do breakpoint não monta antes do lado errado.
 - Listener é registrado uma vez por mount e removido no unmount.
-- Threshold fixo em 768 px (matches `max-width: 767px`). Para customizar, use `window.matchMedia` direto em um hook próprio.
+- Query fixa: `not all and (min-width: 48rem)`, a mesma do CSS. Em `rem`, ela segue a fonte da pessoa: com texto de 20 px, o corte vai para 960 px. Para customizar, use `window.matchMedia` direto em um hook próprio.
 
 ---
 
@@ -105,36 +117,60 @@ Lê o estado do `AppShell` de dentro dele: na `navbar`, no `footer` ou na págin
 ```ts
 function useAppShell(): {
   collapsed: boolean // menu no trilho de 64px (sempre false dentro do menu mobile)
-  isMobile: boolean  // viewport abaixo de 768 px
+  isMobile: boolean  // viewport abaixo de 48rem (o `md:`), como useIsMobile
   closeMenu: () => void // fecha o menu mobile
+  toggle: () => void // recolhe/expande o menu desktop
 }
 ```
 
-**Exemplo — footer que vira só o avatar no menu recolhido:**
+**Exemplo — footer que encurta no menu recolhido:**
 
 ```tsx
-import { AppShell, Avatar, Button, useAppShell } from "@amfernandesinc/ui"
+import { AppShell, Typography, useAppShell } from "@amfernandesinc/ui"
 
-function MenuDaConta() {
+function Versao() {
   const { collapsed } = useAppShell()
-  if (collapsed) return <Avatar alt="Usuário" fallback="U" className="size-8" />
   return (
-    <div className="flex items-center gap-2">
-      <Avatar alt="Usuário" fallback="U" className="size-8" />
-      <span className="flex-1 truncate text-sm font-medium">Usuário</span>
-      <Button variant="ghost" aria-label="Sair">…</Button>
-    </div>
+    <Typography variant="caption" as="p" align="center">
+      {collapsed ? "v2.4" : "AMF Vendas v2.4.1"}
+    </Typography>
   )
 }
 
-<AppShell items={items} footer={<MenuDaConta />}>{children}</AppShell>
+{/* Conta e tema ficam no pé do menu via `account`; o `footer` é livre acima. */}
+<AppShell items={items} account={{ name: "Usuário", onSignOut }} footer={<Versao />}>
+  {children}
+</AppShell>
 ```
 
 **Notas:**
 
 - Lança erro se for chamado fora de um `<AppShell>`.
 - Dentro do menu mobile, `collapsed` é sempre `false`: o footer aparece no layout expandido.
-- `isMobile` vem de `useIsMobile` — `false` no primeiro render (SSR), atualiza depois do mount.
+- `isMobile` vem de `useIsMobile`: `false` no servidor e na hidratação, certo desde o primeiro render no navegador.
+- Prefira `account` / `accountLoading` do `AppShell` para a faixa fixa da conta; o exemplo acima é só para conteúdo livre no `footer`.
+
+---
+
+### `useTablePagination`
+
+Volta à primeira página quando os valores de `resetDeps` mudam. Passe os valores que definem o filtro (um status, uma busca, `[...filtros]`); a comparação é por `JSON.stringify`, então `Set`/`Map` viram `{}` e precisam ser convertidos em array.
+
+```tsx
+import { DataTable, useTablePagination } from "@amfernandesinc/ui"
+
+const { pageIndex, onPaginationChange } = useTablePagination([status])
+
+<DataTable
+  columns={columns}
+  data={filtrados}
+  pagination={{ pageSize: 20 }}
+  pageIndex={pageIndex}
+  onPaginationChange={onPaginationChange}
+/>
+```
+
+**Notas:** BigInt e referência circular lançam no `JSON.stringify`; funções e `undefined` viram `null` (num array) ou somem (num objeto). Não use como dependência algo que muda de identidade a cada render sem necessidade.
 
 ---
 
@@ -151,7 +187,7 @@ function useDebounce<T>(value: T, delay: number): T
 **Exemplo:**
 
 ```tsx
-import { useDebounce } from "@amfernandesinc/ui"
+import { Input, useDebounce } from "@amfernandesinc/ui"
 
 function SearchInput() {
   const [query, setQuery] = useState("")
@@ -161,7 +197,15 @@ function SearchInput() {
     if (debouncedQuery) fetchResults(debouncedQuery)
   }, [debouncedQuery])
 
-  return <input value={query} onChange={(e) => setQuery(e.target.value)} />
+  return (
+    <Input
+      label="Buscar"
+      labelPosition="hidden"
+      type="search"
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+    />
+  )
 }
 ```
 
@@ -175,34 +219,82 @@ function SearchInput() {
 
 ### `useCopyToClipboard`
 
-Copia texto para a área de transferência via `navigator.clipboard.writeText`. Inclui feedback automático via `toast.success` / `toast.error` (requer `<Toaster />` montado no root).
+Copia texto para a área de transferência via `navigator.clipboard.writeText`. Inclui feedback automático via `toast.success` / `toast.error` (requer `<UIProvider>`, ou `<Toaster />`, montado na raiz).
 
 **Signature:**
 
 ```ts
-function useCopyToClipboard(): { copy: (text: string) => Promise<void> }
+interface UseCopyToClipboardOptions {
+  successMessage?: string | false // toast depois de copiar; false não mostra nada. Padrão: "Copiado!"
+  errorMessage?: string | false // toast quando a cópia falha; false não mostra nada. Padrão: "Erro ao copiar"
+  resetAfter?: number // por quantos ms `copied` fica true. Padrão: 2000
+}
+
+function useCopyToClipboard(options?: UseCopyToClipboardOptions): {
+  copy: (text: string) => Promise<boolean> // true quando copiou
+  copied: boolean // true por `resetAfter` ms depois de uma cópia
+}
 ```
 
 **Exemplo:**
 
 ```tsx
-import { useCopyToClipboard } from "@amfernandesinc/ui"
+import { Check, Copy } from "lucide-react"
+import { Button, useCopyToClipboard } from "@amfernandesinc/ui"
 
 function CopiableCode({ value }: { value: string }) {
-  const { copy } = useCopyToClipboard()
+  const { copy, copied } = useCopyToClipboard()
   return (
-    <button onClick={() => copy(value)}>
+    <Button variant="outline" icon={copied ? <Check /> : <Copy />} onClick={() => copy(value)}>
       Copiar
-    </button>
+    </Button>
   )
 }
 ```
 
 **Notas:**
 
-- `navigator.clipboard` exige HTTPS ou `localhost`. Em HTTP, `copy` vai chamar `toast.error`.
-- A função `copy` é estável entre renders (memoizada com `useCallback`).
-- O toast de sucesso usa o texto `"Copiado!"` e o de erro `"Erro ao copiar"`.
+- `navigator.clipboard` só existe em HTTPS ou `localhost`. Em HTTP simples, o hook usa o comando de cópia do navegador; só se ele também falhar, `copy` devolve `false` e mostra o toast de erro.
+- A função `copy` é estável entre renders (memoizada com `useCallback`). As opções podem vir inline: o hook as lê por ref.
+- O toast de erro fica aberto até ser fechado, como todo erro do `toast` da lib.
+
+---
+
+## Tema
+
+### `createTheme` / `defaultTheme`
+
+`createTheme({ storageKey })` cria um store independente: lê a escolha salva no `installTheme()`, alterna com `toggleTheme()`, define com `setPreference("light" | "dark" | "system")`, expõe `usePreference()` e `useIsDark()`, e remove os listeners com `uninstallTheme()`. O `UIProvider` chama install/uninstall e compartilha o store com o `AppShell`.
+
+```tsx
+import { createTheme, themeInitScript } from "@amfernandesinc/ui"
+
+export const theme = createTheme({ storageKey: "meu-app-tema" })
+// Crie fora do render (ou memoize): cada instância nova instala listeners próprios.
+```
+
+O `defaultTheme` usa a chave `amf-ui:theme`; é o store padrão do `UIProvider` e do `AppShell`.
+
+### `themeInitScript`
+
+Gera o script que aplica a classe `dark` antes da primeira pintura. Use no `<head>` com a mesma chave do `createTheme`:
+
+```ts
+themeInitScript("meu-app-tema")
+```
+
+Em Next.js, renderize com `dangerouslySetInnerHTML` dentro de `<head>` e marque `<html suppressHydrationWarning>`; numa SPA, cole o texto num `<script>` do `index.html`.
+
+### `submitForm` / `reportFormValidity`
+
+Disparam `requestSubmit`/`reportValidity` marcando o documento como “submit em andamento”, para as mensagens nativas virarem o erro do campo da lib em vez do balão do navegador.
+
+```ts
+import { reportFormValidity, submitForm } from "@amfernandesinc/ui"
+
+submitForm(formRef.current)       // envia com validação nativa
+reportFormValidity(formRef.current) // true/false, sem balão
+```
 
 ---
 
@@ -243,116 +335,6 @@ function ClienteSelect({ clientes, value, onChange }: {
 - Retorna `[]` quando `data` é `undefined` (estado de loading) — `Combobox` aceita lista vazia normalmente.
 - Memoizado por `data` + `labelKey`. Re-renders do componente pai não recriam o array.
 - `value` é coercido para `string` via `String(item.id)` para suportar tanto `id: number` quanto `id: string`.
-
----
-
-## Helpers de className
-
-### `cn`
-
-Merge inteligente de `className`s Tailwind. Combina `clsx` (concatena + descarta `false`/`null`/`undefined`) com `tailwind-merge` (resolve conflitos de classes do Tailwind — `p-2 p-4` vira `p-4`).
-
-**Signature:**
-
-```ts
-function cn(...inputs: ClassValue[]): string
-```
-
-**Exemplo:**
-
-```tsx
-import { cn } from "@amfernandesinc/ui"
-
-function Card({ isActive, className }: { isActive?: boolean; className?: string }) {
-  return (
-    <div className={cn(
-      "p-4 rounded-md border",
-      isActive && "bg-primary text-primary-foreground",
-      className,
-    )} />
-  )
-}
-```
-
-**Notas:** sempre passe `className` do consumidor por último — o `tailwind-merge` faz a última classe ganhar.
-
-### `buttonVariants`
-
-CVA factory que gera os classnames do `Button`. Útil para estilizar elementos não-`<button>` com a aparência de botão (e.g. `<Link>` do Next.js, `<a>` cru) sem usar `asChild`.
-
-**Signature:**
-
-```ts
-function buttonVariants(props?: {
-  variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link"
-  className?: string
-}): string
-```
-
-```tsx
-import { buttonVariants, cn } from "@amfernandesinc/ui"
-import Link from "next/link"
-
-<Link href="/contratos" className={cn(buttonVariants({ variant: "outline" }))}>
-  Ver contratos
-</Link>
-```
-
-### `badgeVariants`
-
-```ts
-function badgeVariants(props?: {
-  variant?: "default" | "secondary" | "destructive" | "outline"
-  className?: string
-}): string
-```
-
-### `alertVariants`
-
-```ts
-function alertVariants(props?: {
-  variant?: "default" | "info" | "success" | "warning" | "destructive"
-  className?: string
-}): string
-```
-
-### `typographyVariants`
-
-```ts
-function typographyVariants(props?: {
-  variant?: "heading" | "title" | "subtitle" | "lead" | "body" | "caption"
-  className?: string
-}): string
-```
-
-### `tableStyles`
-
-Retorna um objeto com classnames para cada parte de uma `<table>` HTML crua. Use quando `DataTable` for excessivo (e.g. tabela puramente decorativa).
-
-**Signature:**
-
-```ts
-function tableStyles(): {
-  table: string; header: string; body: string; footer: string
-  row: string; head: string; cell: string; caption: string
-}
-```
-
-```tsx
-const t = tableStyles()
-
-<table className={t.table}>
-  <thead className={t.header}>
-    <tr><th className={t.head}>Nome</th><th className={t.head}>Valor</th></tr>
-  </thead>
-  <tbody>
-    <tr className={t.row}>
-      <td className={t.cell}>Contrato A</td>
-      <td className={t.cell}>R$ 1.234,56</td>
-    </tr>
-  </tbody>
-</table>
-```
 
 ---
 
@@ -447,14 +429,15 @@ Formata um inteiro para uso em badges/contadores de notificação, capando em `m
 function formatCount(count: number, max?: number): string
 ```
 
-- Default `max = 999`.
+- Default `max = 9999`.
 - `count <= max` → `String(count)`.
-- `count > max` → `"${max}+"` (e.g. `"999+"`).
+- `count > max` → `"${max}+"` (e.g. `"9999+"`).
 - `count < 0`, `NaN`, `Infinity` → `"0"` (contadores são não-negativos).
 
 ```ts
 formatCount(3)      // "3"
-formatCount(1234)   // "999+"
+formatCount(1234)   // "1234"
+formatCount(12345)  // "9999+"
 formatCount(50, 9)  // "9+"
 ```
 
@@ -462,35 +445,37 @@ formatCount(50, 9)  // "9+"
 
 ## Helpers de data
 
-Funções UTC-safe sem dependência de `date-fns`. Aceitam `Date | string | null | undefined` — nunca lançam exceção.
+Funções com fuso fixo em `America/Sao_Paulo` (ou o `timeZone` informado), sem depender do fuso da máquina. Aceitam `Date | string | null | undefined` — nunca lançam exceção. Data pura (`"2024-01-15"`) nunca muda de dia; instantes são vistos no fuso de São Paulo.
 
 ### `formatDate`
 
 ```ts
 type DateFormat = "brl" | "brl-full" | "us" | "time" | "iso"
 
-function formatDate(date: Date | string | null | undefined, format?: DateFormat): string
+function formatDate(date: Date | string | null | undefined, format?: DateFormat, timeZone?: string): string
 ```
 
 | Formato | Saída |
 |---|---|
 | `"brl"` (default) | `"15/01/2024"` |
-| `"brl-full"` | `"15/01/2024 14:30"` |
+| `"brl-full"` | `"15/01/2024 11:30"` (instante `14:30Z`) |
 | `"us"` | `"2024-01-15"` |
-| `"time"` | `"14:30"` |
+| `"time"` | `"11:30"` |
 | `"iso"` | `"2024-01-15T14:30:00.000Z"` |
 
 ```ts
 formatDate("2024-01-15")                        // "15/01/2024"
-formatDate("2024-01-15T14:30:00Z", "brl-full")  // "15/01/2024 14:30"
+formatDate("2024-01-15T14:30:00Z", "brl-full")  // "15/01/2024 11:30"
+formatDate("2024-01-15T14:30:00Z", "brl-full", "UTC") // "15/01/2024 14:30"
 formatDate(null)                                 // ""
 ```
 
 ### `parseDate`
 
 ```ts
-parseDate("2024-01-15")           // 2024-01-15T00:00:00.000Z
-parseDate("2024-01-15", "14:30")  // 2024-01-15T14:30:00.000Z
+parseDate("2024-01-15")           // 2024-01-15T03:00:00.000Z (meia-noite de São Paulo)
+parseDate("2024-01-15", "14:30")  // 2024-01-15T17:30:00.000Z
+parseDate("2024-01-15", "14:30", "UTC") // 2024-01-15T14:30:00.000Z
 ```
 
 ### `isValidDate`
@@ -509,29 +494,20 @@ subDays("2024-01-15T00:00:00Z", 5)    // 2024-01-10T00:00:00.000Z
 addMonths("2024-11-01T00:00:00Z", 3)  // 2025-02-01T00:00:00.000Z
 ```
 
-- Default `max = 9999`.
-- `count <= max` → `String(count)`.
-- `count > max` → `"${max}+"` (e.g. `"9999+"`).
-- `count < 0`, `NaN`, `Infinity` → `"0"` (clamped — contadores são não-negativos).
-
 ```ts
 compareDates("2024-01-01", "2024-12-31")                           // número negativo (a < b)
 diffInDays("2024-01-10T00:00:00Z", "2024-01-01T00:00:00Z")        // 9
-isSameDay("2024-06-15T00:00Z", "2024-06-15T23:59Z")               // true
+isSameDay("2024-06-15T10:00Z", "2024-06-15T22:00Z")               // true (07:00 e 19:00 em São Paulo)
+isSameDay("2024-06-15T00:00Z", "2024-06-15T23:59Z")               // false: 00:00Z ainda é 14/06 em São Paulo
 ```
 
 `compareDates` é compatível com `Array.sort()`.
 
-formatCount(3)         // "3"
-formatCount(9999)      // "9999"
-formatCount(12345)     // "9999+"
-formatCount(50, 9)     // "9+"
-
 ```ts
-startOfDay("2024-06-15T14:30Z")   // 2024-06-15T00:00:00.000Z
-endOfDay("2024-06-15T00:00Z")     // 2024-06-15T23:59:59.999Z
-startOfMonth("2024-06-15Z")       // 2024-06-01T00:00:00.000Z
-endOfMonth("2024-06-15Z")         // 2024-06-30T23:59:59.999Z
+startOfDay("2024-06-15T14:30Z")   // 2024-06-15T03:00:00.000Z (00:00 em São Paulo)
+endOfDay("2024-06-15T00:00Z")     // 2024-06-15T02:59:59.999Z
+startOfMonth("2024-06-15Z")       // 2024-06-01T03:00:00.000Z
+endOfMonth("2024-06-15Z")         // 2024-07-01T02:59:59.999Z
 ```
 
 ### Predicados
@@ -589,15 +565,7 @@ Todas aceitam entrada mascarada ou só dígitos (idempotente).
 
 ## i18n labels
 
-Três componentes da lib aceitam um prop `labels?: Partial<XLabels>` para overridar strings visíveis (incluindo `aria-label`s e mensagens de estado). Defaults são em **pt-BR**.
-
-| Componente | Type | Default constant |
-|---|---|---|
-| `DataTable` | `DataTableLabels` | `defaultDataTableLabels` |
-| `FileUpload` | `FileUploadLabels` | `defaultFileUploadLabels` |
-| `CommandPalette` | `CommandPaletteLabels` | `defaultCommandPaletteLabels` |
-
-**Override parcial:**
+Todo texto visível de um componente sai de um objeto `XLabels` com um `defaultXLabels` correspondente; são **37 objetos** (detalhes e tabela completa em **Foundations/i18n**). Os defaults são em **pt-BR**; troque no app inteiro em `<UIProvider labels>` ou numa instância pela prop `labels`.
 
 ```tsx
 import { DataTable } from "@amfernandesinc/ui"
@@ -646,7 +614,7 @@ import { InputOTP, REGEXP_ONLY_DIGITS } from "@amfernandesinc/ui"
 
 ### `toast`
 
-Re-export do `toast` do `sonner`. API imperativa para disparar notificações. Funciona em par com o componente `<Toaster />` (que deve estar montado no root da app).
+API imperativa sobre o `sonner` para disparar notificações. Funciona com `<Toaster />` (ou `<UIProvider>`) montado uma vez no root. Erros ficam até serem fechados; opções de estilo (`className`, `style`, `classNames`, `unstyled`) são descartadas em `toast()` e nos resultados de `toast.promise`.
 
 ```ts
 toast.success("Salvo com sucesso!")
@@ -656,15 +624,11 @@ toast.dismiss(id)
 ```
 
 ```tsx
-import { Toaster, toast, Button } from "@amfernandesinc/ui"
+import { Button, toast } from "@amfernandesinc/ui"
 
+// O <UIProvider> na raiz já monta o toaster: a página só chama toast.
 function Page() {
-  return (
-    <>
-      <Toaster />
-      <Button onClick={() => toast.success("Salvo!")}>Salvar</Button>
-    </>
-  )
+  return <Button onClick={() => toast.success("Salvo!")}>Salvar</Button>
 }
 ```
 
@@ -680,7 +644,8 @@ import type {
   DateRangeValue,
   FileUploadRejection,
   FileUploadRejectionReason,
-  TableStyles,
+  ToastOptions,
+  ToastPromiseOptions,
   TreeNodeData,
   TypographyProps,
   VideoCaptionTrack,

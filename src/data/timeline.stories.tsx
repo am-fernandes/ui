@@ -2,9 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Check, Circle, GitBranch, LoaderCircle, X } from "lucide-react"
 import type * as React from "react"
 
+import { StoryFrame, frame } from "../../.storybook/frame"
 import { Collapsible } from "../overlays/collapsible"
 import { Avatar } from "../primitives/avatar"
 import { Badge, type BadgeProps } from "../primitives/badge"
+import { Inline } from "../primitives/inline"
+import { Stack } from "../primitives/stack"
 import { Typography } from "../primitives/typography"
 import { Card } from "./card"
 import { Timeline } from "./timeline"
@@ -12,9 +15,14 @@ import { Timeline } from "./timeline"
 function Activity({ actor, action, when }: { actor: string; action: string; when: string }) {
   return (
     <>
-      <p className="text-muted-foreground">
-        <span className="font-medium text-foreground">{actor}</span> {action}
-      </p>
+      <Typography>
+        <Typography as="span" weight="medium">
+          {actor}
+        </Typography>{" "}
+        <Typography as="span" tone="muted">
+          {action}
+        </Typography>
+      </Typography>
       <Typography variant="caption" as="p">
         {when}
       </Typography>
@@ -31,12 +39,12 @@ function Event({
   return (
     <>
       {date ? (
-        <Typography variant="caption" as="p" className="font-medium">
+        <Typography variant="caption" as="p" weight="medium">
           {date}
         </Typography>
       ) : null}
-      <p className="font-medium">{title}</p>
-      <p className="text-muted-foreground">{description}</p>
+      <Typography weight="medium">{title}</Typography>
+      <Typography tone="muted">{description}</Typography>
       {when ? (
         <Typography variant="caption" as="p">
           {when}
@@ -52,10 +60,10 @@ function Heading({
   variant,
 }: { title: string; badge: string; variant: BadgeProps["variant"] }) {
   return (
-    <p className="flex flex-wrap items-center gap-2 font-medium">
-      {title}
+    <Inline>
+      <Typography weight="medium">{title}</Typography>
       <Badge variant={variant}>{badge}</Badge>
-    </p>
+    </Inline>
   )
 }
 
@@ -70,22 +78,22 @@ function Stage({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <Stack gap="sm">
       <Heading {...heading} />
-      <Card padding="none" className="px-3">
+      <Card padding="compact">
         <Collapsible
           defaultOpen
           title={
-            <span className="flex items-center gap-2">
-              <Avatar aria-hidden="true" alt={author} fallback={initials} className="size-5" />
+            <>
+              <Avatar aria-hidden="true" alt={author} fallback={initials} />
               {author}
-            </span>
+            </>
           }
         >
-          <p className="pb-3 text-muted-foreground">{children}</p>
+          <Typography tone="muted">{children}</Typography>
         </Collapsible>
       </Card>
-    </div>
+    </Stack>
   )
 }
 
@@ -105,7 +113,10 @@ function Deploy({
     <>
       <Heading {...heading} />
       <Typography variant="caption" as="p">
-        <span className="font-mono">{commit}</span> · {branch} · {duration}
+        <Typography variant="caption" mono>
+          {commit}
+        </Typography>{" "}
+        · {branch} · {duration}
       </Typography>
       <Typography variant="caption" as="p">
         {when}
@@ -126,7 +137,7 @@ const meta = {
           "",
           "- O marcador é o avatar de quem agiu (`actorName`, `avatarUrl`) ou um ícone (`icon`), que o substitui.",
           "- Sem `actorName`, o avatar é o de `labels.system` (“Sistema”).",
-          "- `content` quebra linha e nunca é cortado. Quebras escritas pelo usuário pedem `whitespace-pre-wrap` no elemento do texto.",
+          "- `content` quebra linha e nunca é cortado. Um `content` em texto (string) mantém as quebras de linha que o usuário escreveu.",
           "- A ordem de `items` é a ordem na tela; o último fica sem conector.",
           '- `orientation="horizontal"` põe os eventos lado a lado, dividindo a largura. Use com poucos eventos e textos curtos.',
           "- Para o progresso de um fluxo em etapas, use `Stepper`.",
@@ -136,13 +147,9 @@ const meta = {
   },
   decorators: [
     (Story, { args }) => (
-      <div
-        className={
-          args.orientation === "horizontal" ? "w-[48rem] max-w-full" : "w-[28rem] max-w-full"
-        }
-      >
+      <StoryFrame width={args.orientation === "horizontal" ? 768 : 448} maxWidth="100%">
         <Story />
-      </div>
+      </StoryFrame>
     ),
   ],
   args: {
@@ -312,13 +319,7 @@ export const DeployLog: Story = {
 }
 
 export const OwnerHistory: Story = {
-  decorators: [
-    (Story) => (
-      <div className="w-[22rem] max-w-full">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 352, maxWidth: "100%" })],
   args: {
     "aria-label": "Histórico de responsável",
     items: [

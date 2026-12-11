@@ -1,17 +1,24 @@
 "use client"
 
-import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
-import { CheckIcon, MinusIcon } from "lucide-react"
+import type * as CheckboxPrimitive from "@radix-ui/react-checkbox"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { CheckboxBox } from "./_internal/checkbox-box"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import { Label } from "./_internal/label"
+import { omitStyleProps } from "./_internal/strip-style-props"
 import { useFieldIds } from "./_internal/use-field-ids"
+import { useNativeError } from "./_internal/use-native-error"
 
 export interface CheckboxProps
   extends Omit<
-    React.ComponentProps<typeof CheckboxPrimitive.Root>,
-    "id" | "checked" | "defaultChecked" | "onCheckedChange"
+    ClosedDomProps<
+      React.ComponentProps<typeof CheckboxPrimitive.Root>,
+      "name" | "value" | "disabled" | "form",
+      React.ButtonHTMLAttributes<HTMLButtonElement>
+    >,
+    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "asChild"
   > {
   label?: React.ReactNode
   description?: React.ReactNode
@@ -33,10 +40,9 @@ function Checkbox({
   id,
   label,
   description,
-  error,
+  error: errorProp,
   required,
   disabled,
-  className,
   checked,
   onCheckedChange,
   "aria-describedby": describedBy,
@@ -44,19 +50,21 @@ function Checkbox({
   ...props
 }: CheckboxProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const hasError = error != null && error !== ""
   const hasDescription = description != null && description !== ""
   const hasLabel = label != null && label !== ""
 
   return (
     <div
+      ref={fieldRef}
       data-slot="checkbox-field"
       data-disabled={disabled ? "" : undefined}
       // Disabled dims the whole field once, here: box, label and messages.
       className={cn("flex w-full flex-col gap-1.5", disabled && "opacity-50")}
     >
       <div className="flex items-start gap-2">
-        <CheckboxPrimitive.Root
+        <CheckboxBox
           ref={ref}
           id={ids.controlId}
           data-slot="checkbox"
@@ -64,38 +72,14 @@ function Checkbox({
           onCheckedChange={onCheckedChange ? (state) => onCheckedChange(state === true) : undefined}
           disabled={disabled}
           required={required}
+          invalid={hasError}
           aria-invalid={hasError ? true : undefined}
           aria-describedby={ids.describedBy(
             { description: hasDescription, error: hasError },
             describedBy,
           )}
-          className={cn(
-            // 2px down: centred on the first 20px line of the label, however
-            // many lines the label takes.
-            "peer mt-0.5 size-4 shrink-0 cursor-pointer rounded-inner border border-border-strong",
-            "focus-visible:focus-outline",
-            "disabled:cursor-default",
-            "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
-            "data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground",
-            // Forced colours: checked and mixed take the system's selection
-            // colours. On paper the fill is kept, or the white mark would
-            // print on nothing.
-            "forced-colors:data-[state=checked]:border-[Highlight] forced-colors:data-[state=checked]:bg-[Highlight] forced-colors:data-[state=checked]:text-[HighlightText]",
-            "forced-colors:data-[state=indeterminate]:border-[Highlight] forced-colors:data-[state=indeterminate]:bg-[Highlight] forced-colors:data-[state=indeterminate]:text-[HighlightText]",
-            "[print-color-adjust:exact]",
-            hasError && "border-destructive-text",
-            className,
-          )}
-          {...props}
-        >
-          <CheckboxPrimitive.Indicator
-            data-slot="checkbox-indicator"
-            className="group/indicator grid place-content-center text-current"
-          >
-            <CheckIcon className="size-3.5 group-data-[state=indeterminate]/indicator:hidden" />
-            <MinusIcon className="hidden size-3.5 group-data-[state=indeterminate]/indicator:block" />
-          </CheckboxPrimitive.Indicator>
-        </CheckboxPrimitive.Root>
+          {...omitStyleProps(props)}
+        />
 
         {/* The description shows with or without a label: aria-describedby points at it. */}
         {hasLabel || hasDescription ? (

@@ -1,0 +1,262 @@
+import { act, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import { createTheme } from "@/hooks/use-theme"
+import { Calendar } from "../forms/calendar"
+import { Combobox } from "../forms/combobox"
+import { DateRangePicker } from "../forms/date-range-picker"
+import { AppShell } from "../navigation/app-shell"
+import { Breadcrumb } from "../navigation/breadcrumb"
+import { Badge } from "../primitives/badge"
+import { Button } from "../primitives/button"
+import { AlertDialog } from "./alert-dialog"
+import { Collapsible } from "./collapsible"
+import { Dialog } from "./dialog"
+import { Sheet } from "./sheet"
+import { toast } from "./sonner"
+import { UIProvider } from "./ui-provider"
+
+function mockMatchMedia(dark: boolean) {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: () => ({
+      matches: dark,
+      media: "(prefers-color-scheme: dark)",
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  })
+}
+
+describe("UIProvider", () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    document.documentElement.classList.remove("dark")
+    mockMatchMedia(false)
+  })
+
+  afterEach(() => {
+    act(() => {
+      toast.dismiss()
+    })
+    window.localStorage.clear()
+    document.documentElement.classList.remove("dark")
+    vi.restoreAllMocks()
+  })
+
+  it("installs the theme store, shares it with AppShell and mounts Toaster + TitleTooltips", async () => {
+    const theme = createTheme({ storageKey: "test:ui-provider-theme" })
+    window.localStorage.setItem("test:ui-provider-theme", "dark")
+
+    render(
+      <UIProvider theme={theme}>
+        <AppShell items={[{ id: "a", label: "Início", href: "#a" }]} defaultCollapsed={false}>
+          <button type="button" title="Dica global">
+            Ação
+          </button>
+        </AppShell>
+      </UIProvider>,
+    )
+
+    // Theme was installed automatically from the custom key.
+    expect(document.documentElement.classList.contains("dark")).toBe(true)
+
+    // AppShell inherited the same Theme store without passing `theme={theme}` again.
+    await userEvent.click(screen.getByRole("button", { name: "Usar tema claro" }))
+    expect(document.documentElement.classList.contains("dark")).toBe(false)
+    expect(window.localStorage.getItem("test:ui-provider-theme")).toBe("light")
+
+    // Toaster is mounted and receives toast() calls.
+    act(() => {
+      toast.success("Salvo pelo provider")
+    })
+    expect(await screen.findByText("Salvo pelo provider")).toBeInTheDocument()
+
+    // TitleTooltips is mounted and intercepts native titles.
+    const action = screen.getByRole("button", { name: "Ação" })
+    await userEvent.hover(action)
+    expect(action).toHaveAttribute("title", "")
+  })
+
+  it("allows disabling theme installation, toaster and titleTooltips individually", () => {
+    document.documentElement.classList.add("dark")
+    render(
+      <UIProvider theme={false} toaster={false} titleTooltips={false}>
+        <span title="Permanece nativo">Termo</span>
+      </UIProvider>,
+    )
+    // External theme manager owns <html>.dark: untouched.
+    expect(document.documentElement.classList.contains("dark")).toBe(true)
+    const term = screen.getByText("Termo")
+    const event = new MouseEvent("pointerover", { bubbles: true })
+    Object.defineProperty(event, "pointerType", { value: "mouse" })
+    act(() => {
+      term.dispatchEvent(event)
+    })
+    expect(term).toHaveAttribute("title", "Permanece nativo")
+  })
+
+  it("a nested UIProvider adds nothing: one toaster, one theme, a warning", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const other = createTheme({ storageKey: "outro:tema" })
+    const install = vi.spyOn(other, "installTheme")
+    render(
+      <UIProvider>
+        <UIProvider theme={other}>
+          <span>conteúdo</span>
+        </UIProvider>
+      </UIProvider>,
+    )
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("[UIProvider]"))
+    expect(install).not.toHaveBeenCalled()
+    act(() => {
+      toast("aninhado")
+    })
+    await screen.findByText("aninhado")
+    expect(screen.getAllByText("aninhado")).toHaveLength(1)
+  })
+
+  it("renderLink reaches every link of the library, given once at the root", () => {
+    render(
+      <UIProvider
+        renderLink={({ href, ...props }) => <a data-router-link={href} href={href} {...props} />}
+      >
+        <Button href="/propostas">Propostas</Button>
+        <Badge href="/tag">Tag</Badge>
+        <Breadcrumb items={[{ label: "Início", href: "/" }, { label: "Lead" }]} />
+      </UIProvider>,
+    )
+    for (const [name, href] of [
+      ["Propostas", "/propostas"],
+      ["Tag", "/tag"],
+      ["Início", "/"],
+    ]) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("data-router-link", href)
+    }
+  })
+
+  it("labels: the app's texts for every component, once at the root; a component's own prop wins", () => {
+    render(
+      <UIProvider
+        toaster={false}
+        titleTooltips={false}
+        labels={{ breadcrumb: { navigation: "Breadcrumb" }, textarea: {} }}
+      >
+        <Breadcrumb items={[{ label: "Início", href: "/" }, { label: "Lead" }]} />
+        <Breadcrumb
+          items={[{ label: "Início", href: "/" }, { label: "Proposta" }]}
+          labels={{ navigation: "Caminho" }}
+        />
+      </UIProvider>,
+    )
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument()
+    expect(screen.getByRole("navigation", { name: "Caminho" })).toBeInTheDocument()
+  })
+
+  it("labels: the modals, Collapsible, Combobox and DateRangePicker read the app's texts too", () => {
+    render(
+      <UIProvider
+        toaster={false}
+        titleTooltips={false}
+        labels={{
+          dialog: { close: "Close" },
+          alertDialog: { confirm: "Confirm", cancel: "Cancel" },
+          collapsible: { toggle: "Toggle section" },
+          combobox: { selectedCount: (n) => `${n} chosen` },
+          dateRangePicker: { placeholder: "Pick a period" },
+        }}
+      >
+        <Dialog open title="Proposta" />
+        <Sheet open title="Filtros" />
+        <AlertDialog open title="Excluir?" onConfirm={() => {}} />
+        <Collapsible>conteúdo</Collapsible>
+        <Combobox
+          multiple
+          aria-label="Etapas"
+          options={[
+            { value: "a", label: "A" },
+            { value: "b", label: "B" },
+          ]}
+          defaultValue={["a", "b"]}
+          showBadges={false}
+        />
+        <DateRangePicker aria-label="Período" />
+      </UIProvider>,
+    )
+    expect(screen.getAllByRole("button", { name: "Close", hidden: true })).toHaveLength(2)
+    expect(screen.getByRole("button", { name: "Confirm", hidden: true })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Cancel", hidden: true })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Toggle section", hidden: true })).toBeInTheDocument()
+    expect(screen.getByText("2 chosen")).toBeInTheDocument()
+    expect(screen.getByText("Pick a period")).toBeInTheDocument()
+  })
+
+  it("labels.calendar reaches a Calendar with no labels of its own (and the ones in date fields)", () => {
+    render(
+      <UIProvider
+        toaster={false}
+        titleTooltips={false}
+        labels={{
+          calendar: { labelNext: () => "Next month", labelPrevious: () => "Previous month" },
+        }}
+      >
+        <Calendar mode="single" />
+      </UIProvider>,
+    )
+    expect(screen.getByRole("button", { name: "Next month" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeInTheDocument()
+  })
+
+  it("labels: a modal's own closeLabel, confirmLabel and triggerLabel still win", () => {
+    render(
+      <UIProvider
+        toaster={false}
+        titleTooltips={false}
+        labels={{
+          dialog: { close: "Close" },
+          alertDialog: { confirm: "Confirm" },
+          collapsible: { toggle: "Toggle section" },
+        }}
+      >
+        <Dialog open title="Proposta" closeLabel="Fechar proposta" />
+        <AlertDialog open title="Excluir?" confirmLabel="Excluir proposta" onConfirm={() => {}} />
+        <Collapsible triggerLabel="Mostrar detalhes">conteúdo</Collapsible>
+      </UIProvider>,
+    )
+    expect(
+      screen.getByRole("button", { name: "Fechar proposta", hidden: true }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Excluir proposta", hidden: true }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Mostrar detalhes", hidden: true }),
+    ).toBeInTheDocument()
+  })
+
+  it("themeStorageKey saves the choice under the app's own key, with one store per key", async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(
+      <UIProvider toaster={false} titleTooltips={false} themeStorageKey="meu-app:tema">
+        <AppShell items={[]} account={{ name: "Ana", onSignOut: () => {} }}>
+          <p>Conteúdo</p>
+        </AppShell>
+      </UIProvider>,
+    )
+    await user.click(screen.getAllByRole("button", { name: "Usar tema escuro" })[0] as HTMLElement)
+    expect(window.localStorage.getItem("meu-app:tema")).toBe("dark")
+    expect(window.localStorage.getItem("amf-ui:theme")).toBeNull()
+    // A re-render keeps the same store: the choice is still applied.
+    rerender(
+      <UIProvider toaster={false} titleTooltips={false} themeStorageKey="meu-app:tema">
+        <p>Conteúdo</p>
+      </UIProvider>,
+    )
+    expect(document.documentElement).toHaveClass("dark")
+  })
+})

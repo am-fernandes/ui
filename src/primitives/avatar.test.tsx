@@ -30,11 +30,17 @@ describe("Avatar", () => {
     expect(container.querySelector('[data-slot="avatar-fallback"]')).toBeInTheDocument()
   })
 
-  it("applies className override (rounded-none wins over rounded-full base)", () => {
-    const { container } = render(<Avatar alt="X" fallback="X" className="rounded-none" />)
+  it.each([
+    ["xs", "size-6"],
+    ["sm", "size-8"],
+    ["md", "size-10"],
+    ["lg", "size-12"],
+    ["xl", "size-16"],
+  ] as const)("sizes on the closed scale (%s → %s)", (size, expectedClass) => {
+    const { container } = render(<Avatar size={size} alt="Ana" fallback="A" />)
     const root = container.querySelector('[data-slot="avatar"]')
-    expect(root).toHaveClass("rounded-none")
-    expect(root).not.toHaveClass("rounded-full")
+    expect(root).toHaveAttribute("data-size", size)
+    expect(root).toHaveClass(expectedClass)
   })
 
   it("forwards ref to the root", () => {
@@ -161,5 +167,11 @@ describe("Avatar", () => {
       expect(message).toContain("Avatar")
       expect(message).toContain("javascript:void(0)")
     })
+  })
+
+  it("sizes an icon fallback to half the avatar, with no class from the app", () => {
+    const { container } = render(<Avatar alt="Anônimo" fallback={<UserIcon />} />)
+    const fallback = container.querySelector('[data-slot="avatar-fallback"]')
+    expect(fallback).toHaveClass("[&>svg]:size-1/2")
   })
 })

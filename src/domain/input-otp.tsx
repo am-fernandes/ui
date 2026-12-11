@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { FieldShell, type LabelPosition } from "../primitives/_internal/field-shell"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { useNativeError } from "../primitives/_internal/use-native-error"
 
 export interface InputOTPProps {
   length: number
@@ -36,10 +37,11 @@ export interface InputOTPProps {
   readOnly?: boolean
   /** Name of the field in a native form, which receives the code as typed. */
   name?: string
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   /** Called when the focus leaves the code. */
   onBlur?: React.FocusEventHandler<HTMLInputElement>
   id?: string
-  className?: string
   ref?: React.Ref<HTMLInputElement>
 }
 
@@ -99,18 +101,19 @@ function InputOTP({
   inputMode,
   label,
   description,
-  error,
+  error: errorProp,
   labelPosition,
   required,
   disabled,
   readOnly: readOnlyProp = false,
   name,
+  form,
   onBlur,
   id,
-  className,
   ref,
 }: InputOTPProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   // Disabled wins: a disabled field is dimmed, not filled.
   const readOnly = readOnlyProp && !disabled
   // The code is always handed to input-otp as controlled, so a read-only
@@ -149,6 +152,7 @@ function InputOTP({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
@@ -173,6 +177,7 @@ function InputOTP({
         readOnly={readOnly}
         data-readonly={readOnly ? "" : undefined}
         name={name}
+        form={form}
         onBlur={onBlur}
         required={required}
         aria-required={required ? true : undefined}
@@ -183,7 +188,7 @@ function InputOTP({
         aria-invalid={hasError ? true : undefined}
         aria-describedby={ids.describedBy({ description: hasDescription, error: hasError })}
         // The field shell already fades the whole field when disabled.
-        containerClassName={cn("flex items-center", className)}
+        containerClassName="flex items-center"
         render={({ slots }) => (
           <div className="flex items-center">
             {slots.map((slot, i) => (

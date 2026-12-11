@@ -2,7 +2,7 @@ import path from "node:path"
 
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
-import type * as React from "react"
+import * as React from "react"
 import { beforeAll, describe, expect, it, vi } from "vitest"
 
 import { componentsWithProp } from "../../scripts/lib/component-props"
@@ -22,6 +22,7 @@ import { DateRangePicker } from "../forms/date-range-picker"
 import { Select } from "../forms/select"
 import { TimePicker } from "../forms/time-picker"
 import { Checkbox } from "../primitives/checkbox"
+import { CheckboxGroup } from "../primitives/checkbox-group"
 import { Input } from "../primitives/input"
 import { NumberInput } from "../primitives/number-input"
 import { RadioGroup } from "../primitives/radio-group"
@@ -139,13 +140,42 @@ const cases: FieldCase[] = [
   },
   {
     name: "RadioGroup",
-    uncontrolled: () => <RadioGroup label="Plano" name="campo" values={options} defaultValue="a" />,
+    uncontrolled: () => (
+      <RadioGroup label="Plano" name="campo" options={options} defaultValue="a" />
+    ),
     controlled: () => (
-      <RadioGroup label="Plano" name="campo" values={options} value="a" onValueChange={noop} />
+      <RadioGroup label="Plano" name="campo" options={options} value="a" onValueChange={noop} />
     ),
     edit: async (user) => user.click(screen.getByRole("radio", { name: "Bravo" })),
     sent: { initial: "campo=a", edited: "campo=b" },
     showsInitial: () => expect(screen.getByRole("radio", { name: "Alpha" })).toBeChecked(),
+  },
+  {
+    name: "CheckboxGroup",
+    uncontrolled: () => (
+      <CheckboxGroup label="Interesses" name="campo" options={options} defaultValue={["a"]} />
+    ),
+    controlled: () => (
+      <CheckboxGroup
+        label="Interesses"
+        name="campo"
+        options={options}
+        value={["a"]}
+        onValueChange={noop}
+      />
+    ),
+    edit: async (user) => user.click(screen.getByRole("checkbox", { name: "Bravo" })),
+    sent: { initial: "campo=a", edited: "campo=a,b" },
+    showsInitial: () => {
+      expect(screen.getByRole("checkbox", { name: "Alpha" })).toHaveAttribute(
+        "aria-checked",
+        "true",
+      )
+      expect(screen.getByRole("checkbox", { name: "Bravo" })).toHaveAttribute(
+        "aria-checked",
+        "false",
+      )
+    },
   },
   {
     name: "SegmentedControl",
@@ -453,6 +483,26 @@ describe.each(cases)("$name in a native form", (field) => {
     field.showsInitial()
   })
 
+  it('outside the form, with form="id", is sent with it and goes back on a reset', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <form id="fora" data-testid="form">
+          <button type="reset">Redefinir</button>
+        </form>
+        {React.cloneElement(field.uncontrolled(), { form: "fora" } as Record<string, unknown>)}
+      </>,
+    )
+    const form = screen.getByTestId("form") as HTMLFormElement
+    expect(sent(form)).toBe(field.sent.initial)
+    await field.edit(user)
+    expect(sent(form)).toBe(field.sent.edited)
+    act(() => form.reset())
+    await settle()
+    await waitFor(() => expect(sent(form)).toBe(field.sent.initial))
+    field.showsInitial()
+  })
+
   it("keeps its controlled value after form.reset()", async () => {
     render(<Harness>{field.controlled()}</Harness>)
     const form = screen.getByTestId("form") as HTMLFormElement
@@ -545,7 +595,7 @@ describe("FileUpload in a native form", () => {
  * Exported components that take `name` but are not form fields: a button
  * sends its name only as the submitter, and a chart series is named.
  */
-const NOT_FORM_FIELDS = ["Button", "IconButton", "Sparkline", "Toggle"]
+const NOT_FORM_FIELDS = ["Button", "IconButton"]
 
 describe("form contract coverage", () => {
   it("every exported component that takes `name` is checked here", () => {
@@ -553,6 +603,12 @@ describe("form contract coverage", () => {
     const withName = componentsWithProp(createProgram(root), root, "name")
     const checked = new Set([...cases.map((c) => c.name), "FileUpload", ...NOT_FORM_FIELDS])
     expect(withName.filter((name) => !checked.has(name))).toEqual([])
+    // A field outside its <form> names it with `form="id"`: every one that
+    // sends a value takes it.
+    const withForm = new Set(componentsWithProp(createProgram(root), root, "form"))
+    expect(
+      withName.filter((name) => !withForm.has(name) && !NOT_FORM_FIELDS.includes(name)),
+    ).toEqual([])
     // An exemption that no longer takes `name` is dead weight.
     expect(NOT_FORM_FIELDS.filter((name) => !withName.includes(name))).toEqual([])
   }, 120_000)

@@ -1,15 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import { Trash2 } from "lucide-react"
 import { useState } from "react"
+import { expect, userEvent, within } from "storybook/test"
 
+import { frame } from "../../.storybook/frame"
+import { IconButton } from "../primitives/icon-button"
 import { Input } from "../primitives/input"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { Accordion } from "./accordion"
 
 const meta: Meta<typeof Accordion> = {
   title: "Navigation/Accordion",
   component: Accordion,
   tags: ["autodocs"],
+  decorators: [frame({ width: 480 })],
   parameters: {
     layout: "padded",
     docs: {
@@ -114,11 +119,6 @@ const faqItems = [
 
 export const Default: Story = {
   args: { type: "single", collapsible: true, items: faqItems },
-  render: (args) => (
-    <div className="w-[480px]">
-      <Accordion {...args} />
-    </div>
-  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const trigger = canvas.getAllByRole("button")[0]!
@@ -134,11 +134,6 @@ export const Multiple: Story = {
     items: faqItems,
     defaultValue: ["frete", "pgto"],
   },
-  render: (args) => (
-    <div className="w-[480px]">
-      <Accordion {...args} />
-    </div>
-  ),
 }
 
 export const WithAction: Story = {
@@ -149,25 +144,21 @@ export const WithAction: Story = {
       { value: "3", title: "Item C", content: "Conteúdo do item C" },
     ])
     return (
-      <div className="w-[480px]">
-        <Accordion
-          type="single"
-          collapsible
-          items={items.map((item) => ({
-            ...item,
-            action: (
-              <button
-                type="button"
-                aria-label={`Remover ${typeof item.title === "string" ? item.title : item.value}`}
-                onClick={() => setItems((prev) => prev.filter((p) => p.value !== item.value))}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                <Trash2 className="size-4" />
-              </button>
-            ),
-          }))}
-        />
-      </div>
+      <Accordion
+        type="single"
+        collapsible
+        items={items.map((item) => ({
+          ...item,
+          action: (
+            <IconButton
+              size="sm"
+              icon={<Trash2 />}
+              label={`Remover ${item.title}`}
+              onClick={() => setItems((prev) => prev.filter((p) => p.value !== item.value))}
+            />
+          ),
+        }))}
+      />
     )
   },
 }
@@ -182,11 +173,6 @@ export const Disabled: Story = {
       { value: "c", title: "Também habilitado", content: "Conteúdo disponível." },
     ],
   },
-  render: (args) => (
-    <div className="w-[480px]">
-      <Accordion {...args} />
-    </div>
-  ),
 }
 
 export const KeepMounted: Story = {
@@ -208,11 +194,6 @@ export const KeepMounted: Story = {
       },
     },
   },
-  render: (args) => (
-    <div className="w-[480px]">
-      <Accordion {...args} />
-    </div>
-  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await userEvent.type(canvas.getByRole("textbox", { name: "Nome completo" }), "Maria")
@@ -230,18 +211,13 @@ export const DefaultValueOpen: Story = {
     defaultValue: "troca",
     items: faqItems,
   },
-  render: (args) => (
-    <div className="w-[480px]">
-      <Accordion {...args} />
-    </div>
-  ),
 }
 
 export const Controlled: Story = {
   render: () => {
     const [value, setValue] = useState<string>("frete")
     return (
-      <div className="flex w-[480px] flex-col gap-3">
+      <Stack>
         <Accordion
           type="single"
           collapsible
@@ -249,10 +225,10 @@ export const Controlled: Story = {
           value={value}
           onValueChange={setValue}
         />
-        <p className="text-sm text-muted-foreground">
+        <Typography tone="muted">
           Aberto: <code>{value || "(nenhum)"}</code>
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
 }

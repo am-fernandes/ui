@@ -1,15 +1,28 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import * as React from "react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
 import type { RenderLinkProps } from "@/lib/render-link"
+import { LinkProvider } from "@/lib/render-link"
 import {
   Pagination,
   type PaginationProps,
   defaultPaginationLabels,
   getPaginationItems,
 } from "./pagination"
+
+beforeAll(() => {
+  // Radix Select calls these; jsdom does not implement them.
+  const proto = Element.prototype as Element & {
+    hasPointerCapture?: (pointerId: number) => boolean
+    setPointerCapture?: (pointerId: number) => void
+    releasePointerCapture?: (pointerId: number) => void
+  }
+  proto.hasPointerCapture ??= () => false
+  proto.setPointerCapture ??= () => {}
+  proto.releasePointerCapture ??= () => {}
+})
 
 function renderPagination(props: Partial<PaginationProps> = {}) {
   const onPageChange = props.onPageChange ?? vi.fn()
@@ -106,9 +119,11 @@ describe("Pagination", () => {
       expect(screen.getByRole("button", { name: "Página 1.500" })).toHaveTextContent("1.500")
     })
 
-    it("merges className", () => {
-      renderPagination({ className: "mt-4" })
-      expect(screen.getByRole("navigation")).toHaveClass("mt-4", "flex")
+    it("always spans w-full min-w-0 without flex-1", () => {
+      renderPagination()
+      const nav = screen.getByRole("navigation")
+      expect(nav).toHaveClass("w-full", "min-w-0")
+      expect(nav).not.toHaveClass("flex-1")
     })
   })
 
@@ -365,7 +380,7 @@ describe("Pagination", () => {
       expect(screen.queryByRole("combobox")).not.toBeInTheDocument()
     })
 
-    it("changes the page size and goes back to page 1", async () => {
+    it("changes the page size via the library Select and goes back to page 1", async () => {
       const onPageSizeChange = vi.fn()
       const { onPageChange } = renderPagination({
         page: 4,
@@ -375,23 +390,27 @@ describe("Pagination", () => {
         onPageSizeChange,
       })
       const select = screen.getByRole("combobox", { name: "Itens por página" })
-      expect(select).toHaveValue("20")
-      await userEvent.selectOptions(select, "50")
+      expect(select).toHaveTextContent("20")
+      await userEvent.click(select)
+      await userEvent.click(screen.getByRole("option", { name: "50" }))
       expect(onPageSizeChange).toHaveBeenCalledWith(50)
       expect(onPageChange).toHaveBeenCalledWith(1)
     })
 
     it("does not re-request page 1 when already there, and works without onPageSizeChange", async () => {
       const { onPageChange } = renderPagination({ page: 1, pageSizeOptions: [10, 20] })
-      await userEvent.selectOptions(screen.getByRole("combobox"), "20")
+      await userEvent.click(screen.getByRole("combobox", { name: "Itens por página" }))
+      await userEvent.click(screen.getByRole("option", { name: "20" }))
       expect(onPageChange).not.toHaveBeenCalled()
     })
 
-    it("adds the current pageSize to the options when missing", () => {
+    it("adds the current pageSize to the options when missing", async () => {
       renderPagination({ pageSize: 15, pageSizeOptions: [50, 10] })
-      const options = within(screen.getByRole("combobox")).getAllByRole("option")
+      const trigger = screen.getByRole("combobox", { name: "Itens por página" })
+      expect(trigger).toHaveTextContent("15")
+      await userEvent.click(trigger)
+      const options = screen.getAllByRole("option")
       expect(options.map((o) => o.textContent)).toEqual(["10", "15", "50"])
-      expect(screen.getByRole("combobox")).toHaveValue("15")
     })
   })
 
@@ -506,13 +525,14 @@ describe("Pagination", () => {
         <a data-router-link={href} href={href} {...props} />
       ))
       render(
-        <Pagination
-          page={1}
-          totalPages={5}
-          getPageHref={(p) => `#rl-${p}`}
-          renderLink={renderLink}
-          onPageChange={onPageChange}
-        />,
+        <LinkProvider renderLink={renderLink}>
+          <Pagination
+            page={1}
+            totalPages={5}
+            getPageHref={(p) => `#rl-${p}`}
+            onPageChange={onPageChange}
+          />
+        </LinkProvider>,
       )
       expect(screen.getByRole("link", { name: "Página 1" })).toHaveAttribute(
         "data-router-link",
@@ -533,13 +553,14 @@ describe("Pagination", () => {
       function RouterPager() {
         const [page, setPage] = React.useState(2)
         return (
-          <Pagination
-            page={page}
-            onPageChange={setPage}
-            totalPages={3}
-            getPageHref={(p) => `#fk-${p}`}
-            renderLink={(props) => <RouterLink {...props} />}
-          />
+          <LinkProvider renderLink={(props) => <RouterLink {...props} />}>
+            <Pagination
+              page={page}
+              onPageChange={setPage}
+              totalPages={3}
+              getPageHref={(p) => `#fk-${p}`}
+            />
+          </LinkProvider>
         )
       }
       // A router's Link is a component of its own: swapping it for the plain
@@ -632,7 +653,7 @@ describe("Pagination", () => {
       const { rerender, onPageChange } = renderPagination({ page: 5, pageSizeOptions: [10] })
       expect(screen.getByRole("button", { name: "Página 5" })).toHaveClass("h-10", "min-w-10")
       expect(screen.getByRole("button", { name: "Página anterior" })).toHaveClass("size-control-md")
-      expect(screen.getByRole("combobox")).toHaveClass("h-9")
+      expect(screen.getByRole("combobox")).toHaveClass("h-control-md")
       rerender(
         <Pagination
           page={5}
@@ -648,7 +669,7 @@ describe("Pagination", () => {
         "text-xs",
       )
       expect(screen.getByRole("button", { name: "Página anterior" })).toHaveClass("size-control-sm")
-      expect(screen.getByRole("combobox")).toHaveClass("h-8")
+      expect(screen.getByRole("combobox")).toHaveClass("h-control-sm")
       const ellipsis = document.querySelector('[data-slot="pagination-ellipsis"]')
       expect(ellipsis).toHaveClass("h-8")
     })

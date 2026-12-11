@@ -9,7 +9,7 @@ Toda a documentação aqui é a regra prática — se algo diverge do que está 
 
 `@amfernandesinc/ui` é o design system interno da **AM Fernandes & Associados** (incorporadora). Empacota componentes React/TypeScript prontos para uso em todas as apps internas (ex.: `requerimento-contratos-pf`, `assistencia-tecnica`) e substitui as cópias locais de shadcn/ui por uma fonte única versionada.
 
-- **Stack**: React 19, TypeScript, Tailwind CSS v4 (`@theme inline`), Radix UI, Storybook 10, Vitest, Playwright, Biome.
+- **Stack**: React 19, TypeScript, Tailwind CSS v4 (`@theme inline`), Radix UI, Storybook 11, Vitest 5, Playwright, Biome.
 - **Runtime**: Bun.
 - **Distribuição**: npm público (`@amfernandesinc/ui`). Cada componente tem um subpath export em `package.json`.
 - **Mantenedores**: equipe de engenharia AM Fernandes. PRs externos só após convite.
@@ -61,7 +61,7 @@ Estas decisões são deliberadas. Não as questione num PR sem antes abrir issue
 - **Disabled.** `opacity-50` no shell + `cursor-default` no controle, sem reação a hover ou clique. Não duplique opacidade dentro do `FieldShell` (ver commit `944211f`).
 - **Motion tokens (do Astryx).** `--duration-fast` (175ms), `--duration-medium-min/medium/medium-max` (310/410/550ms) e `--duration-exit` para toda saída, com `--ease-standard` na entrada e `--ease-exit` na saída. Overlays usam as combinações de `src/overlays/_internal/animations.ts`.
 - **Z-index tokens.** `--z-overlay` (40), `--z-modal` (50), `--z-popover` (60), `--z-tooltip` (70), `--z-toast` (80). Nunca use `z-[999...]`.
-- **WCAG AA** é o mínimo, nos dois temas. Contraste dos tokens em `bun run audit:contrast` (`scripts/contrast-audit.ts`); o test-runner do Storybook roda o axe em cada story no claro e no escuro.
+- **WCAG AA** é o mínimo, nos dois temas. Contraste dos tokens em `bun run audit:contrast` (`scripts/contrast-audit.ts`); `bun run test:storybook` roda o axe em cada story no claro e no escuro.
 - **pt-BR nas strings, trocáveis.** Todo texto visível ou lido pelo leitor de tela sai de `labels` (com `defaultXLabels` exportado) ou de uma prop de texto, com padrão pt-BR. Nada de texto fixo no JSX. Ver Foundations/i18n.
 
 ---
@@ -235,7 +235,7 @@ Definidos em `src/styles/tokens.css` dentro de `@theme inline`. Os mais usados:
 | `--duration-medium` | 410ms | Sheet, menu mobile do AppShell. |
 | `--duration-medium-max` | 550ms | Dialog, AlertDialog e backdrop (entrada). |
 | `--duration-exit` | = `--duration-fast` | Toda saída, com `--ease-exit`. |
-| `--z-overlay` | 40 | Backdrop de modal. |
+| `--z-overlay` | 40 | Reservado, sem uso na lib: o backdrop de um modal fica no `--z-modal`, junto do painel. |
 | `--z-modal` | 50 | Dialog, AlertDialog, Sheet, CommandPalette. |
 | `--z-popover` | 60 | Popover, Combobox, DateInput, DateRangePicker. |
 | `--z-tooltip` | 70 | Tooltip. |
@@ -280,7 +280,8 @@ Auditoria de cor: `bun run audit:contrast` (contraste WCAG dos pares que os comp
 
 A versionagem e o `CHANGELOG.md` são gerenciados via [changesets](https://github.com/changesets/changesets), e o **release roda automatizado pela CI** (ver §10).
 
-1. **Em cada PR funcional**, rode `bun run changeset`. O CLI faz três perguntas: qual pacote mudou (só temos `@amfernandesinc/ui`), qual o tipo de bump (`patch` para correções, `minor` para novidades, `major` para breaking — em pre-1.0 vale `minor` para breaking também) e uma frase descrevendo a mudança do ponto de vista do consumidor.
+1. **Em cada PR funcional**, rode `bun run changeset`. O CLI faz três perguntas: qual pacote mudou (só temos `@amfernandesinc/ui`), qual o tipo de bump (`patch` para correções, `minor` para novidades, `major` para o que quebra um app) e uma frase descrevendo a mudança do ponto de vista do consumidor.
+   - **Uma mudança que quebra** diz o que o app faz, com **Quebra:** e **Como migrar:** no texto. O contrato `src/contracts/migration-docs.test.ts` exige, para cada changeset assim, uma linha na página de migração da versão (`src/docs/Migration1.mdx`, que cita o nome do changeset) e uma linha na tabela de migração da skill (`skills/…/reference/anti-patterns.md`, com o termo registrado em `SKILL_TERMS`). Sem as três, o teste falha.
 2. O arquivo gerado em `.changeset/*.md` **vai commitado junto com o PR**. Ele substitui a necessidade de editar `CHANGELOG.md` manualmente. Se o PR não tem impacto visível pra consumidor (refactor interno, ajuste de teste, doc), pule esta etapa.
 3. **Quando seu PR é merged**: o workflow `Release` (`.github/workflows/release.yml`) detecta os changesets pendentes e abre — ou atualiza — um PR chamado **"chore(release): version packages"**. Esse PR consolida todas as entradas em `CHANGELOG.md`, bumpa a versão em `package.json` e remove os arquivos `.changeset/*.md` consumidos.
 4. **Para publicar**: revise e merge o PR "version packages". No próximo run do workflow, ele detecta que não há changesets pendentes e roda `bun run changeset:publish`, empurrando para o registro.
@@ -297,15 +298,16 @@ Oito jobs em paralelo:
 | Job | Comando | Falha bloqueia merge? |
 |---|---|---|
 | **Typecheck** | `bun run typecheck` | sim |
-| **Lint** | `bun run lint` (biome) | sim |
+| **Lint** | `bun run lint` (biome) + `bun run audit:contrast` (contraste dos tokens e visão de cor) | sim |
 | **Unit tests + coverage gate (95%)** | `bun run test:coverage` + `bun scripts/coverage-gate.ts` | sim |
 | **Build** | `bun run build` | sim |
 | **Build Storybook** | `bun run build-storybook` | sim |
 | **Visual regression** | `bunx playwright install chromium && bun run test:visual` | sim |
 | **E2E (Playwright)** | `bun run build-storybook` + `bun run test:e2e:ci` (os specs de `tests/e2e/` contra o Storybook estático, desktop + mobile + tablet, menos o visual) | sim |
-| **Storybook tests (interaction + a11y)** | `bun run build-storybook` + `bun run test:storybook:ci` | sim |
+| **E2E WebKit (Safari)** | `bunx playwright install webkit` + `bun run build-storybook` + `bun run test:e2e:ci:webkit` (os specs de formulários, overlays, primitivos e UI nativa, e os de iPhone e iPad, no motor do Safari) | sim |
+| **Storybook tests (interaction + a11y)** | `bunx playwright install chromium` + `bun run test:storybook:ci` (as stories rodam pelo Vitest no Chromium, sem o build estático) | sim |
 
-Local equivalente: `bun run ci:local` roda todos exceto o visual (que precisa do Chromium headful).
+Local equivalente: `bun run ci:local` roda o lint, o contraste, o typecheck, os testes com o gate de cobertura, os dois builds e as stories. O visual e o e2e ficam de fora: rode `bun run test:visual` e `bun run test:e2e:ci` à parte.
 
 O **coverage gate** falha se `lines`, `statements` ou `functions` ficarem abaixo de 95%. `branches` é reportado mas não bloqueia (métrica volátil). Atualmente estamos em ~97% / ~95% / ~92% — bem acima da margem.
 

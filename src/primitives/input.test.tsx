@@ -135,26 +135,20 @@ describe("Input", () => {
     })
   })
 
-  // `className` stays on the <input> (text alignment, tabular numbers). The
-  // box that draws the border, and the field around label and messages, had
-  // no way in: a DataTable search drew its own icon with `pl-9` instead.
-  describe("class names", () => {
-    it("puts wrapperClassName on the bordered box and fieldClassName on the field", () => {
-      render(
-        <Input
-          label="Busca"
-          className="text-right"
-          wrapperClassName="bg-muted"
-          fieldClassName="max-w-sm"
-        />,
-      )
-      const box = document.querySelector('[data-slot="input-wrapper"]')
-      expect(box).toHaveClass("bg-muted")
-      // The override replaces the default fill instead of fighting it.
-      expect(box).not.toHaveClass("bg-card")
-      expect(document.querySelector('[data-slot="field-shell"]')).toHaveClass("max-w-sm")
-      expect(screen.getByRole("textbox")).toHaveClass("text-right")
-      expect(box).not.toHaveClass("text-right")
+  describe("layout and style isolation", () => {
+    it("gives the field shell w-full and min-w-0 without flex-1", () => {
+      render(<Input label="Busca" />)
+      const field = document.querySelector('[data-slot="field-shell"]')
+      expect(field).toHaveClass("w-full", "min-w-0")
+      expect(field).not.toHaveClass("flex-1")
+    })
+
+    it("ignores className and style smuggled at runtime", () => {
+      const smuggled = { className: "bg-pink-500", style: { color: "red" } }
+      render(<Input label="Busca" {...(smuggled as Record<string, unknown>)} />)
+      const input = screen.getByRole("textbox", { name: "Busca" })
+      expect(input).not.toHaveClass("bg-pink-500")
+      expect(input.getAttribute("style")).toBeNull()
     })
   })
 
@@ -210,5 +204,41 @@ describe("Input", () => {
       />,
     )
     expect(captured).toBeInstanceOf(HTMLInputElement)
+  })
+
+  describe("no browser-drawn pickers", () => {
+    it.each(["date", "color", "range", "file", "number", "datetime-local"])(
+      'type="%s" renders a text field and warns',
+      (type) => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+        render(<Input label="Campo" type={type as "text"} />)
+        expect(screen.getByLabelText("Campo")).toHaveAttribute("type", "text")
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining("[Input]"))
+        warn.mockRestore()
+      },
+    )
+
+    it.each(["text", "email", "password", "search", "tel", "url"] as const)(
+      'keeps type="%s"',
+      (type) => {
+        render(<Input label="Campo" type={type} />)
+        expect(screen.getByLabelText("Campo")).toHaveAttribute("type", type)
+      },
+    )
+
+    it("drops list, which opens the browser's own suggestions", () => {
+      const props = { list: "sugestoes" } as Record<string, unknown>
+      render(<Input label="Campo" {...props} />)
+      expect(screen.getByLabelText("Campo")).not.toHaveAttribute("list")
+    })
+  })
+
+  it("sizes the slot icons to 16px, with no class from the app", () => {
+    const { container } = render(
+      <Input label="Busca" leadingIcon={<svg data-testid="lead" />} trailingIcon={<svg />} />,
+    )
+    for (const slot of ["input-leading", "input-trailing"]) {
+      expect(container.querySelector(`[data-slot="${slot}"]`)).toHaveClass("[&>svg]:size-4")
+    }
   })
 })

@@ -1,7 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, within } from "@storybook/test"
+import { expect, within } from "storybook/test"
 
+import { frame } from "../../.storybook/frame"
+import { Card } from "../data/card"
+import { Button } from "./button"
+import { ButtonGroup } from "./button-group"
+import { Inline } from "./inline"
 import { Separator } from "./separator"
+import { Stack } from "./stack"
+import { Typography } from "./typography"
 
 const meta: Meta<typeof Separator> = {
   title: "Primitives/Separator",
@@ -17,20 +24,20 @@ const meta: Meta<typeof Separator> = {
           "**API:**",
           "- `orientation` — `'horizontal'` (default) ou `'vertical'`.",
           '- `decorative` — quando `true` (default), é puramente visual; com `false`, expõe `role="separator"` para tecnologias assistivas.',
-          "- `className` — para ajustar cor, espessura ou margens.",
+          "- Não há `className` / `style` — o espaço em volta vem do `gap` do `Stack` em que ele está.",
           "",
-          '**Cuidado:** com `orientation="vertical"` o container precisa ter altura definida (`h-*` ou `flex` com align-items).',
+          '**Vertical:** com `orientation="vertical"`, o separador vai entre os itens de um `Inline` e estica até a altura da linha, sem um container de altura definida.',
           "",
           "**Exemplo:**",
           "",
           "```tsx",
-          'import { Separator } from "@amfernandesinc/ui"',
+          'import { Separator, Stack, Typography } from "@amfernandesinc/ui"',
           "",
-          "<div>",
-          "  <p>Acima</p>",
-          '  <Separator className="my-4" />',
-          "  <p>Abaixo</p>",
-          "</div>",
+          "<Stack>",
+          "  <Typography>Acima</Typography>",
+          "  <Separator />",
+          "  <Typography>Abaixo</Typography>",
+          "</Stack>",
           "```",
         ].join("\n"),
       },
@@ -52,24 +59,22 @@ const meta: Meta<typeof Separator> = {
         "Se `true` (default), o separador é puramente visual. Use `false` para expor papel semântico (`role=separator`) ao leitor de tela.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "true" } },
     },
-    className: {
-      control: "text",
-      description: "Classes Tailwind extras (cor, espessura, margens).",
-      table: { type: { summary: "string" } },
-    },
   },
 }
 export default meta
 type Story = StoryObj<typeof Separator>
 
 export const Default: Story = {
+  decorators: [frame({ width: 288 })],
   render: () => (
-    <div className="w-72 rounded-md border p-4">
-      <p className="text-sm font-medium">Card título</p>
-      <p className="text-xs text-muted-foreground">Subtítulo opcional do bloco.</p>
-      <Separator className="my-3" />
-      <p className="text-sm">Conteúdo principal abaixo do separador.</p>
-    </div>
+    <Card padding="compact">
+      <Typography weight="medium">Card título</Typography>
+      <Typography variant="caption" as="p">
+        Subtítulo opcional do bloco.
+      </Typography>
+      <Separator />
+      <Typography>Conteúdo principal abaixo do separador.</Typography>
+    </Card>
   ),
   parameters: {
     docs: {
@@ -88,33 +93,42 @@ export const Default: Story = {
 
 export const Vertical: Story = {
   render: () => (
-    <div className="flex h-12 items-center gap-4 rounded-md border px-4">
-      <span className="text-sm">Editar</span>
+    <Inline gap="md">
+      <Typography as="span">Editar</Typography>
       <Separator orientation="vertical" />
-      <span className="text-sm">Excluir</span>
+      <Typography as="span">Excluir</Typography>
       <Separator orientation="vertical" />
-      <span className="text-sm">Compartilhar</span>
-    </div>
+      <Typography as="span">Compartilhar</Typography>
+    </Inline>
   ),
   parameters: {
     docs: {
       description: {
         story:
-          "Separador vertical entre ações. Container precisa ter altura definida — aqui usamos `h-12` no flex.",
+          "Separador vertical entre os itens de um `Inline`: ele toma a altura da linha, sem um container de altura definida.",
       },
     },
   },
 }
 
 export const InAccessibilityTree: Story = {
+  decorators: [frame({ width: 288 })],
   render: () => (
-    <section className="flex w-72 flex-col gap-3">
-      <h2 className="font-semibold text-sm">Seção 1</h2>
-      <p className="text-xs text-muted-foreground">Lorem ipsum dolor sit amet.</p>
+    <Stack as="section">
+      <Typography as="h2" weight="semibold">
+        Seção 1
+      </Typography>
+      <Typography variant="caption" as="p">
+        Lorem ipsum dolor sit amet.
+      </Typography>
       <Separator decorative={false} />
-      <h2 className="font-semibold text-sm">Seção 2</h2>
-      <p className="text-xs text-muted-foreground">Consectetur adipiscing elit.</p>
-    </section>
+      <Typography as="h2" weight="semibold">
+        Seção 2
+      </Typography>
+      <Typography variant="caption" as="p">
+        Consectetur adipiscing elit.
+      </Typography>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -127,28 +141,31 @@ export const InAccessibilityTree: Story = {
 }
 
 export const InCard: Story = {
+  decorators: [frame({ width: 320 })],
   render: () => (
-    <div className="w-80 rounded-lg border bg-card">
-      <div className="flex flex-col gap-1 p-4">
-        <span className="text-xs text-muted-foreground">Cabeçalho</span>
-        <span className="font-semibold">João da Silva</span>
-        <span className="text-xs text-muted-foreground">usuario@example.com</span>
-      </div>
-      <Separator />
-      <div className="flex flex-col gap-2 p-4 text-sm">
-        <span>Plano: Pro</span>
-        <span>Membro desde 2023</span>
-      </div>
-      <Separator />
-      <div className="flex items-center justify-end gap-2 p-4">
-        <button type="button" className="text-sm text-muted-foreground">
-          Cancelar
-        </button>
-        <button type="button" className="text-sm font-medium">
-          Salvar
-        </button>
-      </div>
-    </div>
+    <Card padding="compact">
+      <Stack>
+        <Stack gap="xs">
+          <Typography variant="caption">Cabeçalho</Typography>
+          <Typography variant="lead" weight="semibold">
+            João da Silva
+          </Typography>
+          <Typography variant="caption">usuario@example.com</Typography>
+        </Stack>
+        <Separator />
+        <Stack gap="sm">
+          <Typography>Plano: Pro</Typography>
+          <Typography>Membro desde 2023</Typography>
+        </Stack>
+        <Separator />
+        <ButtonGroup align="end">
+          <Button variant="ghost" size="sm">
+            Cancelar
+          </Button>
+          <Button size="sm">Salvar</Button>
+        </ButtonGroup>
+      </Stack>
+    </Card>
   ),
   parameters: {
     docs: {

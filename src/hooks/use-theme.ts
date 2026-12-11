@@ -2,6 +2,11 @@
 
 import * as React from "react"
 
+import { DEFAULT_THEME_STORAGE_KEY } from "@/lib/theme-init-script"
+import { themeInstalls } from "./_internal/theme-installs"
+
+export { DEFAULT_THEME_STORAGE_KEY }
+
 const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)"
 
 export type ThemePreference = "light" | "dark" | "system"
@@ -12,6 +17,8 @@ export interface ThemeOptions {
 
 export interface Theme {
   installTheme: () => void
+  /** Stops the listeners `installTheme` added. Several providers can share one store. */
+  uninstallTheme: () => void
   toggleTheme: () => void
   setPreference: (preference: ThemePreference) => void
   usePreference: () => ThemePreference
@@ -21,7 +28,8 @@ export interface Theme {
 export function createTheme({ storageKey }: ThemeOptions): Theme {
   const listeners = new Set<() => void>()
   let preference: ThemePreference = "system"
-  let installed = false
+  let installs = 0
+  let mediaQuery: MediaQueryList | undefined
 
   const readStoredPreference = (): ThemePreference => {
     try {
@@ -68,14 +76,23 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
     }
   }
 
-  return {
+  const theme: Theme = {
     installTheme() {
-      if (installed) return
-      installed = true
+      installs += 1
+      if (installs > 1) return
       preference = readStoredPreference()
-      window.matchMedia(DARK_SCHEME_QUERY).addEventListener("change", applyPreference)
+      mediaQuery = window.matchMedia(DARK_SCHEME_QUERY)
+      mediaQuery.addEventListener("change", applyPreference)
       window.addEventListener("storage", syncFromOtherTab)
       applyPreference()
+    },
+    uninstallTheme() {
+      if (installs === 0) return
+      installs -= 1
+      if (installs > 0) return
+      mediaQuery?.removeEventListener("change", applyPreference)
+      mediaQuery = undefined
+      window.removeEventListener("storage", syncFromOtherTab)
     },
     toggleTheme() {
       setPreference(isDarkApplied() ? "light" : "dark")
@@ -92,4 +109,9 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
       return React.useSyncExternalStore(subscribe, isDarkApplied, () => false)
     },
   }
+  themeInstalls.set(theme, () => installs > 0)
+  return theme
 }
+
+/** The theme `<AppShell>` and `<UIProvider>` use when the app does not pass its own. */
+export const defaultTheme = createTheme({ storageKey: DEFAULT_THEME_STORAGE_KEY })

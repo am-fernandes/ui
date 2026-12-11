@@ -171,11 +171,6 @@ describe("Textarea", () => {
     expect(screen.getByText("0/10")).toBeInTheDocument()
   })
 
-  it("applies custom className", () => {
-    render(<Textarea label="X" className="my-ta" />)
-    expect(screen.getByLabelText("X")).toHaveClass("my-ta")
-  })
-
   // The counter used to be a polite live region: a screen reader read
   // "27/500", "28/500"… after every key, and never when the field got focus.
   describe("counter for assistive technology", () => {

@@ -16,7 +16,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 |---|---|---|---|
 | `items` | `AccordionItemData[]` | **obrigatória** | — |
 | `keepMounted` | `boolean` | `false` | Keep closed sections in the DOM, hidden, so what they hold survives closing them: in a long form with `type="single"`, opening section 2 no longer wipes the uncontrolled fields of section 1. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Level of the heading that wraps each title, to fit the page outline (an accordion under an `<h2>` takes `3`; under an `<h3>`, `4`). |
+| `headingLevel` | `HeadingLevel` | `3` | Level of the heading that wraps each title, to fit the page outline (an accordion under an `<h2>` takes `3`; under an `<h3>`, `4`). |
 | `ref` | `React.Ref<AccordionRootRef>` | — | — |
 | `type` | `"single"` | — | — |
 | `value` | `string` | — | — |
@@ -24,7 +24,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `onValueChange` | `(value: string) => void` | — | — |
 | `collapsible` | `boolean` | — | — |
 
-Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); props de `@radix-ui/react-primitive`; atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 #### `AccordionMultipleProps`
 
@@ -32,14 +32,14 @@ Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); pr
 |---|---|---|---|
 | `items` | `AccordionItemData[]` | **obrigatória** | — |
 | `keepMounted` | `boolean` | `false` | Keep closed sections in the DOM, hidden, so what they hold survives closing them: in a long form with `type="single"`, opening section 2 no longer wipes the uncontrolled fields of section 1. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Level of the heading that wraps each title, to fit the page outline (an accordion under an `<h2>` takes `3`; under an `<h3>`, `4`). |
+| `headingLevel` | `HeadingLevel` | `3` | Level of the heading that wraps each title, to fit the page outline (an accordion under an `<h2>` takes `3`; under an `<h3>`, `4`). |
 | `ref` | `React.Ref<AccordionRootRef>` | — | — |
 | `type` | `"multiple"` | **obrigatória** | — |
 | `value` | `string[]` | — | — |
 | `defaultValue` | `string[]` | — | — |
 | `onValueChange` | `(value: string[]) => void` | — | — |
 
-Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); props de `@radix-ui/react-primitive`; atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-accordion` (`AccordionImplProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 
 ### AccordionItemData
@@ -75,19 +75,23 @@ export type AccordionProps = AccordionSingleProps | AccordionMultipleProps
 |---|---|---|---|
 | `items` | `AppShellItem[]` | **obrigatória** | Menu entries. The only required prop. |
 | `isActive` | `(item: AppShellItem) => boolean` | — | Mark the matching item as active (background accent + `aria-current="page"`). |
-| `renderLink` | `RenderLink` | — | Renders the items that have `href` with your router's `<Link>`, so a click navigates without reloading the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Pass every prop on: they carry the classes, `aria-current` and the click handler that closes the mobile menu. |
 | `brand` | `React.ReactNode` | — | Logo shown in the menu header (32px box) and in the mobile bar (28px box). When `brandText` is present, give images an empty `alt` so the name is not read twice. |
 | `brandText` | `React.ReactNode` | — | Product name shown next to `brand` while the menu is expanded. |
 | `onBrandClick` | `() => void` | — | Turns `brand` into a button that calls this callback (e.g. "back to the list" on a detail page). Without it the brand is not interactive. |
-| `navbar` | `React.ReactNode` | — | Fixed bar above the content. It has the same 64px height as the menu header, so the bottom borders line up. Its content is laid out in a flex row — use `ml-auto` to push items to the right. Below 768px it moves into the mobile bar, to the right of the brand. |
-| `footer` | `React.ReactNode` | — | Free area at the bottom of the menu (account menu, sign-out, version…). The shell renders nothing there by itself. Read `useAppShell().collapsed` to adapt the content to the 64px icon rail. |
+| `navbar` | `React.ReactNode` | — | Fixed bar above the content. It has the same 64px height as the menu header, so the bottom borders line up. Its content is laid out in a flex row; actions alone in the bar go in `<ButtonGroup align="end">`, which pushes them to the right. A field right in the bar (the search, an `Input` with `labelPosition="hidden"`) takes up to 320px. Below 768px it moves into the mobile bar, to the right of the brand. |
+| `footer` | `React.ReactNode` | — | Free area just above the account band (a version, a notice). The signed-in person is `account`, drawn by the shell, not this slot. Read `useAppShell().collapsed` to adapt the content to the 64px icon rail. |
+| `account` | `AppShellAccount` | — | Who is signed in, in a fixed row at the bottom of the menu: avatar (unless `avatar: false`), name, the theme control and sign-out. Omit it and that band keeps only the theme control. There is no prop to reorder or restyle it. |
+| `accountLoading` | `boolean` | `false` | The session/account is still loading (before `account` has arrived): draws the account band as skeletons (circle avatar, name bar, theme and sign-out blocks) so the footer never shifts when the user arrives. |
+| `theme` | `Theme` | — | Theme store the shell's control reads and writes. Inherits from `<UIProvider>` when mounted inside one, else defaults to `defaultTheme` (`amf-ui:theme`). Pass an explicit `createTheme` instance when overriding. |
+| `themeToggle` | `boolean` | `true, or false under '<UIProvider theme={false}>'` | The light/dark control in the account band. There is no prop to move it. `false` hides only that control, for a shell that does not own the page theme. Under `<UIProvider theme={false}>` (another manager, like `next-themes`, owns the theme) it is hidden unless `true` or a `theme` is passed here. |
+| `height` | `AppShellHeight` | `"viewport"` | `"viewport"` (`h-dvh`, default) fills the screen. `"container"` (`h-full`) fills the parent box — use it below an Electron title bar or global banner. |
 | `contentPadding` | `boolean` | `true` | Standard content padding: 24px on desktop and 16px below 768px. Pass `false` for edge-to-edge screens (maps, boards, full-bleed tables). |
 | `collapsed` | `boolean` | — | The desktop menu is the 64px icon rail (controlled). Pair it with `onCollapsedChange`; you then own the persistence (per user, in your backend…) and `storageKey` is not used. |
 | `onCollapsedChange` | `(collapsed: boolean) => void` | — | Called when the menu is collapsed or expanded (button or `useAppShell().toggle`). |
 | `defaultCollapsed` | `boolean` | `true` | Initial collapsed state when the user never toggled the menu (the choice is persisted in localStorage, see `storageKey`). |
-| `storageKey` | `string \| false` | `STORAGE_KEY` | localStorage key for the user's choice. Give each app (or user, or screen) its own; `false` keeps the choice only while the page is open. |
+| `storageKey` | `string \| false` | `"amf-ui:sidebar:collapsed"` | localStorage key for the user's choice. Give each app (or user, or screen) its own; `false` keeps the choice only while the page is open. |
+| `loading` | `boolean` | `false` | The shell is still loading (the session being checked, the menu being fetched): its own parts turn into skeletons, in their places, out of the tab order. Covers the account band too; `accountLoading` alone skeletons only that band, when only `account` has not arrived yet. |
 | `labels` | `Partial<AppShellLabels>` | — | Override any of the default pt-BR strings. |
-| `className` | `string` | — | Classes for the root element. The shell fills the viewport (`h-dvh`); pass `"h-full"` to fill the parent instead (e.g. under an Electron title bar). |
 | `children` | `React.ReactNode` | — | Page content, rendered inside `<main id="conteudo">` — the only area that scrolls. |
 | `mainRef` | `React.Ref<HTMLElement>` | — | Ref to the `<main>` that scrolls. The page scrolls inside it, not the window, so give it to your router's scroll restoration (or call `mainRef.current.scrollTo(0, 0)` on navigation). |
 
@@ -115,7 +119,48 @@ const defaultAppShellLabels: AppShellLabels = {
   collapse: "Recolher menu",
   expand: "Expandir menu",
   brandAction: "Voltar",
+  useDarkTheme: "Usar tema escuro",
+  useLightTheme: "Usar tema claro",
+  signOut: "Sair",
 }
+```
+
+### AppShellAccount
+
+`import type { AppShellAccount } from "@amfernandesinc/ui"`
+
+Who is signed in. The shell draws the row; this is not a slot. Order, when the menu is expanded: avatar (unless `avatar` is `false`), name, theme, sign-out.
+
+```ts
+export interface AppShellAccount {
+  /** Person's name, truncated. Also the avatar's accessible name. */
+  name: string
+  /**
+   * The 32px circle. `false` drops it: no photo and no initials, and `src`
+   * is ignored.
+   * @default true
+   */
+  avatar?: boolean
+  /**
+   * Photo URL. Without it, or when it fails, the shell shows initials: the
+   * first letter of the first name and of the last name.
+   */
+  src?: string
+  /**
+   * Signs the person out. Return a Promise and the button shows a spinner and
+   * ignores double clicks until it settles.
+   */
+  // biome-ignore lint/suspicious/noConfusingVoidType: a sync callback or a Promise to wait for
+  onSignOut: () => void | Promise<unknown>
+}
+```
+
+### AppShellHeight
+
+`import type { AppShellHeight } from "@amfernandesinc/ui"`
+
+```ts
+export type AppShellHeight = "viewport" | "container"
 ```
 
 ### AppShellItem
@@ -192,6 +237,12 @@ export interface AppShellLabels {
   expand: string
   /** Accessible name and tooltip of the brand when `onBrandClick` is set. */
   brandAction: string
+  /** Theme control while the page is light. */
+  useDarkTheme: string
+  /** Theme control while the page is dark. */
+  useLightTheme: string
+  /** Signs the person in `account` out. */
+  signOut: string
 }
 ```
 
@@ -205,14 +256,6 @@ export interface AppShellProps {
   items: AppShellItem[]
   /** Mark the matching item as active (background accent + `aria-current="page"`). */
   isActive?: (item: AppShellItem) => boolean
-  /**
-   * Renders the items that have `href` with your router's `<Link>`, so a
-   * click navigates without reloading the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes, `aria-current` and the click
-   * handler that closes the mobile menu.
-   */
-  renderLink?: RenderLink
   /**
    * Logo shown in the menu header (32px box) and in the mobile bar (28px box).
    * When `brandText` is present, give images an empty `alt` so the name is
@@ -229,16 +272,51 @@ export interface AppShellProps {
   /**
    * Fixed bar above the content. It has the same 64px height as the menu
    * header, so the bottom borders line up. Its content is laid out in a flex
-   * row — use `ml-auto` to push items to the right. Below 768px it moves into
-   * the mobile bar, to the right of the brand.
+   * row; actions alone in the bar go in `<ButtonGroup align="end">`, which
+   * pushes them to the right. A field right in the bar (the search, an
+   * `Input` with `labelPosition="hidden"`) takes up to 320px.
+   * Below 768px it moves into the mobile bar, to the right of the brand.
    */
   navbar?: React.ReactNode
   /**
-   * Free area at the bottom of the menu (account menu, sign-out, version…).
-   * The shell renders nothing there by itself. Read `useAppShell().collapsed`
-   * to adapt the content to the 64px icon rail.
+   * Free area just above the account band (a version, a notice). The signed-in
+   * person is `account`, drawn by the shell, not this slot. Read
+   * `useAppShell().collapsed` to adapt the content to the 64px icon rail.
    */
   footer?: React.ReactNode
+  /**
+   * Who is signed in, in a fixed row at the bottom of the menu: avatar (unless
+   * `avatar: false`), name, the theme control and sign-out. Omit it and that
+   * band keeps only the theme control. There is no prop to reorder or restyle it.
+   */
+  account?: AppShellAccount
+  /**
+   * The session/account is still loading (before `account` has arrived): draws
+   * the account band as skeletons (circle avatar, name bar, theme and sign-out
+   * blocks) so the footer never shifts when the user arrives.
+   * @default false
+   */
+  accountLoading?: boolean
+  /**
+   * Theme store the shell's control reads and writes. Inherits from
+   * `<UIProvider>` when mounted inside one, else defaults to `defaultTheme`
+   * (`amf-ui:theme`). Pass an explicit `createTheme` instance when overriding.
+   */
+  theme?: Theme
+  /**
+   * The light/dark control in the account band. There is no prop to move it.
+   * `false` hides only that control, for a shell that does not own the page theme.
+   * Under `<UIProvider theme={false}>` (another manager, like `next-themes`,
+   * owns the theme) it is hidden unless `true` or a `theme` is passed here.
+   * @default true, or false under `<UIProvider theme={false}>`
+   */
+  themeToggle?: boolean
+  /**
+   * `"viewport"` (`h-dvh`, default) fills the screen. `"container"` (`h-full`)
+   * fills the parent box — use it below an Electron title bar or global banner.
+   * @default "viewport"
+   */
+  height?: AppShellHeight
   /**
    * Standard content padding: 24px on desktop and 16px below 768px. Pass
    * `false` for edge-to-edge screens (maps, boards, full-bleed tables).
@@ -265,13 +343,16 @@ export interface AppShellProps {
    * @default "amf-ui:sidebar:collapsed"
    */
   storageKey?: string | false
+  /**
+   * The shell is still loading (the session being checked, the menu being
+   * fetched): its own parts turn into skeletons, in their places, out of the
+   * tab order. Covers the account band too; `accountLoading` alone skeletons only
+   * that band, when only `account` has not arrived yet.
+   * @default false
+   */
+  loading?: boolean
   /** Override any of the default pt-BR strings. */
   labels?: Partial<AppShellLabels>
-  /**
-   * Classes for the root element. The shell fills the viewport (`h-dvh`);
-   * pass `"h-full"` to fill the parent instead (e.g. under an Electron title bar).
-   */
-  className?: string
   /** Page content, rendered inside `<main id="conteudo">` — the only area that scrolls. */
   children?: React.ReactNode
   /**
@@ -300,14 +381,6 @@ export interface AppShellState {
 }
 ```
 
-### SidebarItem
-
-`import type { SidebarItem } from "@amfernandesinc/ui"`
-
-```ts
-export type SidebarItem = AppShellItem
-```
-
 ## `navigation/breadcrumb` — `@amfernandesinc/ui/breadcrumb`
 
 ### Breadcrumb
@@ -319,11 +392,9 @@ export type SidebarItem = AppShellItem
 | `items` | `BreadcrumbItemData[]` | **obrigatória** | — |
 | `maxItems` | `number` | — | Show at most this many entries: the first one, a "…" button and the last `maxItems - 1`. The "…" opens a menu with the hidden entries, as plain links. No limit by default. |
 | `labels` | `Partial<BreadcrumbLabels>` | — | — |
-| `ariaLabel` | `string` | — | — |
-| `renderLink` | `RenderLink` | — | Renders the links with your router's `<Link>`, so a click navigates without reloading the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Pass every prop on: they carry the classes and the click handler. |
 | `ref` | `React.Ref<HTMLElement>` | — | — |
 
-Repassa também: atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### defaultBreadcrumbLabels
 
@@ -378,7 +449,7 @@ export interface BreadcrumbLabels {
 `import type { BreadcrumbProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface BreadcrumbProps extends React.ComponentPropsWithoutRef<"nav"> {
+export interface BreadcrumbProps extends ClosedDomProps<React.ComponentPropsWithoutRef<"nav">> {
   items: BreadcrumbItemData[]
   /**
    * Show at most this many entries: the first one, a "…" button and the last
@@ -387,15 +458,6 @@ export interface BreadcrumbProps extends React.ComponentPropsWithoutRef<"nav"> {
    */
   maxItems?: number
   labels?: Partial<BreadcrumbLabels>
-  /** @deprecated Use `labels={{ navigation }}`. */
-  ariaLabel?: string
-  /**
-   * Renders the links with your router's `<Link>`, so a click navigates
-   * without reloading the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes and the click handler.
-   */
-  renderLink?: RenderLink
   ref?: React.Ref<HTMLElement>
 }
 ```
@@ -543,6 +605,104 @@ export interface CommandPaletteProps {
 }
 ```
 
+## `navigation/page-layout` — `@amfernandesinc/ui/page-layout`
+
+### PageLayout
+
+`import { PageLayout } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/page-layout"`
+
+The frame of a page inside `AppShell`: breadcrumb or link back, the title as the page's `h1` with its description and actions, then the content 24px apart. In place of a hand-written `header` with `flex justify-between` and a `space-y-6` around the page.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `title` | `React.ReactNode` | **obrigatória** | The name of the page: its one `h1`. |
+| `description` | `React.ReactNode` | — | One line under the title: what the page is for. |
+| `avatar` | `PageLayoutAvatar` | — | The face of the record the page is about (a client, a broker), at the left of the title. |
+| `breadcrumb` | `BreadcrumbItemData[]` | — | Where the page sits ("Início › Leads › Ana"), above the title. |
+| `back` | `PageLayoutBack` | — | A link back, above the title, for a page reached from a list (a lead, a proposal). Give either this or `breadcrumb`. |
+| `actions` | `React.ReactNode` | — | The page's actions ("Novo lead"), at the right of the title; under it on a narrow screen. |
+| `width` | `PageLayoutWidth` | `"full"` | `narrow` (up to 768px) for a form or settings, which read badly across a wide screen; `full` for tables, dashboards and calendars. |
+| `children` | `React.ReactNode` | **obrigatória** | The content, one block under the other, 24px apart. |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### PageLayoutAvatar
+
+`import type { PageLayoutAvatar } from "@amfernandesinc/ui"`
+
+```ts
+export interface PageLayoutAvatar {
+  /** The photo. Without it (or while it loads, or if it fails), `fallback`. */
+  src?: string
+  /** Who it is: the person's name. */
+  alt: string
+  /** The initials shown without a photo: "AS". */
+  fallback: string
+}
+```
+
+### PageLayoutBack
+
+`import type { PageLayoutBack } from "@amfernandesinc/ui"`
+
+```ts
+export interface PageLayoutBack {
+  /** Where it goes: the list the page came from. */
+  href: string
+  /** What it says, beside the arrow ("Leads", "Voltar para propostas"). */
+  label: string
+}
+```
+
+### PageLayoutProps
+
+`import type { PageLayoutProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface PageLayoutProps
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
+  /** The name of the page: its one `h1`. */
+  title: React.ReactNode
+  /** One line under the title: what the page is for. */
+  description?: React.ReactNode
+  /**
+   * The face of the record the page is about (a client, a broker), at the
+   * left of the title.
+   */
+  avatar?: PageLayoutAvatar
+  /** Where the page sits ("Início › Leads › Ana"), above the title. */
+  breadcrumb?: BreadcrumbItemData[]
+  /**
+   * A link back, above the title, for a page reached from a list (a lead,
+   * a proposal). Give either this or `breadcrumb`.
+   */
+  back?: PageLayoutBack
+  /**
+   * The page's actions ("Novo lead"), at the right of the title; under it on
+   * a narrow screen.
+   */
+  actions?: React.ReactNode
+  /**
+   * `narrow` (up to 768px) for a form or settings, which read badly across a
+   * wide screen; `full` for tables, dashboards and calendars.
+   * @default "full"
+   */
+  width?: PageLayoutWidth
+  /** The content, one block under the other, 24px apart. */
+  children: React.ReactNode
+  ref?: React.Ref<HTMLDivElement>
+}
+```
+
+### PageLayoutWidth
+
+`import type { PageLayoutWidth } from "@amfernandesinc/ui"`
+
+```ts
+export type PageLayoutWidth = "full" | "narrow"
+```
+
 ## `navigation/pagination` — `@amfernandesinc/ui/pagination`
 
 ### Pagination
@@ -565,11 +725,9 @@ Standalone pagination for lists, cards and server-side tables. Works with a know
 | `siblingCount` | `number` | `1` | Pages shown on each side of the current one. |
 | `showFirstLast` | `boolean` | `false` | Also show first/last page buttons. In a container narrower than 320px they give way, and previous/next remain. |
 | `getPageHref` | `(page: number) => string` | — | Render real links instead of buttons (`?page=3` URLs, crawlable, open in a new tab). `onPageChange` still fires, right after the browser follows the link, except for a click that opens it elsewhere (Ctrl/⌘, Shift or the middle button): this page then stays where it is. Unsafe protocols fall back to buttons. |
-| `renderLink` | `RenderLink` | — | With `getPageHref`, renders the links with your router's `<Link>`, so a page change does not reload the page: `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`. Pass every prop on: they carry the classes, `aria-current` and the click handler that reports the page. |
 | `disabled` | `boolean` | `false` | — |
 | `size` | `"sm" \| "md"` | `"md"` | `md` = 40px controls (the `Button` height), `sm` = 32px. |
 | `labels` | `Partial<PaginationLabels>` | — | — |
-| `className` | `string` | — | — |
 
 ### getPaginationItems
 
@@ -670,19 +828,10 @@ export interface PaginationProps {
    * fall back to buttons.
    */
   getPageHref?: (page: number) => string
-  /**
-   * With `getPageHref`, renders the links with your router's `<Link>`, so a
-   * page change does not reload the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes, `aria-current` and the click
-   * handler that reports the page.
-   */
-  renderLink?: RenderLink
   disabled?: boolean
   /** `md` = 40px controls (the `Button` height), `sm` = 32px. @default "md" */
   size?: "sm" | "md"
   labels?: Partial<PaginationLabels>
-  className?: string
 }
 ```
 
@@ -703,7 +852,6 @@ Numbered sequence of steps for multi-step flows (cadastro, proposta, checkout). 
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | — |
 | `keepMounted` | `boolean` | `false` | Vertical only: keep every step's `content` in the DOM, hidden while it is not the current step, so uncontrolled fields keep what was typed when the user goes back. |
 | `labels` | `Partial<StepperLabels>` | — | — |
-| `className` | `string` | — | — |
 
 ### defaultStepperLabels
 
@@ -773,7 +921,6 @@ export interface StepperProps {
    */
   keepMounted?: boolean
   labels?: Partial<StepperLabels>
-  className?: string
 }
 ```
 
@@ -815,8 +962,9 @@ export interface StepperStep {
 | `ref` | `React.Ref<React.ComponentRef<typeof TabsPrimitive.Root>>` | — | — |
 | `aria-label` | `string` | — | Accessible name of the list of tabs ("Seções do lead"). |
 | `aria-labelledby` | `string` | — | Id of a visible title that names the list of tabs. |
+| `fill` | `boolean` | `false` | The tabs fill the height left in a column: the root grows, and the active panel grows with it. |
 
-Repassa também: props de `@radix-ui/react-primitive`; props de `@radix-ui/react-tabs` (`TabsProps`); atributos HTML do React (`Attributes`, `HTMLAttributes`).
+Repassa também: props de `@radix-ui/react-tabs` (`TabsProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
 ### TabsItemData
 
@@ -838,7 +986,14 @@ export interface TabsItemData {
 
 ```ts
 export interface TabsProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>, "children"> {
+  extends Omit<
+    ClosedDomProps<
+      React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>,
+      "defaultValue",
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "children" | "asChild"
+  > {
   items: TabsItemData[]
   /**
    * Keep the panels in the DOM, hidden while inactive, so what they hold
@@ -859,5 +1014,11 @@ export interface TabsProps
   "aria-label"?: string
   /** Id of a visible title that names the list of tabs. */
   "aria-labelledby"?: string
+  /**
+   * The tabs fill the height left in a column: the root grows, and the active
+   * panel grows with it.
+   * @default false
+   */
+  fill?: boolean
 }
 ```

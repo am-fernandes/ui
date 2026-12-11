@@ -1,8 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 
+import { frame } from "../../.storybook/frame"
 import { Toaster, toast } from "../overlays/sonner"
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { MultiInput, type MultiInputProps } from "./multi-input"
 
 const meta = {
@@ -94,6 +98,7 @@ export default meta
 type Story = StoryObj<typeof MultiInput>
 
 export const StringTags: Story = {
+  decorators: [frame({ width: 420 })],
   args: {
     label: "Tags do processo",
     description: "Digite e pressione Enter. Vírgulas/quebras de linha também separam.",
@@ -102,19 +107,18 @@ export const StringTags: Story = {
   render: (args) => {
     const [value, setValue] = useState<string[]>(["urgente", "fiscal"])
     return (
-      <div className="w-[420px]">
-        <MultiInput
-          {...(args as MultiInputProps)}
-          type="string"
-          value={value}
-          onValueChange={setValue}
-        />
-      </div>
+      <MultiInput
+        {...(args as MultiInputProps)}
+        type="string"
+        value={value}
+        onValueChange={setValue}
+      />
     )
   },
 }
 
 export const NumberList: Story = {
+  decorators: [frame({ width: 420 })],
   args: {
     type: "number",
     label: "Páginas relevantes",
@@ -124,20 +128,23 @@ export const NumberList: Story = {
   render: (args) => {
     const [value, setValue] = useState<number[]>([35, 10, 22])
     return (
-      <div className="w-[420px]">
+      <Stack gap="sm">
         <MultiInput {...args} type="number" value={value} onValueChange={setValue} />
-        <p className="mt-2 text-xs text-muted-foreground">Array: [{value.join(", ")}]</p>
-      </div>
+        <Typography variant="caption" as="p">
+          Array: [{value.join(", ")}]
+        </Typography>
+      </Stack>
     )
   },
 }
 
 export const WithPrefixSuffix: Story = {
+  decorators: [frame({ width: 420 })],
   render: () => {
     const [tags, setTags] = useState<string[]>(["urgente", "vip"])
     const [prazos, setPrazos] = useState<number[]>([30, 60, 90])
     return (
-      <div className="flex w-[420px] flex-col gap-4">
+      <Stack>
         <MultiInput
           label="Hashtags"
           prefix="#"
@@ -153,7 +160,7 @@ export const WithPrefixSuffix: Story = {
           onValueChange={setPrazos}
           placeholder="Em dias"
         />
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -167,11 +174,12 @@ export const WithPrefixSuffix: Story = {
 }
 
 export const MaxItems3: Story = {
+  decorators: [frame({ width: 420 })],
   render: () => {
     const [value, setValue] = useState<string[]>(["um", "dois"])
     return (
-      <div className="w-[420px]">
-        <Toaster position="top-right" />
+      <>
+        <Toaster />
         <MultiInput
           label="Top 3 prioridades"
           description="Limite de 3 itens. Excedentes são recusados."
@@ -184,7 +192,7 @@ export const MaxItems3: Story = {
             }
           }}
         />
-      </div>
+      </>
     )
   },
   parameters: {
@@ -198,62 +206,59 @@ export const MaxItems3: Story = {
 }
 
 export const WithError: Story = {
+  decorators: [frame({ width: 420 })],
   render: () => {
     const [value, setValue] = useState<string[]>([])
     const error = value.length === 0 ? "Adicione ao menos um responsável." : undefined
     return (
-      <div className="w-[420px]">
-        <MultiInput
-          label="Responsáveis"
-          required
-          value={value}
-          onValueChange={setValue}
-          error={error}
-          placeholder="E-mail dos responsáveis"
-        />
-      </div>
+      <MultiInput
+        label="Responsáveis"
+        required
+        value={value}
+        onValueChange={setValue}
+        error={error}
+        placeholder="E-mail dos responsáveis"
+      />
     )
   },
 }
 
 export const Disabled: Story = {
+  decorators: [frame({ width: 420 })],
   args: {
     label: "Áreas de atuação",
     disabled: true,
     placeholder: "Indisponível",
   },
   render: (args) => (
-    <div className="w-[420px]">
-      <MultiInput
-        {...(args as MultiInputProps)}
-        type="string"
-        value={["civil", "trabalhista", "tributário"]}
-        onValueChange={() => {}}
-      />
-    </div>
+    <MultiInput
+      {...(args as MultiInputProps)}
+      type="string"
+      value={["civil", "trabalhista", "tributário"]}
+      onValueChange={() => {}}
+    />
   ),
 }
 
 export const ReadOnly: Story = {
+  decorators: [frame({ width: 420 })],
   args: {
     label: "Áreas de atuação",
     readOnly: true,
     description: "Vem do cadastro do corretor; altere por lá.",
   },
   render: (args) => (
-    <div className="w-[420px]">
-      {/* Enter in a read-only field submits its form, as in any text field. */}
-      <form onSubmit={(event) => event.preventDefault()}>
-        <MultiInput
-          type="string"
-          label={args.label}
-          description={args.description}
-          readOnly={args.readOnly}
-          name="areas"
-          defaultValue={["civil", "trabalhista", "tributário"]}
-        />
-      </form>
-    </div>
+    // Enter in a read-only field submits its form, as in any text field.
+    <form onSubmit={(event) => event.preventDefault()}>
+      <MultiInput
+        type="string"
+        label={args.label}
+        description={args.description}
+        readOnly={args.readOnly}
+        name="areas"
+        defaultValue={["civil", "trabalhista", "tributário"]}
+      />
+    </form>
   ),
   parameters: {
     docs: {
@@ -266,17 +271,18 @@ export const ReadOnly: Story = {
 }
 
 export const Controlled: Story = {
+  decorators: [frame({ width: 420 })],
   render: () => {
     const [value, setValue] = useState<string[]>([])
     return (
-      <div className="flex w-[420px] flex-col gap-3">
+      <Stack>
         <MultiInput
           label="Convidados"
           value={value}
           onValueChange={setValue}
           placeholder="email@exemplo.com"
         />
-        <div className="flex gap-2">
+        <ButtonGroup>
           <Button
             variant="outline"
             onClick={() => setValue([...value, `user-${value.length + 1}@example.com`])}
@@ -286,18 +292,21 @@ export const Controlled: Story = {
           <Button variant="outline" onClick={() => setValue([])}>
             Limpar
           </Button>
-        </div>
-        <p className="text-xs text-muted-foreground">Total: {value.length}</p>
-      </div>
+        </ButtonGroup>
+        <Typography variant="caption" as="p">
+          Total: {value.length}
+        </Typography>
+      </Stack>
     )
   },
 }
 
 export const PasteCSV: Story = {
+  decorators: [frame({ width: 420 })],
   render: () => {
     const [value, setValue] = useState<string[]>([])
     return (
-      <div className="flex w-[420px] flex-col gap-2">
+      <Stack gap="sm">
         <MultiInput
           label="Cole uma lista CSV"
           description='Tente colar "a,b,c" ou "a; b; c" — vira 3 tokens.'
@@ -305,8 +314,10 @@ export const PasteCSV: Story = {
           onValueChange={setValue}
           placeholder="Cole valores separados por vírgula"
         />
-        <p className="text-xs text-muted-foreground">{value.length} token(s) inseridos.</p>
-      </div>
+        <Typography variant="caption" as="p">
+          {value.length} token(s) inseridos.
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -320,17 +331,16 @@ export const PasteCSV: Story = {
 }
 
 export const DedupExample: Story = {
+  decorators: [frame({ width: 420 })],
   render: () => {
     const [value, setValue] = useState<string[]>(["fiscal"])
     return (
-      <div className="w-[420px]">
-        <MultiInput
-          label="Tags (sem duplicatas)"
-          description='Tente digitar "fiscal" novamente — é ignorado.'
-          value={value}
-          onValueChange={setValue}
-        />
-      </div>
+      <MultiInput
+        label="Tags (sem duplicatas)"
+        description='Tente digitar "fiscal" novamente — é ignorado.'
+        value={value}
+        onValueChange={setValue}
+      />
     )
   },
   parameters: {
@@ -344,16 +354,17 @@ export const DedupExample: Story = {
 }
 
 export const Sizes: Story = {
+  decorators: [frame({ width: 320 })],
   render: () => {
     const [sm, setSm] = useState<string[]>(["urgente"])
     const [md, setMd] = useState<string[]>(["urgente"])
     const [lg, setLg] = useState<string[]>(["urgente"])
     return (
-      <div className="flex w-80 flex-col gap-4">
+      <Stack>
         <MultiInput label="Tags (sm)" size="sm" value={sm} onValueChange={setSm} />
         <MultiInput label="Tags (md)" size="md" value={md} onValueChange={setMd} />
         <MultiInput label="Tags (lg)" size="lg" value={lg} onValueChange={setLg} />
-      </div>
+      </Stack>
     )
   },
   parameters: {

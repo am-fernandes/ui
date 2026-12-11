@@ -1,15 +1,16 @@
-import { act, fireEvent, render, renderHook, screen, within } from "@testing-library/react"
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { FileText, LayoutDashboard, Users } from "lucide-react"
 import * as React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import type { RenderLinkProps } from "@/lib/render-link"
+import { createTheme } from "@/hooks/use-theme"
+import { LinkProvider, type RenderLink, type RenderLinkProps } from "@/lib/render-link"
+import { UIProvider } from "../overlays/ui-provider"
 import {
   AppShell,
   type AppShellItem,
   type AppShellProps,
-  type SidebarItem,
   defaultAppShellLabels,
   useAppShell,
 } from "./app-shell"
@@ -56,11 +57,18 @@ const originalMatchMedia = window.matchMedia
 
 // --- helpers ---------------------------------------------------------------
 
-function renderShell(props: Partial<AppShellProps> = {}) {
+function renderShell({
+  renderLink,
+  ...props
+}: Partial<AppShellProps> & { renderLink?: RenderLink } = {}) {
+  // As `wrapper`, so a `rerender` keeps the provider (and the shell mounted).
   const utils = render(
     <AppShell items={items} {...props}>
       {props.children ?? <p>Conteúdo da página</p>}
     </AppShell>,
+    {
+      wrapper: ({ children }) => <LinkProvider renderLink={renderLink}>{children}</LinkProvider>,
+    },
   )
   const root = utils.container.querySelector('[data-slot="app-shell"]') as HTMLElement
   const aside = utils.container.querySelector('[data-slot="app-shell-sidebar"]') as HTMLElement
@@ -100,6 +108,7 @@ describe("AppShell", () => {
 
   afterEach(() => {
     window.localStorage.clear()
+    document.documentElement.classList.remove("dark")
     vi.restoreAllMocks()
     Object.defineProperty(window, "matchMedia", {
       configurable: true,
@@ -135,10 +144,9 @@ describe("AppShell", () => {
       expect(aside).toHaveClass("print:hidden")
     })
 
-    it("lets className replace the viewport height (e.g. under an Electron title bar)", () => {
-      const { root } = renderShell({ className: "h-full" })
-      expect(root).toHaveClass("h-full")
-      expect(root).not.toHaveClass("h-dvh")
+    it("fills the viewport", () => {
+      const { root } = renderShell()
+      expect(root).toHaveClass("h-dvh")
     })
 
     it("renders a skip link that targets the main content", () => {
@@ -236,6 +244,15 @@ describe("AppShell", () => {
       expect(screen.queryByRole("button", { name: "Voltar" })).not.toBeInTheDocument()
     })
 
+    it("makes a logo image fill the brand box, without a class in the app", () => {
+      const { aside } = renderShell({
+        defaultCollapsed: false,
+        brand: <img src="/logo.svg" alt="" />,
+      })
+      const mark = aside.querySelector('[data-slot="app-shell-brand-mark"]') as HTMLElement
+      expect(mark).toHaveClass("[&>img]:size-full", "[&>img]:object-contain", "[&>svg]:size-full")
+    })
+
     it("turns the brand into a 'Voltar' button with onBrandClick", async () => {
       const onBrandClick = vi.fn()
       const { aside } = renderShell({
@@ -303,25 +320,254 @@ describe("AppShell", () => {
   })
 
   describe("footer", () => {
-    it("renders nothing at the bottom of the menu without footer", () => {
+    it("renders nothing in the footer slot without footer", () => {
       const { container } = renderShell({ defaultCollapsed: false })
       expect(container.querySelector('[data-slot="app-shell-footer"]')).toBeNull()
-      // The lib no longer ships an account row or a sign-out button.
-      expect(screen.queryByRole("button", { name: /sair/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: "Sair" })).not.toBeInTheDocument()
     })
 
-    it("renders the footer below the collapse control", () => {
+    it("renders the footer below the collapse control and above the account band", () => {
       const { aside } = renderShell({
         defaultCollapsed: false,
         footer: <span>Conta</span>,
       })
       const footer = aside.querySelector('[data-slot="app-shell-footer"]') as HTMLElement
+      const band = aside.querySelector('[data-slot="app-shell-account"]') as HTMLElement
       expect(within(footer).getByText("Conta")).toBeInTheDocument()
       const collapse = aside.querySelector('[data-slot="app-shell-collapse"]') as HTMLElement
-      expect(collapse.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-        Node.DOCUMENT_POSITION_FOLLOWING,
+      const following = Node.DOCUMENT_POSITION_FOLLOWING
+      expect(collapse.compareDocumentPosition(footer) & following).toBe(following)
+      expect(footer.compareDocumentPosition(band) & following).toBe(following)
+      expect(aside.lastElementChild).toBe(band)
+    })
+  })
+
+  describe("account and theme", () => {
+    const onSignOut = vi.fn()
+    const account = { name: "Matheus Sena", onSignOut }
+
+    beforeEach(() => {
+      onSignOut.mockClear()
+    })
+
+    function shell(props: Partial<AppShellProps> = {}) {
+      const theme = createTheme({ storageKey: "test:app-shell-theme" })
+      return { ...renderShell({ defaultCollapsed: false, theme, ...props }), theme }
+    }
+
+    function bandOf(root: HTMLElement) {
+      return root.querySelector('[data-slot="app-shell-account"]') as HTMLElement
+    }
+
+    it("lays the row out as avatar, name, theme, then sign-out", () => {
+      const { aside } = shell({ account })
+      const band = bandOf(aside)
+      const avatar = within(band).getByRole("img", { name: "Matheus Sena" })
+      const name = within(band).getByText("Matheus Sena")
+      const themeButton = within(band).getByRole("button", { name: "Usar tema escuro" })
+      const signOut = within(band).getByRole("button", { name: "Sair" })
+      const following = Node.DOCUMENT_POSITION_FOLLOWING
+      expect(within(band).getByText("MS")).toBeInTheDocument()
+      expect(avatar.compareDocumentPosition(name) & following).toBe(following)
+      expect(name.compareDocumentPosition(themeButton) & following).toBe(following)
+      expect(themeButton.compareDocumentPosition(signOut) & following).toBe(following)
+    })
+
+    it("drops the circle when avatar is false and ignores src", () => {
+      const { aside } = shell({
+        account: { ...account, avatar: false, src: "https://example.com/a.jpg" },
+      })
+      const band = bandOf(aside)
+      expect(band.querySelector('[data-slot="avatar"]')).toBeNull()
+      expect(within(band).getByText("Matheus Sena")).toBeInTheDocument()
+      expect(within(band).getByRole("button", { name: "Sair" })).toBeInTheDocument()
+    })
+
+    it("shows the photo when avatar is on and src is set", async () => {
+      const originalImage = window.Image
+      class MockImage {
+        complete = false
+        naturalWidth = 0
+        private listeners: Record<string, Array<(event: { currentTarget: MockImage }) => void>> = {}
+        set src(_value: string) {
+          this.complete = true
+          this.naturalWidth = 1
+          queueMicrotask(() => {
+            for (const cb of this.listeners.load ?? []) cb({ currentTarget: this })
+          })
+        }
+        addEventListener(name: string, cb: (event: { currentTarget: MockImage }) => void) {
+          this.listeners[name] = [...(this.listeners[name] ?? []), cb]
+        }
+        removeEventListener(name: string, cb: (event: { currentTarget: MockImage }) => void) {
+          this.listeners[name] = (this.listeners[name] ?? []).filter((listener) => listener !== cb)
+        }
+      }
+      window.Image = MockImage as unknown as typeof Image
+      try {
+        const { aside } = shell({
+          account: { ...account, src: "https://example.com/a.jpg" },
+        })
+        await waitFor(() => {
+          expect(aside.querySelector('[data-slot="avatar-image"]')).toHaveAttribute(
+            "src",
+            "https://example.com/a.jpg",
+          )
+        })
+      } finally {
+        window.Image = originalImage
+      }
+    })
+
+    it("keeps theme and sign-out on the rail, without the name", () => {
+      const { aside } = shell({ account, defaultCollapsed: true })
+      expect(within(aside).getByRole("img", { name: "Matheus Sena" })).toBeInTheDocument()
+      expect(within(aside).queryByText("Matheus Sena")).not.toBeInTheDocument()
+      expect(within(aside).getByRole("button", { name: "Usar tema escuro" })).toBeInTheDocument()
+      expect(within(aside).getByRole("button", { name: "Sair" })).toBeInTheDocument()
+    })
+
+    it("on the rail without an avatar, does not invent a circle", () => {
+      const { aside } = shell({
+        account: { ...account, avatar: false },
+        defaultCollapsed: true,
+      })
+      expect(within(aside).queryByRole("img")).not.toBeInTheDocument()
+      expect(within(aside).queryByText("Matheus Sena")).not.toBeInTheDocument()
+      expect(within(aside).getByRole("button", { name: "Sair" })).toBeInTheDocument()
+    })
+
+    it("without account, keeps only the theme control, and not in the navbar", () => {
+      const { aside, topBar } = shell({
+        navbar: <button type="button">Avisos</button>,
+      })
+      expect(within(aside).queryByRole("button", { name: "Sair" })).not.toBeInTheDocument()
+      expect(within(aside).queryByRole("img")).not.toBeInTheDocument()
+      expect(within(aside).getByRole("button", { name: "Usar tema escuro" })).toBeInTheDocument()
+      expect(
+        within(topBar).queryByRole("button", { name: "Usar tema escuro" }),
+      ).not.toBeInTheDocument()
+    })
+
+    it("writes the passed theme's storage key and flips the dark class", async () => {
+      const theme = createTheme({ storageKey: "test:app-shell-theme" })
+      const { aside } = renderShell({ defaultCollapsed: false, theme })
+      await userEvent.click(within(aside).getByRole("button", { name: "Usar tema escuro" }))
+      expect(document.documentElement.classList.contains("dark")).toBe(true)
+      expect(window.localStorage.getItem("test:app-shell-theme")).toBe("dark")
+      expect(within(aside).getByRole("button", { name: "Usar tema claro" })).toBeInTheDocument()
+    })
+
+    it("calls onSignOut from the fixed button", async () => {
+      const { aside } = shell({ account })
+      await userEvent.click(within(aside).getByRole("button", { name: "Sair" }))
+      expect(onSignOut).toHaveBeenCalledOnce()
+    })
+
+    it("themeToggle={false} removes only the theme control", () => {
+      const { aside } = shell({ account, themeToggle: false })
+      expect(
+        within(aside).queryByRole("button", { name: "Usar tema escuro" }),
+      ).not.toBeInTheDocument()
+      expect(within(aside).getByRole("button", { name: "Sair" })).toBeInTheDocument()
+    })
+
+    it("a name cut by the ellipsis shows whole in the library Tooltip", async () => {
+      const long = "Maria Aparecida dos Santos Albuquerque"
+      const { aside } = shell({ account: { ...account, name: long } })
+      const name = within(aside).getByText(long)
+      Object.defineProperty(name, "scrollWidth", { configurable: true, value: 300 })
+      Object.defineProperty(name, "clientWidth", { configurable: true, value: 120 })
+      await userEvent.hover(name)
+      expect(await screen.findByRole("tooltip")).toHaveTextContent(long)
+    })
+
+    it("outside UIProvider, with a theme nobody installed, warns in development", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      try {
+        shell({ account, theme: createTheme({ storageKey: "nao-instalado" }) })
+        await waitFor(() =>
+          expect(warn).toHaveBeenCalledWith(
+            expect.stringContaining("[AppShell] is outside <UIProvider>"),
+          ),
+        )
+      } finally {
+        warn.mockRestore()
+      }
+    })
+
+    it("outside UIProvider, with an installed theme, says nothing", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      const theme = createTheme({ storageKey: "instalado" })
+      theme.installTheme()
+      try {
+        shell({ account, theme })
+        await new Promise((resolve) => setTimeout(resolve, 10))
+        expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("[AppShell]"))
+      } finally {
+        theme.uninstallTheme()
+        warn.mockRestore()
+      }
+    })
+
+    it("under UIProvider theme={false} hides the theme control by itself", () => {
+      render(
+        <UIProvider theme={false} toaster={false} titleTooltips={false}>
+          <AppShell items={items} account={account}>
+            <p>Conteúdo</p>
+          </AppShell>
+        </UIProvider>,
       )
-      expect(aside.lastElementChild).toBe(footer)
+      const aside = document.querySelector('[data-slot="app-shell-sidebar"]') as HTMLElement
+      expect(
+        within(aside).queryByRole("button", { name: "Usar tema escuro" }),
+      ).not.toBeInTheDocument()
+      expect(within(aside).getByRole("button", { name: "Sair" })).toBeInTheDocument()
+    })
+
+    it("under UIProvider theme={false}, themeToggle brings the control back", () => {
+      render(
+        <UIProvider theme={false} toaster={false} titleTooltips={false}>
+          <AppShell items={items} account={account} themeToggle>
+            <p>Conteúdo</p>
+          </AppShell>
+        </UIProvider>,
+      )
+      const aside = document.querySelector('[data-slot="app-shell-sidebar"]') as HTMLElement
+      expect(within(aside).getByRole("button", { name: "Usar tema escuro" })).toBeInTheDocument()
+    })
+
+    it("puts the same row in the mobile menu, not in the top bar", async () => {
+      installMatchMedia(true)
+      const { topBar } = shell({ account })
+      expect(screen.queryByRole("button", { name: "Sair" })).not.toBeInTheDocument()
+      const menu = await openMobileMenu()
+      const band = bandOf(menu)
+      expect(within(band).getByRole("img", { name: "Matheus Sena" })).toBeInTheDocument()
+      expect(within(band).getByText("Matheus Sena")).toBeInTheDocument()
+      expect(within(band).getByRole("button", { name: "Usar tema escuro" })).toBeInTheDocument()
+      expect(within(band).getByRole("button", { name: "Sair" })).toBeInTheDocument()
+      expect(
+        within(topBar).queryByRole("button", { name: "Usar tema escuro" }),
+      ).not.toBeInTheDocument()
+    })
+
+    it("skeletons the band, out of the tab order, and skips the circle without an avatar", () => {
+      const { aside } = shell({ account, loading: true })
+      const band = bandOf(aside)
+      expect(band).toHaveAttribute("aria-hidden", "true")
+      expect(within(aside).queryByRole("button", { name: "Sair" })).not.toBeInTheDocument()
+      expect(band.querySelectorAll('[data-width="8"]')).toHaveLength(3)
+      expect(band.querySelector('[data-slot="skeleton-text"]')).toHaveTextContent("Matheus Sena")
+
+      const { aside: rail } = shell({
+        account: { ...account, avatar: false },
+        loading: true,
+        defaultCollapsed: true,
+      })
+      const railBand = bandOf(rail)
+      expect(railBand.querySelectorAll('[data-width="8"]')).toHaveLength(2)
+      expect(railBand.querySelector('[data-slot="skeleton-text"]')).toBeNull()
     })
   })
 
@@ -461,7 +707,7 @@ describe("AppShell", () => {
     // choice went to memory, the shell read storage, and the button did
     // nothing. Each case uses its own key (the memory is the module's).
     it("the toggle works when the storage is full, from no saved choice", async () => {
-      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
         throw new DOMException("The quota has been exceeded.", "QuotaExceededError")
       })
       const { aside } = renderShell({ defaultCollapsed: true, storageKey: "cheio-1" })
@@ -474,7 +720,7 @@ describe("AppShell", () => {
 
     it("the toggle works when the storage is full, over an older saved choice", async () => {
       window.localStorage.setItem("cheio-2", "true")
-      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
         throw new DOMException("The quota has been exceeded.", "QuotaExceededError")
       })
       const onCollapsedChange = vi.fn()
@@ -493,10 +739,10 @@ describe("AppShell", () => {
     })
 
     it("keeps working when storage is blocked", async () => {
-      vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
         throw new Error("SecurityError")
       })
-      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
         throw new Error("SecurityError")
       })
       // Its own key: the choice it could not save stays in memory for the
@@ -907,6 +1153,43 @@ describe("AppShell", () => {
         expect(onClick).toHaveBeenCalledTimes(1)
         expect(screen.queryByRole("menu")).not.toBeInTheDocument()
       })
+
+      it("keeps each child's target, badge and disabled reason, as the expanded menu does", async () => {
+        const { aside } = renderShell({
+          defaultCollapsed: true,
+          items: [
+            {
+              ...reports,
+              items: [
+                {
+                  id: "bi",
+                  label: "Painel externo",
+                  href: "https://bi.example.com",
+                  target: "_blank",
+                },
+                { id: "novas", label: "Novas", href: "#novas", badge: "3" },
+                {
+                  id: "audit",
+                  label: "Auditoria",
+                  href: "#audit",
+                  disabled: true,
+                  disabledReason: "Disponível para o perfil Gestor",
+                },
+              ],
+            },
+          ],
+        })
+        await userEvent.click(within(aside).getByRole("button", { name: "Relatórios" }))
+        const menu = screen.getByRole("menu")
+        const external = within(menu).getByRole("menuitem", { name: "Painel externo" })
+        expect(external).toHaveAttribute("target", "_blank")
+        expect(external).toHaveAttribute("rel", "noopener noreferrer")
+        expect(within(menu).getByRole("menuitem", { name: /^Novas\s*,\s*3$/ })).toBeInTheDocument()
+        const audit = within(menu).getByRole("menuitem", { name: /Auditoria/ })
+        expect(audit).toHaveAttribute("aria-disabled", "true")
+        expect(audit).toHaveAccessibleDescription("Disponível para o perfil Gestor")
+        expect(within(menu).getByText("Disponível para o perfil Gestor")).toBeVisible()
+      })
     })
 
     it("renders an item without href as a button and fires onClick", async () => {
@@ -1231,6 +1514,9 @@ describe("AppShell", () => {
         collapse: "Recolher menu",
         expand: "Expandir menu",
         brandAction: "Voltar",
+        useDarkTheme: "Usar tema escuro",
+        useLightTheme: "Usar tema claro",
+        signOut: "Sair",
       })
     })
 
@@ -1268,18 +1554,98 @@ describe("AppShell", () => {
       expect(within(aside).getByRole("button", { name: "Fechar trilho" })).toBeInTheDocument()
     })
   })
-
-  it("keeps the deprecated SidebarItem type assignable to AppShellItem", () => {
-    const legacy: SidebarItem = { id: "a", label: "A", href: "#a" }
-    const { aside } = renderShell({ defaultCollapsed: false, items: [legacy] })
-    expect(within(aside).getByText("A")).toBeInTheDocument()
-  })
 })
 
 // The aside is hidden below 768px but stayed mounted: the footer (and the
 // navigation, with the app's links) mounted there and again in the open
 // menu. A footer that fetches the account, polls or registers shortcuts ran
 // twice.
+describe("AppShell: loading", () => {
+  beforeEach(() => {
+    installMatchMedia(false)
+  })
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia
+  })
+
+  const loadingItems: AppShellItem[] = [
+    ...items,
+    {
+      id: "cad",
+      type: "section",
+      label: "Cadastros",
+      items: [{ id: "forn", label: "Fornecedores", icon: FileText, href: "#forn" }],
+    },
+  ]
+
+  it("turns the shell's own parts into skeletons, out of the tab order", () => {
+    const { aside, mobileBar } = renderShell({
+      loading: true,
+      items: loadingItems,
+      brandText: "Vértice",
+      defaultCollapsed: false,
+    })
+    // Nothing to reach yet: no links, no collapse button, no menu button.
+    expect(within(aside).queryAllByRole("link")).toHaveLength(0)
+    expect(screen.queryByRole("button", { name: "Recolher menu" })).toBeNull()
+    expect(within(mobileBar).queryByRole("button", { name: "Abrir menu" })).toBeNull()
+    // Each label is a bar the width of the words, hidden from screen readers.
+    const bars = [...aside.querySelectorAll('[data-slot="skeleton-text"]')].map(
+      (bar) => bar.textContent,
+    )
+    expect(bars).toEqual([
+      "Vértice",
+      "Dashboard",
+      "Usuários",
+      "Cadastros",
+      "Fornecedores",
+      "Recolher menu",
+    ])
+    expect(aside.querySelector('[data-slot="app-shell-loading-items"]')).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    )
+    expect(aside.querySelector('[data-slot="app-shell-collapse"]')).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    )
+    expect(mobileBar.querySelector('[data-slot="skeleton-text"]')).toHaveTextContent("Vértice")
+  })
+
+  it("on the rail, only icon blocks and the section dividers", () => {
+    const { aside } = renderShell({ loading: true, items: loadingItems, defaultCollapsed: true })
+    expect(aside.querySelectorAll('[data-slot="skeleton-text"]')).toHaveLength(0)
+    expect(aside.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThanOrEqual(4)
+  })
+
+  it("leaves a brandText that is not text as it is", () => {
+    const { aside } = renderShell({
+      loading: true,
+      brandText: <span>Marca</span>,
+      defaultCollapsed: false,
+    })
+    expect(within(aside).getByText("Marca")).toBeInTheDocument()
+  })
+
+  it("comes back whole when loading ends", () => {
+    const { rerender } = render(
+      <AppShell items={items} loading defaultCollapsed={false}>
+        <p>Página</p>
+      </AppShell>,
+    )
+    expect(screen.queryByRole("link", { name: "Dashboard" })).toBeNull()
+    rerender(
+      <AppShell items={items} defaultCollapsed={false}>
+        <p>Página</p>
+      </AppShell>,
+    )
+    expect(screen.getByRole("link", { name: "Dashboard" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Recolher menu" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Abrir menu" })).toBeInTheDocument()
+    expect(document.querySelectorAll('[data-slot="skeleton-text"]')).toHaveLength(0)
+  })
+})
+
 describe("AppShell: the footer and the navigation mount once", () => {
   let mounted = 0
   let links = 0
@@ -1306,14 +1672,15 @@ describe("AppShell: the footer and the navigation mount once", () => {
     )
   }
   const shell = () => (
-    <AppShell
-      items={[{ id: "a", label: "Leads", href: "/leads" }]}
-      footer={<Footer />}
-      renderLink={(props) => <Link {...props} />}
-      storageKey={false}
-    >
-      conteúdo
-    </AppShell>
+    <LinkProvider renderLink={(props) => <Link {...props} />}>
+      <AppShell
+        items={[{ id: "a", label: "Leads", href: "/leads" }]}
+        footer={<Footer />}
+        storageKey={false}
+      >
+        conteúdo
+      </AppShell>
+    </LinkProvider>
   )
 
   beforeEach(() => {

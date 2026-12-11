@@ -6,6 +6,10 @@ import * as React from "react"
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { type AspectRatio, aspectRatioValue } from "../primitives/_internal/scale"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Skeleton } from "../primitives/skeleton"
 
 const objectFitMap = {
@@ -39,7 +43,10 @@ export const defaultImageLabels: ImageLabels = {
 }
 
 export interface ImageProps
-  extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, "loading" | "decoding" | "src"> {
+  extends ClosedDomProps<
+    React.ImgHTMLAttributes<HTMLImageElement>,
+    "alt" | "width" | "height" | "crossOrigin" | "referrerPolicy" | "fetchPriority"
+  > {
   /**
    * Address of the image. Empty, `null` or `undefined` means "no image": the
    * `fallback` shows, as a normal state and not as an error.
@@ -50,7 +57,12 @@ export interface ImageProps
    * is refused or is missing: the fallback takes it as its name.
    */
   alt: string
-  aspectRatio?: number
+  /**
+   * Proportion of the box, on a closed set: `"1:1"`, `"4:3"`, `"3:2"`,
+   * `"16:9"`, `"3:4"`, `"9:16"`. The box takes the width of its place and the
+   * height follows. Without it, the image keeps its own size.
+   */
+  aspectRatio?: AspectRatio
   /**
    * What shows while the image loads. `"blur"` shows `blurDataURL` blurred;
    * without it, a plain muted block.
@@ -98,7 +110,6 @@ const BLUR_DATA = /^data:image\//i
 function Image({
   src,
   alt,
-  className,
   aspectRatio,
   placeholder = "skeleton",
   blurDataURL,
@@ -109,7 +120,6 @@ function Image({
   loading = "lazy",
   onLoad,
   onError,
-  style,
   allowedProtocols,
   srcSet,
   sizes,
@@ -117,9 +127,10 @@ function Image({
   width,
   height,
   ref,
-  ...props
+  ...rawProps
 }: ImageProps) {
-  const labels = { ...defaultImageLabels, ...labelsProp }
+  const props = omitStyleProps(rawProps)
+  const labels = { ...defaultImageLabels, ...useLibraryLabels("image"), ...labelsProp }
   const source = src?.trim() ? src : ""
   const allowed = allowedProtocols ?? DEFAULT_ALLOWED_RESOURCE_PROTOCOLS
   const refused = source !== "" && !isAllowedUrl(source, allowed)
@@ -179,7 +190,7 @@ function Image({
     roundedMap[rounded],
     aspectRatio ? "" : "inline-block",
   )
-  const wrapperStyle = aspectRatio ? { aspectRatio: String(aspectRatio) } : undefined
+  const wrapperStyle = aspectRatio ? { aspectRatio: aspectRatioValue[aspectRatio] } : undefined
 
   if (kind) {
     return (
@@ -195,9 +206,8 @@ function Image({
             "@container flex h-full w-full items-center justify-center overflow-hidden",
             fallback == null && "bg-muted text-muted-foreground",
             roundedMap[rounded],
-            className,
           )}
-          style={{ width, height, ...style }}
+          style={{ width, height }}
         >
           {fallback ?? (
             <span className="flex flex-col items-center gap-1.5 p-2 text-center">
@@ -223,7 +233,12 @@ function Image({
   return (
     <div className={wrapperClasses} data-slot="image" data-state={status} style={wrapperStyle}>
       {!loaded && placeholder === "skeleton" ? (
-        <Skeleton aria-hidden="true" className={cn("absolute inset-0", roundedMap[rounded])} />
+        <div
+          aria-hidden="true"
+          className={cn("absolute inset-0 overflow-hidden", roundedMap[rounded])}
+        >
+          <Skeleton width="full" height="full" />
+        </div>
       ) : null}
       {!loaded && placeholder === "blur" ? (
         <div
@@ -254,16 +269,14 @@ function Image({
         decoding="async"
         onLoad={handleLoad}
         onError={handleError}
+        {...props}
         className={cn(
           "relative h-full w-full",
           objectFitMap[objectFit],
           roundedMap[rounded],
           "transition-opacity duration-(--duration-medium) ease-(--ease-standard) motion-reduce:transition-none",
           loaded ? "opacity-100" : "opacity-0",
-          className,
         )}
-        style={style}
-        {...props}
       />
     </div>
   )

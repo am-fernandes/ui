@@ -48,7 +48,7 @@ test.describe("NumberInput — typing", () => {
       ["2350.9", "2350,9"],
       ["350.000", "350000"],
       ["R$ 72", "72"],
-    ]) {
+    ] as const) {
       await field.evaluate((el, pasted) => {
         const data = new DataTransfer()
         data.setData("text/plain", pasted)

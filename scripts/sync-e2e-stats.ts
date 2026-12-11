@@ -73,6 +73,12 @@ const totalE2E = specs.reduce((sum, s) => sum + s.tests, 0)
 const playStats = await countPlayFunctions()
 const totalStories = (await walkStories(SRC_DIR)).length
 const generatedAt = new Date().toISOString()
+const specLines = specs
+  .map(
+    (s) =>
+      `  {\n    file: ${JSON.stringify(s.file)},\n    tests: ${s.tests},\n    describes: ${s.describes},\n  }`,
+  )
+  .join(",\n")
 
 const out = `/**
  * AUTO-GENERATED — do not edit by hand.
@@ -90,7 +96,9 @@ export interface E2ESpec {
 
 export const E2E_GENERATED_AT = "${generatedAt}"
 
-export const E2E_SPECS: readonly E2ESpec[] = ${JSON.stringify(specs, null, 2)} as const
+export const E2E_SPECS: readonly E2ESpec[] = [
+${specLines},
+] as const
 
 export const E2E_TOTAL_TESTS = ${totalE2E}
 

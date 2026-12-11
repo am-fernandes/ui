@@ -16,7 +16,9 @@ import {
   fieldReadOnlyClass,
   fieldTriggerSizeClass,
 } from "../primitives/_internal/field-shell"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { useNativeError } from "../primitives/_internal/use-native-error"
 
 export interface SelectOption {
   /** Sent in forms and to `onValueChange`. Not empty: "" means no choice. */
@@ -70,12 +72,6 @@ export interface SelectProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** Class of the trigger. */
-  className?: string
-  /** Class of the field (label, trigger, description, error). */
-  wrapperClassName?: string
-  /** Class of the list. */
-  contentClassName?: string
   onBlur?: React.FocusEventHandler<HTMLButtonElement>
   /** The trigger button. */
   ref?: React.Ref<HTMLButtonElement>
@@ -138,7 +134,7 @@ function Select({
   label,
   labelPosition,
   description,
-  error,
+  error: errorProp,
   required,
   disabled,
   readOnly = false,
@@ -151,14 +147,12 @@ function Select({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
-  className,
-  wrapperClassName,
-  contentClassName,
   onBlur,
   ref,
 }: SelectProps) {
-  const labels = { ...defaultSelectLabels, ...labelsProp }
+  const labels = { ...defaultSelectLabels, ...useLibraryLabels("select"), ...labelsProp }
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const container = useOverlayContainer()
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   // Opened from a dark part of the page, the list is dark too.
@@ -225,6 +219,7 @@ function Select({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
@@ -238,7 +233,6 @@ function Select({
       nativeRequired
       disabled={disabled}
       size={size}
-      className={wrapperClassName}
     >
       <SelectPrimitive.Root
         value={value}
@@ -268,7 +262,6 @@ function Select({
               hasError && "border-destructive-text field-error",
               fieldReadOnlyClass,
               readOnly && "cursor-default",
-              className,
             )}
           >
             <span className="min-w-0 flex-1 truncate text-left">
@@ -297,7 +290,9 @@ function Select({
               data-slot="select-native"
               name={name}
               form={form}
-              required={required}
+              // A read-only select cannot be opened or filled: out of validation,
+              // as a native readonly input is.
+              required={required && !readOnly}
               disabled={disabled}
               value={value}
               onChange={(event) => changeValue(event.target.value)}
@@ -326,7 +321,7 @@ function Select({
             position="popper"
             sideOffset={4}
             collisionPadding={8}
-            className={cn(contentClass, theme.className, contentClassName)}
+            className={cn(contentClass, theme.className)}
           >
             <SelectPrimitive.ScrollUpButton className={scrollButtonClass}>
               <ChevronUp aria-hidden="true" />

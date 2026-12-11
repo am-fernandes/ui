@@ -3,9 +3,11 @@ import { Star } from "lucide-react"
 
 import { Button } from "./button"
 import { Checkbox } from "./checkbox"
+import { Inline } from "./inline"
 import { SegmentedControl } from "./segmented-control"
 import { Separator } from "./separator"
 import { Skeleton } from "./skeleton"
+import { Stack } from "./stack"
 import { Switch } from "./switch"
 import { Toggle } from "./toggle"
 
@@ -37,8 +39,8 @@ const PERIODS = [
 
 export const OnAndOff: Story = {
   render: () => (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
+    <Stack>
+      <Inline>
         <Toggle data-testid="toggle-off">
           <Star />
           Favorito
@@ -47,25 +49,25 @@ export const OnAndOff: Story = {
           <Star />
           Favorito
         </Toggle>
-      </div>
+      </Inline>
       <SegmentedControl label="Período" options={PERIODS} defaultValue="semana" />
-      <div className="flex items-center gap-6">
+      <Inline gap="lg">
         <Switch data-testid="switch-off" label="Desligado" />
         <Switch data-testid="switch-on" label="Ligado" defaultChecked />
-      </div>
-      <div className="flex items-center gap-6">
+      </Inline>
+      <Inline gap="lg">
         <Checkbox data-testid="checkbox-off" label="Desmarcado" />
         <Checkbox data-testid="checkbox-on" label="Marcado" defaultChecked />
         <Checkbox data-testid="checkbox-mixed" label="Misto" defaultChecked="indeterminate" />
-      </div>
-      <div className="flex items-center gap-3">
+      </Inline>
+      <Inline>
         <Button data-testid="button-primary">Salvar</Button>
         <Button data-testid="button-secondary" variant="secondary">
           Rascunho
         </Button>
-      </div>
+      </Inline>
       <Separator data-testid="separator" />
-      <Skeleton data-testid="skeleton" className="h-4 w-48" />
-    </div>
+      <Skeleton data-testid="skeleton" height="4" width="48" />
+    </Stack>
   ),
 }

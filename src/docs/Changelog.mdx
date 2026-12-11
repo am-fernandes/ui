@@ -1,0 +1,36 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Changelog" />
+
+# Changelog
+
+O histórico completo, com cada changeset e data, fica no [`CHANGELOG.md`](https://github.com/am-fernandes/ui/blob/main/CHANGELOG.md) do repositório. Esta página resume o que mudou nas versões recentes e aponta para a migração quando há trabalho no app.
+
+## 0.9.0
+
+- `FileUpload` ganhou `lightboxActions` para ações extras na imagem ampliada.
+- `createTheme({ storageKey })`, `setPreference`, `usePreference`, `useIsDark` e `themeInitScript` para o tema por app, com SSR e sincronização entre abas.
+- `useTablePagination(resetDeps)` para voltar à página 1 quando um filtro do app muda.
+- Correção do ícone de busca da `DataTable`.
+
+## 0.8.0
+
+- `Tour` ganhou `withDontShowAgain` e `hideCloseButton`.
+- `Tour` acessível dentro de `Sheet`/`Dialog`, spotlight acompanhando o alvo e véu escuro no tema escuro.
+
+## 0.7.0
+
+- `DataTable` ganhou `toolbarStart`, `toolbarEnd` e `searchable`.
+- Nova escala de raio (4/6/10px) e novo componente `Timeline`.
+
+## 1.0.0 (próximo release)
+
+A primeira versão estável. Daqui em diante, o que quebra um app só sai numa versão major, sempre com a página de migração.
+
+- Nenhum componente aceita `className`, `style` ou `asChild`: o visual vem das props semânticas e o layout de `PageLayout`, `Stack`, `Inline`, `Grid`, `FormLayout`, `FilterBar`, `List`, `Table`, `DescriptionList` e `KpiCard`.
+- `UIProvider` na raiz: tema, toaster, links do roteador e todos os textos da lib.
+- Lint dos apps (Biome 2): `lint/amf-ui.grit` e `lint/amf-ui-css.grit` recusam classes, estilo em linha, elementos nativos e tokens redefinidos.
+- Mensagens de validação da lib, em pt-BR, no lugar do balão do navegador.
+- Testado também no WebKit (Safari, iPhone, iPad) e num app Vite e num Next.js com o pacote instalado.
+
+As mudanças ainda não publicadas estão em `.changeset/`. As que pedem trabalho no app estão em **Migração 1.0**; as demais aparecem no `CHANGELOG.md` quando o release for gerado.

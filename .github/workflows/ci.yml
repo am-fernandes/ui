@@ -17,7 +17,7 @@ jobs:
     name: Typecheck
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
@@ -28,28 +28,35 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - run: bun run lint
+      # The tokens against WCAG AA and the colour-vision limits.
+      - name: Contrast audit
+        run: bun run audit:contrast
 
   test:
     name: Unit tests + coverage gate (95%)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      # Vitest 5 e Storybook 11 pedem Node 22.12 ou mais novo.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - run: bun install --frozen-lockfile
       - run: bun run test:coverage
       - name: Enforce 95% coverage threshold
         run: bun scripts/coverage-gate.ts
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: coverage/
@@ -59,14 +66,21 @@ jobs:
     name: Build library (tsup)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - run: bun run build
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Cada entrada do dist importada como num Server Component: sob a
+      # condição `react-server` o React não tem `createContext` nem hooks.
+      - name: Server Components importam o pacote
+        run: bun run test:server-import
       - name: Upload dist
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
@@ -76,14 +90,18 @@ jobs:
     name: Build Storybook
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      # Vitest 5 e Storybook 11 pedem Node 22.12 ou mais novo.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - run: bun install --frozen-lockfile
       - run: bun run build-storybook
       - name: Upload storybook-static
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: storybook-static
           path: storybook-static/
@@ -96,10 +114,14 @@ jobs:
     # são de 24.04. Volte para ubuntu-latest quando o Playwright suportar o 26.04.
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      # Vitest 5 e Storybook 11 pedem Node 22.12 ou mais novo.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - run: bun install --frozen-lockfile
       - name: Install Playwright Chromium
         run: bunx playwright install --with-deps chromium
@@ -108,7 +130,7 @@ jobs:
           CI: "true"
       - name: Upload Playwright report on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-report/
@@ -121,10 +143,14 @@ jobs:
     # são de 24.04. Volte para ubuntu-latest quando o Playwright suportar o 26.04.
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      # Vitest 5 e Storybook 11 pedem Node 22.12 ou mais novo.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - run: bun install --frozen-lockfile
       - name: Install Playwright Chromium
         run: bunx playwright install --with-deps chromium
@@ -134,11 +160,61 @@ jobs:
           CI: "true"
       - name: Upload Playwright report on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-e2e-report
           path: playwright-report/
           retention-days: 14
+
+  e2e-webkit:
+    name: E2E WebKit (Safari, desktop + iPhone + iPad)
+    # O motor do Safari, onde quem usa iPhone ou iPad encontra a lib: os specs
+    # que mais mudam entre motores (validação nativa, foco, overlays, pickers,
+    # toque). Job à parte para não somar ao tempo do E2E no Chromium.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      # Vitest 5 e Storybook 11 pedem Node 22.12 ou mais novo.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - name: Install Playwright WebKit
+        run: bunx playwright install --with-deps webkit
+      - run: bun run build-storybook
+      - run: bun run test:e2e:ci:webkit
+        env:
+          CI: "true"
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-e2e-webkit-report
+          path: playwright-report/
+          retention-days: 14
+
+  consumer:
+    name: Consumer apps (Vite + Next.js, pacote instalado)
+    # A lib como o app a recebe: `npm pack`, instalada do tarball num app Vite
+    # e num Next.js (App Router) com Tailwind v4, build, lint do app com os
+    # plugins do pacote e a página aberta no Chromium (estilo, clique, Dialog,
+    # tema escuro, nenhum erro no console). Ver tests/consumer/README.md.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+      - run: bun run test:consumer
 
   storybook-tests:
     name: Storybook tests (interaction + a11y)
@@ -147,12 +223,17 @@ jobs:
     # são de 24.04. Volte para ubuntu-latest quando o Playwright suportar o 26.04.
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      # Vitest 5 e Storybook 11 pedem Node 22.12 ou mais novo.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - run: bun install --frozen-lockfile
       - name: Install Playwright Chromium
         run: bunx playwright install --with-deps chromium
-      - run: bun run build-storybook
+      # O @storybook/addon-vitest transforma cada story em teste e roda no
+      # Chromium, sem build nem servidor do Storybook.
       - run: bun run test:storybook:ci

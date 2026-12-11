@@ -1,9 +1,12 @@
 "use client"
 
 import { Check, ChevronLeft, ChevronRight, CircleAlert, TriangleAlert } from "lucide-react"
-import type * as React from "react"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useHoverOrKeyboardTooltip } from "../overlays/_internal/tooltip-open"
+import { Tooltip } from "../overlays/tooltip"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { IconButton } from "../primitives/icon-button"
 
 export interface StepperStep {
@@ -75,7 +78,6 @@ export interface StepperProps {
    */
   keepMounted?: boolean
   labels?: Partial<StepperLabels>
-  className?: string
 }
 
 type StepState = "completed" | "current" | "upcoming"
@@ -162,6 +164,92 @@ function StatusText({
   return <span className="sr-only">{`, ${parts.join(", ")}`}</span>
 }
 
+function StepperLabel({
+  step,
+  state,
+  labels,
+  inButton = false,
+}: {
+  step: StepperStep
+  state: StepState
+  labels: StepperLabels
+  /**
+   * Inside the step's button: the label cannot be a tab stop of its own (a
+   * button holds no focusable content), so the button's keyboard focus opens
+   * the tooltip of a cut label.
+   */
+  inButton?: boolean
+}) {
+  const ref = React.useRef<HTMLSpanElement | null>(null)
+  const [truncated, setTruncated] = React.useState(false)
+  const [tipOpen, handleTipOpenChange] = useHoverOrKeyboardTooltip(ref)
+  const measure = () => {
+    const el = ref.current
+    if (el) setTruncated(el.scrollWidth > el.clientWidth)
+  }
+
+  // Measure on mount and when the label box changes: the keyboard has to
+  // reach the full text too, not only the pointer.
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const update = () => setTruncated(el.scrollWidth > el.clientWidth)
+    update()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  const latestOpenChange = React.useRef(handleTipOpenChange)
+  latestOpenChange.current = handleTipOpenChange
+  React.useEffect(() => {
+    const button = inButton ? ref.current?.closest("button") : null
+    if (!button) return
+    const show = () => {
+      if (button.matches(":focus-visible")) latestOpenChange.current(true)
+    }
+    const hide = () => latestOpenChange.current(false)
+    button.addEventListener("focus", show)
+    button.addEventListener("blur", hide)
+    return () => {
+      button.removeEventListener("focus", show)
+      button.removeEventListener("blur", hide)
+    }
+  }, [inButton])
+
+  // A label cut by the ellipsis shows its full text in the library's Tooltip,
+  // never in the browser's native `title`.
+  return (
+    <Tooltip
+      content={step.label}
+      open={truncated && tipOpen}
+      onOpenChange={(next) => {
+        if (next) measure()
+        handleTipOpenChange(next)
+      }}
+    >
+      <span
+        ref={ref}
+        data-slot="stepper-label"
+        onPointerEnter={measure}
+        // Only a truncated label needs a tab stop; the full text stays in the
+        // DOM for screen readers either way. Inside the step's button, the
+        // button is the tab stop.
+        tabIndex={truncated && !inButton ? 0 : undefined}
+        className={cn(
+          "max-w-full truncate text-sm font-medium",
+          truncated && !inButton && "cursor-help focus-visible:focus-outline",
+          state === "upcoming" && !step.status ? "text-muted-foreground" : "text-foreground",
+        )}
+      >
+        {step.label}
+        <StatusText step={step} state={state} labels={labels} />
+      </span>
+    </Tooltip>
+  )
+}
+
 /**
  * Numbered sequence of steps for multi-step flows (cadastro, proposta,
  * checkout). Shows where the user is, what is done and what is left.
@@ -179,9 +267,8 @@ function Stepper({
   orientation = "horizontal",
   keepMounted = false,
   labels,
-  className,
 }: StepperProps) {
-  const l: StepperLabels = { ...defaultStepperLabels, ...labels }
+  const l: StepperLabels = { ...defaultStepperLabels, ...useLibraryLabels("stepper"), ...labels }
   const total = steps.length
   const vertical = orientation === "vertical"
   /** Rendered as a button (a disabled step is a disabled button). */
@@ -191,6 +278,7 @@ function Stepper({
   const canChoose = (index: number) => isButton(index) && !steps[index]?.disabled
 
   const renderStepBody = (step: StepperStep, index: number, state: StepState) => {
+    const inButton = Boolean(onStepClick) && isButton(index)
     const textAlign = vertical ? "items-start text-left" : "items-center text-center"
     const text = (
       <span
@@ -200,23 +288,7 @@ function Stepper({
           vertical ? "pt-1" : "w-full px-1",
         )}
       >
-        <span
-          data-slot="stepper-label"
-          // A label cut by the ellipsis shows its whole text on hover. Only
-          // then: a title equal to the name would be read twice.
-          onPointerEnter={(event) => {
-            const label = event.currentTarget
-            if (label.scrollWidth > label.clientWidth) label.title = step.label
-            else label.removeAttribute("title")
-          }}
-          className={cn(
-            "max-w-full truncate text-sm font-medium",
-            state === "upcoming" && !step.status ? "text-muted-foreground" : "text-foreground",
-          )}
-        >
-          {step.label}
-          <StatusText step={step} state={state} labels={l} />
-        </span>
+        <StepperLabel step={step} state={state} labels={l} inButton={inButton} />
         {step.optional ? <span className="text-xs text-muted-foreground">{l.optional}</span> : null}
         {step.description ? (
           <span className="text-xs text-muted-foreground">{step.description}</span>
@@ -317,7 +389,7 @@ function Stepper({
         aria-label={l.label}
         data-slot="stepper"
         data-orientation="vertical"
-        className={cn("flex flex-col", className)}
+        className="flex flex-col"
       >
         {items}
       </ol>
@@ -339,11 +411,7 @@ function Stepper({
   const next = nearestEnabled(currentIndex, 1)
 
   return (
-    <div
-      data-slot="stepper"
-      data-orientation="horizontal"
-      className={cn("@container w-full", className)}
-    >
+    <div data-slot="stepper" data-orientation="horizontal" className="@container w-full">
       <ol aria-label={l.label} className={cn("hidden w-full items-start", collapse.list)}>
         {items}
       </ol>

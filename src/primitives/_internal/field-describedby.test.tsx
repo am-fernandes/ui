@@ -43,7 +43,7 @@ const fields: Array<{
         label="Campo"
         description="Ajuda"
         error="Erro"
-        values={[{ value: "a", label: "A" }]}
+        options={[{ value: "a", label: "A" }]}
         {...props}
       />
     ),

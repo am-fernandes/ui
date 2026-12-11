@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { frame } from "../../.storybook/frame"
 import { BarChart } from "./bar-chart"
 
 const brl = (value: number) =>
@@ -90,6 +91,7 @@ const meta = {
           '- `formatValue` formata dinheiro e unidades no tooltip e na tabela; os eixos ficam compactos ("10 mil", "1,5 mi").',
           "- Passar o mouse ou percorrer com as setas mostra o tooltip da categoria. A tabela com os mesmos números está sempre lá para o leitor de tela; `showTable` a mostra.",
           "- `title` é obrigatório: é o nome acessível. `loading`, `emptyMessage` e `labels` como nos outros componentes.",
+          "- `height` — escala fechada: `'sm'` 200 · `'md'` 280 · `'lg'` 360px. Sem `className`: o gráfico não estica por utility Tailwind.",
         ].join("\n"),
       },
     },
@@ -101,13 +103,7 @@ const meta = {
     category: "mes",
     series: [{ key: "unidades", label: "Unidades" }],
   },
-  decorators: [
-    (Story) => (
-      <div className="max-w-3xl">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ maxWidth: 768 })],
 } satisfies Meta<typeof BarChart>
 export default meta
 type Story = StoryObj<typeof meta>

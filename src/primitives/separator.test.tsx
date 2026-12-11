@@ -21,11 +21,11 @@ describe("Separator", () => {
     expect(screen.getByRole("separator")).toBeInTheDocument()
   })
 
-  it("vertical orientation applies w-px h-full", () => {
+  it("vertical: 1px wide, stretched to the height of its row", () => {
     const { container } = render(<Separator orientation="vertical" />)
     const sep = container.querySelector('[data-slot="separator"]')
     expect(sep).toHaveAttribute("data-orientation", "vertical")
     expect(sep).toHaveClass("w-px")
-    expect(sep).toHaveClass("h-full")
+    expect(sep).toHaveClass("self-stretch")
   })
 })

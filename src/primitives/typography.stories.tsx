@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { frame } from "../../.storybook/frame"
+import { FilledSurface } from "../../.storybook/stand-ins"
+import { Stack } from "./stack"
 import { Typography } from "./typography"
 
 const meta: Meta<typeof Typography> = {
@@ -11,21 +14,29 @@ const meta: Meta<typeof Typography> = {
     docs: {
       description: {
         component: [
-          "Componente polimórfico com 6 variantes semânticas. Cada variante mapeia para um elemento HTML padrão; sobrescreva com `as`.",
+          "Componente polimórfico com 7 variantes semânticas. Cada variante mapeia para um elemento HTML padrão; sobrescreva com `as`.",
           "",
           "**Mapeamento padrão:**",
           "- `heading` → `<h1>` — text-3xl (30px), semibold, tracking-tight",
           "- `title` → `<h2>` — text-2xl (24px), semibold, tracking-tight",
           "- `subtitle` → `<h3>` — text-xl (20px), medium",
+          "- `section` → `<h3>` — text-lg (18px), semibold — o título de `Card`, `Dialog`, `Sheet` e `AlertDialog`",
           "- `lead` → `<p>` — text-base (16px), leading-7 — parágrafo introdutório",
           "- `body` → `<p>` — text-sm (14px), leading-6 (default)",
           "- `caption` → `<span>` — text-xs (12px), muted",
           "",
           "**API:**",
-          "- `variant` — escolhe o estilo tipográfico.",
+          "- `variant` — estilo tipográfico.",
           "- `as` — sobrescreve o elemento HTML renderizado.",
-          "- `className` — classes Tailwind extras.",
-          "- Aceita todos os atributos HTML do elemento gerado.",
+          "- `tone` — `inherit` · `muted` · `destructive`. Sem `tone`, a cor segue a variante: todas herdam a cor em volta, menos `caption`, que sai `muted`. `inherit` força herdar, até no `caption`.",
+          "- `align` — `start` · `center` · `end`.",
+          "- `weight` — `normal` · `medium` · `semibold`.",
+          "- `tabular` — números monoespaçados (`tabular-nums`).",
+          "- `mono` — Geist Mono, para o que se lê caractere por caractere: um ID, um número de contrato, um hash, um código.",
+          "- `truncate` — uma linha com reticências.",
+          "- `loading` — o texto ainda carrega: as palavras dos `children` viram barras de skeleton, com a fonte e o tamanho da variante.",
+          '- `htmlFor` — com `as="label"`, o `id` do controle que o texto nomeia.',
+          "- Não há `className` / `style`.",
           "",
           "**Exemplo:**",
           "",
@@ -34,7 +45,8 @@ const meta: Meta<typeof Typography> = {
           "",
           '<Typography variant="heading">AM Fernandes</Typography>',
           '<Typography variant="title" as="h1">Título principal da página</Typography>',
-          '<Typography variant="body" as="blockquote">Citação</Typography>',
+          '<Typography variant="body" tone="muted" truncate>Texto longo…</Typography>',
+          '<Typography variant="body" tabular>R$ 12.345,67</Typography>',
           "```",
         ].join("\n"),
       },
@@ -43,10 +55,12 @@ const meta: Meta<typeof Typography> = {
   argTypes: {
     variant: {
       control: "inline-radio",
-      options: ["heading", "title", "subtitle", "lead", "body", "caption"],
+      options: ["heading", "title", "subtitle", "section", "lead", "body", "caption"],
       description: "Estilo tipográfico.",
       table: {
-        type: { summary: "'heading' | 'title' | 'subtitle' | 'lead' | 'body' | 'caption'" },
+        type: {
+          summary: "'heading' | 'title' | 'subtitle' | 'section' | 'lead' | 'body' | 'caption'",
+        },
         defaultValue: { summary: "'body'" },
       },
     },
@@ -74,15 +88,41 @@ const meta: Meta<typeof Typography> = {
         },
       },
     },
+    tone: {
+      control: "inline-radio",
+      options: ["inherit", "muted", "destructive"],
+      description:
+        "Cor do texto. Sem `tone`, segue a variante (`caption` sai `muted`); `inherit` força herdar a cor em volta.",
+      table: {
+        type: { summary: '"inherit" | "muted" | "destructive"' },
+      },
+    },
+    align: {
+      control: "inline-radio",
+      options: ["start", "center", "end"],
+      description: "Alinhamento horizontal.",
+      table: { type: { summary: '"start" | "center" | "end"' } },
+    },
+    weight: {
+      control: "inline-radio",
+      options: ["normal", "medium", "semibold"],
+      description: "Peso tipográfico.",
+      table: { type: { summary: '"normal" | "medium" | "semibold"' } },
+    },
+    tabular: {
+      control: "boolean",
+      description: "Números monoespaçados.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    truncate: {
+      control: "boolean",
+      description: "Uma linha com reticências.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
     children: {
       control: "text",
       description: "Conteúdo (texto ou JSX).",
       table: { type: { summary: "ReactNode" } },
-    },
-    className: {
-      control: "text",
-      description: "Classes Tailwind extras.",
-      table: { type: { summary: "string" } },
     },
   },
 }
@@ -146,33 +186,38 @@ export const Caption: Story = {
 }
 
 export const AllVariants: Story = {
+  decorators: [frame({ width: 480 })],
   render: () => (
-    <div className="flex w-120 flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">heading → h1</span>
+    <Stack gap="lg">
+      <Stack gap="xs">
+        <Typography variant="caption">heading → h1</Typography>
         <Typography variant="heading">{COPY}</Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">title → h2</span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">title → h2</Typography>
         <Typography variant="title">{COPY}</Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">subtitle → h3</span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">subtitle → h3</Typography>
         <Typography variant="subtitle">{COPY}</Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">lead → p</span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">section → h3 (título de Card e Dialog)</Typography>
+        <Typography variant="section">{COPY}</Typography>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">lead → p</Typography>
         <Typography variant="lead">{COPY}</Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">body → p</span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">body → p</Typography>
         <Typography variant="body">{COPY}</Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">caption → span</span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">caption → span</Typography>
         <Typography variant="caption">{COPY}</Typography>
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -184,47 +229,40 @@ export const AllVariants: Story = {
 }
 
 export const PolymorphicAs: Story = {
+  decorators: [frame({ width: 480 })],
   render: () => (
-    <div className="flex w-120 flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">
-          variant=&quot;title&quot; (default: &lt;h2&gt;)
-        </span>
+    <Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">variant=&quot;title&quot; (default: &lt;h2&gt;)</Typography>
         <Typography variant="title">Aparece como h2</Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">
-          variant=&quot;title&quot; as=&quot;h1&quot;
-        </span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">variant=&quot;title&quot; as=&quot;h1&quot;</Typography>
         <Typography variant="title" as="h1">
           Mesmo estilo, mas como h1
         </Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">
-          variant=&quot;title&quot; as=&quot;h6&quot;
-        </span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">variant=&quot;title&quot; as=&quot;h6&quot;</Typography>
         <Typography variant="title" as="h6">
           Mesmo estilo, mas como h6
         </Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">
           variant=&quot;body&quot; as=&quot;blockquote&quot;
-        </span>
-        <Typography variant="body" as="blockquote" className="border-l-2 border-primary pl-3">
+        </Typography>
+        <Typography variant="body" as="blockquote">
           “Design is not just what it looks like and feels like. Design is how it works.”
         </Typography>
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">
-          variant=&quot;caption&quot; as=&quot;small&quot;
-        </span>
+      </Stack>
+      <Stack gap="xs">
+        <Typography variant="caption">variant=&quot;caption&quot; as=&quot;small&quot;</Typography>
         <Typography variant="caption" as="small">
           Renderizado como &lt;small&gt; (semântica de texto auxiliar/legenda).
         </Typography>
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -237,14 +275,19 @@ export const PolymorphicAs: Story = {
 }
 
 export const OnFilledSurface: Story = {
+  // The surface is a lib component's in an app (a selected row, a banner).
+  decorators: [
+    (Story) => (
+      <FilledSurface>
+        <Story />
+      </FilledSurface>
+    ),
+  ],
   render: () => (
-    <div
-      data-testid="surface"
-      className="flex flex-col gap-1 rounded-container bg-primary p-4 text-primary-foreground"
-    >
+    <Stack gap="xs">
       <Typography variant="subtitle">Proposta aprovada</Typography>
       <Typography variant="body">O texto acompanha a cor da superfície em volta.</Typography>
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
@@ -256,24 +299,51 @@ export const OnFilledSurface: Story = {
   },
 }
 
-export const WithClassName: Story = {
+export const ToneAndAlign: Story = {
+  decorators: [frame({ width: 480 })],
   render: () => (
-    <div className="flex w-120 flex-col gap-3">
-      <Typography variant="title" className="text-primary">
-        Cor primária via className
+    <Stack>
+      <Typography variant="body" tone="muted">
+        Texto secundário
       </Typography>
-      <Typography variant="body" className="italic">
-        Itálico via className
-      </Typography>
-      <Typography variant="body" className="text-destructive-text">
+      <Typography variant="body" tone="destructive">
         Texto destrutivo
       </Typography>
-    </div>
+      <Typography variant="body" align="center">
+        Centralizado
+      </Typography>
+    </Stack>
   ),
   parameters: {
     docs: {
       description: {
-        story: "`className` permite override pontual de cor, peso, decoração, etc.",
+        story:
+          "`tone` troca a cor (`muted`, `destructive`). `align` alinha (`start`, `center`, `end`). Não há `className`.",
+      },
+    },
+  },
+}
+
+export const WeightTabularTruncate: Story = {
+  decorators: [frame({ width: 224 })],
+  render: () => (
+    <Stack>
+      <Typography variant="body" weight="semibold">
+        Semibold
+      </Typography>
+      <Typography variant="body" tabular>
+        R$ 12.345,67
+      </Typography>
+      <Typography variant="body" truncate>
+        Residencial Bosque das Araucárias — Torre Norte · Unidade 1204
+      </Typography>
+    </Stack>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`weight` ajusta o peso. `tabular` alinha colunas de números. `truncate` corta em uma linha (o container precisa ter largura limitada).",
       },
     },
   },

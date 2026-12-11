@@ -6,7 +6,9 @@ import * as React from "react"
 
 import { matchesSearch } from "@/lib/text"
 import { cn } from "@/lib/utils"
+import { libraryClass } from "../overlays/_internal/library-class"
 import { Dialog } from "../overlays/dialog"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 
 export interface CommandPaletteItem {
   /**
@@ -162,7 +164,11 @@ function CommandPalette({
   closeOnSelect = true,
   labels,
 }: CommandPaletteProps) {
-  const mergedLabels: CommandPaletteLabels = { ...defaultCommandPaletteLabels, ...labels }
+  const mergedLabels: CommandPaletteLabels = {
+    ...defaultCommandPaletteLabels,
+    ...useLibraryLabels("commandPalette"),
+    ...labels,
+  }
   const resolvedPlaceholder = placeholder ?? mergedLabels.placeholder
   const resolvedEmptyMessage = emptyMessage ?? mergedLabels.emptyMessage
   // cmdk only reports the highlighted item when it is controlled, so the
@@ -184,10 +190,14 @@ function CommandPalette({
       title={title}
       description={description || undefined}
       hideCloseButton
+      padding="none"
       // Title and description are for screen readers only. Hiding their text
       // was not enough: their empty rows and the gaps between them left a
       // strip above the field. The elements themselves go out of the flow.
-      className="gap-0 overflow-hidden p-0 *:data-[slot=dialog-description]:sr-only *:data-[slot=dialog-title]:sr-only"
+      {...{
+        [libraryClass]:
+          "overflow-hidden *:data-[slot=dialog-description]:sr-only *:data-[slot=dialog-title]:sr-only",
+      }}
     >
       <CommandPrimitive
         data-slot="command-palette"

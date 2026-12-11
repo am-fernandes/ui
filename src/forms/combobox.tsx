@@ -6,15 +6,18 @@ import * as React from "react"
 
 import { matchesSearch, normalizeText } from "@/lib/text"
 import { cn } from "@/lib/utils"
-import { Popover } from "../overlays/popover"
+import { Popover, type PopoverWidth } from "../overlays/popover"
+import { badgeVariants } from "../primitives/_internal/badge-variants"
 import type { ControlSize } from "../primitives/_internal/control-size"
 import {
   FieldShell,
   type LabelPosition,
   fieldTriggerSizeClass,
 } from "../primitives/_internal/field-shell"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { RequiredProxy } from "../primitives/_internal/required-proxy"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
-import { Badge } from "../primitives/badge"
+import { useNativeError } from "../primitives/_internal/use-native-error"
 import { assignRef } from "./_internal/assign-ref"
 
 const CREATE_ACTION_VALUE = "__create_action__"
@@ -60,6 +63,11 @@ export interface ComboboxLabels {
    * matches are on screen. Receives how many are left out.
    */
   hiddenOptions: (count: number) => string
+  /**
+   * The trigger of a multiple choice with something chosen. Receives the
+   * count. `selectedCountLabel` wins over it.
+   */
+  selectedCount: (count: number) => string
 }
 
 export const defaultComboboxLabels: ComboboxLabels = {
@@ -73,6 +81,8 @@ export const defaultComboboxLabels: ComboboxLabels = {
   loading: "Carregando…",
   hiddenOptions: (count) =>
     `${countFormatter.format(count)} ${count === 1 ? "opção a mais" : "opções a mais"}. Continue digitando para filtrar.`,
+  selectedCount: (count) =>
+    `${countFormatter.format(count)} ${count === 1 ? "selecionado" : "selecionados"}`,
 }
 
 function toArray<T>(v: T | T[] | undefined | null): T[] {
@@ -97,8 +107,12 @@ interface ComboboxBaseProps {
   searchPlaceholder?: string
   emptyMessage?: string
   disabled?: boolean
-  className?: string
-  popoverWidth?: string
+  /**
+   * Width of the options popover on the closed scale: `"trigger"` matches the
+   * trigger width; `"sm"` 224px, `"md"` 288px, `"lg"` 384px, `"auto"` hugs content.
+   * @default "trigger"
+   */
+  popoverWidth?: PopoverWidth
   creatable?: boolean
   label?: React.ReactNode
   description?: React.ReactNode
@@ -136,6 +150,8 @@ interface ComboboxBaseProps {
    * native `<select multiple>` (`getAll` gives `[]`, `get` gives `null`).
    */
   name?: string
+  /** Id of a `<form>` elsewhere in the page that the value belongs to. */
+  form?: string
   /**
    * Shows the choice without letting it change: the trigger stays readable
    * and focusable, the list does not open, there is no clear button and the
@@ -185,8 +201,8 @@ interface ComboboxMultipleProps extends ComboboxBaseProps {
   showBadges?: boolean
   /**
    * Override the trigger label when the user has selected at least one
-   * option. Receives the current count; return the full string. Default
-   * is "N selecionado" / "N selecionados". Useful for noun agreement
+   * option. Receives the current count; return the full string. Defaults to
+   * `labels.selectedCount` ("N selecionado" / "N selecionados"). Useful for noun agreement
    * (e.g. `n => n === 1 ? "1 jornada selecionada" : ${n} jornadas selecionadas`).
    */
   selectedCountLabel?: (count: number) => string
@@ -201,12 +217,11 @@ export function Combobox(props: ComboboxProps) {
     searchPlaceholder,
     emptyMessage,
     disabled = false,
-    className,
-    popoverWidth,
+    popoverWidth = "trigger",
     creatable = false,
     label,
     description,
-    error,
+    error: errorProp,
     labelPosition,
     required,
     id,
@@ -215,18 +230,25 @@ export function Combobox(props: ComboboxProps) {
     shouldFilter = true,
     maxVisibleOptions = 100,
     name,
+    form,
     onBlur,
     readOnly = false,
     size = "md",
     ref,
   } = props
-  const l: ComboboxLabels = { ...defaultComboboxLabels, ...props.labels }
+  const l: ComboboxLabels = {
+    ...defaultComboboxLabels,
+    ...useLibraryLabels("combobox"),
+    ...props.labels,
+  }
 
   const resolvedPlaceholder = placeholder ?? l.placeholder
   const resolvedSearchPlaceholder = searchPlaceholder ?? l.search
   const resolvedEmptyMessage = emptyMessage ?? l.empty
 
   const ids = useFieldIds(id)
+
+  const [error, nativeErrorRef] = useNativeError(errorProp, ids.controlId)
   const triggerRef = React.useRef<HTMLButtonElement | null>(null)
   const setTriggerRef = React.useCallback(
     (node: HTMLButtonElement | null) => {
@@ -281,12 +303,12 @@ export function Combobox(props: ComboboxProps) {
     if (!isControlled) setInternalValue(initialValue())
   }
   React.useEffect(() => {
-    const form = triggerRef.current?.form
-    if (form == null) return
+    const owner = form ? document.getElementById(form) : triggerRef.current?.form
+    if (!(owner instanceof HTMLFormElement)) return
     const reset = () => onFormReset.current()
-    form.addEventListener("reset", reset)
-    return () => form.removeEventListener("reset", reset)
-  }, [])
+    owner.addEventListener("reset", reset)
+    return () => owner.removeEventListener("reset", reset)
+  }, [form])
 
   // Labels of the options seen so far, so a choice keeps its name in the
   // trigger and chips after a server search replaces `options`.
@@ -386,9 +408,7 @@ export function Combobox(props: ComboboxProps) {
       if (values.length === 0) return placeholderContent
       const count = values.length
       const formatter = (props as ComboboxMultipleProps).selectedCountLabel
-      const countText = formatter
-        ? formatter(count)
-        : `${count} ${count === 1 ? "selecionado" : "selecionados"}`
+      const countText = formatter ? formatter(count) : l.selectedCount(count)
       return <span className="text-foreground">{countText}</span>
     }
     const selectedLabel = singleValue ? labelOf(singleValue) : undefined
@@ -419,11 +439,14 @@ export function Combobox(props: ComboboxProps) {
         {visibleValues.map((val) => {
           const labelText = labelOf(val) || val
           return (
-            <Badge
+            <span
               key={val}
-              variant="outline"
-              className="rounded-inner px-1.5 py-0.5 font-normal bg-muted text-foreground border-border inline-flex items-center gap-1"
+              data-slot="badge"
               aria-label={labelText}
+              className={cn(
+                badgeVariants({ variant: "outline" }),
+                "rounded-inner px-1.5 py-0.5 font-normal bg-muted text-foreground border-border inline-flex items-center gap-1",
+              )}
             >
               {labelText}
               {readOnly || disabled ? null : (
@@ -437,16 +460,19 @@ export function Combobox(props: ComboboxProps) {
                   <X className="h-3 w-3 text-muted-foreground" />
                 </button>
               )}
-            </Badge>
+            </span>
           )
         })}
         {remainingCount > 0 ? (
-          <Badge
-            variant="outline"
-            className="rounded-inner px-1.5 py-0.5 font-normal bg-muted text-foreground border-border"
+          <span
+            data-slot="badge"
+            className={cn(
+              badgeVariants({ variant: "outline" }),
+              "rounded-inner px-1.5 py-0.5 font-normal bg-muted text-foreground border-border",
+            )}
           >
             +{remainingCount}
-          </Badge>
+          </span>
         ) : null}
       </div>
     )
@@ -495,7 +521,6 @@ export function Combobox(props: ComboboxProps) {
         // Read-only: a muted box that does not answer to hover; the focus
         // look stays, because the trigger still takes focus.
         readOnly && "cursor-default bg-muted [--field-hover-ring:transparent]!",
-        className,
       )}
     >
       <div className="flex-1 text-left truncate min-w-0">{renderTriggerContent()}</div>
@@ -522,6 +547,7 @@ export function Combobox(props: ComboboxProps) {
 
   return (
     <FieldShell
+      ref={nativeErrorRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
@@ -535,6 +561,7 @@ export function Combobox(props: ComboboxProps) {
       // "obrigatório" is not read twice.
       nativeRequired
       disabled={disabled}
+      size={size}
     >
       <div
         ref={fieldRef}
@@ -560,9 +587,10 @@ export function Combobox(props: ComboboxProps) {
               if (!isOpen && search !== "") changeSearch("")
             }}
             align="start"
+            width={popoverWidth}
+            padding="none"
             trigger={trigger}
             aria-labelledby={label != null && label !== "" ? ids.labelId : undefined}
-            className={cn("p-0", popoverWidth || "w-(--radix-popover-trigger-width)")}
           >
             {/* The list is filtered here, not by cmdk: it only gets what is on screen. */}
             <CommandPrimitive
@@ -670,9 +698,21 @@ export function Combobox(props: ComboboxProps) {
         </div>
         {name != null && name !== ""
           ? (props.multiple ? chosen : [chosen[0] ?? ""]).map((entry) => (
-              <input key={entry} type="hidden" name={name} value={entry} disabled={disabled} />
+              <input
+                key={entry}
+                type="hidden"
+                name={name}
+                form={form}
+                value={entry}
+                disabled={disabled}
+              />
             ))
           : null}
+        {/* A read-only field is out of the validation, as a native readonly input is:
+            the user has no way to fill it. */}
+        {required && !disabled && !readOnly && (chosen[0] ?? "") === "" ? (
+          <RequiredProxy form={form} kind="choice" />
+        ) : null}
       </div>
     </FieldShell>
   )

@@ -1,4 +1,4 @@
-import { type Page, expect, test } from "@playwright/test"
+import { type Locator, type Page, expect, test } from "@playwright/test"
 import { expectNoA11yViolations } from "./a11y"
 
 const story = (id: string) => `/iframe.html?id=${id}&viewMode=story`
@@ -267,7 +267,64 @@ test.describe("CommandPalette", () => {
   })
 })
 
+test.describe("AppShell loading", () => {
+  type Box = { x: number; y: number; width: number; height: number }
+  const near = (a: Box, b: Box) => {
+    for (const key of ["x", "y", "width", "height"] as const) {
+      expect(Math.abs(a[key] - b[key]), key).toBeLessThanOrEqual(1)
+    }
+  }
+  /** The box of the words themselves, not of a stretched element around them. */
+  const textBox = (locator: Locator) =>
+    locator.evaluate((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      const { x, y, width, height } = range.getBoundingClientRect()
+      return { x, y, width, height }
+    })
+
+  test("puts each bar where its text will be, with nothing to reach and no violations", async ({
+    page,
+  }) => {
+    await gotoShell(page, "navigation-appshell--loading")
+    const aside = page.locator('[data-slot="app-shell-sidebar"]')
+    await expect(aside.getByRole("link")).toHaveCount(0)
+    await expect(page.getByRole("button", { name: "Recolher menu" })).toHaveCount(0)
+    await expectNoA11yViolations(page, "#storybook-root")
+    const collapseBar = await textBox(
+      aside.locator('[data-slot="app-shell-collapse"] [data-slot="skeleton-text"]'),
+    )
+    const itemBar = await textBox(
+      aside.locator('[data-slot="app-shell-loading-items"] [data-slot="skeleton-text"]').first(),
+    )
+    const brandBar = await textBox(
+      page.locator('[data-slot="app-shell-brand"] [data-slot="skeleton-text"]'),
+    )
+
+    await gotoShell(page, "navigation-appshell--default")
+    const collapseText = await textBox(
+      page.getByRole("button", { name: "Recolher menu" }).locator("span"),
+    )
+    const itemText = await textBox(aside.getByRole("link").first().locator("span").first())
+    const brandText = await textBox(page.locator('[data-slot="app-shell-brand"] span.truncate'))
+    near(collapseBar, collapseText)
+    near(itemBar, itemText)
+    near(brandBar, brandText)
+  })
+})
+
 test.describe("AppShell", () => {
+  // The search went the whole free width of the bar, with no class to stop it.
+  test("a field right in the navbar stops at 320px", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await gotoShell(page, "navigation-appshell--default")
+    const search = page.locator(
+      '[data-slot="app-shell-navbar-content"] > [data-slot="field-shell"]',
+    )
+    const box = await search.boundingBox()
+    expect(box?.width).toBe(320)
+  })
+
   test("prints the whole page, not the first screen, and leaves the menu out", async ({ page }) => {
     await gotoShell(page, "navigation-appshell--default")
     const main = page.locator('[data-slot="app-shell-main"]')

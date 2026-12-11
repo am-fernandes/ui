@@ -98,7 +98,7 @@ test.describe("Stepper", () => {
     expect(overflow).toBeLessThanOrEqual(0)
   })
 
-  test("with many steps the list needs ~8rem per step, and a cut label has a title", async ({
+  test("with many steps the list needs ~8rem per step, and a cut label opens the full text", async ({
     page,
   }) => {
     // 9 steps → the list from 72rem (1152px) of container.
@@ -109,15 +109,35 @@ test.describe("Stepper", () => {
       .locator('[data-slot="stepper-label"]')
       .filter({ hasText: "Documentos do cônjuge" })
     await label.hover()
-    await expect(label).toHaveAttribute("title", "Documentos do cônjuge e comprovantes")
-    // A label that fits gets no title.
+    await expect(page.getByRole("tooltip")).toHaveText("Documentos do cônjuge e comprovantes")
+    // A label that fits gets no tooltip.
     const short = page.locator('[data-slot="stepper-label"]').filter({ hasText: "Lead" })
     await short.hover()
-    await expect(short).not.toHaveAttribute("title")
+    await expect(page.getByRole("tooltip")).toHaveCount(0)
 
     await page.setViewportSize({ width: 1100, height: 720 })
     await expect(page.getByRole("list", { name: "Progresso" })).toBeHidden()
     await expect(page.getByRole("group", { name: "Progresso" })).toContainText("Etapa 4 de 9")
+  })
+
+  test("a cut label inside a step button: the button is the tab stop and its focus shows the text", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await gotoStepper(page, "navigation-stepper--many-steps-clickable")
+    const list = page.getByRole("list", { name: "Progresso" })
+    const step = list.getByRole("button", { name: /Documentos do cônjuge e comprovantes/ })
+    // Nothing focusable inside a button (nested-interactive).
+    await expect(list.locator("button [tabindex]")).toHaveCount(0)
+    await list.getByRole("button").nth(2).focus()
+    await page.keyboard.press("Tab")
+    await expect(step).toBeFocused()
+    // The previous step's label is cut too: its tooltip is on its way out.
+    const tip = page.getByRole("tooltip", { name: "Documentos do cônjuge e comprovantes" })
+    await expect(tip).toBeVisible()
+    await page.keyboard.press("Tab")
+    await expect(tip).toHaveCount(0)
+    await expectNoA11yViolations(page, '[data-slot="stepper"]')
   })
 
   test("the threshold follows the container, not the viewport", async ({ page }) => {

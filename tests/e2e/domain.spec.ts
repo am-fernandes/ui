@@ -1117,7 +1117,7 @@ test.describe("InputOTP: desabilitado e erro", () => {
 })
 
 // These stories had axe's color-contrast rule switched off. It is on again:
-// every rule the Storybook test-runner enforces, in both themes.
+// every rule the stories are held to (`bun run test:storybook`), in both themes.
 test.describe("Acessibilidade sem regra desligada, nos dois temas", () => {
   for (const id of [
     "domain-multiinput--with-error",

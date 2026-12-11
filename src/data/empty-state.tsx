@@ -3,24 +3,45 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import {
+  type ActionSpec,
+  Actions,
+  type PrimaryActionSpec,
+  useBothWarning,
+} from "../primitives/_internal/actions"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import type { Density, HeadingLevel } from "../primitives/_internal/scale"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
-export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+export interface EmptyStateProps
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
   /** Main message: what is empty ("Nenhum lead encontrado"). */
   title: React.ReactNode
   /** Why it is empty, or what to do next. */
   description?: React.ReactNode
   /** Decorative icon or illustration above the title (hidden from screen readers). */
   icon?: React.ReactNode
-  /** Buttons below the text ("Novo lead", "Limpar filtros"). */
+  /** Buttons below the text ("Novo lead", "Limpar filtros"). Prefer `primaryAction`. */
   actions?: React.ReactNode
+  /**
+   * What to do about it, as data ("Novo lead"): the filled button under the
+   * text, with a spinner while its Promise runs.
+   */
+  primaryAction?: PrimaryActionSpec
+  /** A second way out, outlined, before the main one ("Limpar filtros"). */
+  secondaryAction?: ActionSpec
   /**
    * Heading tag of the title, to fit the page outline. Semantic only — the
    * visual size stays the same.
    * @default 3
    */
-  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
-  /** Tighter spacing and stacked actions, for cards, popovers and narrow columns. */
-  compact?: boolean
+  headingLevel?: HeadingLevel
+  /**
+   * `"compact"`: tighter spacing, a smaller icon and stacked actions, for
+   * cards, popovers and narrow columns (the word `DataTable` uses too).
+   * @default "default"
+   */
+  density?: Density
   /**
    * Announce the title and description to screen readers when the empty state
    * appears. Use it when it results from a user action (a search or a filter
@@ -44,14 +65,30 @@ function EmptyState({
   title,
   description,
   icon,
-  actions,
+  actions: actionsProp,
+  primaryAction,
+  secondaryAction,
   headingLevel = 3,
-  compact = false,
+  density = "default",
   announce = false,
-  className,
   ref,
-  ...props
+  ...rawProps
 }: EmptyStateProps) {
+  const props = rawProps
+  const compact = density === "compact"
+  const hasActionData = primaryAction != null || secondaryAction != null
+  useBothWarning("EmptyState", "actions", hasActionData && actionsProp != null)
+  const actions = hasActionData ? (
+    <Actions
+      primary={primaryAction}
+      secondary={secondaryAction}
+      align="center"
+      orientation={compact ? "vertical" : "auto"}
+      size={compact ? "sm" : "md"}
+    />
+  ) : (
+    actionsProp
+  )
   const Heading = `h${headingLevel}` as const
   const titleRef = React.useRef<HTMLHeadingElement>(null)
   const descriptionRef = React.useRef<HTMLParagraphElement>(null)
@@ -73,12 +110,12 @@ function EmptyState({
     <div
       ref={ref}
       data-slot="empty-state"
+      data-density={compact ? "compact" : "default"}
+      {...omitStyleProps(props)}
       className={cn(
         "flex flex-col items-center justify-center text-center",
         compact ? "gap-3 px-4 py-6" : "gap-4 px-6 py-12",
-        className,
       )}
-      {...props}
     >
       {icon ? (
         <div

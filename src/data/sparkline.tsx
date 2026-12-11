@@ -2,11 +2,12 @@
 
 import type * as React from "react"
 
-import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { type Point, linePath, lineRuns, linearScale } from "./_internal/chart-scale"
 
 export interface SparklineProps
-  extends Omit<React.SVGProps<SVGSVGElement>, "width" | "height" | "role"> {
+  extends Omit<ClosedDomProps<React.SVGProps<SVGSVGElement>>, "role"> {
   /** The values, oldest first. A non-finite value breaks the line. */
   data: number[]
   /**
@@ -15,10 +16,19 @@ export interface SparklineProps
    * the only way a screen reader gets it.
    */
   label: string
-  /** @default 96 */
-  width?: number
-  /** @default 28 */
-  height?: number
+  /**
+   * `sm` (64×20px) for a table cell, `md` (96×28px) for a card of a
+   * dashboard.
+   * @default "md"
+   */
+  size?: SparklineSize
+}
+
+export type SparklineSize = "sm" | "md"
+
+const sizes: Record<SparklineSize, { width: number; height: number }> = {
+  sm: { width: 64, height: 20 },
+  md: { width: 96, height: 28 },
 }
 
 // Room for the end dot (r 4 + the 2px ring) inside the box.
@@ -28,7 +38,8 @@ const PAD = 6
  * A tiny trend line for a table cell or a metric card: no axes, no tooltip,
  * the line in the de-emphasis colour and the latest point in the accent.
  */
-function Sparkline({ data, label, width = 96, height = 28, className, ...props }: SparklineProps) {
+function Sparkline({ data, label, size = "md", ...props }: SparklineProps) {
+  const { width, height } = sizes[size]
   const finite = data.filter((v) => Number.isFinite(v))
   const lo = finite.length ? Math.min(...finite) : 0
   const hi = finite.length ? Math.max(...finite) : 1
@@ -55,8 +66,8 @@ function Sparkline({ data, label, width = 96, height = 28, className, ...props }
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      className={cn("inline-block shrink-0 overflow-visible align-middle", className)}
-      {...props}
+      {...omitStyleProps(props)}
+      className="inline-block shrink-0 overflow-visible align-middle"
     >
       {lineRuns(points).map((run) =>
         run.length > 1 ? (

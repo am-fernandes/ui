@@ -1,0 +1,104 @@
+"use client"
+
+import type * as React from "react"
+
+import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "./_internal/dom-props"
+import { omitStyleProps } from "./_internal/strip-style-props"
+
+export type ButtonGroupAlign = "start" | "center" | "end" | "between"
+export type ButtonGroupOrientation = "auto" | "horizontal" | "vertical"
+export type ButtonGroupWidth = "full" | "fit"
+
+const alignClass: Record<ButtonGroupAlign, string> = {
+  start: "justify-start",
+  center: "justify-center",
+  end: "justify-end",
+  between: "justify-between",
+}
+
+export interface ButtonGroupProps
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "role"> {
+  children: React.ReactNode
+  /**
+   * Where the buttons sit along the main axis. The group spans its container
+   * (`w-full` / `h-full`), so `start` replaces a `justify-self-start` wrapper,
+   * `end` replaces `ml-auto` / `justify-end`, and `between` spreads actions
+   * across the row.
+   * @default "start"
+   */
+  align?: ButtonGroupAlign
+  /**
+   * `auto` is a row that becomes a column on a phone (under 640px) when it
+   * holds two or more text actions (`Button`, or a nested group): each one
+   * full width, in reading order, instead of wrapping unevenly and cutting
+   * labels. A row of `IconButton`s, or a group in the `AppShell`'s bar, stays
+   * a row. `horizontal` is a row on every screen (a toolbar); `vertical`, a
+   * column on every screen (a narrow panel).
+   * @default "auto"
+   */
+  orientation?: ButtonGroupOrientation
+  /**
+   * `full` spans the container, so `align` places the actions. `fit` hugs the
+   * actions: use it for a group nested inside `align="between"`, where the
+   * outer group already puts it at the right edge.
+   * @default "full"
+   */
+  width?: ButtonGroupWidth
+  /**
+   * Name of the group when the set of actions is meaningful
+   * ("Ações do formulário"). Omit for a purely visual cluster.
+   */
+  "aria-label"?: string
+  ref?: React.Ref<HTMLDivElement>
+}
+
+/**
+ * Lays out `Button` / `IconButton` (and similar actions) with a fixed gap and
+ * closed alignment. Spans the container so placement is decided by `align`
+ * instead of wrappers (`justify-self-start`, `ml-auto`, `flex justify-end`).
+ *
+ * Closes action clustering only: the rest of the layout comes from `Stack`,
+ * `Inline`, `Grid`, `PageLayout`, `FormLayout` and `FilterBar`. Not a
+ * `SegmentedControl` — mutually exclusive options stay there.
+ */
+function ButtonGroup({
+  children,
+  align = "start",
+  orientation = "auto",
+  width = "full",
+  "aria-label": ariaLabel,
+  ref,
+  ...rawProps
+}: ButtonGroupProps) {
+  const props = omitStyleProps(rawProps)
+  const isVertical = orientation === "vertical"
+  const isFull = width === "full"
+
+  return (
+    <div
+      ref={ref}
+      // biome-ignore lint/a11y/useSemanticElements: <fieldset> forces legend/min-inline-size and fights the flex layout; role=group is the ARIA pattern for action clusters.
+      {...props}
+      role="group"
+      aria-label={ariaLabel}
+      data-slot="button-group"
+      data-align={align}
+      data-orientation={orientation}
+      data-width={width}
+      className={cn(
+        "flex gap-2",
+        isVertical
+          ? cn("flex-col", isFull ? "h-full min-h-0 w-full min-w-0" : "w-fit max-w-full")
+          : cn(isFull ? "w-full min-w-0" : "w-fit max-w-full", "flex-wrap items-center"),
+        alignClass[align],
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+ButtonGroup.displayName = "ButtonGroup"
+
+export { ButtonGroup }

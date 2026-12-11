@@ -235,6 +235,7 @@ describe.each(cases)("$name", (field) => {
 const NOT_TYPED = [
   "Button",
   "Checkbox",
+  "CheckboxGroup",
   "Combobox",
   "DateRangePicker",
   "FileUpload",
@@ -245,10 +246,8 @@ const NOT_TYPED = [
   "SegmentedControl",
   "Select",
   "Slider",
-  "Sparkline",
   "Switch",
   "Textarea",
-  "Toggle",
 ]
 
 describe("typed value contract coverage", () => {

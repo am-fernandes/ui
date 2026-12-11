@@ -308,6 +308,28 @@ Datas para exibir e comparar, num modelo só: - **Data pura** (`"2024-01-15"`): 
 export type DateFormat = "brl" | "brl-full" | "us" | "time" | "iso"
 ```
 
+## `lib/form` — `@amfernandesinc/ui/lib/form`
+
+### reportFormValidity
+
+`import { reportFormValidity } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/form"`
+
+Validates a native `<form>` programmatically and surfaces any invalid constraint as the library's own field error instead of the browser bubble.
+
+```ts
+reportFormValidity(form: HTMLFormElement | null | undefined): boolean
+```
+
+### submitForm
+
+`import { submitForm } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/form"`
+
+Submits a native `<form>` programmatically (e.g. from a `⌘S` shortcut or a `DropdownMenu` item) while routing browser validation messages into the library's field errors instead of showing the native browser bubble.
+
+```ts
+submitForm(form: HTMLFormElement | null | undefined, submitter?: HTMLElement | null): void
+```
+
 ## `lib/format` — `@amfernandesinc/ui/lib/format`
 
 ### formatCEP
@@ -364,11 +386,34 @@ formatCount(count: number, max = 9999): string
 
 ## `lib/render-link` — `@amfernandesinc/ui/lib/render-link`
 
+### LinkProvider
+
+`import { LinkProvider } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/render-link"`
+
+Dá o link do roteador a todos os links da lib dentro dele. O `UIProvider` já o monta com a sua prop `renderLink`; use este sozinho só se você monta as peças do provider soltas.
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `renderLink` | `RenderLink` | — | O link do roteador, para todos os links da lib dentro dele. |
+| `children` | `React.ReactNode` | — | — |
+
+### LinkProviderProps
+
+`import type { LinkProviderProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface LinkProviderProps {
+  /** O link do roteador, para todos os links da lib dentro dele. */
+  renderLink?: RenderLink
+  children?: React.ReactNode
+}
+```
+
 ### RenderLink
 
 `import type { RenderLink } from "@amfernandesinc/ui"`
 
-Troca o `<a>` da lib pelo link do seu roteador, sem recarregar a página: ```tsx // React Router renderLink={({ href, ...props }) => <Link to={href} {...props} />} // Next.js renderLink={(props) => <Link {...props} />} ```
+Troca o `<a>` da lib pelo link do seu roteador, sem recarregar a página. Dado uma vez, no `UIProvider` (ou no `LinkProvider`), vale para todo link da lib: `TextLink`, `Button`/`Badge`/`Token` com `href`, `Breadcrumb` (inclusive as etapas escondidas), `Pagination`, o `back` do `PageLayout`, os itens com `href` do `DropdownMenu` e os itens do `AppShell`. ```tsx // React Router <UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}> // Next.js <UIProvider renderLink={(props) => <Link {...props} />}> ```
 
 ```ts
 export type RenderLink = (props: RenderLinkProps) => React.ReactElement
@@ -462,7 +507,17 @@ normalizeText(text: string): string
 `import { themeInitScript } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/theme-init-script"`
 
 ```ts
-themeInitScript(storageKey: string): string
+themeInitScript(storageKey: string = DEFAULT_THEME_STORAGE_KEY): string
+```
+
+### DEFAULT_THEME_STORAGE_KEY
+
+`import { DEFAULT_THEME_STORAGE_KEY } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/theme-init-script"`
+
+localStorage key of `defaultTheme`, the store `<AppShell>` toggles.
+
+```ts
+const DEFAULT_THEME_STORAGE_KEY = "amf-ui:theme"
 ```
 
 ## `lib/url` — `@amfernandesinc/ui/lib/url`
@@ -495,14 +550,4 @@ Default allowlist for media `src` props — Image, Video, Avatar.
 
 ```ts
 const DEFAULT_ALLOWED_RESOURCE_PROTOCOLS = ["http:", "https:"] as const
-```
-
-## `lib/utils` — `@amfernandesinc/ui/lib/utils`
-
-### cn
-
-`import { cn } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/utils"`
-
-```ts
-cn(...inputs: ClassValue[]): string
 ```

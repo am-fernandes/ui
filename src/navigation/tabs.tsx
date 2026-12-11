@@ -4,6 +4,8 @@ import * as TabsPrimitive from "@radix-ui/react-tabs"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface TabsItemData {
   value: string
@@ -14,7 +16,14 @@ export interface TabsItemData {
 }
 
 export interface TabsProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>, "children"> {
+  extends Omit<
+    ClosedDomProps<
+      React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>,
+      "defaultValue",
+      React.HTMLAttributes<HTMLDivElement>
+    >,
+    "children" | "asChild"
+  > {
   items: TabsItemData[]
   /**
    * Keep the panels in the DOM, hidden while inactive, so what they hold
@@ -35,11 +44,16 @@ export interface TabsProps
   "aria-label"?: string
   /** Id of a visible title that names the list of tabs. */
   "aria-labelledby"?: string
+  /**
+   * The tabs fill the height left in a column: the root grows, and the active
+   * panel grows with it.
+   * @default false
+   */
+  fill?: boolean
 }
 
 function Tabs({
   items,
-  className,
   orientation,
   keepMounted = false,
   lazy = false,
@@ -50,6 +64,7 @@ function Tabs({
   // They name the list of tabs (role="tablist"), not the wrapper around it.
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
+  fill = false,
   ...props
 }: TabsProps) {
   const isVertical = orientation === "vertical"
@@ -96,8 +111,11 @@ function Tabs({
       orientation={orientation}
       value={activeValue ?? ""}
       onValueChange={handleValueChange}
-      className={cn(isVertical ? "flex gap-2" : undefined, className)}
-      {...props}
+      {...omitStyleProps(props)}
+      className={cn(
+        isVertical ? "flex gap-2" : fill && "flex flex-col gap-2",
+        fill && "min-h-0 flex-1",
+      )}
     >
       <TabsPrimitive.List
         ref={listRef}
@@ -110,7 +128,10 @@ function Tabs({
           // (start-aligned, or what overflows on the left would be out of reach).
           isVertical
             ? "flex-col justify-center"
-            : "max-w-full justify-start overflow-x-auto [scrollbar-width:thin]",
+            : cn(
+                "max-w-full justify-start overflow-x-auto [scrollbar-width:thin]",
+                fill && "self-start",
+              ),
         )}
       >
         {items.map((item) => (
@@ -133,7 +154,10 @@ function Tabs({
       </TabsPrimitive.List>
       {items.map((item) => {
         const isActive = item.value === activeValue
-        const contentClass = cn("focus-visible:focus-outline", isVertical ? "flex-1" : "mt-2")
+        const contentClass = cn(
+          "focus-visible:focus-outline",
+          isVertical || fill ? "min-h-0 flex-1" : "mt-2",
+        )
         if (keepMounted) {
           if (lazy && !visited.has(item.value)) return null
           return (

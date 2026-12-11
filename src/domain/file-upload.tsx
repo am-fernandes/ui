@@ -14,9 +14,21 @@ import * as React from "react"
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import * as ProgressPrimitive from "@radix-ui/react-progress"
+import { libraryClass } from "../overlays/_internal/library-class"
+import { useHoverOrKeyboardTooltip } from "../overlays/_internal/tooltip-open"
 import { Dialog } from "../overlays/dialog"
 import { Progress } from "../overlays/progress"
 import { toast } from "../overlays/sonner"
+import { Tooltip } from "../overlays/tooltip"
+import { ButtonWithClass } from "../primitives/_internal/button-with-class"
+import { formOf } from "../primitives/_internal/form-of"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { takeBackBrowserFocus } from "../primitives/_internal/required-proxy"
+import {
+  claimSubmitFocus,
+  isSubmitInProgress,
+  useSubmitState,
+} from "../primitives/_internal/use-native-error"
 import { Button } from "../primitives/button"
 
 export type FileUploadRejectionReason = "type" | "size" | "max-files"
@@ -58,11 +70,6 @@ export interface FileUploadLabels {
   dropzoneSingle: string
   /** Default label inside the dropzone when `multiple={true}`. */
   dropzoneMultiple: string
-  /**
-   * @deprecated No longer used: the dropzone is named by its visible label,
-   * whatever it holds (`aria-labelledby`).
-   */
-  dropzoneAriaLabel: string
   /** Camera trigger button label. */
   cameraButton: string
   /** Camera dialog title. */
@@ -141,7 +148,6 @@ type ResolvedFileUploadLabels = Required<FileUploadLabels>
 export const defaultFileUploadLabels: ResolvedFileUploadLabels = {
   dropzoneSingle: "Arraste um arquivo ou clique para selecionar",
   dropzoneMultiple: "Arraste arquivos ou clique para selecionar",
-  dropzoneAriaLabel: "Selecionar arquivos",
   cameraButton: "Capturar foto",
   cameraDialogTitle: "Capturar foto",
   cameraDialogDescription: 'Posicione o documento ou objeto na câmera e toque em "Tirar foto".',
@@ -232,10 +238,6 @@ export interface FileUploadProps {
   label?: React.ReactNode
   /** Secondary helper text below the label. Defaults to a hint derived from `accept` / `maxSize`. */
   description?: React.ReactNode
-  /** Additional class on the outer wrapper. */
-  className?: string
-  /** Class on the dropzone clickable area. */
-  dropzoneClassName?: string
   /** Show the per-row remove button. Set `false` to hide it: files can still be opened/previewed and new ones added through the dropzone (append-only). Default `true`. */
   removable?: boolean
   /** Show the download button in the image lightbox. Default `false` (view only). */
@@ -252,6 +254,8 @@ export interface FileUploadProps {
    * `items` are not sent: they are already on the server.
    */
   name?: string
+  /** The id of the `<form>` the files go with, when the field sits outside it. */
+  form?: string
   /**
    * The list cannot be empty (chosen files or `items`). A native form is not
    * sent while it is: the message in `labels.requiredError` shows under the
@@ -345,19 +349,23 @@ function FileUpload({
   error,
   label,
   description,
-  className,
-  dropzoneClassName,
   removable = true,
   downloadable = false,
   lightboxActions,
   labels,
   id,
   name,
+  form,
   required = false,
   ref,
   onBlur,
 }: FileUploadProps) {
-  const mergedLabels: ResolvedFileUploadLabels = { ...defaultFileUploadLabels, ...labels }
+  useSubmitState()
+  const mergedLabels: ResolvedFileUploadLabels = {
+    ...defaultFileUploadLabels,
+    ...useLibraryLabels("fileUpload"),
+    ...labels,
+  }
   // Disabled wins: a disabled field is dimmed, not read-only.
   const readOnly = readOnlyProp && !disabled
   const resolvedLabel: React.ReactNode =
@@ -383,7 +391,9 @@ function FileUpload({
   // goes away as soon as something is in the list.
   const [missing, setMissing] = React.useState(false)
   if (missing && !isEmpty) setMissing(false)
-  const showMissing = required && missing && isEmpty
+  // The app's own `error` wins, as in every field: one message, not two.
+  const hasAppError = error != null && error !== ""
+  const showMissing = required && missing && isEmpty && !hasAppError
 
   const dropzoneRef = React.useRef<HTMLButtonElement | null>(null)
   const setDropzoneRef = React.useCallback(
@@ -418,8 +428,8 @@ function FileUpload({
   const latestFiles = React.useRef({ isControlled, files })
   latestFiles.current = { isControlled, files }
   React.useEffect(() => {
-    const form = root?.closest("form")
-    if (!form) return
+    const target = formOf(root, form)
+    if (!target) return
     let timer: number | undefined
     const reset = () => {
       if (!latestFiles.current.isControlled) setInternal([])
@@ -431,12 +441,12 @@ function FileUpload({
         copyIntoForm(controlled ? current : [])
       })
     }
-    form.addEventListener("reset", reset)
+    target.addEventListener("reset", reset)
     return () => {
       window.clearTimeout(timer)
-      form.removeEventListener("reset", reset)
+      target.removeEventListener("reset", reset)
     }
-  }, [root, copyIntoForm])
+  }, [root, form, copyIntoForm])
 
   const setFiles = React.useCallback(
     (next: File[]) => {
@@ -533,7 +543,7 @@ function FileUpload({
   return (
     <div
       ref={setRoot}
-      className={cn("relative flex flex-col gap-3", className)}
+      className="relative flex flex-col gap-3"
       data-slot="file-upload"
       onBlur={(e) => {
         // The camera and image dialogs are portals: React bubbles their
@@ -591,7 +601,6 @@ function FileUpload({
               isDragging && "border-primary bg-accent/60",
               hasError && "border-destructive-text",
               disabled && "cursor-default opacity-50",
-              dropzoneClassName,
             )}
           >
             <UploadCloud className="size-6 text-muted-foreground" aria-hidden />
@@ -602,34 +611,32 @@ function FileUpload({
                   <span
                     aria-hidden
                     data-slot="file-upload-required"
-                    className="ml-0.5 text-destructive-text"
-                  >
-                    *
-                  </span>
+                    className="ml-0.5 text-destructive-text before:content-['*']"
+                  />
                   <span className="sr-only"> ({mergedLabels.required})</span>
                 </>
               ) : null}
             </span>
-            {hasHint ? (
-              <span id={hintId} className="text-xs text-muted-foreground">
-                {renderedDescription}
-              </span>
-            ) : null}
           </button>
           {camera ? (
-            <Button
+            <ButtonWithClass
               type="button"
               variant="outline"
               disabled={disabled}
               onClick={() => setCameraOpen(true)}
-              className="sm:h-auto sm:min-h-26 sm:flex-col sm:gap-2 sm:px-6"
+              {...{ [libraryClass]: "sm:h-auto sm:min-h-26 sm:flex-col sm:gap-2 sm:px-6" }}
             >
               <Camera className="size-5" aria-hidden />
               <span>{mergedLabels.cameraButton}</span>
-            </Button>
+            </ButtonWithClass>
           ) : null}
         </div>
       )}
+      {!readOnly && hasHint ? (
+        <span id={hintId} className="text-xs text-muted-foreground">
+          {renderedDescription}
+        </span>
+      ) : null}
       {error != null && error !== "" ? (
         <p id={errorId} role="alert" className="text-xs text-destructive-text">
           {error}
@@ -668,16 +675,27 @@ function FileUpload({
           aria-hidden="true"
           accept={normalizeAccept(accept)}
           multiple={multiple}
+          form={form}
           disabled={disabled}
           // Native validation sees an empty required list here. The browser's
           // own bubble would point at this hidden input: the message shows
           // under the dropzone instead, and the dropzone takes the focus.
           required={required && isEmpty}
           onInvalid={(e) => {
+            const doc = e.currentTarget.ownerDocument
+            // `checkValidity()` / `reportValidity()` called by the app is not
+            // a submit: keep the browser's own behaviour (no field error, no
+            // focus moved) until `submitForm` / `reportFormValidity` or a
+            // submit the user started marks the document as submitting.
+            if (!isSubmitInProgress(doc)) return
             e.preventDefault()
             setMissing(true)
-            dropzoneRef.current?.focus()
+            // Not when another field was stopped first in the same submit.
+            if (claimSubmitFocus(doc)) dropzoneRef.current?.focus()
           }}
+          // Focused only by the browser stopping a submit the app started
+          // itself (`form.requestSubmit()`): the dropzone takes over.
+          onFocus={takeBackBrowserFocus}
           className="sr-only"
           onChange={(e) => {
             ingest(e.target.files)
@@ -690,6 +708,7 @@ function FileUpload({
           ref={formInputRef}
           type="file"
           name={name}
+          form={form}
           multiple
           hidden
           disabled={disabled}
@@ -798,18 +817,7 @@ function FileRow({
 
   return (
     <li className="flex items-center gap-3 rounded-element border bg-card px-2 py-1.5 text-sm">
-      <button
-        type="button"
-        onClick={action.run}
-        disabled={disabled}
-        aria-label={action.label}
-        title={action.label}
-        className={cn(
-          TILE_CLASS,
-          "cursor-pointer focus-visible:focus-outline",
-          disabled && "cursor-default opacity-50",
-        )}
-      >
+      <TileButton label={action.label} onClick={action.run} disabled={disabled}>
         {thumb ? (
           <img src={thumb} alt={file.name} className="size-full object-cover" />
         ) : isImage ? (
@@ -819,8 +827,7 @@ function FileRow({
         ) : (
           <Download className="size-4" />
         )}
-        {disabled ? null : <TileLayer />}
-      </button>
+      </TileButton>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-medium">{file.name}</span>
         <span className="text-xs text-muted-foreground">
@@ -828,16 +835,16 @@ function FileRow({
         </span>
       </span>
       {removable ? (
-        <Button
+        <ButtonWithClass
           type="button"
           variant="ghost"
-          className="size-9 p-0"
+          {...{ [libraryClass]: "size-9 p-0" }}
           disabled={disabled}
           onClick={onRemove}
           aria-label={labels.removeFile(file.name)}
         >
           <X className="size-4" />
-        </Button>
+        </ButtonWithClass>
       ) : null}
     </li>
   )
@@ -859,6 +866,66 @@ function TileLayer() {
       data-slot="file-upload-tile-layer"
       className="absolute inset-0 rounded-[inherit] state-layer"
     />
+  )
+}
+
+/**
+ * The tile's action ("Ampliar foto.jpg") in the lib's tooltip, on hover and on
+ * keyboard focus, never the browser's `title`. A disabled tile has none: its
+ * action is not available.
+ */
+function TileTooltip({
+  label,
+  disabled,
+  children,
+}: {
+  label: string
+  disabled: boolean
+  children: React.ReactElement<{ ref?: React.Ref<HTMLElement> }>
+}) {
+  const ref = React.useRef<HTMLElement | null>(null)
+  const [open, onOpenChange] = useHoverOrKeyboardTooltip(ref)
+  if (disabled) return children
+  return (
+    <Tooltip content={label} open={open} onOpenChange={onOpenChange}>
+      {React.cloneElement(children, { ref })}
+    </Tooltip>
+  )
+}
+
+/**
+ * A preview tile that is a button: the action ("Ampliar foto.jpg") is its
+ * name and its tooltip, and a disabled tile has neither the tooltip nor the
+ * hover layer.
+ */
+function TileButton({
+  label,
+  onClick,
+  disabled,
+  children,
+}: {
+  label: string
+  onClick: () => void
+  disabled: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <TileTooltip label={label} disabled={disabled}>
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled}
+        aria-label={label}
+        className={cn(
+          TILE_CLASS,
+          "cursor-pointer focus-visible:focus-outline",
+          disabled && "cursor-default opacity-50",
+        )}
+      >
+        {children}
+        {disabled ? null : <TileLayer />}
+      </button>
+    </TileTooltip>
   )
 }
 
@@ -889,21 +956,13 @@ function ItemRow({
   let tile: React.ReactNode
   if (isImage && url != null) {
     tile = (
-      <button
-        type="button"
+      <TileButton
+        label={labels.zoomImage(item.name)}
         onClick={() => onOpenImage(url)}
         disabled={disabled}
-        aria-label={labels.zoomImage(item.name)}
-        title={labels.zoomImage(item.name)}
-        className={cn(
-          TILE_CLASS,
-          "cursor-pointer focus-visible:focus-outline",
-          disabled && "cursor-default opacity-50",
-        )}
       >
         <img src={url} alt={item.name} loading="lazy" className="size-full object-cover" />
-        {disabled ? null : <TileLayer />}
-      </button>
+      </TileButton>
     )
   } else if (url != null && !disabled) {
     // Like a chosen file: a PDF opens in a new tab and anything else is
@@ -911,28 +970,29 @@ function ItemRow({
     // but never inside the application's origin.
     const linkLabel = isPdf ? labels.openFile(item.name) : labels.downloadFile(item.name)
     tile = (
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        download={isPdf ? undefined : item.name}
-        aria-label={linkLabel}
-        title={linkLabel}
-        className={cn(TILE_CLASS, "cursor-pointer focus-visible:focus-outline")}
-      >
-        {isPdf ? (
-          <FileIcon className="size-4" aria-hidden />
-        ) : (
-          <Download className="size-4" aria-hidden />
-        )}
-        <TileLayer />
-      </a>
+      <TileTooltip label={linkLabel} disabled={false}>
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          download={isPdf ? undefined : item.name}
+          aria-label={linkLabel}
+          className={cn(TILE_CLASS, "cursor-pointer focus-visible:focus-outline")}
+        >
+          {isPdf ? (
+            <FileIcon className="size-4" aria-hidden />
+          ) : (
+            <Download className="size-4" aria-hidden />
+          )}
+          <TileLayer />
+        </a>
+      </TileTooltip>
     )
   } else {
     tile = (
       <span className={cn(TILE_CLASS, disabled && "opacity-50")}>
         {status === "uploading" ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden />
+          <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
         ) : (
           <FileIcon className="size-4" aria-hidden />
         )}
@@ -954,9 +1014,9 @@ function ItemRow({
             <span className="text-xs text-muted-foreground">{labels.uploading(item.progress)}</span>
             {item.progress != null ? (
               <Progress
+                size="sm"
                 value={item.progress}
                 aria-label={labels.uploadProgress(item.name)}
-                className="h-1"
               />
             ) : (
               // Progress unknown: a bar without a value, so a screen reader
@@ -982,16 +1042,16 @@ function ItemRow({
         ) : null}
       </span>
       {onRemove ? (
-        <Button
+        <ButtonWithClass
           type="button"
           variant="ghost"
-          className="size-9 p-0"
+          {...{ [libraryClass]: "size-9 p-0" }}
           disabled={disabled}
           onClick={onRemove}
           aria-label={labels.removeFile(item.name)}
         >
           <X className="size-4" />
-        </Button>
+        </ButtonWithClass>
       ) : null}
     </li>
   )
@@ -1127,7 +1187,8 @@ function ImageLightbox({
       onOpenChange={onOpenChange}
       title={<span className="sr-only">{image?.name || labels.imageFallbackName}</span>}
       size="xl"
-      className="border-0 bg-transparent p-0"
+      padding="none"
+      {...{ [libraryClass]: "border-0 bg-transparent" }}
       hideCloseButton
       // Enter/Espaço imediato não deve disparar o download: o foco inicial vai para Fechar.
       onOpenAutoFocus={(e) => {
@@ -1137,8 +1198,13 @@ function ImageLightbox({
     >
       <div className="flex items-center justify-end gap-2 pb-2">
         {downloadable ? (
-          <Button type="button" variant="secondary" onClick={handleDownload} disabled={saving}>
-            <Download className="size-4" />
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleDownload}
+            disabled={saving}
+            icon={<Download />}
+          >
             {labels.imageDownload}
           </Button>
         ) : null}
@@ -1289,7 +1355,7 @@ function CameraDialog({
               role="status"
               className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-muted-foreground"
             >
-              <Loader2 className="size-6 animate-spin" aria-hidden />
+              <Loader2 className="size-6 animate-spin motion-reduce:animate-none" aria-hidden />
               <span>{labels.cameraStarting}</span>
             </div>
           ) : null}

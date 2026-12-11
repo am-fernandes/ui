@@ -6,6 +6,8 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { type ControlSize, controlHeight, controlPaddingX } from "./_internal/control-size"
+import type { ClosedDomProps } from "./_internal/dom-props"
+import { omitStyleProps } from "./_internal/strip-style-props"
 
 /**
  * Button-like control whose value is binary (on / off). Separate from
@@ -77,8 +79,6 @@ const toggleVariants = cva(
         sm: `${controlHeight.sm} ${controlPaddingX.sm}`,
         md: `${controlHeight.md} ${controlPaddingX.md}`,
         lg: `${controlHeight.lg} ${controlPaddingX.lg}`,
-        // The name `md` had before every control shared `sm | md | lg`.
-        default: `${controlHeight.md} ${controlPaddingX.md}`,
       },
     },
     defaultVariants: {
@@ -88,30 +88,41 @@ const toggleVariants = cva(
   },
 )
 
+/** The colour of a pressed `Toggle`. */
+export type ToggleVariant = NonNullable<VariantProps<typeof toggleVariants>["variant"]>
+
 export interface ToggleProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>, "asChild">,
-    VariantProps<typeof toggleVariants> {
+  extends Omit<
+    ClosedDomProps<
+      React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
+      "disabled",
+      React.ButtonHTMLAttributes<HTMLButtonElement>
+    >,
+    "asChild"
+  > {
+  /** @default "default" */
+  variant?: ToggleVariant
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as
-   * a `Button` or an `Input` of that size. `"default"` is the deprecated name
-   * of `"md"` and still works.
+   * a `Button` or an `Input` of that size.
    * @default "md"
    */
-  size?: ControlSize | "default"
+  size?: ControlSize
   ref?: React.Ref<React.ElementRef<typeof TogglePrimitive.Root>>
 }
 
-function Toggle({ className, variant, size, ref, ...props }: ToggleProps) {
+function Toggle({ variant, size, ref, ...rawProps }: ToggleProps) {
+  const props = omitStyleProps(rawProps)
   return (
     <TogglePrimitive.Root
       ref={ref}
       data-slot="toggle"
-      className={cn(toggleVariants({ variant, size }), className)}
       {...props}
+      className={toggleVariants({ variant, size })}
     />
   )
 }
 
 Toggle.displayName = "Toggle"
 
-export { Toggle, toggleVariants }
+export { Toggle }

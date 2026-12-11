@@ -12,7 +12,9 @@ import {
   controlPaddingX,
 } from "../primitives/_internal/control-size"
 import { FieldShell, type LabelPosition } from "../primitives/_internal/field-shell"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { isSubmitInProgress, useNativeError } from "../primitives/_internal/use-native-error"
 import { assignRef } from "./_internal/assign-ref"
 import {
   dateToIso,
@@ -87,10 +89,7 @@ export interface DateInputProps {
   defaultValue?: string
   /** Called with the new ISO date, or `""`. */
   onValueChange?: (value: string) => void
-  /** @deprecated Use `onValueChange`; it receives the same value. */
-  onChange?: (value: string) => void
   disabled?: boolean
-  className?: string
   /** @default "dd/mm/aaaa" */
   placeholder?: string
   label?: React.ReactNode
@@ -105,7 +104,7 @@ export interface DateInputProps {
   /**
    * Forwarded to the underlying Calendar's `disabledDays` — accepts a
    * preset ("past" | "future" | "weekends" | "weekdays" | "today"), a
-   * Date / Date[], or a custom predicate. Use this to lock the picker
+   * Date, a list mixing dates and presets, or a custom predicate. Use this to lock the picker
    * to a valid range (e.g. `disabledDays="future"` for birthdates or
    * event entry dates).
    */
@@ -126,6 +125,8 @@ export interface DateInputProps {
    * included) stops on it with the field's message.
    */
   name?: string
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   /**
    * Called when the focus leaves the field as a whole, after an invalid date
    * was turned into `""`. Moving between the text, the calendar button and
@@ -162,13 +163,11 @@ function DateInput({
   value,
   defaultValue,
   onValueChange,
-  onChange,
   disabled,
-  className,
   placeholder = "dd/mm/aaaa",
   label,
   description,
-  error,
+  error: errorProp,
   labelPosition,
   required,
   disabledDays,
@@ -176,14 +175,20 @@ function DateInput({
   max,
   labels,
   name,
+  form,
   onBlur,
   readOnly = false,
   size = "md",
   "aria-label": ariaLabel,
   ref,
 }: DateInputProps) {
-  const l: DateInputLabels = { ...defaultDateInputLabels, ...labels }
+  const l: DateInputLabels = {
+    ...defaultDateInputLabels,
+    ...useLibraryLabels("dateInput"),
+    ...labels,
+  }
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const [open, setOpen] = React.useState(false)
   const hasLabel = label != null && label !== ""
   const hasDescription = description != null && description !== ""
@@ -233,7 +238,6 @@ function DateInput({
     if (next === current) return
     if (!isControlled) setInternal(next)
     onValueChange?.(next)
-    onChange?.(next)
   }
 
   const inputRef = React.useRef<HTMLInputElement | null>(null)
@@ -349,6 +353,7 @@ function DateInput({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
@@ -362,6 +367,7 @@ function DateInput({
       // "obrigatório" is not read twice.
       nativeRequired
       disabled={disabled}
+      size={size}
     >
       <div
         ref={wrapperRef}
@@ -376,6 +382,7 @@ function DateInput({
       >
         <input
           ref={setInputRef}
+          form={form}
           id={ids.controlId}
           type="text"
           inputMode="numeric"
@@ -415,7 +422,9 @@ function DateInput({
           // A native submit stopped on a text that is not a date: the
           // field shows why, as it does when it is left.
           onInvalid={() => {
-            if (typedProblem != null) setOwnError(typedProblem)
+            // `checkValidity()` by the app shows nothing; a real submit shows
+            // the typed-date problem in the field's own error.
+            if (typedProblem != null && isSubmitInProgress()) setOwnError(typedProblem)
           }}
           onKeyDown={(e) => {
             // Alt + ↓ opens the calendar, as in a native date field.
@@ -436,7 +445,6 @@ function DateInput({
             // Read-only: a muted box that does not answer to hover (important,
             // so it also wins over the hover tint of `field-error`).
             readOnly && "bg-muted [--field-hover-ring:transparent]!",
-            className,
           )}
         />
         {readOnly ? null : (
@@ -444,10 +452,11 @@ function DateInput({
             open={open}
             onOpenChange={(next) => !disabled && setOpen(next)}
             align="end"
+            width="auto"
+            padding="none"
             trigger={calendarButton}
             aria-labelledby={hasLabel ? ids.labelId : undefined}
             aria-label={hasLabel ? undefined : (ariaLabel ?? l.field)}
-            className="w-auto p-0"
           >
             <div ref={popoverBodyRef}>
               <Calendar
@@ -476,7 +485,13 @@ function DateInput({
           </Popover>
         )}
         {name != null && name !== "" ? (
-          <input type="hidden" name={name} value={toIsoDate(current)} disabled={disabled} />
+          <input
+            type="hidden"
+            name={name}
+            form={form}
+            value={toIsoDate(current)}
+            disabled={disabled}
+          />
         ) : null}
       </div>
     </FieldShell>

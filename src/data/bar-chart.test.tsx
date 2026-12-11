@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
@@ -201,7 +201,7 @@ describe("BarChart", () => {
     expect(screen.getByText("Carregando gráfico…")).toBeInTheDocument()
   })
 
-  it("cuts long category names and keeps the full text", () => {
+  it("cuts long category names and keeps the full text", async () => {
     const { container } = render(
       <BarChart
         title="Leads"
@@ -213,9 +213,23 @@ describe("BarChart", () => {
     )
     const label = container.querySelector('[data-slot="bar-chart-category"]') as SVGTextElement
     expect(label.textContent).toMatch(/…$/)
-    expect(label.querySelector("title")).toHaveTextContent(
-      "Portais imobiliários (Zap, Viva Real, OLX)",
+    // In the lib's tooltip, not the browser's (an SVG <title>).
+    expect(label.querySelector("title")).toBeNull()
+    fireEvent.pointerMove(label, { pointerType: "mouse" })
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="tooltip-content"]')).toHaveTextContent(
+        "Portais imobiliários (Zap, Viva Real, OLX)",
+      ),
     )
+  })
+
+  it("leaves a name that fits without a tooltip, and the chart without the browser's", () => {
+    const { container } = render(
+      <BarChart title="Vendas por trimestre" data={data} category="trimestre" series={series} />,
+    )
+    expect(container.querySelector("svg > title")).toBeNull()
+    const label = container.querySelector('[data-slot="bar-chart-category"]') as SVGTextElement
+    expect(label).not.toHaveAttribute("data-state")
   })
 })
 

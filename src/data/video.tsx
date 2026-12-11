@@ -6,6 +6,10 @@ import * as React from "react"
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { type AspectRatio, aspectRatioValue } from "../primitives/_internal/scale"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 
 const LAZY_LOAD_ROOT_MARGIN = "200px"
@@ -40,7 +44,11 @@ export const defaultVideoLabels: VideoLabels = {
   retry: "Tentar de novo",
 }
 
-export interface VideoProps extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, "src"> {
+export interface VideoProps
+  extends ClosedDomProps<
+    React.VideoHTMLAttributes<HTMLVideoElement>,
+    "controls" | "autoPlay" | "muted" | "loop" | "playsInline"
+  > {
   src: string
   /** Accessible label (required unless aria-labelledby is set). */
   "aria-label"?: string
@@ -48,7 +56,12 @@ export interface VideoProps extends Omit<React.VideoHTMLAttributes<HTMLVideoElem
   "aria-labelledby"?: string
   poster?: string
   captions?: VideoCaptionTrack[]
-  aspectRatio?: number
+  /**
+   * Proportion of the box, on a closed set: `"16:9"` (default), `"9:16"` for
+   * a phone video, `"4:3"`, `"3:2"`, `"1:1"`, `"3:4"`.
+   * @default "16:9"
+   */
+  aspectRatio?: AspectRatio
   /**
    * How the video fills the box. `"contain"` shows the whole frame, so a
    * vertical phone video in a 16:9 box is not cropped.
@@ -88,10 +101,9 @@ function crossOriginTracks(captions: VideoCaptionTrack[] | undefined): boolean {
 
 function Video({
   src,
-  className,
   poster,
   captions,
-  aspectRatio = 16 / 9,
+  aspectRatio = "16:9",
   objectFit = "contain",
   controls = true,
   autoPlay,
@@ -111,7 +123,7 @@ function Video({
   ref,
   ...rest
 }: VideoProps) {
-  const labels = { ...defaultVideoLabels, ...labelsProp }
+  const labels = { ...defaultVideoLabels, ...useLibraryLabels("video"), ...labelsProp }
   const wrapperRef = React.useRef<HTMLDivElement>(null)
   const videoRef = React.useRef<HTMLVideoElement>(null)
   const composedRef = useComposedRefs(videoRef, ref)
@@ -195,8 +207,8 @@ function Video({
     return (
       <div
         ref={wrapperRef}
-        className={cn("relative overflow-hidden rounded-container bg-muted", className)}
-        style={{ aspectRatio: String(aspectRatio) }}
+        className="relative overflow-hidden rounded-container bg-muted"
+        style={{ aspectRatio: aspectRatioValue[aspectRatio] }}
         data-slot="video"
         data-state="invalid"
       >
@@ -223,8 +235,8 @@ function Video({
   return (
     <div
       ref={wrapperRef}
-      className={cn("relative overflow-hidden rounded-container bg-muted", className)}
-      style={{ aspectRatio: String(aspectRatio) }}
+      className="relative overflow-hidden rounded-container bg-muted"
+      style={{ aspectRatio: aspectRatioValue[aspectRatio] }}
       data-slot="video"
       data-state={status}
       aria-busy={status === "loading" || undefined}
@@ -242,7 +254,6 @@ function Video({
         crossOrigin={crossOrigin}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
-        className={cn("h-full w-full", objectFitMap[objectFit], status === "error" && "invisible")}
         onLoadStart={(e) => {
           if (e.currentTarget.getAttribute("src")) setStatus("loading")
           onLoadStart?.(e)
@@ -261,7 +272,8 @@ function Video({
           setStatus("error")
           onError?.(e)
         }}
-        {...rest}
+        {...omitStyleProps(rest)}
+        className={cn("h-full w-full", objectFitMap[objectFit], status === "error" && "invisible")}
       >
         {captions?.map((track) => (
           <track

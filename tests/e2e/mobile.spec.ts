@@ -193,3 +193,65 @@ test.describe("Slider (mobile)", () => {
     await expect(thumb).toHaveAttribute("aria-valuenow", "380")
   })
 })
+
+test.describe("ButtonGroup (mobile)", () => {
+  test("stacks two or more text actions full width; icons and horizontal stay in a row", async ({
+    page,
+  }) => {
+    await page.goto(story("primitives-buttongroup--stacks-on-phone"))
+    const boxOf = async (name: string) => {
+      const box = await page.getByRole("button", { name, exact: true }).boundingBox()
+      if (!box) throw new Error(`no box for ${name}`)
+      return box
+    }
+    const groupBox = async (label: string) => {
+      const box = await page.getByRole("group", { name: label, exact: true }).boundingBox()
+      if (!box) throw new Error(`no box for ${label}`)
+      return box
+    }
+
+    // Cancelar above Salvar, each as wide as the group, in reading order.
+    const form = await groupBox("Ações do formulário")
+    const cancel = await boxOf("Cancelar")
+    const save = await boxOf("Salvar proposta")
+    expect(save.y).toBeGreaterThan(cancel.y + cancel.height - 1)
+    expect(Math.abs(cancel.width - form.width)).toBeLessThan(1)
+    expect(Math.abs(save.width - form.width)).toBeLessThan(1)
+
+    // The nested group stacks too, under Voltar, at full width.
+    const wizard = await groupBox("Navegação do assistente")
+    const back = await boxOf("Voltar")
+    const draft = await boxOf("Salvar rascunho")
+    const next = await boxOf("Continuar")
+    expect(draft.y).toBeGreaterThan(back.y + back.height - 1)
+    expect(next.y).toBeGreaterThan(draft.y + draft.height - 1)
+    expect(Math.abs(next.width - wizard.width)).toBeLessThan(1)
+
+    // A row of icons stays a row.
+    const search = await boxOf("Buscar")
+    const remove = await boxOf("Excluir")
+    expect(Math.abs(search.y - remove.y)).toBeLessThan(1)
+    expect(search.width).toBeLessThan(60)
+
+    // orientation="horizontal" stays a row.
+    const today = await boxOf("Hoje")
+    const week = await boxOf("Semana")
+    expect(Math.abs(today.y - week.y)).toBeLessThan(1)
+  })
+})
+
+test.describe("PageLayout (mobile)", () => {
+  test("the actions go under the title, stacked full width", async ({ page }) => {
+    await page.goto(story("navigation-pagelayout--list-page"))
+    const title = page.getByRole("heading", { level: 1, name: "Leads" })
+    await expect(title).toBeVisible()
+    const titleBox = await title.boundingBox()
+    const exportBox = await page.getByRole("button", { name: "Exportar" }).boundingBox()
+    const newBox = await page.getByRole("button", { name: "Novo lead" }).boundingBox()
+    const header = await page.locator('[data-slot="page-layout-header"]').boundingBox()
+    if (!titleBox || !exportBox || !newBox || !header) throw new Error("missing boxes")
+    expect(exportBox.y).toBeGreaterThan(titleBox.y + titleBox.height)
+    expect(newBox.y).toBeGreaterThan(exportBox.y + exportBox.height - 1)
+    expect(Math.abs(newBox.width - header.width)).toBeLessThan(1)
+  })
+})

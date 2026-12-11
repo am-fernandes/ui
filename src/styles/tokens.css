@@ -156,7 +156,11 @@
   --default-transition-timing-function: var(--ease-standard);
 }
 
-:root {
+/* `[data-amf-token-probe]`: the dev check of UIProvider compares <html> and
+   <body> with an element only these rules reach, to tell an app that
+   redefines a token (src/overlays/_internal/token-guard.ts). */
+:root,
+[data-amf-token-probe] {
   color-scheme: light;
   /** @deprecated Use --radius-element (or the level that fits). */
   --radius: var(--radius-element);
@@ -336,7 +340,8 @@
 /* Dark theme. Same roles. A higher layer is lighter: page grafite-950, surfaces
    grafite-900, floating layers grafite-850. Status fills are the light ones,
    except info, which is lighter to stay 3:1 from the card and the popover. */
-.dark {
+.dark,
+.dark [data-amf-token-probe] {
   color-scheme: dark;
 
   --background: oklch(0.175 0.009 240.5); /* grafite-950 */
@@ -540,9 +545,41 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* ButtonGroup orientation="auto" on a phone: two or more text actions (a
+   Button, or a nested group) become a column, each one full width, in reading
+   order. Side by side they wrap unevenly and cut their labels. A row of icons
+   stays a row, and so does a group in the AppShell's bar. In the utilities
+   layer, so it wins over the group's own row classes. */
+@layer utilities {
+  @media (width < 40rem) {
+    [data-slot="button-group"][data-orientation="auto"]:has(
+        > :is([data-slot="button"], [data-slot="button-group"])
+          ~ :is([data-slot="button"], [data-slot="button-group"])
+      ):not([data-slot="app-shell-navbar"] *) {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      max-width: none;
+      & > * {
+        width: 100%;
+        max-width: none;
+      }
+    }
+  }
+}
+
 @layer base {
   * {
     border-color: var(--border);
+  }
+  :root {
+    /* Native checkboxes, radios, sliders and progress bars outside the
+       components (a plain <input type="checkbox"> in a table, an app's
+       <progress>) take the primary colour, not the browser's blue. */
+    accent-color: var(--primary);
+    /* A tap on a phone flashes no grey box: controls show their own pressed
+       state (`state-layer`) and focus ring. */
+    -webkit-tap-highlight-color: transparent;
   }
   /* The system ring is the default for anything focusable, so parts without
      their own focus style (links, calendar days, tree rows) match the rest. */
@@ -559,6 +596,7 @@
      <body>, dark on dark. The surface stays the app's choice. */
   .dark {
     color: var(--foreground);
+    accent-color: var(--primary);
   }
   body {
     background-color: var(--background);
@@ -578,6 +616,66 @@
     -moz-appearance: textfield;
     appearance: textfield;
   }
+}
+
+/* ---- Autofill ---------------------------------------------------------------
+   A field the browser filled in (saved e-mail, address) keeps the field's own
+   surface and text, in both themes: Chrome paints it light blue with black
+   text through `!important` rules of its own, and Firefox through a filter.
+   - Inside Input's wrapper (`[data-slot="input-wrapper"] > input`), the input
+     is transparent and the wrapper paints `bg-card`, so a long transition keeps
+     the input transparent while theme switches flip the wrapper immediately.
+   - On controls that paint `bg-card` directly (Textarea, FieldInput, DateInput,
+     raw fields), an inset `box-shadow` repaints `var(--card)` (or `--muted`
+     when read-only) immediately on theme changes without freezing
+     `background-color` or clobbering `field-states` transitions, and layers
+     under `--field-ring-shadow`. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+}
+[data-slot="input-wrapper"] > input:-webkit-autofill,
+[data-slot="input-wrapper"] > input:-webkit-autofill:hover,
+[data-slot="input-wrapper"] > input:-webkit-autofill:focus {
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+input:not([data-slot="input"]):-webkit-autofill,
+input:not([data-slot="input"]):-webkit-autofill:hover,
+input:not([data-slot="input"]):-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  box-shadow: var(--field-ring-shadow, 0 0 #0000), inset 0 0 0 1000px
+    var(--field-autofill-bg, var(--card));
+}
+input:read-only:-webkit-autofill,
+textarea:read-only:-webkit-autofill,
+[data-readonly]:-webkit-autofill {
+  --field-autofill-bg: var(--muted);
+}
+@media (forced-colors: active) {
+  input:-webkit-autofill,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: FieldText;
+    box-shadow: none;
+  }
+}
+input:autofill,
+textarea:autofill,
+select:autofill {
+  filter: none;
 }
 
 /* ---- Focus ------------------------------------------------------------------
@@ -614,13 +712,15 @@
     &:hover:not(:focus-within):where(
         :not(:disabled, [aria-disabled="true"], [data-disabled], :has(:disabled))
       ) {
-      box-shadow: inset 0 0 0 2px
+      --field-ring-shadow: inset 0 0 0 2px
         var(--field-hover-ring, color-mix(in oklch, var(--input) 30%, transparent));
+      box-shadow: var(--field-ring-shadow);
     }
   }
   &:focus-within {
     border-color: var(--field-focus-border, var(--ring));
-    box-shadow: inset 0 0 0 2px var(--field-focus-ring);
+    --field-ring-shadow: inset 0 0 0 2px var(--field-focus-ring);
+    box-shadow: var(--field-ring-shadow);
   }
   @media (forced-colors: active) {
     &:focus-within {

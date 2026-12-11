@@ -164,11 +164,6 @@ describe("Switch", () => {
     expect(ref.current).toBeInstanceOf(HTMLButtonElement)
   })
 
-  it("applies a custom className to the switch root", () => {
-    render(<Switch label="Cls" className="my-switch" />)
-    expect(screen.getByRole("switch", { name: "Cls" })).toHaveClass("my-switch")
-  })
-
   // Radix Checkbox goes back on a form reset and Radix Switch does not: the
   // switch stayed on and "notificar=on" was still in the FormData.
   describe("form reset", () => {

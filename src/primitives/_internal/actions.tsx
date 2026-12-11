@@ -1,0 +1,214 @@
+"use client"
+
+import * as React from "react"
+
+import { Button } from "../button"
+import { ButtonGroup, type ButtonGroupAlign, type ButtonGroupOrientation } from "../button-group"
+
+/**
+ * An action described as data: the library draws the button, picks its
+ * variant and puts it in place. Give `onClick`, `href` or `form`.
+ */
+export interface ActionSpec {
+  /** What it does, as a verb ("Salvar proposta", "Cancelar"). */
+  label: string
+  /**
+   * What it does. Return a Promise (the request behind "Salvar") and the
+   * button shows a spinner and ignores clicks until it settles. In a
+   * `Dialog` or `Sheet`, the main action closes the modal when it returns or
+   * its Promise resolves, and leaves it open when it throws or rejects; a
+   * second action with an `onClick` ("Limpar") leaves it open.
+   */
+  // biome-ignore lint/suspicious/noConfusingVoidType: a handler that returns nothing, or a Promise to wait for
+  onClick?: () => void | Promise<unknown>
+  /** Makes it a link (through the `UIProvider`'s `renderLink`). */
+  href?: string
+  /**
+   * Submits the form with this `id` (`type="submit" form="…"`): the form in
+   * the body of a `Dialog` or `Sheet`. The form's `onSubmit` does the work.
+   */
+  form?: string
+  /** Icon before the label (a lucide-react element). */
+  icon?: React.ReactNode
+  /** Not available now. */
+  disabled?: boolean
+  /** Running, when the work is tracked outside (`formState.isSubmitting`). */
+  loading?: boolean
+}
+
+/** The main action of a block: the one filled button. */
+export interface PrimaryActionSpec extends ActionSpec {
+  /**
+   * `destructive` for an action that deletes or cannot be undone: the button
+   * is red.
+   * @default "default"
+   */
+  tone?: "default" | "destructive"
+}
+
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    value != null &&
+    (typeof value === "object" || typeof value === "function") &&
+    typeof (value as PromiseLike<unknown>).then === "function"
+  )
+}
+
+function ActionButton({
+  action,
+  variant,
+  size,
+  onDone,
+  onEmpty,
+  onPendingChange,
+}: {
+  action: ActionSpec
+  variant: "default" | "destructive" | "outline"
+  size: "sm" | "md"
+  /** After `onClick` returns, or its Promise resolves. */
+  onDone?: () => void
+  /** On a click when there is no `onClick`, `href` or `form`: a "Cancelar". */
+  onEmpty?: () => void
+  /** While the Promise of `onClick` runs. */
+  onPendingChange?: (pending: boolean) => void
+}) {
+  const [pending, setPending] = React.useState(false)
+  // A double click lands before React renders `pending`.
+  const pendingRef = React.useRef(false)
+  const mountedRef = React.useRef(true)
+  React.useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const latestDone = React.useRef(onDone)
+  latestDone.current = onDone
+  const latestEmpty = React.useRef(onEmpty)
+  latestEmpty.current = onEmpty
+  const latestPending = React.useRef(onPendingChange)
+  latestPending.current = onPendingChange
+
+  const handleClick = () => {
+    if (pendingRef.current) return
+    // A submit button: the form's own `onSubmit` does the work.
+    if (action.form != null) return
+    if (action.onClick == null) {
+      // A link navigates by itself; with nothing at all, it only closes.
+      if (action.href == null) latestEmpty.current?.()
+      return
+    }
+    const result = action.onClick()
+    if (!isPromiseLike(result)) {
+      latestDone.current?.()
+      return
+    }
+    pendingRef.current = true
+    setPending(true)
+    latestPending.current?.(true)
+    const settle = (done: boolean) => {
+      pendingRef.current = false
+      if (!mountedRef.current) return
+      setPending(false)
+      latestPending.current?.(false)
+      if (done) latestDone.current?.()
+    }
+    // A rejection is the app's to show (a toast, an Alert in the body).
+    Promise.resolve(result).then(
+      () => settle(true),
+      () => settle(false),
+    )
+  }
+
+  return (
+    <Button
+      variant={variant}
+      size={size}
+      icon={action.icon}
+      href={action.href}
+      disabled={action.disabled}
+      loading={action.loading === true || pending}
+      type={action.form != null ? "submit" : "button"}
+      form={action.form}
+      onClick={handleClick}
+    >
+      {action.label}
+    </Button>
+  )
+}
+
+export interface ActionsProps {
+  primary?: PrimaryActionSpec
+  secondary?: ActionSpec
+  align: ButtonGroupAlign
+  orientation?: ButtonGroupOrientation
+  /** @default "md" */
+  size?: "sm" | "md"
+  /**
+   * A modal's close: after the main action's work is done, and on a click on
+   * an action with nothing to do (the "Cancelar").
+   */
+  onClose?: () => void
+  /**
+   * While the main action is busy (its Promise runs, or `loading`): the
+   * secondary action is disabled meanwhile, and a modal keeps itself open.
+   */
+  onBusyChange?: (busy: boolean) => void
+}
+
+/**
+ * The secondary action (outline) before the primary one (filled, or red for
+ * `destructive`), in a `ButtonGroup`: the same order and look everywhere.
+ */
+export function Actions({
+  primary,
+  secondary,
+  align,
+  orientation,
+  size = "md",
+  onClose,
+  onBusyChange,
+}: ActionsProps) {
+  const [pending, setPending] = React.useState(false)
+  const busy = pending || primary?.loading === true
+  const latestBusy = React.useRef(onBusyChange)
+  latestBusy.current = onBusyChange
+  React.useEffect(() => {
+    latestBusy.current?.(busy)
+  }, [busy])
+  // Closed or removed mid-work: the modal is not left believing it is busy.
+  React.useEffect(() => () => latestBusy.current?.(false), [])
+  if (primary == null && secondary == null) return null
+  return (
+    <ButtonGroup align={align} orientation={orientation}>
+      {secondary != null ? (
+        <ActionButton
+          action={busy ? { ...secondary, disabled: true } : secondary}
+          variant="outline"
+          size={size}
+          onEmpty={onClose}
+        />
+      ) : null}
+      {primary != null ? (
+        <ActionButton
+          action={primary}
+          variant={primary.tone === "destructive" ? "destructive" : "default"}
+          size={size}
+          onDone={onClose}
+          onEmpty={onClose}
+          onPendingChange={setPending}
+        />
+      ) : null}
+    </ButtonGroup>
+  )
+}
+
+/** Dev warning: a block given both its node slot and actions as data. */
+export function useBothWarning(component: string, slot: string, both: boolean) {
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === "production" || !both) return
+    console.warn(
+      `[${component}] got both \`${slot}\` and \`primaryAction\`/\`secondaryAction\`: the actions are drawn and \`${slot}\` is ignored. Give one.`,
+    )
+  }, [component, slot, both])
+}

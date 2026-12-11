@@ -1,0 +1,47 @@
+/* Fixture of lint/amf-ui-css.grit: every line marked `erro` must be reported,
+   and nothing else. */
+@import "tailwindcss";
+
+:root {
+  --primary: oklch(0.5 0.2 250); /* erro */
+  --app-header-height: 3rem;
+}
+
+@theme {
+  --color-marca: #1a73e8; /* erro */
+  --radius-container: 0; /* erro */
+}
+
+.dark {
+  --background: black; /* erro */
+}
+
+[data-slot="button"] { /* erro */
+  height: 3rem;
+}
+
+.mapa {
+  height: var(--app-header-height);
+}
+
+.rounded-element { /* erro */
+  border-radius: 0;
+}
+
+.hover\:bg-primary:hover { /* erro */
+  background: red;
+}
+
+[data-variant="destructive"] { /* erro */
+  color: red;
+}
+
+@utility focus-outline { /* erro */
+  outline: none;
+}
+
+.backgrounds,
+.text-center-x,
+[data-id="x"] {
+  color: inherit;
+}

@@ -15,6 +15,7 @@ import {
 } from "react"
 
 import { cn } from "@/lib/utils"
+import { badgeVariants } from "../primitives/_internal/badge-variants"
 import {
   type ControlSize,
   controlMinHeight,
@@ -25,8 +26,9 @@ import {
   type LabelPosition,
   fieldReadOnlyClass,
 } from "../primitives/_internal/field-shell"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
-import { Badge } from "../primitives/badge"
+import { useNativeError } from "../primitives/_internal/use-native-error"
 
 export interface MultiInputLabels {
   /** Placeholder of an empty string list (the `placeholder` prop wins). */
@@ -102,8 +104,8 @@ interface MultiInputBaseProps {
    * joined by commas (`"urgente,fiscal"`, `"10,35"`).
    */
   name?: string
-  /** Class of the box that draws the border and holds the items. */
-  className?: string
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   /**
    * Called when the focus leaves the field (the text input and the items'
    * remove buttons), after any typed text became an item.
@@ -176,13 +178,17 @@ function parseNumberInput(raw: string): ParsedNumberResult {
 }
 
 function MultiInput(props: MultiInputProps) {
-  const l: MultiInputLabels = { ...defaultMultiInputLabels, ...props.labels }
+  const l: MultiInputLabels = {
+    ...defaultMultiInputLabels,
+    ...useLibraryLabels("multiInput"),
+    ...props.labels,
+  }
   const {
     size = "md",
     disabled = false,
     readOnly: readOnlyProp = false,
     placeholder = props.type === "number" ? l.numberPlaceholder : l.placeholder,
-    error,
+    error: errorProp,
     label,
     description,
     labelPosition,
@@ -194,11 +200,12 @@ function MultiInput(props: MultiInputProps) {
     onReject,
     "aria-label": ariaLabel,
     name,
-    className,
+    form,
     onBlur,
     ref,
   } = props
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   // Disabled wins: a disabled field is dimmed, not filled.
   const readOnly = readOnlyProp && !disabled
   const editable = !disabled && !readOnly
@@ -350,6 +357,7 @@ function MultiInput(props: MultiInputProps) {
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
@@ -363,6 +371,7 @@ function MultiInput(props: MultiInputProps) {
       // "obrigatório" is not read twice.
       nativeRequired
       disabled={disabled}
+      size={size}
     >
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: keyboard focus reaches the input natively via Tab. */}
       {/* biome-ignore lint/a11y/useSemanticElements: <fieldset> would force a <legend> and conflict with the flex chip layout. */}
@@ -388,7 +397,6 @@ function MultiInput(props: MultiInputProps) {
           (disabled || readOnly) && "cursor-default",
           hasError && "border-destructive-text field-error",
           fieldReadOnlyClass,
-          className,
         )}
         // biome-ignore lint/a11y/useSemanticElements: <fieldset> conflicts with the flex chip layout.
         role="group"
@@ -402,11 +410,10 @@ function MultiInput(props: MultiInputProps) {
         }
       >
         {tokens.map((token, index) => (
-          <Badge
+          <span
             key={`${token}`}
             data-slot="multi-input-item"
-            variant="secondary"
-            className="gap-1 pr-1"
+            className={cn(badgeVariants({ variant: "secondary" }), "gap-1 pr-1")}
           >
             {renderToken(token)}
             {editable && (
@@ -443,10 +450,11 @@ function MultiInput(props: MultiInputProps) {
                 <X className="h-3 w-3" aria-hidden />
               </button>
             )}
-          </Badge>
+          </span>
         ))}
         <input
           ref={setInputRef}
+          form={form}
           id={ids.controlId}
           type="text"
           aria-required={required ? true : undefined}
@@ -476,7 +484,13 @@ function MultiInput(props: MultiInputProps) {
           readOnly={readOnly}
         />
         {name != null && name !== "" ? (
-          <input type="hidden" name={name} value={tokens.join(",")} disabled={disabled} />
+          <input
+            type="hidden"
+            name={name}
+            form={form}
+            value={tokens.join(",")}
+            disabled={disabled}
+          />
         ) : null}
       </div>
     </FieldShell>

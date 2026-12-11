@@ -5,10 +5,25 @@ import { ChevronsUpDown } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { asTriggerElement } from "./_internal/trigger-child"
+
+/** The library's texts in `Collapsible`. */
+export interface CollapsibleLabels {
+  /** Name of the default trigger when it has no `title`. `triggerLabel` wins over it. */
+  toggle: string
+}
+
+export const defaultCollapsibleLabels: CollapsibleLabels = {
+  toggle: "Alternar seção",
+}
 
 interface CollapsibleBaseProps {
   triggerSide?: "left" | "right"
+  /**
+   * Name of the default trigger when it has no `title`. Defaults to the
+   * `UIProvider`'s `labels.collapsible.toggle`, or "Alternar seção".
+   */
   triggerLabel?: string
   defaultOpen?: boolean
   open?: boolean
@@ -25,7 +40,6 @@ interface CollapsibleBaseProps {
    * @default false
    */
   keepMounted?: boolean
-  className?: string
   children: React.ReactNode
 }
 
@@ -53,15 +67,16 @@ function Collapsible({
   title,
   trigger,
   triggerSide = "right",
-  triggerLabel = "Alternar seção",
+  triggerLabel: triggerLabelProp,
   defaultOpen,
   open,
   onOpenChange,
   disabled,
   keepMounted = false,
-  className,
   children,
 }: CollapsibleProps) {
+  const appLabels = useLibraryLabels("collapsible")
+  const triggerLabel = triggerLabelProp ?? appLabels?.toggle ?? defaultCollapsibleLabels.toggle
   // Kept here, not only in Radix: `keepMounted` hides the content by itself.
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false)
   const isOpen = open ?? uncontrolledOpen
@@ -77,7 +92,7 @@ function Collapsible({
       open={isOpen}
       onOpenChange={handleOpenChange}
       disabled={disabled}
-      className={cn("w-full", className)}
+      className="w-full"
     >
       {trigger ? (
         <CollapsiblePrimitive.Trigger asChild data-slot="collapsible-trigger">
@@ -94,7 +109,12 @@ function Collapsible({
           )}
           aria-label={title ? undefined : triggerLabel}
         >
-          {title ? <span>{title}</span> : <span className="sr-only">{triggerLabel}</span>}
+          {/* A title with an avatar or an icon before the text lines up as a row. */}
+          {title ? (
+            <span className="flex min-w-0 items-center gap-2">{title}</span>
+          ) : (
+            <span className="sr-only">{triggerLabel}</span>
+          )}
           <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
         </CollapsiblePrimitive.Trigger>
       )}
@@ -106,7 +126,10 @@ function Collapsible({
         data-slot="collapsible-content"
         className="overflow-hidden duration-(--duration-fast) ease-(--ease-standard) data-[state=closed]:animate-collapsible-up data-[state=closed]:ease-(--ease-exit) data-[state=open]:animate-collapsible-down"
       >
-        {children}
+        {/* 8px under the trigger, inside the part that opens and closes. */}
+        <div data-slot="collapsible-body" className="pt-2">
+          {children}
+        </div>
       </CollapsiblePrimitive.Content>
     </CollapsiblePrimitive.Root>
   )

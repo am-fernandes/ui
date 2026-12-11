@@ -4,12 +4,17 @@ import { Loader2 } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useHoverOrKeyboardTooltip } from "../overlays/_internal/tooltip-open"
 import { Tooltip, type TooltipProps } from "../overlays/tooltip"
 import { useAnnounceWhen } from "./_internal/announce"
+import { buttonVariants } from "./_internal/button-with-class"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { type ControlSize, controlSquare } from "./_internal/control-size"
+import type { ButtonDomProp, ClosedDomProps } from "./_internal/dom-props"
+import { useLibraryLabels } from "./_internal/library-labels"
 import { ignoreActivation, unavailableHandlers } from "./_internal/soft-disabled"
-import { type ButtonLabels, buttonVariants, defaultButtonLabels } from "./button"
+import { omitStyleProps } from "./_internal/strip-style-props"
+import { type ButtonLabels, defaultButtonLabels } from "./button"
 
 /**
  * `sm` 32px — dense rows (table actions, menu footers); `md` 40px; `lg` 44px —
@@ -21,7 +26,10 @@ export type IconButtonSize = ControlSize
 export type IconButtonVariant = "default" | "destructive" | "outline" | "secondary" | "ghost"
 
 export interface IconButtonProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label"> {
+  extends Omit<
+    ClosedDomProps<React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonDomProp>,
+    "children" | "aria-label"
+  > {
   /** The icon (e.g. a lucide-react element). Sized to 16px (20px at `lg`). */
   icon: React.ReactNode
   /**
@@ -74,34 +82,17 @@ function IconButton({
   type = "button",
   labels,
   onClick,
-  className,
   ref,
   ...props
 }: IconButtonProps) {
   const buttonRef = React.useRef<HTMLButtonElement | null>(null)
-  const [tooltipOpen, setTooltipOpen] = React.useState(false)
   const unavailable = disabled || loading
-  useAnnounceWhen(loading, labels?.loading ?? defaultButtonLabels.loading)
+  const appLabels = useLibraryLabels("button")
+  useAnnounceWhen(loading, labels?.loading ?? appLabels?.loading ?? defaultButtonLabels.loading)
   const mergedRef = useComposedRefs(buttonRef, ref)
 
-  // Radix opens a tooltip on *any* focus — including focus placed by code: a
-  // Dialog auto-focusing its first control, a DropdownMenu handing focus back
-  // to its trigger. After a mouse interaction that tooltip is noise, and it
-  // swallows the next Escape (it becomes the top layer). Show it on hover and
-  // on keyboard focus (`:focus-visible`) only.
-  const handleTooltipOpenChange = (next: boolean) => {
-    const node = buttonRef.current
-    if (
-      next &&
-      node != null &&
-      node === document.activeElement &&
-      !matchesSafely(node, ":focus-visible") &&
-      !matchesSafely(node, ":hover")
-    ) {
-      return
-    }
-    setTooltipOpen(next)
-  }
+  // On hover and on keyboard focus only, not on focus placed by code.
+  const [tooltipOpen, handleTooltipOpenChange] = useHoverOrKeyboardTooltip(buttonRef)
 
   const button = (
     <button
@@ -115,21 +106,24 @@ function IconButton({
       aria-disabled={unavailable || undefined}
       data-disabled={disabled ? "" : undefined}
       data-loading={loading ? "" : undefined}
+      {...omitStyleProps(props)}
       className={cn(
         buttonVariants({ variant, size }),
         // A square never gives way in a tight row: the text beside it does.
         "shrink-0 p-0",
         controlSquare[size],
         size === "lg" && "[&_svg]:size-5",
-        className,
       )}
-      {...props}
       // Unavailable, it opens nothing either: a DropdownMenu or a Select
       // around it opens on pointerdown and on keys, not on click.
       {...(unavailable ? unavailableHandlers(props.onKeyDown) : null)}
       onClick={unavailable ? ignoreActivation : onClick}
     >
-      {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : icon}
+      {loading ? (
+        <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
+      ) : (
+        icon
+      )}
     </button>
   )
 
@@ -144,15 +138,6 @@ function IconButton({
       {button}
     </Tooltip>
   )
-}
-
-/** `Element.matches` that treats unsupported selectors as a match (old engines). */
-function matchesSafely(element: Element, selector: string) {
-  try {
-    return element.matches(selector)
-  } catch {
-    return true
-  }
 }
 
 IconButton.displayName = "IconButton"

@@ -31,7 +31,7 @@ O que cada um já faz por você:
 
 ## BarChart
 
-`data` (um registro por categoria), `category` (a chave do nome da categoria), `series`, `orientation`, `stacked`, `formatValue` (tooltip e tabela; os eixos ficam compactos: "12 mil"), `height`, `title` (obrigatório), `description`, `showTable`.
+`data` (um registro por categoria), `category` (a chave do nome da categoria), `series`, `orientation`, `stacked`, `formatValue` (tooltip e tabela; os eixos ficam compactos: "12 mil"), `height` (`"sm"` 200 · `"md"` 280 · `"lg"` 360px; deitada, sem `height`, 36px por categoria), `title` (obrigatório), `description`, `showTable`.
 
 ```tsx
 import { BarChart, formatBRL } from "@amfernandesinc/ui"
@@ -115,26 +115,23 @@ export function LeadsPorMes({ carregando }: { carregando: boolean }) {
 
 ## Sparkline e KPI
 
-`Sparkline` é a linha de tendência sem eixos nem tooltip. O `label` é obrigatório e é a única coisa que o leitor de tela recebe: escreva a tendência em palavras.
+`Sparkline` é a linha de tendência sem eixos nem tooltip (`size` `"sm"` numa célula, `"md"` num card). O `label` é obrigatório e é a única coisa que o leitor de tela recebe: escreva a tendência em palavras. Num painel, o indicador inteiro é o `KpiCard` (`label`, `value` formatado, `trend`, `description`, `loading`), e vários vão numa `Grid columns={4}`, que segue a largura da própria grade (4 → 2 → 1).
 
 ```tsx
-import { Card, Sparkline, Typography, formatBRL } from "@amfernandesinc/ui"
+import { KpiCard, formatBRL } from "@amfernandesinc/ui"
 
 export function KpiVendas({ historico }: { historico: number[] }) {
   const atual = historico[historico.length - 1] ?? 0
   const inicial = historico[0] ?? 0
   return (
-    <Card title="Vendas do mês" padding="compact">
-      <div className="flex items-end justify-between gap-4">
-        <Typography variant="title" as="p" className="tabular-nums">
-          {formatBRL(atual)}
-        </Typography>
-        <Sparkline
-          data={historico}
-          label={`Vendas dos últimos ${historico.length} meses, de ${formatBRL(inicial)} para ${formatBRL(atual)}`}
-        />
-      </div>
-    </Card>
+    <KpiCard
+      label="Vendas do mês"
+      value={formatBRL(atual)}
+      trend={{
+        data: historico,
+        label: `Vendas dos últimos ${historico.length} meses, de ${formatBRL(inicial)} para ${formatBRL(atual)}`,
+      }}
+    />
   )
 }
 ```
@@ -142,7 +139,7 @@ export function KpiVendas({ historico }: { historico: number[] }) {
 ## Boas práticas
 
 - O `title` diz o que o gráfico mostra ("Leads por mês"), não "Gráfico 1". A `description` dá contexto (período, fonte, lacunas).
-- Um eixo só. Medidas diferentes: dois gráficos lado a lado (`grid gap-4 lg:grid-cols-2`), cada um num `Card padding="compact"` ou `"none"`.
+- Um eixo só. Medidas diferentes: dois gráficos lado a lado (`<Grid columns={2}>`), cada um num `Card padding="compact"` ou `"none"`.
 - Dashboard: filtros numa linha acima dos gráficos (`SegmentedControl` para período, `Combobox multiple` para empreendimentos), aplicando a todos.
 - Muitos pontos no eixo x: os rótulos se espaçam sozinhos; não gire texto.
 - Textos fixos (`keyboardHint`, `empty`, `loading`, `legend`, `category`, `missing`) em `labels` (`defaultChartLabels`).

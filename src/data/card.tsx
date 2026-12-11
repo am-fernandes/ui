@@ -3,12 +3,32 @@
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import {
+  type ActionSpec,
+  Actions,
+  type PrimaryActionSpec,
+  useBothWarning,
+} from "../primitives/_internal/actions"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import type { HeadingLevel } from "../primitives/_internal/scale"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
+import { TYPE_SCALE } from "../primitives/_internal/type-scale"
+import { Skeleton, SkeletonGroup } from "../primitives/skeleton"
 
-export interface CardProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+export interface CardProps
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
   title?: React.ReactNode
   description?: React.ReactNode
   headerAction?: React.ReactNode
   footer?: React.ReactNode
+  /**
+   * The card's main action, as data ("Ver todos", "Responder"): the filled
+   * button at the right of the footer, with a spinner while its Promise
+   * runs. Prefer this to `footer`.
+   */
+  primaryAction?: PrimaryActionSpec
+  /** A second action, outlined, before the main one. */
+  secondaryAction?: ActionSpec
   /**
    * Space around the content. `"compact"` for dense dashboards; `"none"`
    * when the content brings its own edges (a DataTable, a list, a chart that
@@ -17,7 +37,12 @@ export interface CardProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "t
    */
   padding?: "default" | "compact" | "none"
   /** Level of the title's heading, to fit the page outline. @default 3 */
-  headingLevel?: 2 | 3 | 4 | 5 | 6
+  headingLevel?: HeadingLevel
+  /**
+   * The content is still loading: lines of skeleton take its place, and
+   * screen readers hear "Carregando…" once. Title and actions stay.
+   */
+  loading?: boolean
   ref?: React.Ref<HTMLDivElement>
 }
 
@@ -32,25 +57,32 @@ function Card({
   description,
   headerAction,
   footer,
+  primaryAction,
+  secondaryAction,
   padding = "default",
   headingLevel = 3,
-  className,
+  loading = false,
   children,
   ref,
   ...props
 }: CardProps) {
   const hasHeader = title != null || description != null || headerAction != null
+  const hasActions = primaryAction != null || secondaryAction != null
+  useBothWarning("Card", "footer", hasActions && footer != null)
+  const footerContent = hasActions ? (
+    <Actions primary={primaryAction} secondary={secondaryAction} align="end" />
+  ) : (
+    footer
+  )
   const Heading = `h${headingLevel}` as const
   const compact = padding === "compact"
   return (
     <div
       ref={ref}
       data-slot="card"
-      className={cn(
-        "rounded-container border border-border-strong bg-card text-card-foreground",
-        className,
-      )}
-      {...props}
+      {...omitStyleProps(props)}
+      aria-busy={loading || undefined}
+      className="rounded-container border border-border-strong bg-card text-card-foreground"
     >
       {hasHeader ? (
         <div
@@ -63,7 +95,7 @@ function Card({
         >
           <div className="flex flex-col gap-1.5">
             {title ? (
-              <Heading data-slot="card-title" className="text-lg font-semibold leading-snug">
+              <Heading data-slot="card-title" className={TYPE_SCALE.section}>
                 {title}
               </Heading>
             ) : null}
@@ -85,9 +117,15 @@ function Card({
         data-padding={padding}
         className={cn(contentPadding[padding][hasHeader ? "afterHeader" : "alone"])}
       >
-        {children}
+        {loading ? (
+          <SkeletonGroup>
+            <Skeleton variant="text" lines={3} />
+          </SkeletonGroup>
+        ) : (
+          children
+        )}
       </div>
-      {footer ? (
+      {footerContent ? (
         <div
           data-slot="card-footer"
           className={cn(
@@ -96,7 +134,7 @@ function Card({
             padding === "none" && "pt-4",
           )}
         >
-          {footer}
+          {footerContent}
         </div>
       ) : null}
     </div>

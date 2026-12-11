@@ -115,7 +115,7 @@ export function filtrarCorretores(lista: Corretor[], termo: string): Corretor[] 
 
 ## Classes
 
-`cn(...)` = `clsx` + `tailwind-merge` (a classe que vem depois ganha). Variantes prontas para algo seu com a cara de um componente: `buttonVariants({ variant, size })`, `badgeVariants({ variant })`, `alertVariants({ variant })`, `toggleVariants(...)`, `typographyVariants({ variant })`, `tableStyles()`.
+A lib não exporta utilitário de classe (`cn`, factories CVA, `tableStyles`): o visual e o layout vêm dos componentes (ver **O visual é da lib** em `setup-and-theming.md`). Para reproduzir um controle, use o próprio componente.
 
 ## Hooks
 

@@ -291,9 +291,14 @@ describe("AlertDialog", () => {
     expect(document.querySelector('[data-slot="alert-dialog-body"]')).toBeNull()
   })
 
-  it("applies confirmVariant (destructive)", () => {
-    render(<AlertDialog open title="X" onConfirm={() => {}} confirmVariant="destructive" />)
+  it("tone destructive paints the confirm button red", () => {
+    render(<AlertDialog open title="X" onConfirm={() => {}} tone="destructive" />)
     expect(screen.getByRole("button", { name: "Confirmar" })).toHaveClass("bg-destructive")
+  })
+
+  it("confirms with the primary button by default", () => {
+    render(<AlertDialog open title="X" onConfirm={() => {}} />)
+    expect(screen.getByRole("button", { name: "Confirmar" })).toHaveClass("bg-primary")
   })
 
   it("uses custom labels", () => {
@@ -337,11 +342,5 @@ describe("AlertDialog", () => {
   it("renders without description when omitted", () => {
     render(<AlertDialog open title="Só título" onConfirm={() => {}} />)
     expect(screen.getByText("Só título")).toBeInTheDocument()
-  })
-
-  it("applies custom className to content", () => {
-    render(<AlertDialog open title="X" onConfirm={() => {}} className="custom-cls" />)
-    const content = document.querySelector('[data-slot="alert-dialog-content"]')
-    expect(content).toHaveClass("custom-cls")
   })
 })
