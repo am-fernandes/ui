@@ -23,3 +23,25 @@
 .mapa {
   height: var(--app-header-height);
 }
+
+.rounded-element { /* erro */
+  border-radius: 0;
+}
+
+.hover\:bg-primary:hover { /* erro */
+  background: red;
+}
+
+[data-variant="destructive"] { /* erro */
+  color: red;
+}
+
+@utility focus-outline { /* erro */
+  outline: none;
+}
+
+.backgrounds,
+.text-center-x,
+[data-id="x"] {
+  color: inherit;
+}

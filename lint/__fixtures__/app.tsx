@@ -11,6 +11,14 @@ import { DayPicker } from "react-day-picker" // aviso
 import { clsx } from "clsx" // erro
 import { twMerge } from "tailwind-merge" // erro
 import { cva } from "class-variance-authority" // erro
+import { twJoin } from 'tailwind-merge' // erro
+import * as Primitives from 'radix-ui' // aviso
+import { GearIcon } from "@radix-ui/react-icons"
+import * as HoverCard from "@radix-ui/react-hover-card"
+export { clsx as juntar } from "clsx" // erro
+const cx = require("clsx") // erro
+const tm = import('tailwind-merge') // erro
+const palavra = "clsx"
 
 export function Tela() {
   return (
@@ -36,6 +44,14 @@ export function Tela() {
         multilinha
       </button>
       <input type="hidden" name="id" value="1" />
+      <input type='hidden' name="id2" value="2" />
+      <input type={"hidden"} name="id3" value="3" />
+      <input data-type="hidden" name="q2" /> {/* erro */}
+      <div className = "p-4" /> {/* erro */}
+      <div
+        // biome-ignore lint/plugin: mapa de unidades, sem componente na lib
+        className="h-64 w-full bg-muted"
+      />
       <table /> {/* erro */}
       <dl /> {/* erro */}
       <h2>Título</h2> {/* erro */}
@@ -44,6 +60,7 @@ export function Tela() {
       <div className="h-64" />
       <p>texto</p>
       {String(chunk) + String(useFieldIds) + String(Old) + String(Toaster) + String(Dialog) + String(DayPicker)}
+      {String(cva) + String(twJoin) + String(Primitives) + String(GearIcon) + String(HoverCard) + String(cx) + String(tm) + palavra}
     </Stack>
   )
 }
