@@ -1153,6 +1153,43 @@ describe("AppShell", () => {
         expect(onClick).toHaveBeenCalledTimes(1)
         expect(screen.queryByRole("menu")).not.toBeInTheDocument()
       })
+
+      it("keeps each child's target, badge and disabled reason, as the expanded menu does", async () => {
+        const { aside } = renderShell({
+          defaultCollapsed: true,
+          items: [
+            {
+              ...reports,
+              items: [
+                {
+                  id: "bi",
+                  label: "Painel externo",
+                  href: "https://bi.example.com",
+                  target: "_blank",
+                },
+                { id: "novas", label: "Novas", href: "#novas", badge: "3" },
+                {
+                  id: "audit",
+                  label: "Auditoria",
+                  href: "#audit",
+                  disabled: true,
+                  disabledReason: "Disponível para o perfil Gestor",
+                },
+              ],
+            },
+          ],
+        })
+        await userEvent.click(within(aside).getByRole("button", { name: "Relatórios" }))
+        const menu = screen.getByRole("menu")
+        const external = within(menu).getByRole("menuitem", { name: "Painel externo" })
+        expect(external).toHaveAttribute("target", "_blank")
+        expect(external).toHaveAttribute("rel", "noopener noreferrer")
+        expect(within(menu).getByRole("menuitem", { name: /^Novas\s*,\s*3$/ })).toBeInTheDocument()
+        const audit = within(menu).getByRole("menuitem", { name: /Auditoria/ })
+        expect(audit).toHaveAttribute("aria-disabled", "true")
+        expect(audit).toHaveAccessibleDescription("Disponível para o perfil Gestor")
+        expect(within(menu).getByText("Disponível para o perfil Gestor")).toBeVisible()
+      })
     })
 
     it("renders an item without href as a button and fires onClick", async () => {

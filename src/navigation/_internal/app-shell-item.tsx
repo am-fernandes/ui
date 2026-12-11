@@ -47,6 +47,7 @@ interface FlyoutProps {
 
 /** One row of the rail flyout: a link, an action, or a labelled set of rows. */
 function FlyoutEntry({ item, isActive, renderLink }: FlyoutProps) {
+  const reasonId = React.useId()
   if (item.items?.length) {
     return (
       <DropdownMenuPrimitive.Group>
@@ -62,10 +63,28 @@ function FlyoutEntry({ item, isActive, renderLink }: FlyoutProps) {
   const active = isActive?.(item) ?? false
   const className = cn(flyoutRowClass, active && "bg-accent font-semibold text-accent-foreground")
   const Icon = item.icon
+  // A menu skips a disabled row: its reason is written under the label, the
+  // way the expanded menu shows it in a tooltip, and read as its description.
+  const reason = item.disabled && item.disabledReason ? item.disabledReason : undefined
   const content = (
     <>
       {Icon ? <Icon className="size-4 shrink-0" aria-hidden /> : null}
-      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate">{item.label}</span>
+        {reason ? (
+          <span id={reasonId} className="text-xs text-muted-foreground">
+            {reason}
+          </span>
+        ) : null}
+      </span>
+      {item.badge ? (
+        <>
+          <span className="sr-only">, </span>
+          <span data-slot="app-shell-flyout-item-badge" className="shrink-0">
+            {item.badge}
+          </span>
+        </>
+      ) : null}
     </>
   )
 
@@ -74,6 +93,9 @@ function FlyoutEntry({ item, isActive, renderLink }: FlyoutProps) {
       href: item.href,
       "data-slot": "app-shell-flyout-item",
       "aria-current": active ? "page" : undefined,
+      // As in the expanded menu: a new tab, without the opener.
+      target: item.target,
+      rel: item.target === "_blank" ? "noopener noreferrer" : undefined,
       className,
       onClick: (event) => {
         if (isModifiedClick(event)) return
@@ -93,6 +115,7 @@ function FlyoutEntry({ item, isActive, renderLink }: FlyoutProps) {
         type="button"
         data-slot="app-shell-flyout-item"
         aria-current={active ? "page" : undefined}
+        aria-describedby={reason ? reasonId : undefined}
         className={className}
         onClick={(event) => item.onClick?.(event)}
       >
