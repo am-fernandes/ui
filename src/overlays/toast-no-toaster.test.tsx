@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { type MockInstance, afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 // The warning is once per page: each test loads a fresh copy of the module.
 async function freshToast() {
@@ -8,7 +8,7 @@ async function freshToast() {
 }
 
 describe("toast with no Toaster mounted", () => {
-  let warn: ReturnType<typeof vi.spyOn>
+  let warn: MockInstance<typeof console.warn>
   beforeEach(() => {
     warn = vi.spyOn(console, "warn").mockImplementation(() => {})
   })
