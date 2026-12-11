@@ -23,6 +23,14 @@ O histórico completo, com cada changeset e data, fica no [`CHANGELOG.md`](https
 - `DataTable` ganhou `toolbarStart`, `toolbarEnd` e `searchable`.
 - Nova escala de raio (4/6/10px) e novo componente `Timeline`.
 
-## Próximo release
+## 1.0.0 (próximo release)
 
-As mudanças ainda não publicadas estão em `.changeset/`. As que pedem trabalho no app estão em **Migração 0.10**; as demais aparecem no `CHANGELOG.md` quando o release for gerado.
+A primeira versão estável. Daqui em diante, o que quebra um app só sai numa versão major, sempre com a página de migração.
+
+- Nenhum componente aceita `className`, `style` ou `asChild`: o visual vem das props semânticas e o layout de `PageLayout`, `Stack`, `Inline`, `Grid`, `FormLayout`, `FilterBar`, `List`, `Table`, `DescriptionList` e `KpiCard`.
+- `UIProvider` na raiz: tema, toaster, links do roteador e todos os textos da lib.
+- Lint dos apps (Biome 2): `lint/amf-ui.grit` e `lint/amf-ui-css.grit` recusam classes, estilo em linha, elementos nativos e tokens redefinidos.
+- Mensagens de validação da lib, em pt-BR, no lugar do balão do navegador.
+- Testado também no WebKit (Safari, iPhone, iPad) e num app Vite e num Next.js com o pacote instalado.
+
+As mudanças ainda não publicadas estão em `.changeset/`. As que pedem trabalho no app estão em **Migração 1.0**; as demais aparecem no `CHANGELOG.md` quando o release for gerado.

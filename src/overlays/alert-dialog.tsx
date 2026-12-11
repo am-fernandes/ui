@@ -100,7 +100,7 @@ function AlertDialog({
   contentProps,
   ...legacy
 }: AlertDialogProps) {
-  // `confirmVariant` (before 0.10) took any Button variant; it became `tone`.
+  // `confirmVariant` (before 1.0) took any Button variant; it became `tone`.
   const { confirmVariant } = legacy as { confirmVariant?: unknown }
   if (process.env.NODE_ENV !== "production" && confirmVariant !== undefined) {
     console.warn(

@@ -42,7 +42,7 @@ export function JeitoCerto({ excluir }: { excluir: () => Promise<void> }) {
         <Card title="Proposta 123" description="Enviada ontem" headerAction={<Button size="sm">Abrir</Button>} footer={<span>{formatBRL(250000)}</span>}>
           Corpo do card
         </Card>
-        <Dialog trigger={<Button>Abrir</Button>} title="Editar proposta" footer={<Button>Salvar</Button>}>
+        <Dialog trigger={<Button>Abrir</Button>} title="Excluir proposta" primaryAction={{ label: "Excluir", tone: "destructive", onClick: excluir }} secondaryAction={{ label: "Cancelar" }}>
           Corpo do dialog
         </Dialog>
         <Sheet side="right" trigger={<Button variant="outline">Detalhes</Button>} title="Detalhes do lead">
@@ -104,8 +104,8 @@ export function JeitoCerto({ excluir }: { excluir: () => Promise<void> }) {
 | `space-y-4`, `flex flex-col gap-3`, `flex flex-wrap gap-2` entre blocos | Espaços fora da escala | `Stack` / `Inline` com `gap` (`xs`…`xl`) |
 | `footer={<><Button variant="outline">Cancelar</Button><Button>Salvar</Button></>}` no `Dialog`/`Sheet`/`Card`, `actions={<Button>…</Button>}` no `EmptyState` | Cada tela escolhe ordem, variante e tamanho; o spinner e o fechar ficam por conta do app | `primaryAction={{ label, onClick }}` e `secondaryAction={{ label: "Cancelar" }}`: a lib desenha, espera a Promise e fecha o modal |
 | `<Skeleton width="32" height="4" />` medido à mão no lugar de um título, avatar ou campo | Cada tela inventa um tamanho, e o esqueleto pula quando o conteúdo chega | `loading` no componente (`Card`, `Typography`, `Avatar`, `Badge`, `DataTable`), ou `<Skeleton variant="title" />` |
-| `shadow-md`, `rounded-xl`, `rounded-[10px]` num componente | O sistema é flat e tem três raios por papel | Borda + superfície; `rounded-inner/element/container` |
-| `bg-white`, `text-gray-500`, `border-gray-200` | Não acompanham o tema escuro | `bg-card`, `text-muted-foreground`, `border-border` |
+| `shadow-md`, `rounded-xl`, `rounded-[10px]` num componente | O sistema é flat e tem três raios por papel | Nenhuma classe: borda, raio e superfície vêm do componente (`Card`, `Button`…) |
+| `bg-white`, `text-gray-500`, `border-gray-200` | Não acompanham o tema escuro | `Card` para a superfície, `Typography tone="muted"` para o texto secundário |
 | `<CardHeader>`, `<DialogContent>`, `<SelectItem>` | Não existem: os componentes são dirigidos por props | Ver o bloco acima |
 | `<Button size="icon"><Trash2 /></Button>` | Botão sem nome acessível | `<IconButton icon={<Trash2 />} label="Excluir" />` |
 | `IconButton icon={Trash2}` | `icon` do `IconButton` é o elemento | `icon={<Trash2 />}` (já `Token` e os `items` pedem o componente) |
@@ -135,15 +135,15 @@ export function JeitoCerto({ excluir }: { excluir: () => Promise<void> }) {
 | Gráfico com dois eixos Y | Leitura enganosa | Dois gráficos |
 | Sete séries num gráfico | Acima de 6 não há cor distinguível | Agrupe em "Outros" ou divida |
 | `Image` sem `alt` / `Video` sem `aria-label` | Sem nome acessível | `alt` (ou `decorative`), `aria-label` |
-| `Card headingLevel={1}` | Aceita 2 a 6 | O `h1` da página vem do `Typography` |
-| `z-[9999]`, `duration-300` em overlay seu | Fura as camadas e o movimento do sistema | `z-(--z-popover)`, `duration-(--duration-fast)` |
+| `Card headingLevel={1}` dentro de um `PageLayout` | Dois `h1` na página | O `h1` é o `title` do `PageLayout`; um card abaixo dele usa 2 (`headingLevel` vai de 1 a 6) |
+| `z-[9999]`, `duration-300` em overlay seu | Fura as camadas e o movimento do sistema | O overlay da lib (`Popover`, `Dialog`, `Sheet`, `Tooltip`), que já sobe de camada no tempo do sistema |
 | `cn`, `clsx`, `tailwind-merge` no app | Monta visual fora do sistema; a lib não exporta utilitário de classe | O componente que faz aquilo (`Stack`, `Grid`, `Typography tone`…); o que faltar é pedido na lib |
 | `forwardRef` | React 19 passa `ref` como prop | `ref` comum |
 | Texto pt-BR fixo num componente compartilhado | Não dá para traduzir | `labels` ou props de texto |
 
 ## Versões: 0.5.x e 0.6
 
-Esta skill descreve a **0.10** (a 0.9 está na seção de migração abaixo). Confira a versão instalada em `node_modules/@amfernandesinc/ui/package.json`. A 0.5.x não tem:
+Esta skill descreve a **1.0** (a 0.9 está na seção de migração abaixo). Confira a versão instalada em `node_modules/@amfernandesinc/ui/package.json`. A 0.5.x não tem:
 
 - tema escuro (era só claro) e os três raios (era 4px em tudo);
 - `Select`, `NumberInput`, `Slider`, `IconButton`, `SegmentedControl`, `Token`, `DropdownMenu`, `EmptyState`, `Pagination`, `Stepper`, `Schedule`, `Tour`, `BarChart`, `LineChart`, `Sparkline`;
@@ -179,13 +179,13 @@ Tema escuro: opcional; ligue a classe `dark` no `<html>` (ou numa seção) quand
 
 O `@source "…/@amfernandesinc/ui/dist"` do CSS do app pode sair: na 0.6 o `styles` já o declara (deixá-lo não atrapalha).
 
-### Migrar de 0.9.x para 0.10
+### Migrar de 0.9.x para 1.0
 
 Mudanças que quebram:
 
 | Mudança | O que fazer |
 |---|---|
-| Sem `className`/`style`/`asChild`/`toastOptions` e sem as factories CVA/`tableStyles` públicas | Tire os escape hatches do app. Layout no wrapper; aparência nas props semânticas. O runtime também descarta `internalClassName` e os `*ClassName` antigos. |
+| Sem `className`/`style`/`asChild`/`toastOptions` e sem as factories CVA/`tableStyles` públicas | Tire os escape hatches do app. Layout com `PageLayout`, `Stack`, `Inline`, `Grid`, `FormLayout`; aparência nas props semânticas. O runtime também descarta `internalClassName` e os `*ClassName` antigos. |
 | `UIProvider` na raiz | Monte um `UIProvider` (tema + toaster + title tooltips) ou as peças soltas. Tire o `<Toaster />` antigo (um segundo não desenha nada). Tema com outra chave: `<UIProvider themeStorageKey="chave-antiga">`, senão a escolha salva se perde (padrão `amf-ui:theme`). |
 | Conta e tema no `AppShell` | Mova usuário/perfil/sair do `footer` para `account`. O sol/lua aparece por padrão: tire o seletor de tema da navbar; `themeToggle={false}` esconde só o da lib. `next-themes`: `theme={false}` no provider (o shell esconde o sol/lua sozinho). |
 | `ButtonGroup` | Use `align` e `width="fit"` no lugar de wrappers `ml-auto`/`justify-self-*`; grupo interno de `between` usa `width="fit"`. O empilhamento no celular já vem no padrão (`orientation="auto"`); `orientation="horizontal"` só para uma toolbar que fica em linha em qualquer tela. |
@@ -198,12 +198,13 @@ Mudanças que quebram:
 | `density="compact"` no `EmptyState` | Troque `compact` por `density="compact"`, a mesma palavra da `DataTable`. |
 | `renderLink` só no `UIProvider` (`LinkProvider` com as peças soltas) | Tire `renderLink` de `Button`/`Badge`/`Token`/`Breadcrumb`/`Pagination`/`AppShell` e passe uma vez em `<UIProvider renderLink={…}>`, dentro do roteador. |
 | Tamanhos em escalas fechadas (`ScrollHeight`, `ChartHeight`) | `DataTable maxHeight` e `Schedule timeGridMaxHeight`: `"sm"` 320 · `"md"` 576 · `"lg"` 768px (a agenda aceita `"none"`). `hourHeight` → `Schedule density="compact"`. `LineChart`/`BarChart` `height`: `"sm"` 200 · `"md"` 280 · `"lg"` 360px. `Sparkline` `width`/`height` → `size="sm" \| "md"`. `Tree indentSize` sai. `--field-label-width` sai do app (o `FormLayout` alinha os rótulos à esquerda). |
-| Sem `cn` na lib | Troque `cn(...)` pelo componente que faz aquilo (`Stack`, `Inline`, `Grid`, `FormLayout`, `FilterBar`, `List`, `Table`, `DescriptionList`, `KpiCard`). Área sem componente na lib: `clsx` do app, só tokens, `biome-ignore lint/plugin: <motivo>`. |
+| Sem `cn` na lib | Troque `cn(...)` pelo componente que faz aquilo (`Stack`, `Inline`, `Grid`, `FormLayout`, `FilterBar`, `List`, `Table`, `DescriptionList`, `KpiCard`). Área sem componente na lib: `biome-ignore lint/plugin: <motivo>` na linha, e peça o componente na lib. |
 | Lint do app sem classe | Ligue `amf-ui.grit` e `amf-ui-css.grit` no `biome.json`. `className`, `style` em linha, `clsx`, `<table>`, `<dl>`, `<h1>`–`<h6>`, `<a>`, controles nativos e token redefinido no CSS são erro; cada um vira o componente que a mensagem cita. Exceção: `biome-ignore lint/plugin: <motivo>` na linha; tela antiga ainda por migrar: `// biome-ignore-all lint/plugin: <motivo>` no topo do arquivo. |
-| Proporção, distância e espera fechadas | `Image`/`Video` `aspectRatio`: `"1:1"`, `"4:3"`, `"3:2"`, `"16:9"`, `"3:4"`, `"9:16"` no lugar do número. Sem `sideOffset`, `collisionPadding` nem `delayDuration`: o painel fica a 4px do gatilho e 8px das bordas, e o tooltip espera 200ms. `titleTooltips` é `true`/`false`. |
+| Proporção, distância e espera fechadas | `Image`/`Video` `aspectRatio`: `"1:1"`, `"4:3"`, `"3:2"`, `"16:9"`, `"3:4"`, `"9:16"` no lugar do número. Sem `sideOffset`, `collisionPadding` nem `delayDuration`: o painel fica a 4px do gatilho e 8px das bordas, e o tooltip espera 200ms. |
 | Atributos HTML numa lista fechada | Sobram `id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, `data-*`, eventos e os de formulário. Saem `hidden` (não renderize), `contentEditable`, `dangerouslySetInnerHTML`, `rows` fora do `Textarea`, `width`/`height` fora da `Image`. |
+| Subpaths só com o que a raiz exporta | `MOBILE_QUERY` → `useIsMobile()`; `ThemeStoreProvider`/`useProvidedTheme` → `UIProvider` e `defaultTheme` (`usePreference`, `useIsDark`); `useRenderLink`/`renderLinkElement` → `<UIProvider renderLink>`; `skeletonSizes` → `width`/`height` do `Skeleton`. |
 
-O passo a passo completo fica na página **Migração 0.10** do Storybook.
+O passo a passo completo fica na página **Migração 1.0** do Storybook.
 
 ### Escopo antigo e cópias do shadcn
 

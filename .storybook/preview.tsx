@@ -16,7 +16,7 @@ const preview: Preview = {
         order: [
           "Getting Started",
           "Changelog",
-          "Migração 0.10",
+          "Migração 1.0",
           "Migração 0.6",
           "Quality",
           "Hooks",

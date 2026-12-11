@@ -10,7 +10,7 @@ const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
   exports: Record<string, unknown>
 }
 
-// `utils` (o `cn`) é da lib, não do app: a 0.10 tirou o subpath (`cn-private`).
+// `utils` (o `cn`) é da lib, não do app: a 1.0 tirou o subpath (`cn-private`).
 const PRIVATE = new Set(["utils"])
 
 const helpers = readdirSync(join(root, "src", "lib"))

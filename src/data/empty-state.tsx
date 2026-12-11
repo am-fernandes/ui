@@ -74,7 +74,7 @@ function EmptyState({
   ref,
   ...rawProps
 }: EmptyStateProps) {
-  // `compact` (a boolean before 0.10) became `density="compact"`.
+  // `compact` (a boolean before 1.0) became `density="compact"`.
   const { compact: legacyCompact, ...props } = rawProps as typeof rawProps & { compact?: unknown }
   if (process.env.NODE_ENV !== "production" && legacyCompact !== undefined) {
     console.warn('[EmptyState] `compact` was replaced by `density="compact"`.')

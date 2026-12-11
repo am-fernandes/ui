@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest"
  * the migration page and in the agents' skill, not only as one loose line
  * among ~300 in the CHANGELOG.
  *
- * The current migration page is 0.9 → 0.10. The old 0.6 page stays as history.
+ * The current migration page is 0.9 → 1.0. The old 0.6 page stays as history.
  * A changeset that breaks says what to do with one of the markers below
  * (`**Como migrar:**`, `**Quebra:**`, `**Telas do app mudam:**`…). Each such
  * changeset is cited by name on the current migration page and in the skill.
@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest"
 
 const root = path.join(__dirname, "..", "..")
 const changesetDir = path.join(root, ".changeset")
-const migration = readFileSync(path.join(root, "src/docs/Migration010.mdx"), "utf8")
+const migration = readFileSync(path.join(root, "src/docs/Migration1.mdx"), "utf8")
 const skill = readFileSync(
   path.join(root, "skills/designing-with-amfernandesinc-ui/reference/anti-patterns.md"),
   "utf8",
@@ -49,9 +49,10 @@ const SKILL_TERMS: Record<string, string> = {
   "cn-private": "Sem `cn` na lib",
   "app-lint-sem-classe": "Lint do app sem classe",
   "closed-overlay-placement": "Proporção, distância e espera fechadas",
+  "subpath-internals-server-modules": "Subpaths só com o que a raiz exporta",
 }
 
-const SUMMARY = "0-migracao-0-10"
+const SUMMARY = "0-migracao-1-0"
 
 describe("migration notes", () => {
   const breaking = changesets.filter(({ slug, text }) => slug !== SUMMARY && MARKER.test(text))
@@ -74,7 +75,7 @@ describe("migration notes", () => {
   })
 
   it("every breaking change is in the agents' skill migration table", () => {
-    const section = skill.slice(skill.indexOf("### Migrar de 0.9.x para 0.10"))
+    const section = skill.slice(skill.indexOf("### Migrar de 0.9.x para 1.0"))
     const missing = Object.entries(SKILL_TERMS)
       .filter(([, term]) => !section.includes(term))
       .map(([slug, term]) => `${slug}: ${term}`)
@@ -84,12 +85,12 @@ describe("migration notes", () => {
     expect(unmapped).toEqual([])
   })
 
-  it("the release opens with the summary (a minor changeset that sorts first)", () => {
+  it("the release opens with the summary (the major changeset, sorted first)", () => {
     const first = changesets.map((c) => c.slug).sort()[0]
     const summary = changesets.find((c) => c.slug === SUMMARY)
     if (!summary) return
     expect(first).toBe(SUMMARY)
-    expect(summary.text).toContain('"@amfernandesinc/ui": minor')
-    expect(summary.text).toContain("Migração 0.10")
+    expect(summary.text).toContain('"@amfernandesinc/ui": major')
+    expect(summary.text).toContain("Migração 1.0")
   })
 })

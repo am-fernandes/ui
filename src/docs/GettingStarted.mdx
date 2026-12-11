@@ -8,7 +8,7 @@ Design system oficial da AM Fernandes — mais de 70 componentes React acessíve
 
 > **Vindo da 0.5?** A 0.6 quebra tokens, layout e datas. Siga a página **Migração 0.6** antes de atualizar.
 >
-> **Vindo da 0.9?** Veja **Migração 0.10** para `className`/`style`, `UIProvider`, `account` no `AppShell`, `ButtonGroup` e `Calendar`.
+> **Vindo da 0.9?** Veja **Migração 1.0** para `className`/`style`, `UIProvider`, `account` no `AppShell`, `ButtonGroup` e `Calendar`.
 
 ## Pré-requisitos
 
@@ -77,11 +77,11 @@ import { Button } from "@amfernandesinc/ui/button"
 import { isValidCPF } from "@amfernandesinc/ui/lib/brazil"
 ```
 
-O `exports` map do package expõe 94 entradas — uma para cada componente, mais subpaths utilitários (`lib/brazil`, `lib/currency`, `lib/date`, `lib/format`, `lib/size`, `lib/text`, `lib/url`, `hooks/*`) e os CSS (`styles`, `fonts`). Tanto o barrel quanto os subpaths apontam para os mesmos chunks; o subpath é só uma garantia extra de tree-shaking quando o bundler não consegue eliminar exports não usados via análise estática do barrel.
+O `exports` map do package expõe 95 entradas — uma para cada componente, mais subpaths utilitários (`lib/brazil`, `lib/currency`, `lib/date`, `lib/format`, `lib/size`, `lib/text`, `lib/url`, `hooks/*`) e os CSS (`styles`, `fonts`). Tanto o barrel quanto os subpaths apontam para os mesmos chunks; o subpath é só uma garantia extra de tree-shaking quando o bundler não consegue eliminar exports não usados via análise estática do barrel.
 
 ## Tema escuro
 
-Ponha a classe `dark` no `<html>` (ou em qualquer ancestral da parte que deve ficar escura). Os tokens de `tokens.css` trocam sozinhos e o `color-scheme` acompanha, então barras de rolagem e campos nativos também escurecem.
+O tema vale para a página inteira: a classe `dark` no `<html>`, que o `UIProvider` põe e tira. Os tokens de `tokens.css` trocam sozinhos e o `color-scheme` acompanha, então barras de rolagem e campos nativos também escurecem.
 
 ```html
 <html lang="pt-BR" class="dark">
@@ -89,7 +89,7 @@ Ponha a classe `dark` no `<html>` (ou em qualquer ancestral da parte que deve fi
 
 O `<UIProvider>` já segue o sistema operacional e guarda a escolha da pessoa (chave `amf-ui:theme`), e o `AppShell` desenha o seletor. Se o app já usa `next-themes` (`<ThemeProvider attribute="class">`), passe `theme={false}` ao `UIProvider` e deixe a classe com ele. No Storybook, o botão **Claro / Escuro** (o pincel) fica na barra de ferramentas: troca as stories e as páginas de documentação, e a escolha vale até você trocar de novo.
 
-Nas suas próprias telas, use os tokens e não cores fixas: assim elas acompanham o tema. A página é `bg-background`; o que fica sobre ela (um painel, uma barra de filtros) é `bg-card` com `border-border-strong`; texto de apoio é `text-muted-foreground`. Se precisar de um ajuste só no escuro, a variante `dark:` do Tailwind já está configurada.
+Nas suas telas não há cor para escolher: o fundo, as superfícies e o texto vêm dos componentes (`PageLayout`, `Card`, `FilterBar`, `Typography tone="muted"`), que acompanham o tema. Uma área que a lib ainda não cobre (um mapa, um editor) usa as classes de token (`bg-card`, `text-muted-foreground`), com a exceção do lint e o motivo; nada de cor fixa nem de variante `dark:`.
 
 ## Primeiro componente
 

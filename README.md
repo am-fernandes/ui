@@ -10,7 +10,7 @@ bun add @amfernandesinc/ui
 
 Peer deps: `react@^19`, `react-dom@^19`, `tailwindcss@^4.1`.
 
-**Vindo da 0.5?** A 0.6 quebra tokens, layout e datas: siga [`src/docs/Migration.mdx`](./src/docs/Migration.mdx) (página **Migração 0.6** do Storybook). **Vindo da 0.9?** Veja **Migração 0.10** ([`src/docs/Migration010.mdx`](./src/docs/Migration010.mdx)).
+**Vindo da 0.5?** A 0.6 quebra tokens, layout e datas: siga [`src/docs/Migration.mdx`](./src/docs/Migration.mdx) (página **Migração 0.6** do Storybook). **Vindo da 0.9?** Veja **Migração 1.0** ([`src/docs/Migration1.mdx`](./src/docs/Migration1.mdx)).
 
 ## Setup
 
@@ -39,16 +39,16 @@ import { Button, DataTable } from "@amfernandesinc/ui"
 import { Button } from "@amfernandesinc/ui/button"
 ```
 
-## Componentes (68 no total)
+## Componentes (81 no total)
 
-| Categoria  | Count | Componentes                                                                                          |
-| ---------- | ----- | ---------------------------------------------------------------------------------------------------- |
-| Primitives | 20    | Avatar, Badge, Button, ButtonGroup, Checkbox, IconButton, Input, NumberInput, RadioGroup, SegmentedControl, Separator, Skeleton, SkeletonGroup, SkeletonText, Slider, Switch, Textarea, Toggle, Token, Typography |
-| Overlays   | 13    | Alert, AlertDialog, Collapsible, Dialog, DropdownMenu, Popover, Progress, Sheet, Toaster, TitleTooltips, Tooltip, Tour, UIProvider |
-| Forms      | 6     | Calendar, Combobox, DateInput, DateRangePicker, Select, TimePicker                                   |
-| Navigation | 7     | Accordion, AppShell, Breadcrumb, CommandPalette, Pagination, Stepper, Tabs                          |
-| Data       | 13    | BarChart, Card, DataTable, EmptyState, Image, LineChart, Schedule, ScrollArea, ScrollBar, Sparkline, Timeline, Tree, Video |
-| Domain     | 9     | CEPInput, CNPJInput, CPFInput, CurrencyInput, FileUpload, InputOTP, MultiInput, PercentageInput, PhoneInput |
+| Categoria | Count | Componentes |
+| --- | --- | --- |
+| Primitives | 25 | Avatar, Badge, Button, ButtonGroup, Checkbox, CheckboxGroup, Grid, IconButton, Inline, Input, NumberInput, RadioGroup, SegmentedControl, Separator, Skeleton, SkeletonGroup, SkeletonText, Slider, Stack, Switch, TextLink, Textarea, Toggle, Token, Typography |
+| Overlays | 13 | Alert, AlertDialog, Collapsible, Dialog, DropdownMenu, Popover, Progress, Sheet, Toaster, TitleTooltips, Tooltip, Tour, UIProvider |
+| Forms | 9 | Calendar, Combobox, DateInput, DateRangePicker, FilterBar, FormLayout, FormRow, Select, TimePicker |
+| Navigation | 8 | Accordion, AppShell, Breadcrumb, CommandPalette, PageLayout, Pagination, Stepper, Tabs |
+| Data | 17 | BarChart, Card, DataTable, DescriptionList, EmptyState, Image, KpiCard, LineChart, List, Schedule, ScrollArea, ScrollBar, Sparkline, Table, Timeline, Tree, Video |
+| Domain | 9 | CEPInput, CNPJInput, CPFInput, CurrencyInput, FileUpload, InputOTP, MultiInput, PercentageInput, PhoneInput |
 
 Helpers utilitários (BRL em centavos, tamanhos em bytes, `columns`, hooks) estão documentados na aba **Hooks** do Storybook.
 
@@ -65,9 +65,9 @@ Helpers utilitários (BRL em centavos, tamanhos em bytes, `columns`, hooks) est�
 
 - Storybook local: `bun run storybook` (http://localhost:6006).
 - Contribuição: [`CONTRIBUTING.md`](./CONTRIBUTING.md).
-- Histórico de versões: [`CHANGELOG.md`](./CHANGELOG.md). Migração 0.5 → 0.6: [`src/docs/Migration.mdx`](./src/docs/Migration.mdx); 0.9 → próxima: [`src/docs/Migration010.mdx`](./src/docs/Migration010.mdx).
+- Histórico de versões: [`CHANGELOG.md`](./CHANGELOG.md). Migração 0.5 → 0.6: [`src/docs/Migration.mdx`](./src/docs/Migration.mdx); 0.9 → 1.0: [`src/docs/Migration1.mdx`](./src/docs/Migration1.mdx).
 - Skill para agentes de IA: [`skills/designing-with-amfernandesinc-ui/`](./skills/designing-with-amfernandesinc-ui/SKILL.md). Ensina setup, escolha de componentes, formulários, dinheiro, datas, tabelas, gráficos e as regras visuais; a referência de API é gerada do código. Para usar num app, copie (ou crie um link para) a pasta em `~/.claude/skills/` ou em `.claude/skills/` do projeto.
 
 ## Status
 
-v0.9.0 — pre-1.0. As mudanças pendentes (próximo 0.10) estão em `.changeset/`; o release sai com `bun run changeset:version`.
+v0.9.0 publicada; a próxima é a **1.0.0**, a primeira estável (as mudanças estão em `.changeset/`; o release sai com `bun run changeset:version`). Da 1.0 em diante, o que quebra um app só sai numa versão major.
