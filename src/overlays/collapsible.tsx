@@ -5,10 +5,25 @@ import { ChevronsUpDown } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { asTriggerElement } from "./_internal/trigger-child"
+
+/** The library's texts in `Collapsible`. */
+export interface CollapsibleLabels {
+  /** Name of the default trigger when it has no `title`. `triggerLabel` wins over it. */
+  toggle: string
+}
+
+export const defaultCollapsibleLabels: CollapsibleLabels = {
+  toggle: "Alternar seção",
+}
 
 interface CollapsibleBaseProps {
   triggerSide?: "left" | "right"
+  /**
+   * Name of the default trigger when it has no `title`. Defaults to the
+   * `UIProvider`'s `labels.collapsible.toggle`, or "Alternar seção".
+   */
   triggerLabel?: string
   defaultOpen?: boolean
   open?: boolean
@@ -52,7 +67,7 @@ function Collapsible({
   title,
   trigger,
   triggerSide = "right",
-  triggerLabel = "Alternar seção",
+  triggerLabel: triggerLabelProp,
   defaultOpen,
   open,
   onOpenChange,
@@ -60,6 +75,8 @@ function Collapsible({
   keepMounted = false,
   children,
 }: CollapsibleProps) {
+  const appLabels = useLibraryLabels("collapsible")
+  const triggerLabel = triggerLabelProp ?? appLabels?.toggle ?? defaultCollapsibleLabels.toggle
   // Kept here, not only in Radix: `keepMounted` hides the content by itself.
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false)
   const isOpen = open ?? uncontrolledOpen

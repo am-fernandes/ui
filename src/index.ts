@@ -302,9 +302,25 @@ export {
 
 // Overlays
 export { Alert, type AlertProps, type AlertVariant } from "./overlays/alert"
-export { AlertDialog, type AlertDialogProps, type AlertDialogTone } from "./overlays/alert-dialog"
-export { Collapsible, type CollapsibleProps } from "./overlays/collapsible"
-export { Dialog, type DialogProps } from "./overlays/dialog"
+export {
+  AlertDialog,
+  defaultAlertDialogLabels,
+  type AlertDialogLabels,
+  type AlertDialogProps,
+  type AlertDialogTone,
+} from "./overlays/alert-dialog"
+export {
+  Collapsible,
+  defaultCollapsibleLabels,
+  type CollapsibleLabels,
+  type CollapsibleProps,
+} from "./overlays/collapsible"
+export {
+  Dialog,
+  defaultDialogLabels,
+  type DialogLabels,
+  type DialogProps,
+} from "./overlays/dialog"
 export {
   DropdownMenu,
   type DropdownMenuActionItem,

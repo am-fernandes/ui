@@ -3,10 +3,16 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { createTheme } from "@/hooks/use-theme"
+import { Combobox } from "../forms/combobox"
+import { DateRangePicker } from "../forms/date-range-picker"
 import { AppShell } from "../navigation/app-shell"
 import { Breadcrumb } from "../navigation/breadcrumb"
 import { Badge } from "../primitives/badge"
 import { Button } from "../primitives/button"
+import { AlertDialog } from "./alert-dialog"
+import { Collapsible } from "./collapsible"
+import { Dialog } from "./dialog"
+import { Sheet } from "./sheet"
 import { toast } from "./sonner"
 import { UIProvider } from "./ui-provider"
 
@@ -149,6 +155,71 @@ describe("UIProvider", () => {
     )
     expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument()
     expect(screen.getByRole("navigation", { name: "Caminho" })).toBeInTheDocument()
+  })
+
+  it("labels: the modals, Collapsible, Combobox and DateRangePicker read the app's texts too", () => {
+    render(
+      <UIProvider
+        toaster={false}
+        titleTooltips={false}
+        labels={{
+          dialog: { close: "Close" },
+          alertDialog: { confirm: "Confirm", cancel: "Cancel" },
+          collapsible: { toggle: "Toggle section" },
+          combobox: { selectedCount: (n) => `${n} chosen` },
+          dateRangePicker: { placeholder: "Pick a period" },
+        }}
+      >
+        <Dialog open title="Proposta" />
+        <Sheet open title="Filtros" />
+        <AlertDialog open title="Excluir?" onConfirm={() => {}} />
+        <Collapsible>conteúdo</Collapsible>
+        <Combobox
+          multiple
+          aria-label="Etapas"
+          options={[
+            { value: "a", label: "A" },
+            { value: "b", label: "B" },
+          ]}
+          defaultValue={["a", "b"]}
+          showBadges={false}
+        />
+        <DateRangePicker aria-label="Período" />
+      </UIProvider>,
+    )
+    expect(screen.getAllByRole("button", { name: "Close", hidden: true })).toHaveLength(2)
+    expect(screen.getByRole("button", { name: "Confirm", hidden: true })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Cancel", hidden: true })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Toggle section", hidden: true })).toBeInTheDocument()
+    expect(screen.getByText("2 chosen")).toBeInTheDocument()
+    expect(screen.getByText("Pick a period")).toBeInTheDocument()
+  })
+
+  it("labels: a modal's own closeLabel, confirmLabel and triggerLabel still win", () => {
+    render(
+      <UIProvider
+        toaster={false}
+        titleTooltips={false}
+        labels={{
+          dialog: { close: "Close" },
+          alertDialog: { confirm: "Confirm" },
+          collapsible: { toggle: "Toggle section" },
+        }}
+      >
+        <Dialog open title="Proposta" closeLabel="Fechar proposta" />
+        <AlertDialog open title="Excluir?" confirmLabel="Excluir proposta" onConfirm={() => {}} />
+        <Collapsible triggerLabel="Mostrar detalhes">conteúdo</Collapsible>
+      </UIProvider>,
+    )
+    expect(
+      screen.getByRole("button", { name: "Fechar proposta", hidden: true }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Excluir proposta", hidden: true }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", { name: "Mostrar detalhes", hidden: true }),
+    ).toBeInTheDocument()
   })
 
   it("themeStorageKey saves the choice under the app's own key, with one store per key", async () => {

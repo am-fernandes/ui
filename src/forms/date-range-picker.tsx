@@ -37,6 +37,8 @@ export interface DateRangePickerLabels {
   confirm: string
   /** Name of the trigger when it has neither `label` nor `aria-label`. */
   field: string
+  /** The trigger with no period chosen. `placeholder` wins over it. */
+  placeholder: string
   /**
    * Read with the label of a required field: the control cannot say it
    * itself, so the label does.
@@ -48,6 +50,7 @@ export const defaultDateRangePickerLabels: DateRangePickerLabels = {
   clear: "Limpar",
   confirm: "Confirmar",
   field: "Período",
+  placeholder: "Selecione um período",
   required: "obrigatório",
 }
 
@@ -67,6 +70,7 @@ export interface DateRangePickerProps {
   defaultValue?: DateRangeValue
   /** Called when the period is confirmed or cleared. */
   onValueChange?: (value: DateRangeValue) => void
+  /** The trigger with no period chosen. Defaults to `labels.placeholder`. */
   placeholder?: string
   numberOfMonths?: number
   /**
@@ -122,7 +126,7 @@ function DateRangePicker({
   value,
   defaultValue,
   onValueChange,
-  placeholder = "Selecione um período",
+  placeholder: placeholderProp,
   numberOfMonths = 2,
   disabledDays,
   min,
@@ -141,6 +145,7 @@ function DateRangePicker({
     ...useLibraryLabels("dateRangePicker"),
     ...labels,
   }
+  const placeholder = placeholderProp ?? l.placeholder
   const ids = useFieldIds(id)
   const [error, nativeErrorRef] = useNativeError(errorProp, ids.controlId)
   const [open, setOpen] = React.useState(false)

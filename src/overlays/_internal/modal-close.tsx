@@ -3,10 +3,24 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 
+import { useLibraryLabels } from "../../primitives/_internal/library-labels"
 import { IconButton } from "../../primitives/icon-button"
 
-/** Default name of the X of Dialog and Sheet. */
-export const DEFAULT_CLOSE_LABEL = "Fechar"
+/** The library's texts in `Dialog` and `Sheet`. */
+export interface DialogLabels {
+  /** Name of the X. A modal's own `closeLabel` wins over it. */
+  close: string
+}
+
+export const defaultDialogLabels: DialogLabels = {
+  close: "Fechar",
+}
+
+/** The name of the X: the modal's `closeLabel`, the app's, or the default. */
+export function useCloseLabel(closeLabel: string | undefined): string {
+  const appLabels = useLibraryLabels("dialog")
+  return closeLabel ?? appLabels?.close ?? defaultDialogLabels.close
+}
 
 /**
  * Room the title leaves for the X, so a long title wraps before it instead

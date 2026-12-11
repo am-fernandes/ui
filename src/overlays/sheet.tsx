@@ -18,7 +18,7 @@ import { motionSheet, sheetOverlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
 import { keepFocusRingInView, modalBodyClass } from "./_internal/modal-body"
-import { DEFAULT_CLOSE_LABEL, ModalCloseButton, titleBesideClose } from "./_internal/modal-close"
+import { ModalCloseButton, titleBesideClose, useCloseLabel } from "./_internal/modal-close"
 import {
   type ModalFooter,
   renderModalFooter,
@@ -130,7 +130,10 @@ export interface SheetProps {
    * @default true
    */
   dismissible?: boolean
-  /** Name of the X. @default "Fechar" */
+  /**
+   * Name of the X. Defaults to the `UIProvider`'s `labels.dialog.close`, or
+   * `defaultDialogLabels.close` ("Fechar").
+   */
   closeLabel?: string
   hideCloseButton?: boolean
   /** Radix's auto-focus on open (e.g. to choose the first focused field). */
@@ -165,7 +168,7 @@ function Sheet({
   side = "right",
   size = "md",
   dismissible = true,
-  closeLabel = DEFAULT_CLOSE_LABEL,
+  closeLabel: closeLabelProp,
   hideCloseButton = false,
   onOpenAutoFocus,
   onCloseAutoFocus,
@@ -173,6 +176,7 @@ function Sheet({
   contentProps,
 }: SheetProps) {
   const [isOpen, setOpen] = useModalOpen({ open, defaultOpen, onOpenChange })
+  const closeLabel = useCloseLabel(closeLabelProp)
   // Without a `trigger`, focus goes back to where it was when the panel opened.
   const returnFocus = useReturnFocus({
     open: isOpen,

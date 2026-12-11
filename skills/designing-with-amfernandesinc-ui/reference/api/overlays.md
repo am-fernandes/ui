@@ -62,13 +62,39 @@ export type AlertVariant = NonNullable<VariantProps<typeof alertVariants>["varia
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `onConfirm` | `() => void \| Promise<unknown>` | **obrigatória** | Called on the confirm button. Return a Promise (the request behind "Aprovar") and the dialog waits for it: the button shows a spinner, both buttons and Escape are ignored, the dialog closes when it resolves and stays open when it rejects, so the consumer can show the error inside it (in `children`) or in a toast and the user can try again. |
 | `onCancel` | `() => void` | — | Called on "Cancelar" and on Escape. |
-| `confirmLabel` | `string` | `"Confirmar"` | — |
-| `cancelLabel` | `string` | `"Cancelar"` | — |
+| `confirmLabel` | `string` | — | The confirm button, as a verb ("Excluir proposta"). Defaults to the `UIProvider`'s `labels.alertDialog.confirm`, or "Confirmar". |
+| `cancelLabel` | `string` | — | Defaults to the `UIProvider`'s `labels.alertDialog.cancel`, or "Cancelar". |
 | `tone` | `AlertDialogTone` | `"default"` | What the confirmation does: `"destructive"` (delete, cancel a contract, remove access) paints the confirm button red; `"default"` for the rest (publish, send, activate). A confirmation is never a ghost or a link. |
 | `children` | `React.ReactNode` | — | — |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o diálogo abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="alert-dialog-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
+
+### defaultAlertDialogLabels
+
+`import { defaultAlertDialogLabels } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/alert-dialog"`
+
+```ts
+const defaultAlertDialogLabels: AlertDialogLabels = {
+  confirm: "Confirmar",
+  cancel: "Cancelar",
+}
+```
+
+### AlertDialogLabels
+
+`import type { AlertDialogLabels } from "@amfernandesinc/ui"`
+
+The library's texts in `AlertDialog`, when it gives no labels of its own.
+
+```ts
+export interface AlertDialogLabels {
+  /** The confirm button. `confirmLabel` wins over it. */
+  confirm: string
+  /** The cancel button. `cancelLabel` wins over it. */
+  cancel: string
+}
+```
 
 ### AlertDialogProps
 
@@ -98,7 +124,12 @@ export interface AlertDialogProps {
   onConfirm: () => void | Promise<unknown>
   /** Called on "Cancelar" and on Escape. */
   onCancel?: () => void
+  /**
+   * The confirm button, as a verb ("Excluir proposta"). Defaults to the
+   * `UIProvider`'s `labels.alertDialog.confirm`, or "Confirmar".
+   */
   confirmLabel?: string
+  /** Defaults to the `UIProvider`'s `labels.alertDialog.cancel`, or "Cancelar". */
   cancelLabel?: string
   /**
    * What the confirmation does: `"destructive"` (delete, cancel a contract,
@@ -148,7 +179,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `triggerSide` | `"left" \| "right"` | `"right"` | — |
-| `triggerLabel` | `string` | `"Alternar seção"` | — |
+| `triggerLabel` | `string` | — | Name of the default trigger when it has no `title`. Defaults to the `UIProvider`'s `labels.collapsible.toggle`, or "Alternar seção". |
 | `defaultOpen` | `boolean` | — | — |
 | `open` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
@@ -163,7 +194,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `triggerSide` | `"left" \| "right"` | `"right"` | — |
-| `triggerLabel` | `string` | `"Alternar seção"` | — |
+| `triggerLabel` | `string` | — | Name of the default trigger when it has no `title`. Defaults to the `UIProvider`'s `labels.collapsible.toggle`, or "Alternar seção". |
 | `defaultOpen` | `boolean` | — | — |
 | `open` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
@@ -173,6 +204,29 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `trigger` | `React.ReactNode` | **obrigatória** | Replaces the default chevron button: one element that takes a ref and spreads props (a `Button`). It gets `aria-expanded` and `disabled`. |
 | `title` | `never` | — | — |
 
+
+### defaultCollapsibleLabels
+
+`import { defaultCollapsibleLabels } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/collapsible"`
+
+```ts
+const defaultCollapsibleLabels: CollapsibleLabels = {
+  toggle: "Alternar seção",
+}
+```
+
+### CollapsibleLabels
+
+`import type { CollapsibleLabels } from "@amfernandesinc/ui"`
+
+The library's texts in `Collapsible`.
+
+```ts
+export interface CollapsibleLabels {
+  /** Name of the default trigger when it has no `title`. `triggerLabel` wins over it. */
+  toggle: string
+}
+```
 
 ### CollapsibleProps
 
@@ -203,13 +257,36 @@ export type CollapsibleProps = CollapsibleBaseProps &
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `dismissible` | `boolean` | `true` | When `false`, prevents Escape key and overlay click from closing the dialog, and hides the X close button. Useful for required confirmations or step flows. Default `true`. |
 | `hideCloseButton` | `boolean` | `false` | — |
-| `closeLabel` | `string` | `"Fechar"` | Name of the X. |
+| `closeLabel` | `string` | — | Name of the X. Defaults to the `UIProvider`'s `labels.dialog.close`, or `defaultDialogLabels.close` ("Fechar"). |
 | `onOpenAutoFocus` | `(event: Event) => void` | — | Handler do auto-focus do Radix ao abrir (ex.: direcionar o foco inicial). |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o diálogo abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
 | `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Visual size of the modal. |
 | `padding` | `"default" \| "compact" \| "none"` | `"default"` | Inner spacing of the panel, on the same scale as `Card` and `Popover`: `"default"` 24px, `"compact"` 16px (a short confirmation, a dense form), `"none"` for edge-to-edge content (command lists, media lightboxes). |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="dialog-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
+
+### defaultDialogLabels
+
+`import { defaultDialogLabels } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/dialog"`
+
+```ts
+const defaultDialogLabels: DialogLabels = {
+  close: "Fechar",
+}
+```
+
+### DialogLabels
+
+`import type { DialogLabels } from "@amfernandesinc/ui"`
+
+The library's texts in `Dialog` and `Sheet`.
+
+```ts
+export interface DialogLabels {
+  /** Name of the X. A modal's own `closeLabel` wins over it. */
+  close: string
+}
+```
 
 ### DialogProps
 
@@ -269,7 +346,10 @@ export interface DialogProps {
    */
   dismissible?: boolean
   hideCloseButton?: boolean
-  /** Name of the X. @default "Fechar" */
+  /**
+   * Name of the X. Defaults to the `UIProvider`'s `labels.dialog.close`, or
+   * `defaultDialogLabels.close` ("Fechar").
+   */
   closeLabel?: string
   /** Handler do auto-focus do Radix ao abrir (ex.: direcionar o foco inicial). */
   onOpenAutoFocus?: (event: Event) => void
@@ -687,7 +767,7 @@ export type ProgressSize = "sm" | "md"
 | `defaultOpen` | `boolean` | — | — |
 | `onOpenChange` | `(open: boolean) => void` | — | — |
 | `dismissible` | `boolean` | `true` | When `false`, Escape and a press outside do not close the panel, and the X is hidden: for a step that has to end on one of the footer's buttons. |
-| `closeLabel` | `string` | `"Fechar"` | Name of the X. |
+| `closeLabel` | `string` | — | Name of the X. Defaults to the `UIProvider`'s `labels.dialog.close`, or `defaultDialogLabels.close` ("Fechar"). |
 | `hideCloseButton` | `boolean` | `false` | — |
 | `onOpenAutoFocus` | `(event: Event) => void` | — | Radix's auto-focus on open (e.g. to choose the first focused field). |
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o painel abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
@@ -757,7 +837,10 @@ export interface SheetProps {
    * @default true
    */
   dismissible?: boolean
-  /** Name of the X. @default "Fechar" */
+  /**
+   * Name of the X. Defaults to the `UIProvider`'s `labels.dialog.close`, or
+   * `defaultDialogLabels.close` ("Fechar").
+   */
   closeLabel?: string
   hideCloseButton?: boolean
   /** Radix's auto-focus on open (e.g. to choose the first focused field). */
@@ -1190,6 +1273,7 @@ export interface UIProviderLabels {
    * campo.", "Escolha uma opção."). Defaults in `defaultValidationLabels`.
    */
   validation?: Partial<ValidationLabels>
+  alertDialog?: Partial<AlertDialogLabels>
   appShell?: Partial<AppShellLabels>
   breadcrumb?: Partial<BreadcrumbLabels>
   /** `Button` and `IconButton`. */
@@ -1199,12 +1283,15 @@ export interface UIProviderLabels {
   checkboxGroup?: Partial<CheckboxGroupLabels>
   /** `BarChart` and `LineChart`. */
   chart?: Partial<ChartLabels>
+  collapsible?: Partial<CollapsibleLabels>
   combobox?: Partial<ComboboxLabels>
   commandPalette?: Partial<CommandPaletteLabels>
   currencyInput?: Partial<CurrencyInputLabels>
   dataTable?: Partial<DataTableLabels>
   dateInput?: Partial<DateInputLabels>
   dateRangePicker?: Partial<DateRangePickerLabels>
+  /** `Dialog` and `Sheet`. */
+  dialog?: Partial<DialogLabels>
   fileUpload?: Partial<FileUploadLabels>
   image?: Partial<ImageLabels>
   multiInput?: Partial<MultiInputLabels>

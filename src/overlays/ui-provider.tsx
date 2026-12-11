@@ -43,6 +43,9 @@ import type { SliderLabels } from "../primitives/slider"
 import type { TextLinkLabels } from "../primitives/text-link"
 import type { TextareaLabels } from "../primitives/textarea"
 import type { TokenLabels } from "../primitives/token"
+import type { DialogLabels } from "./_internal/modal-close"
+import type { AlertDialogLabels } from "./alert-dialog"
+import type { CollapsibleLabels } from "./collapsible"
 import type { ToasterLabels } from "./sonner"
 import type { TourLabels } from "./tour"
 
@@ -62,6 +65,7 @@ export interface UIProviderLabels {
    * campo.", "Escolha uma opção."). Defaults in `defaultValidationLabels`.
    */
   validation?: Partial<ValidationLabels>
+  alertDialog?: Partial<AlertDialogLabels>
   appShell?: Partial<AppShellLabels>
   breadcrumb?: Partial<BreadcrumbLabels>
   /** `Button` and `IconButton`. */
@@ -71,12 +75,15 @@ export interface UIProviderLabels {
   checkboxGroup?: Partial<CheckboxGroupLabels>
   /** `BarChart` and `LineChart`. */
   chart?: Partial<ChartLabels>
+  collapsible?: Partial<CollapsibleLabels>
   combobox?: Partial<ComboboxLabels>
   commandPalette?: Partial<CommandPaletteLabels>
   currencyInput?: Partial<CurrencyInputLabels>
   dataTable?: Partial<DataTableLabels>
   dateInput?: Partial<DateInputLabels>
   dateRangePicker?: Partial<DateRangePickerLabels>
+  /** `Dialog` and `Sheet`. */
+  dialog?: Partial<DialogLabels>
   fileUpload?: Partial<FileUploadLabels>
   image?: Partial<ImageLabels>
   multiInput?: Partial<MultiInputLabels>

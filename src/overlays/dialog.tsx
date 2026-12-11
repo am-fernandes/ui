@@ -18,7 +18,7 @@ import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
 import { readLibraryClass } from "./_internal/library-class"
 import { keepFocusRingInView, modalBodyClass } from "./_internal/modal-body"
-import { DEFAULT_CLOSE_LABEL, ModalCloseButton, titleBesideClose } from "./_internal/modal-close"
+import { ModalCloseButton, titleBesideClose, useCloseLabel } from "./_internal/modal-close"
 import {
   type ModalFooter,
   renderModalFooter,
@@ -83,7 +83,10 @@ export interface DialogProps {
    */
   dismissible?: boolean
   hideCloseButton?: boolean
-  /** Name of the X. @default "Fechar" */
+  /**
+   * Name of the X. Defaults to the `UIProvider`'s `labels.dialog.close`, or
+   * `defaultDialogLabels.close` ("Fechar").
+   */
   closeLabel?: string
   /** Handler do auto-focus do Radix ao abrir (ex.: direcionar o foco inicial). */
   onOpenAutoFocus?: (event: Event) => void
@@ -132,7 +135,7 @@ function Dialog({
   onOpenChange,
   dismissible = true,
   hideCloseButton = false,
-  closeLabel = DEFAULT_CLOSE_LABEL,
+  closeLabel: closeLabelProp,
   onOpenAutoFocus,
   onCloseAutoFocus,
   size = "md",
@@ -143,6 +146,7 @@ function Dialog({
 }: DialogProps) {
   const showCloseButton = dismissible && !hideCloseButton
   const [isOpen, setOpen] = useModalOpen({ open, defaultOpen, onOpenChange })
+  const closeLabel = useCloseLabel(closeLabelProp)
   // Without a `trigger`, focus goes back to where it was when the dialog opened.
   const returnFocus = useReturnFocus({
     open: isOpen,
@@ -261,3 +265,4 @@ function Dialog({
 Dialog.displayName = "Dialog"
 
 export { Dialog }
+export { type DialogLabels, defaultDialogLabels } from "./_internal/modal-close"

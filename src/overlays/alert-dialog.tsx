@@ -7,6 +7,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { ButtonWithClass } from "../primitives/_internal/button-with-class"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { dialogContentBase, overlayBase } from "./_internal/animations"
@@ -18,6 +19,19 @@ import { useModalOpen, useReturnFocus } from "./_internal/modal-state"
 import { OverlayContainerProvider, useOverlayContainerState } from "./_internal/overlay-container"
 import { isToastFocused } from "./_internal/toasts"
 import { asTriggerElement } from "./_internal/trigger-child"
+
+/** The library's texts in `AlertDialog`, when it gives no labels of its own. */
+export interface AlertDialogLabels {
+  /** The confirm button. `confirmLabel` wins over it. */
+  confirm: string
+  /** The cancel button. `cancelLabel` wins over it. */
+  cancel: string
+}
+
+export const defaultAlertDialogLabels: AlertDialogLabels = {
+  confirm: "Confirmar",
+  cancel: "Cancelar",
+}
 
 /** What an `AlertDialog` confirms: an ordinary action, or one that destroys. */
 export type AlertDialogTone = "default" | "destructive"
@@ -45,7 +59,12 @@ export interface AlertDialogProps {
   onConfirm: () => void | Promise<unknown>
   /** Called on "Cancelar" and on Escape. */
   onCancel?: () => void
+  /**
+   * The confirm button, as a verb ("Excluir proposta"). Defaults to the
+   * `UIProvider`'s `labels.alertDialog.confirm`, or "Confirmar".
+   */
   confirmLabel?: string
+  /** Defaults to the `UIProvider`'s `labels.alertDialog.cancel`, or "Cancelar". */
   cancelLabel?: string
   /**
    * What the confirmation does: `"destructive"` (delete, cancel a contract,
@@ -91,8 +110,8 @@ function AlertDialog({
   onOpenChange,
   onConfirm,
   onCancel,
-  confirmLabel = "Confirmar",
-  cancelLabel = "Cancelar",
+  confirmLabel: confirmLabelProp,
+  cancelLabel: cancelLabelProp,
   tone: toneProp,
   children,
   onCloseAutoFocus,
@@ -100,6 +119,9 @@ function AlertDialog({
   contentProps,
 }: AlertDialogProps) {
   const tone: AlertDialogTone = toneProp ?? "default"
+  const appLabels = useLibraryLabels("alertDialog")
+  const confirmLabel = confirmLabelProp ?? appLabels?.confirm ?? defaultAlertDialogLabels.confirm
+  const cancelLabel = cancelLabelProp ?? appLabels?.cancel ?? defaultAlertDialogLabels.cancel
   const [isOpen, handleOpenChange] = useModalOpen({ open, defaultOpen, onOpenChange })
   // Without a `trigger`, focus goes back to where it was when the dialog opened.
   const returnFocus = useReturnFocus({

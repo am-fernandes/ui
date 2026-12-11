@@ -63,6 +63,11 @@ export interface ComboboxLabels {
    * matches are on screen. Receives how many are left out.
    */
   hiddenOptions: (count: number) => string
+  /**
+   * The trigger of a multiple choice with something chosen. Receives the
+   * count. `selectedCountLabel` wins over it.
+   */
+  selectedCount: (count: number) => string
 }
 
 export const defaultComboboxLabels: ComboboxLabels = {
@@ -76,6 +81,8 @@ export const defaultComboboxLabels: ComboboxLabels = {
   loading: "Carregando…",
   hiddenOptions: (count) =>
     `${countFormatter.format(count)} ${count === 1 ? "opção a mais" : "opções a mais"}. Continue digitando para filtrar.`,
+  selectedCount: (count) =>
+    `${countFormatter.format(count)} ${count === 1 ? "selecionado" : "selecionados"}`,
 }
 
 function toArray<T>(v: T | T[] | undefined | null): T[] {
@@ -194,8 +201,8 @@ interface ComboboxMultipleProps extends ComboboxBaseProps {
   showBadges?: boolean
   /**
    * Override the trigger label when the user has selected at least one
-   * option. Receives the current count; return the full string. Default
-   * is "N selecionado" / "N selecionados". Useful for noun agreement
+   * option. Receives the current count; return the full string. Defaults to
+   * `labels.selectedCount` ("N selecionado" / "N selecionados"). Useful for noun agreement
    * (e.g. `n => n === 1 ? "1 jornada selecionada" : ${n} jornadas selecionadas`).
    */
   selectedCountLabel?: (count: number) => string
@@ -401,9 +408,7 @@ export function Combobox(props: ComboboxProps) {
       if (values.length === 0) return placeholderContent
       const count = values.length
       const formatter = (props as ComboboxMultipleProps).selectedCountLabel
-      const countText = formatter
-        ? formatter(count)
-        : `${count} ${count === 1 ? "selecionado" : "selecionados"}`
+      const countText = formatter ? formatter(count) : l.selectedCount(count)
       return <span className="text-foreground">{countText}</span>
     }
     const selectedLabel = singleValue ? labelOf(singleValue) : undefined

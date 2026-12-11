@@ -218,7 +218,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `onValueChange` | `(value: string[]) => void` | — | — |
 | `maxBadges` | `number` | — | — |
 | `showBadges` | `boolean` | — | Hide the chip row that sits above the trigger. With many selections the chips wrap and push surrounding rows around — set `false` for a compact filter row where only the count in the trigger matters. Defaults to `true` to preserve existing behaviour. |
-| `selectedCountLabel` | `(count: number) => string` | — | Override the trigger label when the user has selected at least one option. Receives the current count; return the full string. Default is "N selecionado" / "N selecionados". Useful for noun agreement (e.g. `n => n === 1 ? "1 jornada selecionada" : ${n} jornadas selecionadas`). |
+| `selectedCountLabel` | `(count: number) => string` | — | Override the trigger label when the user has selected at least one option. Receives the current count; return the full string. Defaults to `labels.selectedCount` ("N selecionado" / "N selecionados"). Useful for noun agreement (e.g. `n => n === 1 ? "1 jornada selecionada" : ${n} jornadas selecionadas`). |
 | `options` | `ComboboxOption[]` | **obrigatória** | — |
 | `placeholder` | `string` | — | — |
 | `searchPlaceholder` | `string` | — | — |
@@ -269,6 +269,8 @@ const defaultComboboxLabels: ComboboxLabels = {
   loading: "Carregando…",
   hiddenOptions: (count) =>
     `${countFormatter.format(count)} ${count === 1 ? "opção a mais" : "opções a mais"}. Continue digitando para filtrar.`,
+  selectedCount: (count) =>
+    `${countFormatter.format(count)} ${count === 1 ? "selecionado" : "selecionados"}`,
 }
 ```
 
@@ -299,6 +301,11 @@ export interface ComboboxLabels {
    * matches are on screen. Receives how many are left out.
    */
   hiddenOptions: (count: number) => string
+  /**
+   * The trigger of a multiple choice with something chosen. Receives the
+   * count. `selectedCountLabel` wins over it.
+   */
+  selectedCount: (count: number) => string
 }
 ```
 
@@ -499,7 +506,7 @@ export interface DateInputProps {
 | `value` | `DateRangeValue` | — | The period, controlled: ISO dates (`"yyyy-MM-dd"`), `""` for an open end. Leave it out to let the picker keep its own, starting from `defaultValue`. |
 | `defaultValue` | `DateRangeValue` | — | Initial period of an uncontrolled picker. |
 | `onValueChange` | `(value: DateRangeValue) => void` | — | Called when the period is confirmed or cleared. |
-| `placeholder` | `string` | `"Selecione um período"` | — |
+| `placeholder` | `string` | — | The trigger with no period chosen. Defaults to `labels.placeholder`. |
 | `numberOfMonths` | `number` | `2` | — |
 | `disabledDays` | `DisabledDays` | — | Days that cannot be picked: a preset ("past" \| "future" \| "weekends" \| "weekdays" \| "today"), a Date / Date[], or a predicate. For example, `disabledDays="future"` for a period that already happened. |
 | `min` | `string` | — | First day that can be picked (ISO). The calendar does not go before its month. |
@@ -523,6 +530,7 @@ const defaultDateRangePickerLabels: DateRangePickerLabels = {
   clear: "Limpar",
   confirm: "Confirmar",
   field: "Período",
+  placeholder: "Selecione um período",
   required: "obrigatório",
 }
 ```
@@ -539,6 +547,8 @@ export interface DateRangePickerLabels {
   confirm: string
   /** Name of the trigger when it has neither `label` nor `aria-label`. */
   field: string
+  /** The trigger with no period chosen. `placeholder` wins over it. */
+  placeholder: string
   /**
    * Read with the label of a required field: the control cannot say it
    * itself, so the label does.
@@ -568,6 +578,7 @@ export interface DateRangePickerProps {
   defaultValue?: DateRangeValue
   /** Called when the period is confirmed or cleared. */
   onValueChange?: (value: DateRangeValue) => void
+  /** The trigger with no period chosen. Defaults to `labels.placeholder`. */
   placeholder?: string
   numberOfMonths?: number
   /**
