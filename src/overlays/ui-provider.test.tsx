@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { createTheme } from "@/hooks/use-theme"
+import { Calendar } from "../forms/calendar"
 import { Combobox } from "../forms/combobox"
 import { DateRangePicker } from "../forms/date-range-picker"
 import { AppShell } from "../navigation/app-shell"
@@ -193,6 +194,22 @@ describe("UIProvider", () => {
     expect(screen.getByRole("button", { name: "Toggle section", hidden: true })).toBeInTheDocument()
     expect(screen.getByText("2 chosen")).toBeInTheDocument()
     expect(screen.getByText("Pick a period")).toBeInTheDocument()
+  })
+
+  it("labels.calendar reaches a Calendar with no labels of its own (and the ones in date fields)", () => {
+    render(
+      <UIProvider
+        toaster={false}
+        titleTooltips={false}
+        labels={{
+          calendar: { labelNext: () => "Next month", labelPrevious: () => "Previous month" },
+        }}
+      >
+        <Calendar mode="single" />
+      </UIProvider>,
+    )
+    expect(screen.getByRole("button", { name: "Next month" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeInTheDocument()
   })
 
   it("labels: a modal's own closeLabel, confirmLabel and triggerLabel still win", () => {

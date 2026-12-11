@@ -330,7 +330,9 @@ function Calendar({
       disabled={resolvedDisabled}
       captionLayout={captionLayout}
       locale={ptBR}
-      labels={labels ? dayPickerLabels : undefined}
+      // The app's (UIProvider) and the instance's, merged above: react-day-picker
+      // keeps its own for the rest.
+      labels={Object.keys(dayPickerLabels).length > 0 ? dayPickerLabels : undefined}
       formatters={STATIC_FORMATTERS}
       {...(props as React.ComponentProps<typeof DayPicker>)}
       classNames={STATIC_CLASS_NAMES}
