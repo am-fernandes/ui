@@ -183,14 +183,17 @@ test.describe("Button", () => {
     await expect(button).toBeDisabled()
   })
 
-  test("focus ring renders on Tab focus, not on a mouse click", async ({ page }) => {
+  test("focus ring renders on Tab focus, not on a mouse click", async ({ page, browserName }) => {
     await open(page, "primitives-button--outline")
     const button = page.getByRole("button", { name: "Cancelar" })
     await button.click()
     await expect(button).toBeFocused()
     expect(await button.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("none")
-    await page.keyboard.press("Shift+Tab")
-    await page.keyboard.press("Tab")
+    // Leave the button by keyboard and come back to it. Safari's Tab stops
+    // only at text fields by default; Option+Tab reaches buttons and links,
+    // and from the story's only button it goes to the page and back.
+    const keys = browserName === "webkit" ? ["Alt+Tab", "Alt+Tab"] : ["Shift+Tab", "Tab"]
+    for (const key of keys) await page.keyboard.press(key)
     await expect(button).toBeFocused()
     await expectFocusRing(button)
   })
