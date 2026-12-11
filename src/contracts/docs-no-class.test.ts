@@ -2,15 +2,17 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import { describe, expect, it } from "vitest"
 
+import { lintRefuses } from "../../scripts/lib/skill-examples"
+
 /**
  * The Storybook docs teach the app's code as the skill does: no example
- * builds a screen with a class or a style. A block that shows what not to do
+ * builds a screen with what the app lint refuses (a class, a style, a raw
+ * table, heading, link or control). A block that shows what not to do
  * says so (`❌`, "No lugar de", "antes"); the migration pages show the old
  * code on purpose and stay out.
  */
 const root = join(__dirname, "..", "..")
 const src = join(root, "src")
-const OFFENDER = /\b(?:className|style)=|\bcn\(/
 const SHOWS_THE_WRONG_WAY = /❌|No lugar de|no lugar de|[Aa]ntes\b/
 
 function walk(dir: string): string[] {
@@ -58,12 +60,12 @@ function offenders(blocks: Block[]) {
     block.lines.some((line) => SHOWS_THE_WRONG_WAY.test(line))
       ? []
       : block.lines.flatMap((line, index) =>
-          OFFENDER.test(line) ? [`${block.file}:${block.line + index + 1}: ${line.trim()}`] : [],
+          lintRefuses(line) ? [`${block.file}:${block.line + index + 1}: ${line.trim()}`] : [],
         ),
   )
 }
 
-describe("docs examples build screens without a class or a style", () => {
+describe("docs examples build screens with nothing the app lint refuses", () => {
   it("in the MDX pages (the migration pages show the old code on purpose)", () => {
     const pages = readdirSync(join(src, "docs"))
       .filter((name) => name.endsWith(".mdx") && !name.startsWith("Migration"))

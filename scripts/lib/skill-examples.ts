@@ -10,6 +10,22 @@
 import path from "node:path"
 import ts from "typescript"
 
+/**
+ * A line of an example the app lint (`lint/amf-ui.grit`) refuses: a class, a
+ * style, `cn` or a class helper (`clsx`, `tailwind-merge`, `cva`), or an HTML
+ * element the library already draws (a table, a description list, a heading,
+ * a link, a native control; a hidden input stays free). The skill and the
+ * docs never teach what the app's CI would then stop.
+ */
+export function lintRefuses(line: string): boolean {
+  if (/\b(?:className|style)=|\bcn\(/.test(line)) return true
+  if (/from "(?:clsx|tailwind-merge|class-variance-authority)"/.test(line)) return true
+  return (
+    /<(?:table|dl|h[1-6]|a|button|select|textarea|input)[\s/>]/.test(line) &&
+    !/type="hidden"/.test(line)
+  )
+}
+
 export interface ExampleBlock {
   file: string
   /** Line of the opening fence, 1-based. */

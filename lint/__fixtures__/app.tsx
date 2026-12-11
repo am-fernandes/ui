@@ -8,8 +8,9 @@ import { Old } from "@am-fernandes/ui" // erro
 import { Toaster } from "sonner" // erro
 import * as Dialog from "@radix-ui/react-dialog" // aviso
 import { DayPicker } from "react-day-picker" // aviso
-import { clsx } from "clsx" // aviso
-import { twMerge } from "tailwind-merge" // aviso
+import { clsx } from "clsx" // erro
+import { twMerge } from "tailwind-merge" // erro
+import { cva } from "class-variance-authority" // erro
 
 export function Tela() {
   return (
@@ -25,19 +26,20 @@ export function Tela() {
       </Grid>
       <Input label="Nome" />
       <TextLink href="/ajuda">Ajuda</TextLink>
-      <button type="button">nativo</button> {/* aviso */}
-      <input name="q" /> {/* aviso */}
-      <textarea /> {/* aviso */}
-      <button // aviso
+      <button type="button">nativo</button> {/* erro */}
+      <input name="q" /> {/* erro */}
+      <textarea /> {/* erro */}
+      <select name="uf" /> {/* erro */}
+      <button // erro
         type="submit"
       >
         multilinha
       </button>
       <input type="hidden" name="id" value="1" />
-      <table /> {/* aviso */}
-      <dl /> {/* aviso */}
-      <h2>Título</h2> {/* aviso */}
-      <a href="/x">link</a> {/* aviso */}
+      <table /> {/* erro */}
+      <dl /> {/* erro */}
+      <h2>Título</h2> {/* erro */}
+      <a href="/x">link</a> {/* erro */}
       {/* biome-ignore lint/plugin: mapa de unidades, sem componente na lib */}
       <div className="h-64" />
       <p>texto</p>

@@ -176,7 +176,7 @@ function useDebounce<T>(value: T, delay: number): T
 **Exemplo:**
 
 ```tsx
-import { useDebounce } from "@amfernandesinc/ui"
+import { Input, useDebounce } from "@amfernandesinc/ui"
 
 function SearchInput() {
   const [query, setQuery] = useState("")
@@ -186,7 +186,15 @@ function SearchInput() {
     if (debouncedQuery) fetchResults(debouncedQuery)
   }, [debouncedQuery])
 
-  return <input value={query} onChange={(e) => setQuery(e.target.value)} />
+  return (
+    <Input
+      label="Buscar"
+      labelPosition="hidden"
+      type="search"
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+    />
+  )
 }
 ```
 
@@ -211,14 +219,14 @@ function useCopyToClipboard(): { copy: (text: string) => Promise<void> }
 **Exemplo:**
 
 ```tsx
-import { useCopyToClipboard } from "@amfernandesinc/ui"
+import { Button, useCopyToClipboard } from "@amfernandesinc/ui"
 
 function CopiableCode({ value }: { value: string }) {
   const { copy } = useCopyToClipboard()
   return (
-    <button onClick={() => copy(value)}>
+    <Button variant="outline" onClick={() => copy(value)}>
       Copiar
-    </button>
+    </Button>
   )
 }
 ```

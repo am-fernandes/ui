@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
 import { describe, expect, it } from "vitest"
 
-import { checkBlocks, extractBlocks } from "./skill-examples"
+import { checkBlocks, extractBlocks, lintRefuses } from "./skill-examples"
 
 const root = join(__dirname, "..", "..")
 const skillDir = join(root, "skills/designing-with-amfernandesinc-ui")
@@ -46,8 +46,32 @@ describe("extractBlocks", () => {
   })
 })
 
+describe("lintRefuses", () => {
+  it.each([
+    '<div className="flex">',
+    "<div style={{ height: 320 }}>",
+    'import { clsx } from "clsx"',
+    "<table>",
+    "<dl>",
+    "<h2>Título</h2>",
+    '<a href="/x">',
+    "<button onClick={copy}>",
+    '<input name="q" />',
+    "<select>",
+    "<textarea />",
+  ])("refuses %s", (line) => expect(lintRefuses(line)).toBe(true))
+
+  it.each([
+    '<input type="hidden" name="id" value="1" />',
+    "<Button onClick={copy}>Copiar</Button>",
+    '<TextLink href="/ajuda">Ajuda</TextLink>',
+    "<Avatar />",
+    "<abbr>",
+  ])("lets %s through", (line) => expect(lintRefuses(line)).toBe(false))
+})
+
 describe("skill examples", () => {
-  it("build screens without a class or a style (the layout and the look come from the lib)", () => {
+  it("build screens with nothing the app lint refuses (a class, a style, a raw table, heading, link or control)", () => {
     const blocks = guides(skillDir).flatMap((file) =>
       extractBlocks(readFileSync(file, "utf8"), relative(root, file)),
     )
@@ -55,9 +79,7 @@ describe("skill examples", () => {
       block.code
         .split("\n")
         .flatMap((line, index) =>
-          /\b(?:className|style)=|\bcn\(/.test(line)
-            ? [`${block.file}:${block.line + index + 1}: ${line.trim()}`]
-            : [],
+          lintRefuses(line) ? [`${block.file}:${block.line + index + 1}: ${line.trim()}`] : [],
         ),
     )
     expect(found).toEqual([])

@@ -115,7 +115,7 @@ export function Demo() {
 
 ## Lint do app
 
-Os tipos já recusam `className`, `style` e `asChild` nos componentes. O resto, o pacote pega com dois plugins do Biome 2: `amf-ui.grit` no código (`className` e `style` em qualquer elemento, `<table>`, `<dl>`, `<h1>`–`<h6>`, `<a>`, `<button>` e `<input>` nativos, `clsx`, reestilizar a lib por seletor, importar de `dist/` ou `sonner` direto) e `amf-ui-css.grit` no CSS (redefinir um token, reestilizar por `[data-slot]`). `className`, `style`, o seletor e o token redefinido são erro; o resto, aviso. Cada mensagem diz qual componente usar. Uma área que a lib ainda não cobre fica com `biome-ignore lint/plugin: <motivo>`, à vista; uma tela antiga ainda por migrar, com `// biome-ignore-all lint/plugin: <motivo>` no topo do arquivo.
+Os tipos já recusam `className`, `style` e `asChild` nos componentes. O resto, o pacote pega com dois plugins do Biome 2: `amf-ui.grit` no código (`className` e `style` em qualquer elemento, `<table>`, `<dl>`, `<h1>`–`<h6>`, `<a>`, `<button>`, `<input>`, `<select>` e `<textarea>` nativos, `clsx`, reestilizar a lib por seletor, importar de `dist/` ou `sonner` direto) e `amf-ui-css.grit` no CSS (redefinir um token, reestilizar por `[data-slot]`). Tudo isso é erro; só importar direto uma dependência que a lib já embrulha (`@radix-ui/react-*`, `cmdk`) é aviso. Cada mensagem diz qual componente usar. Uma área que a lib ainda não cobre fica com `biome-ignore lint/plugin: <motivo>`, à vista; uma tela antiga ainda por migrar, com `// biome-ignore-all lint/plugin: <motivo>` no topo do arquivo.
 
 ```json
 {

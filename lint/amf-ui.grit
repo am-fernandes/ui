@@ -6,7 +6,8 @@
 // Os tipos da lib já recusam `className`, `style` e `asChild` nos componentes.
 // Estas regras pegam o que os tipos não veem: reestilizar a lib de fora, por
 // seletor; importar o que não é API; e montar à mão o que a lib já tem, com
-// classes ou com elementos HTML que ela já desenha.
+// classes ou com elementos HTML que ela já desenha. Tudo isso é erro. Só
+// importar direto uma dependência que a lib embrulha (Radix, cmdk) é aviso.
 //
 // Uma área que a lib ainda não cobre (um mapa, um editor) marca cada linha:
 //   {/* biome-ignore lint/plugin: mapa de unidades, sem componente na lib */}
@@ -51,24 +52,24 @@ or {
     register_diagnostic(
       span=$imp,
       message="A lib não exporta utilitário de classe, e o app não precisa de um: o visual e o layout vêm dos componentes.",
-      severity="warn"
+      severity="error"
     )
   },
   or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
     $el <: r"<table[\s/>][\s\S]*",
-    register_diagnostic(span=$el, message="Use `Table` (só para ler) ou `DataTable` (busca, ordenação, export) no lugar de `<table>`.", severity="warn")
+    register_diagnostic(span=$el, message="Use `Table` (só para ler) ou `DataTable` (busca, ordenação, export) no lugar de `<table>`.", severity="error")
   },
   or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
     $el <: r"<dl[\s/>][\s\S]*",
-    register_diagnostic(span=$el, message="Use `DescriptionList` no lugar de `<dl>`: rótulo sobre valor, colunas pela largura, \"—\" no vazio.", severity="warn")
+    register_diagnostic(span=$el, message="Use `DescriptionList` no lugar de `<dl>`: rótulo sobre valor, colunas pela largura, \"—\" no vazio.", severity="error")
   },
   or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
     $el <: r"<h[1-6][\s/>][\s\S]*",
-    register_diagnostic(span=$el, message="Títulos vêm da lib: `PageLayout title` (o `h1`), `Card title`, ou `Typography variant=\"section\" as=\"h2\"`.", severity="warn")
+    register_diagnostic(span=$el, message="Títulos vêm da lib: `PageLayout title` (o `h1`), `Card title`, ou `Typography variant=\"section\" as=\"h2\"`.", severity="error")
   },
   or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
     $el <: r"<a[\s/>][\s\S]*",
-    register_diagnostic(span=$el, message="Use `TextLink` (link no meio de um texto), `Button href` (ação) ou `List` com `href`: passam pelo roteador do `UIProvider` e têm o foco do sistema.", severity="warn")
+    register_diagnostic(span=$el, message="Use `TextLink` (link no meio de um texto), `Button href` (ação) ou `List` com `href`: passam pelo roteador do `UIProvider` e têm o foco do sistema.", severity="error")
   },
   JsImport() as $imp where {
     $imp <: contains or {
@@ -115,7 +116,7 @@ or {
     register_diagnostic(
       span=$el,
       message="Use o componente da lib (`Button`, `IconButton`, `Select`, `Textarea`, `Input`, `Checkbox`…) no lugar do controle nativo.",
-      severity="warn"
+      severity="error"
     )
   },
   JsxSelfClosingElement() as $el where {
@@ -124,7 +125,7 @@ or {
     register_diagnostic(
       span=$el,
       message="Use o componente da lib (`Button`, `IconButton`, `Select`, `Textarea`, `Input`, `Checkbox`…) no lugar do controle nativo.",
-      severity="warn"
+      severity="error"
     )
   }
 }
