@@ -13,6 +13,8 @@ export interface ValidationLabels {
   valueMissingChoice: string
   /** A required `Checkbox` or `Switch` left off. */
   valueMissingCheck: string
+  /** A required `CheckboxGroup` with no option checked. */
+  valueMissingCheckGroup: string
   /** A required file field with no file. */
   valueMissingFile: string
   /** `type="email"` with something that is not an e-mail. */
@@ -39,6 +41,7 @@ export const defaultValidationLabels: ValidationLabels = {
   valueMissing: "Preencha este campo.",
   valueMissingChoice: "Escolha uma opção.",
   valueMissingCheck: "Marque esta opção para continuar.",
+  valueMissingCheckGroup: "Marque pelo menos uma opção.",
   valueMissingFile: "Escolha um arquivo.",
   typeMismatchEmail: "Digite um e-mail válido, como nome@empresa.com.br.",
   typeMismatchUrl: "Digite um endereço completo, começando com https://.",
@@ -58,9 +61,15 @@ export const ValidationLabelsContext =
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
 /** Which `valueMissing` text fits: what the person has to do. */
-function missingKind(control: FormControl): "text" | "choice" | "check" | "file" {
+function missingKind(control: FormControl): "text" | "choice" | "check" | "check-group" | "file" {
   const declared = control.dataset.requiredKind
-  if (declared === "choice" || declared === "check" || declared === "file") return declared
+  if (
+    declared === "choice" ||
+    declared === "check" ||
+    declared === "check-group" ||
+    declared === "file"
+  )
+    return declared
   if (control instanceof HTMLSelectElement) return "choice"
   if (control instanceof HTMLInputElement) {
     if (control.type === "radio") return "choice"
@@ -81,6 +90,7 @@ export function validationMessageOf(control: FormControl, labels: ValidationLabe
     const kind = missingKind(control)
     if (kind === "choice") return labels.valueMissingChoice
     if (kind === "check") return labels.valueMissingCheck
+    if (kind === "check-group") return labels.valueMissingCheckGroup
     if (kind === "file") return labels.valueMissingFile
     return labels.valueMissing
   }

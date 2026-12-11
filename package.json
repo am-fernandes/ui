@@ -35,6 +35,10 @@
       "types": "./dist/primitives/checkbox.d.ts",
       "import": "./dist/primitives/checkbox.js"
     },
+    "./checkbox-group": {
+      "types": "./dist/primitives/checkbox-group.d.ts",
+      "import": "./dist/primitives/checkbox-group.js"
+    },
     "./icon-button": {
       "types": "./dist/primitives/icon-button.d.ts",
       "import": "./dist/primitives/icon-button.js"

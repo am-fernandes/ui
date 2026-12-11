@@ -235,6 +235,7 @@ describe.each(cases)("$name", (field) => {
 const NOT_TYPED = [
   "Button",
   "Checkbox",
+  "CheckboxGroup",
   "Combobox",
   "DateRangePicker",
   "FileUpload",

@@ -119,9 +119,10 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 | Escolher 1 de poucas (≤ ~15) | `Select` |
 | Escolher com busca, muitas, várias ou criar nova | `Combobox` (`multiple`, `creatable`, `onSearchChange` para busca no servidor) |
 | 2 a 5 opções sempre visíveis | `RadioGroup` (campo) ou `SegmentedControl` (alternância compacta, filtros, modo de visão) |
+| Várias de poucas (até ~6) sempre visíveis | `CheckboxGroup` (`value: string[]`, `selectAll`, `required` = pelo menos uma) |
 | Liga/desliga de formulário | `Switch` (campo com `label`) |
 | Botão de alternância (toolbar) | `Toggle` (`pressed`) |
-| Marcar itens / aceite | `Checkbox` (aceita `"indeterminate"`) |
+| Um sim ou não / aceite | `Checkbox` |
 | Faixa ou valor num intervalo | `Slider` (`range` para mínimo/máximo, `marks`) |
 | Lista de valores digitados (tags, números) | `MultiInput` (`type="number"` para inteiros) |
 | Data | `DateInput` (digitável, `"yyyy-MM-dd"`) |
@@ -182,7 +183,7 @@ São decisões de produto, garantidas no CI da lib. Quebrá-las deixa a tela for
 
 ## O contrato de campo
 
-Todo campo (`Input`, `Textarea`, `Select`, `Combobox`, `NumberInput`, `CurrencyInput`, `PercentageInput`, `CPFInput`, `CNPJInput`, `CEPInput`, `PhoneInput`, `DateInput`, `DateRangePicker`, `TimePicker`, `MultiInput`, `InputOTP`, `FileUpload`, `Slider`, `Checkbox`, `Switch`, `RadioGroup`, `SegmentedControl`) traz o próprio rótulo, ajuda e erro:
+Todo campo (`Input`, `Textarea`, `Select`, `Combobox`, `NumberInput`, `CurrencyInput`, `PercentageInput`, `CPFInput`, `CNPJInput`, `CEPInput`, `PhoneInput`, `DateInput`, `DateRangePicker`, `TimePicker`, `MultiInput`, `InputOTP`, `FileUpload`, `Slider`, `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`, `SegmentedControl`) traz o próprio rótulo, ajuda e erro:
 
 - `label` (o nome acessível), `description` (ajuda, ligada por `aria-describedby`), `error` (borda vermelha, `aria-invalid`, mensagem com `role="alert"`).
 - `required` (asterisco + obrigatório para o navegador e o leitor de tela), `disabled` (sai do formulário), `readOnly` (mostra, recebe foco, vai no formulário).

@@ -4,7 +4,7 @@
 
 Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está documentado. Procure o nome aqui e abra só o arquivo da categoria.
 
-## Componentes (81)
+## Componentes (82)
 
 - `Accordion` → [navigation.md](./navigation.md)
 - `Alert` → [overlays.md](./overlays.md)
@@ -20,6 +20,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `Card` → [data.md](./data.md)
 - `CEPInput` → [domain.md](./domain.md)
 - `Checkbox` → [primitives.md](./primitives.md)
+- `CheckboxGroup` → [primitives.md](./primitives.md)
 - `CNPJInput` → [domain.md](./domain.md)
 - `Collapsible` → [overlays.md](./overlays.md)
 - `Combobox` → [forms.md](./forms.md)
@@ -193,7 +194,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (229)
+## Tipos (231)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -233,6 +234,8 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `ChartHeight` → [data.md](./data.md)
 - `ChartLabels` → [data.md](./data.md)
 - `ChartSeries` → [data.md](./data.md)
+- `CheckboxGroupOption` → [primitives.md](./primitives.md)
+- `CheckboxGroupProps` → [primitives.md](./primitives.md)
 - `CheckboxProps` → [primitives.md](./primitives.md)
 - `CNPJInputProps` → [domain.md](./domain.md)
 - `CollapsibleProps` → [overlays.md](./overlays.md)

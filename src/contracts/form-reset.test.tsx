@@ -22,6 +22,7 @@ import { DateRangePicker } from "../forms/date-range-picker"
 import { Select } from "../forms/select"
 import { TimePicker } from "../forms/time-picker"
 import { Checkbox } from "../primitives/checkbox"
+import { CheckboxGroup } from "../primitives/checkbox-group"
 import { Input } from "../primitives/input"
 import { NumberInput } from "../primitives/number-input"
 import { RadioGroup } from "../primitives/radio-group"
@@ -146,6 +147,33 @@ const cases: FieldCase[] = [
     edit: async (user) => user.click(screen.getByRole("radio", { name: "Bravo" })),
     sent: { initial: "campo=a", edited: "campo=b" },
     showsInitial: () => expect(screen.getByRole("radio", { name: "Alpha" })).toBeChecked(),
+  },
+  {
+    name: "CheckboxGroup",
+    uncontrolled: () => (
+      <CheckboxGroup label="Interesses" name="campo" options={options} defaultValue={["a"]} />
+    ),
+    controlled: () => (
+      <CheckboxGroup
+        label="Interesses"
+        name="campo"
+        options={options}
+        value={["a"]}
+        onValueChange={noop}
+      />
+    ),
+    edit: async (user) => user.click(screen.getByRole("checkbox", { name: "Bravo" })),
+    sent: { initial: "campo=a", edited: "campo=a,b" },
+    showsInitial: () => {
+      expect(screen.getByRole("checkbox", { name: "Alpha" })).toHaveAttribute(
+        "aria-checked",
+        "true",
+      )
+      expect(screen.getByRole("checkbox", { name: "Bravo" })).toHaveAttribute(
+        "aria-checked",
+        "false",
+      )
+    },
   },
   {
     name: "SegmentedControl",

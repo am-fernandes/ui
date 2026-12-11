@@ -380,6 +380,11 @@ export {
 } from "./primitives/button-group"
 export { Checkbox, type CheckboxProps } from "./primitives/checkbox"
 export {
+  CheckboxGroup,
+  type CheckboxGroupOption,
+  type CheckboxGroupProps,
+} from "./primitives/checkbox-group"
+export {
   IconButton,
   type IconButtonProps,
   type IconButtonSize,

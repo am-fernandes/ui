@@ -32,6 +32,7 @@ A lib é uma biblioteca de UI, não um framework de formulário: não há `<Form
 | `Combobox` | `string` (ou `string[]` com `multiple`) | `""` / `[]` | `onValueChange(v)` | o valor (vários: uma entrada por valor, via `getAll`) |
 | `RadioGroup`, `SegmentedControl` | `string` | `""` | `onValueChange(v)` | o valor |
 | `Checkbox` | `boolean \| "indeterminate"` | `false` | `onCheckedChange(c)` | `"on"` quando marcado |
+| `CheckboxGroup` | `string[]`, na ordem das opções | `[]` | `onValueChange(lista)` | uma entrada por opção marcada, via `getAll` |
 | `Switch` | `boolean` | `false` | `onCheckedChange(c)` | `"on"` quando ligado |
 | `Slider` | `number` (ou `[min, max]` com `range`) | `min` | `onValueChange(v)` | um campo por polegar |
 | `DateInput` | `string` `"yyyy-MM-dd"` | `""` | `onValueChange(iso)` | a data ISO |
@@ -294,9 +295,9 @@ Todos os campos funcionam não controlados com `name` e `defaultValue`. O `FormD
 
 - A mensagem vira o `error` do campo: borda vermelha, `aria-invalid` e o texto lido pelo leitor de tela. O primeiro campo barrado recebe o foco.
 - Some quando o valor fica válido; se o campo é deixado ainda inválido, a mensagem é atualizada. O `error` do app tem prioridade, e `<button type="reset">` limpa.
-- O texto é da lib, em pt-BR e igual em todo navegador: "Preencha este campo.", "Escolha uma opção." (`Select`, `Combobox`, `RadioGroup`, `SegmentedControl`), "Marque esta opção para continuar." (`Checkbox`, `Switch`), e-mail, endereço, `pattern` (com o `title` do campo como dica), tamanho, faixa. Troque na raiz com `<UIProvider labels={{ validation: { … } }}>` (`defaultValidationLabels` tem todos); para um campo só, `setCustomValidity("…")`, que aparece como está.
+- O texto é da lib, em pt-BR e igual em todo navegador: "Preencha este campo.", "Escolha uma opção." (`Select`, `Combobox`, `RadioGroup`, `SegmentedControl`), "Marque esta opção para continuar." (`Checkbox`, `Switch`), "Marque pelo menos uma opção." (`CheckboxGroup`), e-mail, endereço, `pattern` (com o `title` do campo como dica), tamanho, faixa. Troque na raiz com `<UIProvider labels={{ validation: { … } }}>` (`defaultValidationLabels` tem todos); para um campo só, `setCustomValidity("…")`, que aparece como está.
 - Só num envio do usuário (botão ou Enter): um `checkValidity()` do app continua sem mostrar nada. Para enviar ou validar por código (atalho de teclado, botão fora do `<form>`), use `submitForm(form)` e `reportFormValidity(form)`; `form.requestSubmit()` e `form.reportValidity()` direto abrem o balão do navegador.
-- Vale para todos os campos, inclusive os que não são nativos por dentro (`Select`, `Combobox`, `TimePicker`, `DateInput`, `Checkbox`, `Switch`, `RadioGroup`); o `FileUpload` mostra o próprio `labels.requiredError`.
+- Vale para todos os campos, inclusive os que não são nativos por dentro (`Select`, `Combobox`, `TimePicker`, `DateInput`, `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`); o `FileUpload` mostra o próprio `labels.requiredError`.
 
 ```tsx
 import * as React from "react"
@@ -413,6 +414,7 @@ export function EnderecoFields({ buscarCep }: { buscarCep: (cep: string) => Prom
 | Situação | Use |
 |---|---|
 | 2 a 5 opções, todas visíveis, num formulário | `RadioGroup` (`orientation`) |
+| Várias de até ~6 opções, todas visíveis | `CheckboxGroup` (`selectAll`, `orientation`) |
 | 2 a 5 opções curtas como alternância (visão, período, filtro) | `SegmentedControl` (`label` obrigatório, escondido por padrão; `iconOnly`) |
 | Lista curta (até ~15), sem busca | `Select` (aceita grupos: `{ label, options }`) |
 | Muitas opções, busca, várias, criar nova, busca no servidor | `Combobox` |
@@ -468,9 +470,11 @@ export function ClienteCombobox({
 }
 ```
 
-### Checkbox, Switch, Toggle
+### Checkbox, CheckboxGroup, Switch, Toggle
 
-- `Checkbox` com `label`; `checked="indeterminate"` para "selecionar todos" parcial.
+- `Checkbox` com `label`, para um sim ou não ("Aceito os termos"). `checked="indeterminate"` é o estado misto.
+- `CheckboxGroup` para várias escolhas de uma lista curta ("Interesses: Apartamento, Casa, Terreno"): `label` (o nome do grupo), `options` (`value`, `label`, opcionais `description` e `disabled`), `value: string[]`. `required` pede pelo menos uma; `name` envia cada marcada. `selectAll="Todas as permissões"` põe a caixa de marcar todas, com o estado misto e as opções recuadas. Mais de uns seis itens, ou com busca: `Combobox multiple`. Nunca várias `Checkbox` soltas sob um texto: o grupo fica sem nome para o leitor de tela, sem erro e sem "pelo menos uma".
+- Com react-hook-form, `Controller` (`value`/`onValueChange`).
 - `Switch` é campo com efeito imediato ou preferência; tem `label`, `description`, `error`.
 - `Toggle` é botão de alternância (toolbar), sem `label` de campo: dê nome pelo conteúdo ou `aria-label`.
 

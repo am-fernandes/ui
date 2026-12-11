@@ -119,6 +119,7 @@ const defaultValidationLabels: ValidationLabels = {
   valueMissing: "Preencha este campo.",
   valueMissingChoice: "Escolha uma opção.",
   valueMissingCheck: "Marque esta opção para continuar.",
+  valueMissingCheckGroup: "Marque pelo menos uma opção.",
   valueMissingFile: "Escolha um arquivo.",
   typeMismatchEmail: "Digite um e-mail válido, como nome@empresa.com.br.",
   typeMismatchUrl: "Digite um endereço completo, começando com https://.",
@@ -147,6 +148,8 @@ export interface ValidationLabels {
   valueMissingChoice: string
   /** A required `Checkbox` or `Switch` left off. */
   valueMissingCheck: string
+  /** A required `CheckboxGroup` with no option checked. */
+  valueMissingCheckGroup: string
   /** A required file field with no file. */
   valueMissingFile: string
   /** `type="email"` with something that is not an e-mail. */
@@ -585,6 +588,90 @@ export interface CheckboxProps
   onCheckedChange?: (checked: boolean) => void
   id?: string
   ref?: React.Ref<HTMLButtonElement>
+}
+```
+
+## `primitives/checkbox-group` — `@amfernandesinc/ui/checkbox-group`
+
+### CheckboxGroup
+
+`import { CheckboxGroup } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/checkbox-group"`
+
+Several choices out of a short list ("Interesses: Apartamento, Casa, Terreno"): the checkbox version of `RadioGroup`, with the same name, description, error and orientation. One `Checkbox` stays for a single yes or no ("Aceito os termos").
+
+| Prop | Tipo | Padrão | Descrição |
+|---|---|---|---|
+| `label` | `React.ReactNode` | — | The question the options answer ("Interesses"): the name of the group. |
+| `description` | `React.ReactNode` | — | — |
+| `error` | `string` | — | — |
+| `options` | `CheckboxGroupOption[]` | **obrigatória** | The options, in order. Up to about six; more, a `Combobox multiple`. |
+| `value` | `string[]` | — | The checked values, controlled, in the order of `options`. |
+| `defaultValue` | `string[]` | — | The values checked at first, when the group keeps its own. |
+| `onValueChange` | `(value: string[]) => void` | — | Receives every checked value, in the order of `options`. |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | — |
+| `required` | `boolean` | — | At least one option checked. The group is announced as required, and a native form stops with "Marque pelo menos uma opção." under it. |
+| `disabled` | `boolean` | — | — |
+| `name` | `string` | — | Sends each checked option in a native form, as `name=value`. |
+| `form` | `string` | — | The id of the `<form>` the values go with, when the group is outside it. |
+| `selectAll` | `React.ReactNode` | — | A box above the options that checks or clears them all, with this text ("Todas as permissões"). Shows the mixed state while only some are checked; the options are indented under it. It is not sent in the form. |
+| `id` | `string` | — | — |
+| `ref` | `React.Ref<HTMLDivElement>` | — | — |
+
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
+### CheckboxGroupOption
+
+`import type { CheckboxGroupOption } from "@amfernandesinc/ui"`
+
+```ts
+export interface CheckboxGroupOption {
+  value: string
+  label: React.ReactNode
+  /** A line under the label: what checking it means ("Pode aprovar propostas"). */
+  description?: React.ReactNode
+  disabled?: boolean
+}
+```
+
+### CheckboxGroupProps
+
+`import type { CheckboxGroupProps } from "@amfernandesinc/ui"`
+
+```ts
+export interface CheckboxGroupProps
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "id" | "onChange"> {
+  /** The question the options answer ("Interesses"): the name of the group. */
+  label?: React.ReactNode
+  description?: React.ReactNode
+  error?: string
+  /** The options, in order. Up to about six; more, a `Combobox multiple`. */
+  options: CheckboxGroupOption[]
+  /** The checked values, controlled, in the order of `options`. */
+  value?: string[]
+  /** The values checked at first, when the group keeps its own. */
+  defaultValue?: string[]
+  /** Receives every checked value, in the order of `options`. */
+  onValueChange?: (value: string[]) => void
+  /** @default "vertical" */
+  orientation?: "vertical" | "horizontal"
+  /**
+   * At least one option checked. The group is announced as required, and a
+   * native form stops with "Marque pelo menos uma opção." under it.
+   */
+  required?: boolean
+  disabled?: boolean
+  /** Sends each checked option in a native form, as `name=value`. */
+  name?: string
+  /** The id of the `<form>` the values go with, when the group is outside it. */
+  form?: string
+  /**
+   * A box above the options that checks or clears them all, with this text
+   * ("Todas as permissões"). Shows the mixed state while only some are
+   * checked; the options are indented under it. It is not sent in the form.
+   */
+  selectAll?: React.ReactNode
+  id?: string
+  ref?: React.Ref<HTMLDivElement>
 }
 ```
 

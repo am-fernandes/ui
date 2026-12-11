@@ -569,6 +569,59 @@ test.describe("RadioGroup", () => {
   })
 })
 
+test.describe("CheckboxGroup", () => {
+  test("required stops the submit with the group's message, on the first box", async ({ page }) => {
+    await open(page, "primitives-checkboxgroup--in-form")
+    const group = page.getByRole("group", { name: "Interesses obrigatório" })
+    await expect(group).toBeVisible()
+    await page.getByRole("button", { name: "Enviar" }).click()
+    await expect(page.getByRole("alert")).toHaveText("Marque pelo menos uma opção.")
+    await expect(page.getByRole("checkbox", { name: "Apartamento" })).toBeFocused()
+    await expect(page.getByText(/Enviado/)).toHaveCount(0)
+
+    await page.getByRole("checkbox", { name: "Casa" }).click()
+    await expect(page.getByRole("alert")).toHaveCount(0)
+    await page.getByRole("checkbox", { name: "Terreno" }).click()
+    await page.getByRole("button", { name: "Enviar" }).click()
+    await expect(page.getByText("Enviado: casa, terreno")).toBeVisible()
+  })
+
+  test("select all is mixed, and the options start under its label", async ({ page }) => {
+    await open(page, "primitives-checkboxgroup--controlled")
+    const all = page.getByRole("checkbox", { name: "Todos os tipos" })
+    await expect(all).toHaveAttribute("aria-checked", "mixed")
+    const allLabel = await page.getByText("Todos os tipos", { exact: true }).boundingBox()
+    const first = await page.getByRole("checkbox", { name: "Apartamento" }).boundingBox()
+    expect(Math.abs((first?.x ?? 0) - (allLabel?.x ?? 0))).toBeLessThanOrEqual(1)
+
+    await all.click()
+    await expect(page.getByText("Selecionados: apto, casa, terreno, sala")).toBeVisible()
+    await all.click()
+    await expect(page.getByText("Selecionados: nenhum")).toBeVisible()
+    await expectNoA11yViolations(page)
+  })
+
+  test("an error draws every box in the error colour, not only the text", async ({ page }) => {
+    await open(page, "primitives-checkboxgroup--with-error")
+    const errorColour = await page.getByRole("alert").evaluate((el) => getComputedStyle(el).color)
+    const boxes = await page.getByRole("checkbox").all()
+    expect(boxes).toHaveLength(4)
+    for (const box of boxes) {
+      expect(await box.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(errorColour)
+    }
+  })
+
+  test("a disabled option dims once, and its description is read with it", async ({ page }) => {
+    await open(page, "primitives-checkboxgroup--with-descriptions")
+    const ver = page.getByRole("checkbox", { name: "Ver propostas" })
+    await expect(ver).toBeDisabled()
+    await expect(ver).toHaveAccessibleDescription("Todo usuário vê.")
+    expect(await effectiveOpacity(ver)).toBeCloseTo(0.5, 2)
+    expect(await effectiveOpacity(page.getByRole("checkbox", { name: "Criar propostas" }))).toBe(1)
+    await expectNoA11yViolations(page)
+  })
+})
+
 test.describe("Textarea", () => {
   test("autoResize and the counter follow a value written by code and a narrower box", async ({
     page,
@@ -900,6 +953,9 @@ test.describe("Stories pass WCAG 2.1 AA in both themes", () => {
     "primitives-button--with-icons",
     "primitives-button--all-states",
     "primitives-checkbox--with-error",
+    "primitives-checkboxgroup--with-error",
+    "primitives-checkboxgroup--with-descriptions",
+    "primitives-checkboxgroup--disabled",
     "primitives-input--with-description",
     "primitives-input--with-error",
     "primitives-input--label-left-with-messages",

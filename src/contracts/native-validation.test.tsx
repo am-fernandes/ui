@@ -17,6 +17,7 @@ import { TimePicker } from "../forms/time-picker"
 import { reportFormValidity, submitForm } from "../lib/form"
 import { UIProvider } from "../overlays/ui-provider"
 import { Checkbox } from "../primitives/checkbox"
+import { CheckboxGroup } from "../primitives/checkbox-group"
 import { Input } from "../primitives/input"
 import { NumberInput } from "../primitives/number-input"
 import { RadioGroup } from "../primitives/radio-group"
@@ -46,6 +47,7 @@ const options = [
 
 const CHOICE = "Escolha uma opção."
 const CHECK = "Marque esta opção para continuar."
+const CHECK_GROUP = "Marque pelo menos uma opção."
 
 /** Each field, and what it says when a submit stops on it empty (`MESSAGE` by default). */
 const fields: [string, React.ReactElement, string?][] = [
@@ -65,6 +67,11 @@ const fields: [string, React.ReactElement, string?][] = [
   ["Checkbox", <Checkbox key="f" label="Campo" name="f" required />, CHECK],
   ["Switch", <Switch key="f" label="Campo" name="f" required />, CHECK],
   ["RadioGroup", <RadioGroup key="f" label="Campo" name="f" required options={options} />, CHOICE],
+  [
+    "CheckboxGroup",
+    <CheckboxGroup key="f" label="Campo" name="f" required options={options} />,
+    CHECK_GROUP,
+  ],
 ]
 
 function setup(ui: React.ReactNode) {

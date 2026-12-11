@@ -4,7 +4,6 @@ import { useState } from "react"
 
 import { frame } from "../../.storybook/frame"
 import { Checkbox } from "./checkbox"
-import { Separator } from "./separator"
 import { Stack } from "./stack"
 import { TextLink } from "./text-link"
 import { Typography } from "./typography"
@@ -181,57 +180,21 @@ export const Controlled: Story = {
   },
 }
 
-const UNIDADES = ["Torre A · 0611", "Torre B · 1204", "Gleba 7 · L196"]
-
 export const Indeterminate: Story = {
-  render: () => {
-    const [selecionadas, setSelecionadas] = useState<string[]>([UNIDADES[1] as string])
-    const todas = selecionadas.length === UNIDADES.length
-    const nenhuma = selecionadas.length === 0
-    return (
-      <Stack gap="sm">
-        <Checkbox
-          label="Selecionar todas as unidades"
-          checked={todas ? true : nenhuma ? false : "indeterminate"}
-          onCheckedChange={(marcar) => setSelecionadas(marcar ? UNIDADES : [])}
-        />
-        <Separator />
-        {UNIDADES.map((unidade) => (
-          <Checkbox
-            key={unidade}
-            label={unidade}
-            checked={selecionadas.includes(unidade)}
-            onCheckedChange={(marcar) =>
-              setSelecionadas((atual) =>
-                marcar ? [...atual, unidade] : atual.filter((u) => u !== unidade),
-              )
-            }
-          />
-        ))}
-      </Stack>
-    )
-  },
+  args: { label: "Todas as unidades", checked: "indeterminate", onCheckedChange: fn() },
   parameters: {
     docs: {
       description: {
         story:
-          '`checked="indeterminate"` é o estado misto de um "selecionar todos" quando só parte dos itens está marcada: a caixa mostra um traço e o leitor de tela anuncia "parcialmente marcada". Um clique no estado misto marca tudo.',
+          '`checked="indeterminate"` é o estado misto, quando só parte dos itens está marcada: a caixa mostra um traço e o leitor de tela anuncia "parcialmente marcada". Um clique nele marca a caixa (`onCheckedChange(true)`). Para escolher entre opções de um formulário com um "selecionar todas", use `CheckboxGroup` com `selectAll`: ele calcula o estado misto, recua as opções e envia os valores.',
       },
     },
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
-    const todas = canvas.getByRole("checkbox", { name: "Selecionar todas as unidades" })
+    const todas = canvas.getByRole("checkbox", { name: "Todas as unidades" })
     await expect(todas).toHaveAttribute("aria-checked", "mixed")
     await userEvent.click(todas)
-    await expect(todas).toHaveAttribute("aria-checked", "true")
-    for (const unidade of UNIDADES) {
-      await expect(canvas.getByRole("checkbox", { name: unidade })).toHaveAttribute(
-        "aria-checked",
-        "true",
-      )
-    }
-    await userEvent.click(canvas.getByRole("checkbox", { name: UNIDADES[0] as string }))
-    await expect(todas).toHaveAttribute("aria-checked", "mixed")
+    await expect(args.onCheckedChange).toHaveBeenCalledWith(true)
   },
 }

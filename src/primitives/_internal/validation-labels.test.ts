@@ -40,6 +40,8 @@ describe("validationMessageOf", () => {
     proxy.required = true
     proxy.dataset.requiredKind = "choice"
     expect(validationMessageOf(proxy, defaultValidationLabels)).toBe("Escolha uma opção.")
+    proxy.dataset.requiredKind = "check-group"
+    expect(validationMessageOf(proxy, defaultValidationLabels)).toBe("Marque pelo menos uma opção.")
   })
 
   it("the app's own message (setCustomValidity) wins", () => {
