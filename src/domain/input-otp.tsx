@@ -37,6 +37,8 @@ export interface InputOTPProps {
   readOnly?: boolean
   /** Name of the field in a native form, which receives the code as typed. */
   name?: string
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   /** Called when the focus leaves the code. */
   onBlur?: React.FocusEventHandler<HTMLInputElement>
   id?: string
@@ -105,6 +107,7 @@ function InputOTP({
   disabled,
   readOnly: readOnlyProp = false,
   name,
+  form,
   onBlur,
   id,
   ref,
@@ -174,6 +177,7 @@ function InputOTP({
         readOnly={readOnly}
         data-readonly={readOnly ? "" : undefined}
         name={name}
+        form={form}
         onBlur={onBlur}
         required={required}
         aria-required={required ? true : undefined}

@@ -2,9 +2,10 @@
 
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
 import { CheckIcon, MinusIcon } from "lucide-react"
-import type * as React from "react"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useComposedRefs } from "./compose-refs"
 
 type CheckboxBoxProps = Omit<
   React.ComponentProps<typeof CheckboxPrimitive.Root>,
@@ -18,10 +19,24 @@ type CheckboxBoxProps = Omit<
  * The 16px box of a `Checkbox` and of each option of a `CheckboxGroup`:
  * the same border, fill, marks (check and dash), focus and 24px target.
  */
-export function CheckboxBox({ invalid, ...props }: CheckboxBoxProps) {
+export function CheckboxBox({ invalid, form, ref, ...props }: CheckboxBoxProps) {
+  // Radix gives `form` to its hidden input, not to the button, and listens
+  // for the reset on the button's form: outside the <form> (`form="id"`), a
+  // reset left the box checked. The button names the form too.
+  const nameForm = React.useCallback(
+    (node: HTMLButtonElement | null) => {
+      if (node == null) return
+      if (form) node.setAttribute("form", form)
+      else node.removeAttribute("form")
+    },
+    [form],
+  )
+  const composedRef = useComposedRefs(ref, nameForm)
   return (
     <CheckboxPrimitive.Root
       {...props}
+      ref={composedRef}
+      form={form}
       className={cn(
         // 2px down: centred on the first 20px line of the label, however
         // many lines the label takes.

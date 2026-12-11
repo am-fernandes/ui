@@ -39,6 +39,8 @@ export interface RadioGroupProps
   options?: RadioGroupItemData[]
   /** @deprecated Use `options`, the name every choice list in the library has. */
   values?: RadioGroupItemData[]
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   id?: string
   ref?: React.Ref<HTMLDivElement>
 }
@@ -56,6 +58,7 @@ function RadioGroup({
   value: valueProp,
   defaultValue,
   onValueChange,
+  form,
   "aria-describedby": describedBy,
   ref,
   ...props
@@ -77,7 +80,7 @@ function RadioGroup({
   const initialValue = React.useRef(value)
   const [node, setNode] = React.useState<HTMLDivElement | null>(null)
   const composedRef = useComposedRefs(ref, setNode)
-  useFormReset(node, () => setValue(initialValue.current))
+  useFormReset(node, () => setValue(initialValue.current), form)
   const hasError = error != null && error !== ""
   const hasDescription = description != null && description !== ""
   const hasLabel = label != null && label !== ""
@@ -104,6 +107,7 @@ function RadioGroup({
         ref={composedRef}
         id={ids.controlId}
         data-slot="radio-group"
+        form={form}
         value={value}
         onValueChange={setValue}
         data-orientation={orientation}
@@ -178,7 +182,7 @@ function RadioGroup({
           )
         })}
       </RadioGroupPrimitive.Root>
-      {required && !disabled && value == null ? <RequiredProxy kind="choice" /> : null}
+      {required && !disabled && value == null ? <RequiredProxy kind="choice" form={form} /> : null}
       {hasError ? (
         <p id={ids.errorId} role="alert" className="text-xs text-destructive-text">
           {error}

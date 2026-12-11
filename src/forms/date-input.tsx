@@ -127,6 +127,8 @@ export interface DateInputProps {
    * included) stops on it with the field's message.
    */
   name?: string
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   /**
    * Called when the focus leaves the field as a whole, after an invalid date
    * was turned into `""`. Moving between the text, the calendar button and
@@ -176,6 +178,7 @@ function DateInput({
   max,
   labels,
   name,
+  form,
   onBlur,
   readOnly = false,
   size = "md",
@@ -383,6 +386,7 @@ function DateInput({
       >
         <input
           ref={setInputRef}
+          form={form}
           id={ids.controlId}
           type="text"
           inputMode="numeric"
@@ -485,7 +489,13 @@ function DateInput({
           </Popover>
         )}
         {name != null && name !== "" ? (
-          <input type="hidden" name={name} value={toIsoDate(current)} disabled={disabled} />
+          <input
+            type="hidden"
+            name={name}
+            form={form}
+            value={toIsoDate(current)}
+            disabled={disabled}
+          />
         ) : null}
       </div>
     </FieldShell>

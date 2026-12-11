@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { CheckboxBox } from "./_internal/checkbox-box"
 import { useComposedRefs } from "./_internal/compose-refs"
 import type { ClosedDomProps } from "./_internal/dom-props"
+import { formOf } from "./_internal/form-of"
 import { Label } from "./_internal/label"
 import { RequiredProxy } from "./_internal/required-proxy"
 import { omitStyleProps } from "./_internal/strip-style-props"
@@ -128,9 +129,8 @@ function CheckboxGroup({
     setValue(initialValue.current)
   }
   React.useEffect(() => {
-    if (!node) return
-    const target = form ? node.ownerDocument.getElementById(form) : node.closest("form")
-    if (!(target instanceof HTMLFormElement)) return
+    const target = formOf(node, form)
+    if (!target) return
     const handleReset = () => onReset.current()
     target.addEventListener("reset", handleReset, true)
     return () => target.removeEventListener("reset", handleReset, true)

@@ -89,6 +89,20 @@ describe("RadioGroup", () => {
       expect(new FormData(form).get("plano")).toBe("pro")
     })
 
+    it('outside the form, with form="id", still keeps it from being sent while empty', async () => {
+      const { container } = render(
+        <>
+          <form id="plano-form" />
+          <RadioGroup label="Plano" name="plano" form="plano-form" values={VALUES} required />
+        </>,
+      )
+      const form = container.querySelector("form") as HTMLFormElement
+      expect(form.checkValidity()).toBe(false)
+      await userEvent.click(screen.getByRole("radio", { name: "Pro" }))
+      expect(form.checkValidity()).toBe(true)
+      expect(new FormData(form).get("plano")).toBe("pro")
+    })
+
     it("does not block the form when it is not required", () => {
       const { container } = render(
         <form>

@@ -21,6 +21,7 @@ import { Progress } from "../overlays/progress"
 import { toast } from "../overlays/sonner"
 import { Tooltip } from "../overlays/tooltip"
 import { ButtonWithClass } from "../primitives/_internal/button-with-class"
+import { formOf } from "../primitives/_internal/form-of"
 import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { takeBackBrowserFocus } from "../primitives/_internal/required-proxy"
 import {
@@ -259,6 +260,8 @@ export interface FileUploadProps {
    * `items` are not sent: they are already on the server.
    */
   name?: string
+  /** The id of the `<form>` the files go with, when the field sits outside it. */
+  form?: string
   /**
    * The list cannot be empty (chosen files or `items`). A native form is not
    * sent while it is: the message in `labels.requiredError` shows under the
@@ -358,6 +361,7 @@ function FileUpload({
   labels,
   id,
   name,
+  form,
   required = false,
   ref,
   onBlur,
@@ -430,8 +434,8 @@ function FileUpload({
   const latestFiles = React.useRef({ isControlled, files })
   latestFiles.current = { isControlled, files }
   React.useEffect(() => {
-    const form = root?.closest("form")
-    if (!form) return
+    const target = formOf(root, form)
+    if (!target) return
     let timer: number | undefined
     const reset = () => {
       if (!latestFiles.current.isControlled) setInternal([])
@@ -443,12 +447,12 @@ function FileUpload({
         copyIntoForm(controlled ? current : [])
       })
     }
-    form.addEventListener("reset", reset)
+    target.addEventListener("reset", reset)
     return () => {
       window.clearTimeout(timer)
-      form.removeEventListener("reset", reset)
+      target.removeEventListener("reset", reset)
     }
-  }, [root, copyIntoForm])
+  }, [root, form, copyIntoForm])
 
   const setFiles = React.useCallback(
     (next: File[]) => {
@@ -677,6 +681,7 @@ function FileUpload({
           aria-hidden="true"
           accept={normalizeAccept(accept)}
           multiple={multiple}
+          form={form}
           disabled={disabled}
           // Native validation sees an empty required list here. The browser's
           // own bubble would point at this hidden input: the message shows
@@ -709,6 +714,7 @@ function FileUpload({
           ref={formInputRef}
           type="file"
           name={name}
+          form={form}
           multiple
           hidden
           disabled={disabled}

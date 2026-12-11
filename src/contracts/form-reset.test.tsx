@@ -2,7 +2,7 @@ import path from "node:path"
 
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
-import type * as React from "react"
+import * as React from "react"
 import { beforeAll, describe, expect, it, vi } from "vitest"
 
 import { componentsWithProp } from "../../scripts/lib/component-props"
@@ -481,6 +481,26 @@ describe.each(cases)("$name in a native form", (field) => {
     field.showsInitial()
   })
 
+  it('outside the form, with form="id", is sent with it and goes back on a reset', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <form id="fora" data-testid="form">
+          <button type="reset">Redefinir</button>
+        </form>
+        {React.cloneElement(field.uncontrolled(), { form: "fora" } as Record<string, unknown>)}
+      </>,
+    )
+    const form = screen.getByTestId("form") as HTMLFormElement
+    expect(sent(form)).toBe(field.sent.initial)
+    await field.edit(user)
+    expect(sent(form)).toBe(field.sent.edited)
+    act(() => form.reset())
+    await settle()
+    await waitFor(() => expect(sent(form)).toBe(field.sent.initial))
+    field.showsInitial()
+  })
+
   it("keeps its controlled value after form.reset()", async () => {
     render(<Harness>{field.controlled()}</Harness>)
     const form = screen.getByTestId("form") as HTMLFormElement
@@ -581,6 +601,12 @@ describe("form contract coverage", () => {
     const withName = componentsWithProp(createProgram(root), root, "name")
     const checked = new Set([...cases.map((c) => c.name), "FileUpload", ...NOT_FORM_FIELDS])
     expect(withName.filter((name) => !checked.has(name))).toEqual([])
+    // A field outside its <form> names it with `form="id"`: every one that
+    // sends a value takes it.
+    const withForm = new Set(componentsWithProp(createProgram(root), root, "form"))
+    expect(
+      withName.filter((name) => !withForm.has(name) && !NOT_FORM_FIELDS.includes(name)),
+    ).toEqual([])
     // An exemption that no longer takes `name` is dead weight.
     expect(NOT_FORM_FIELDS.filter((name) => !withName.includes(name))).toEqual([])
   }, 120_000)

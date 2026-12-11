@@ -104,6 +104,8 @@ interface MultiInputBaseProps {
    * joined by commas (`"urgente,fiscal"`, `"10,35"`).
    */
   name?: string
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   /**
    * Called when the focus leaves the field (the text input and the items'
    * remove buttons), after any typed text became an item.
@@ -198,6 +200,7 @@ function MultiInput(props: MultiInputProps) {
     onReject,
     "aria-label": ariaLabel,
     name,
+    form,
     onBlur,
     ref,
   } = props
@@ -451,6 +454,7 @@ function MultiInput(props: MultiInputProps) {
         ))}
         <input
           ref={setInputRef}
+          form={form}
           id={ids.controlId}
           type="text"
           aria-required={required ? true : undefined}
@@ -480,7 +484,13 @@ function MultiInput(props: MultiInputProps) {
           readOnly={readOnly}
         />
         {name != null && name !== "" ? (
-          <input type="hidden" name={name} value={tokens.join(",")} disabled={disabled} />
+          <input
+            type="hidden"
+            name={name}
+            form={form}
+            value={tokens.join(",")}
+            disabled={disabled}
+          />
         ) : null}
       </div>
     </FieldShell>

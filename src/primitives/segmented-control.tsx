@@ -79,6 +79,8 @@ export interface SegmentedControlProps
   disabled?: boolean
   /** Form field name. Renders a hidden input, so the choice is submitted with the form. */
   name?: string
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   required?: boolean
   ref?: React.Ref<HTMLDivElement>
 }
@@ -109,6 +111,7 @@ function SegmentedControl({
   iconOnly = false,
   disabled,
   name,
+  form,
   required,
   ref,
   ...props
@@ -137,7 +140,7 @@ function SegmentedControl({
   const initialValue = React.useRef(value)
   const [node, setNode] = React.useState<HTMLDivElement | null>(null)
   const composedRef = useComposedRefs(ref, setNode)
-  useFormReset(node, () => setValue(initialValue.current))
+  useFormReset(node, () => setValue(initialValue.current), form)
 
   // Radix selects the focused radio only if the arrow key is *still down*
   // when its deferred focus lands. A short tap on a busy page can release the
@@ -188,6 +191,7 @@ function SegmentedControl({
       // Radix disables each segment; the group says it too.
       aria-disabled={disabled || undefined}
       name={name}
+      form={form}
       // Not Radix's `required`: without a `name`, each hidden radio is a
       // group of its own and the unchecked ones stay "missing" after a
       // choice. The proxy beside the control stands for the whole group.
@@ -286,7 +290,9 @@ function SegmentedControl({
         )}
       >
         {control}
-        {required && !disabled && value == null ? <RequiredProxy kind="choice" /> : null}
+        {required && !disabled && value == null ? (
+          <RequiredProxy kind="choice" form={form} />
+        ) : null}
         {hasDescription ? (
           <p id={ids.descriptionId} className="text-xs text-muted-foreground">
             {description}
