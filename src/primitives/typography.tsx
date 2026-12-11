@@ -29,7 +29,7 @@ const defaultElementByVariant = {
   caption: "span",
 } as const
 
-type TypographyVariant = NonNullable<VariantProps<typeof typographyVariants>["variant"]>
+export type TypographyVariant = NonNullable<VariantProps<typeof typographyVariants>["variant"]>
 
 export type TypographyAs =
   | "div"
@@ -67,9 +67,9 @@ const weightClass: Record<TypographyWeight, string> = {
   semibold: "font-semibold",
 }
 
-export interface TypographyProps
-  extends ClosedDomProps<React.HTMLAttributes<HTMLElement>>,
-    VariantProps<typeof typographyVariants> {
+export interface TypographyProps extends ClosedDomProps<React.HTMLAttributes<HTMLElement>> {
+  /** @default "body" */
+  variant?: TypographyVariant
   /** Override the rendered element. Defaults to a semantic tag per variant. */
   as?: TypographyAs
   /**

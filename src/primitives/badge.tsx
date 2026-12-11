@@ -12,7 +12,7 @@ import type { ClosedDomProps } from "./_internal/dom-props"
 import { skeletonFill } from "./_internal/skeleton-fill"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
-type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>
+export type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>
 
 export type BadgeShape = "default" | "counter"
 
@@ -35,9 +35,9 @@ const dotColor: Record<BadgeVariant, string> = {
 // 20px tall, stays on one line).
 const counterBase = "h-5 min-w-5 justify-center rounded-full px-1 py-0 text-xs tabular-nums"
 
-export interface BadgeProps
-  extends ClosedDomProps<React.HTMLAttributes<HTMLSpanElement>>,
-    VariantProps<typeof badgeVariants> {
+export interface BadgeProps extends ClosedDomProps<React.HTMLAttributes<HTMLSpanElement>> {
+  /** @default "default" */
+  variant?: BadgeVariant
   /**
    * Dot + label instead of a filled chip. Use it in dense tables, where a
    * column of filled badges would outweigh the content.

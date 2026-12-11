@@ -56,6 +56,28 @@ export interface PrimaryActionSpec extends ActionSpec {
 }
 ```
 
+## `primitives/_internal/control-size`
+
+### ControlSize
+
+`import type { ControlSize } from "@amfernandesinc/ui"`
+
+Tamanhos de controle compartilhados por botões, campos, gatilhos e toggles. A altura é a da caixa inteira (borda incluída) e vem dos tokens `--spacing-control-*` de `tokens.css`: sm 32px, md 40px, lg 44px. Um controle com borda e um sem borda do mesmo tamanho ficam alinhados numa linha. Controles que crescem com o conteúdo (Textarea, MultiInput) usam a altura mínima.
+
+```ts
+export type ControlSize = "sm" | "md" | "lg"
+```
+
+## `primitives/_internal/field-shell`
+
+### LabelPosition
+
+`import type { LabelPosition } from "@amfernandesinc/ui"`
+
+```ts
+export type LabelPosition = "up" | "left" | "hidden"
+```
+
 ## `primitives/_internal/scale`
 
 ### AspectRatio
@@ -257,6 +279,7 @@ A short status label ("Aprovado", "Pendente", a count). It is a `<span>`, so it 
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
+| `variant` | `BadgeVariant` | `"default"` | — |
 | `dot` | `boolean` | `false` | Dot + label instead of a filled chip. Use it in dense tables, where a column of filled badges would outweigh the content. |
 | `shape` | `BadgeShape` | `"default"` | Visual shape of the badge: `"default"` is the standard rounded-inner status chip; `"counter"` is a compact 20px pill for notification counts. |
 | `icon` | `React.ComponentType<{ className?: string }>` | — | Icon before the label, as a component (`icon={CheckCircle2}`, from lucide-react). The badge sizes it (12px) and hides it from screen readers: the label says the status. Not drawn with `dot` or `shape="counter"`. |
@@ -265,7 +288,6 @@ A short status label ("Aprovado", "Pendente", a count). It is a `<span>`, so it 
 | `rel` | `string` | — | Link `rel` (only with `href`). |
 | `loading` | `boolean` | `false` | The status is still loading: a pill of skeleton in the badge's shape takes its place, as wide as `children` (give a likely label, "Pendente"). |
 | `ref` | `React.Ref<HTMLSpanElement>` | — | — |
-| `variant` | `"default" \| "secondary" \| "destructive" \| "info" \| "success" \| "warning" \| "outline"` | — | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
@@ -274,9 +296,9 @@ Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang
 `import type { BadgeProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface BadgeProps
-  extends ClosedDomProps<React.HTMLAttributes<HTMLSpanElement>>,
-    VariantProps<typeof badgeVariants> {
+export interface BadgeProps extends ClosedDomProps<React.HTMLAttributes<HTMLSpanElement>> {
+  /** @default "default" */
+  variant?: BadgeVariant
   /**
    * Dot + label instead of a filled chip. Use it in dense tables, where a
    * column of filled badges would outweigh the content.
@@ -321,6 +343,14 @@ export interface BadgeProps
 export type BadgeShape = "default" | "counter"
 ```
 
+### BadgeVariant
+
+`import type { BadgeVariant } from "@amfernandesinc/ui"`
+
+```ts
+export type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>
+```
+
 ## `primitives/button` — `@amfernandesinc/ui/button`
 
 ### Button
@@ -329,6 +359,7 @@ export type BadgeShape = "default" | "counter"
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
+| `variant` | `ButtonVariant` | `"default"` | — |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as an `Input`, an `IconButton` or a `Toggle` of that size. |
 | `width` | `ButtonWidth` | `"fit"` | `fit` hugs the label. `full` spans its container (`w-full min-w-0`), without altering flex height in a column. |
 | `truncate` | `boolean` | `false` | Truncate long text with an ellipsis on a single line instead of overflowing its container, and show the full label in the library's `Tooltip` when truncated. Buttons never wrap to multiple lines. |
@@ -343,7 +374,6 @@ export type BadgeShape = "default" | "counter"
 | `icon` | `React.ReactNode` | — | An icon beside the label (e.g. a lucide-react element). Decorative: the label names the button. |
 | `iconPosition` | `"start" \| "end"` | `"start"` | Which side of the label the icon goes. `"end"` for "next" and menus ("Continuar →", "Ações ▾"). |
 | `ref` | `React.Ref<HTMLButtonElement>` | — | — |
-| `variant` | `"link" \| "default" \| "secondary" \| "destructive" \| "outline" \| "ghost"` | `"default"` | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
@@ -375,10 +405,11 @@ export interface ButtonLabels {
 ```ts
 export interface ButtonProps
   extends Omit<
-      ClosedDomProps<React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonDomProp>,
-      "onClick"
-    >,
-    VariantProps<typeof buttonVariants> {
+    ClosedDomProps<React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonDomProp>,
+    "onClick"
+  > {
+  /** @default "default" */
+  variant?: ButtonVariant
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as
    * an `Input`, an `IconButton` or a `Toggle` of that size. @default "md"
@@ -449,6 +480,16 @@ What a button says: text, a number, or a list of them (`Salvar {n}`). `false`, `
 
 ```ts
 export type ButtonText = string | number | boolean | null | undefined | readonly ButtonText[]
+```
+
+### ButtonVariant
+
+`import type { ButtonVariant } from "@amfernandesinc/ui"`
+
+The look of a `Button`: one filled primary per area, the rest quieter.
+
+```ts
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]>
 ```
 
 ### ButtonWidth
@@ -1795,9 +1836,9 @@ export interface TextareaProps
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `size` | `ControlSize \| "default"` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as a `Button` or an `Input` of that size. `"default"` is the deprecated name of `"md"` and still works. |
+| `variant` | `ToggleVariant` | `"default"` | — |
+| `size` | `ControlSize` | `"md"` | `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as a `Button` or an `Input` of that size. |
 | `ref` | `React.Ref<React.ElementRef<typeof TogglePrimitive.Root>>` | — | — |
-| `variant` | `"default" \| "destructive" \| "info" \| "success" \| "warning"` | `"default"` | — |
 
 Repassa também: props de `@radix-ui/react-toggle` (`ToggleProps`); os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
@@ -1808,23 +1849,33 @@ Repassa também: props de `@radix-ui/react-toggle` (`ToggleProps`); os atributos
 ```ts
 export interface ToggleProps
   extends Omit<
-      ClosedDomProps<
-        React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
-        "disabled",
-        React.ButtonHTMLAttributes<HTMLButtonElement>
-      >,
-      "asChild"
+    ClosedDomProps<
+      React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
+      "disabled",
+      React.ButtonHTMLAttributes<HTMLButtonElement>
     >,
-    VariantProps<typeof toggleVariants> {
+    "asChild"
+  > {
+  /** @default "default" */
+  variant?: ToggleVariant
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as
-   * a `Button` or an `Input` of that size. `"default"` is the deprecated name
-   * of `"md"` and still works.
+   * a `Button` or an `Input` of that size.
    * @default "md"
    */
-  size?: ControlSize | "default"
+  size?: ControlSize
   ref?: React.Ref<React.ElementRef<typeof TogglePrimitive.Root>>
 }
+```
+
+### ToggleVariant
+
+`import type { ToggleVariant } from "@amfernandesinc/ui"`
+
+The colour of a pressed `Toggle`.
+
+```ts
+export type ToggleVariant = NonNullable<VariantProps<typeof toggleVariants>["variant"]>
 ```
 
 ## `primitives/token` — `@amfernandesinc/ui/token`
@@ -1930,6 +1981,7 @@ export interface TokenProps
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
+| `variant` | `TypographyVariant` | `"body"` | — |
 | `as` | `TypographyAs` | — | Override the rendered element. Defaults to a semantic tag per variant. |
 | `htmlFor` | `string` | — | With `as="label"`: the `id` of the control the text names. Ignored on any other element. |
 | `tone` | `TypographyTone` | — | Colour of the text. Omit to keep the variant's natural tone (every variant inherits the surrounding colour except `caption`, which is muted). Pass `"inherit"` to explicitly inherit surrounding colour even on `caption`. |
@@ -1940,7 +1992,6 @@ export interface TokenProps
 | `truncate` | `boolean` | `false` | Single-line ellipsis truncation (`min-w-0 truncate`). Cut text shows the whole of it in the library's tooltip on hover, as `Button truncate` does. |
 | `loading` | `boolean` | `false` | The text is still loading: the words in `children` (the real ones, or some of about their length) turn into a bar of skeleton, line by line, with the font and size of the variant. |
 | `ref` | `React.Ref<HTMLElement>` | — | — |
-| `variant` | `"title" \| "body" \| "caption" \| "section" \| "heading" \| "subtitle" \| "lead"` | `"body"` | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
@@ -1977,9 +2028,9 @@ export type TypographyAs =
 `import type { TypographyProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface TypographyProps
-  extends ClosedDomProps<React.HTMLAttributes<HTMLElement>>,
-    VariantProps<typeof typographyVariants> {
+export interface TypographyProps extends ClosedDomProps<React.HTMLAttributes<HTMLElement>> {
+  /** @default "body" */
+  variant?: TypographyVariant
   /** Override the rendered element. Defaults to a semantic tag per variant. */
   as?: TypographyAs
   /**
@@ -2025,6 +2076,14 @@ export interface TypographyProps
 
 ```ts
 export type TypographyTone = "inherit" | "muted" | "destructive"
+```
+
+### TypographyVariant
+
+`import type { TypographyVariant } from "@amfernandesinc/ui"`
+
+```ts
+export type TypographyVariant = NonNullable<VariantProps<typeof typographyVariants>["variant"]>
 ```
 
 ### TypographyWeight

@@ -14,6 +14,21 @@ Copies text to the clipboard and tells the user. `copy(text)` resolves to `true`
 useCopyToClipboard(options: UseCopyToClipboardOptions = {}): { copy: (text: string) => Promise<boolean>; copied: boolean; }
 ```
 
+### UseCopyToClipboardOptions
+
+`import type { UseCopyToClipboardOptions } from "@amfernandesinc/ui"`
+
+```ts
+export interface UseCopyToClipboardOptions {
+  /** Toast after a copy. `false` shows nothing. @default "Copiado!" */
+  successMessage?: string | false
+  /** Toast when the copy fails. `false` shows nothing. @default "Erro ao copiar" */
+  errorMessage?: string | false
+  /** How long `copied` stays `true`, in milliseconds. @default 2000 */
+  resetAfter?: number
+}
+```
+
 ## `hooks/use-debounce`
 
 ### useDebounce

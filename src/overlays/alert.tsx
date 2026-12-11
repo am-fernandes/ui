@@ -40,8 +40,11 @@ const alertVariants = cva(
   },
 )
 
+/** The tone of an `Alert`: neutral, or the status it reports. */
+export type AlertVariant = NonNullable<VariantProps<typeof alertVariants>["variant"]>
+
 const DEFAULT_ICONS: Record<
-  NonNullable<VariantProps<typeof alertVariants>["variant"]>,
+  AlertVariant,
   React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>
 > = {
   default: CircleAlertIcon,
@@ -52,8 +55,9 @@ const DEFAULT_ICONS: Record<
 }
 
 export interface AlertProps
-  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title">,
-    VariantProps<typeof alertVariants> {
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
+  /** @default "default" */
+  variant?: AlertVariant
   title?: React.ReactNode
   description?: React.ReactNode
   icon?: React.ReactNode

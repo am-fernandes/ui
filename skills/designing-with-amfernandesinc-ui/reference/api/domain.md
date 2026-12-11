@@ -188,8 +188,8 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 | `label` | `React.ReactNode` | — | — |
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
-| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `readOnly` | `boolean` | — | Shows the value without letting it be edited: it stays readable, takes focus, can be copied and is submitted with the form. Use it for a field on a view-only screen; `disabled` is for a field that does not apply. |
+| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
 | `error` | `string` | — | — |
@@ -212,8 +212,8 @@ Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 | `label` | `React.ReactNode` | — | — |
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
-| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `readOnly` | `boolean` | — | Shows the value without letting it be edited: it stays readable, takes focus, can be copied and is submitted with the form. Use it for a field on a view-only screen; `disabled` is for a field that does not apply. |
+| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
 | `error` | `string` | — | — |
@@ -785,8 +785,8 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 | `label` | `React.ReactNode` | — | — |
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
-| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `readOnly` | `boolean` | — | Shows the value without letting it be edited: it stays readable, takes focus, can be copied and is submitted with the form. Use it for a field on a view-only screen; `disabled` is for a field that does not apply. |
+| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
 | `error` | `string` | — | — |
@@ -809,8 +809,8 @@ Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 | `label` | `React.ReactNode` | — | — |
 | `name` | `string` | — | Name of the field in a native form. The form receives the **clean** value (what `onValueChange` reports), carried by a hidden input; the visible input, which shows the formatted text, has no name. |
-| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `readOnly` | `boolean` | — | Shows the value without letting it be edited: it stays readable, takes focus, can be copied and is submitted with the form. Use it for a field on a view-only screen; `disabled` is for a field that does not apply. |
+| `size` | `ControlSize` | `"md"` | Height of the field: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or select of that size. |
 | `labelPosition` | `LabelPosition` | — | — |
 | `description` | `React.ReactNode` | — | — |
 | `error` | `string` | — | — |

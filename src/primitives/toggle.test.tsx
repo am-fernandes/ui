@@ -96,12 +96,5 @@ describe("Toggle", () => {
       rerender(<Toggle size="lg">x</Toggle>)
       expect(btn()).toHaveClass("h-control-lg", "px-4")
     })
-
-    it('still accepts "default", the old name of md', () => {
-      const { rerender } = render(<Toggle size="default">x</Toggle>)
-      const legacy = screen.getByRole("button").className
-      rerender(<Toggle size="md">x</Toggle>)
-      expect(screen.getByRole("button").className).toBe(legacy)
-    })
   })
 })

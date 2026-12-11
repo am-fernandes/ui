@@ -203,7 +203,7 @@ Mudanças que quebram:
 | Proporção, distância e espera fechadas | `Image`/`Video` `aspectRatio`: `"1:1"`, `"4:3"`, `"3:2"`, `"16:9"`, `"3:4"`, `"9:16"` no lugar do número. Sem `sideOffset`, `collisionPadding` nem `delayDuration`: o painel fica a 4px do gatilho e 8px das bordas, e o tooltip espera 200ms. |
 | Atributos HTML numa lista fechada | Sobram `id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, `data-*`, eventos e os de formulário. Saem `hidden` (não renderize), `contentEditable`, `dangerouslySetInnerHTML`, `rows` fora do `Textarea`, `width`/`height` fora da `Image`. |
 | Subpaths só com o que a raiz exporta | `MOBILE_QUERY` → `useIsMobile()`; `ThemeStoreProvider`/`useProvidedTheme` → `UIProvider` e `defaultTheme` (`usePreference`, `useIsDark`); `useRenderLink`/`renderLinkElement` → `<UIProvider renderLink>`; `skeletonSizes` → `width`/`height` do `Skeleton`. |
-| Sem APIs obsoletas | `RadioGroup values` → `options` (tipo `RadioGroupOption`); `onChange` do `DateInput`/`TimePicker` → `onValueChange` (RHF: `onValueChange={field.onChange}`); `Breadcrumb ariaLabel` → `labels.navigation`; `SidebarItem` → `AppShellItem`; `pageIndicator` → `labels.pagination.pageOf`; `confirmVariant` → `tone`; `compact` → `density="compact"`. |
+| Sem APIs obsoletas | `RadioGroup values` → `options` (tipo `RadioGroupOption`); `onChange` do `DateInput`/`TimePicker` → `onValueChange` (RHF: `onValueChange={field.onChange}`); `Breadcrumb ariaLabel` → `labels.navigation`; `SidebarItem` → `AppShellItem`; `Toggle size="default"` → `"md"`; `pageIndicator` → `labels.pagination.pageOf`; `confirmVariant` → `tone`; `compact` → `density="compact"`. |
 
 O passo a passo completo fica na página **Migração 1.0** do Storybook.
 

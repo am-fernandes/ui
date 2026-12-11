@@ -90,7 +90,10 @@ export {
 } from "./data/video"
 
 // Hooks
-export { useCopyToClipboard } from "./hooks/use-copy-to-clipboard"
+export {
+  type UseCopyToClipboardOptions,
+  useCopyToClipboard,
+} from "./hooks/use-copy-to-clipboard"
 export { useDebounce } from "./hooks/use-debounce"
 export { useIsMobile } from "./hooks/use-is-mobile"
 export {
@@ -298,7 +301,7 @@ export {
 } from "./forms/time-picker"
 
 // Overlays
-export { Alert, type AlertProps } from "./overlays/alert"
+export { Alert, type AlertProps, type AlertVariant } from "./overlays/alert"
 export { AlertDialog, type AlertDialogProps, type AlertDialogTone } from "./overlays/alert-dialog"
 export { Collapsible, type CollapsibleProps } from "./overlays/collapsible"
 export { Dialog, type DialogProps } from "./overlays/dialog"
@@ -321,7 +324,7 @@ export {
   type PopoverWidth,
 } from "./overlays/popover"
 export { Progress, type ProgressProps, type ProgressSize } from "./overlays/progress"
-export { Sheet, type SheetProps } from "./overlays/sheet"
+export { Sheet, type SheetProps, type SheetSide } from "./overlays/sheet"
 export {
   Toaster,
   defaultToasterLabels,
@@ -351,6 +354,8 @@ export {
   type ValidationLabels,
 } from "./primitives/_internal/validation-labels"
 export type { ActionSpec, PrimaryActionSpec } from "./primitives/_internal/actions"
+export type { ControlSize } from "./primitives/_internal/control-size"
+export type { LabelPosition } from "./primitives/_internal/field-shell"
 export type {
   AspectRatio,
   Density,
@@ -361,13 +366,14 @@ export type {
 
 // Primitives
 export { Avatar, type AvatarProps, type AvatarSize } from "./primitives/avatar"
-export { Badge, type BadgeProps, type BadgeShape } from "./primitives/badge"
+export { Badge, type BadgeProps, type BadgeShape, type BadgeVariant } from "./primitives/badge"
 export {
   Button,
   defaultButtonLabels,
   type ButtonLabels,
   type ButtonProps,
   type ButtonText,
+  type ButtonVariant,
   type ButtonWidth,
 } from "./primitives/button"
 export {
@@ -452,7 +458,7 @@ export {
   type TextLinkLabels,
   type TextLinkProps,
 } from "./primitives/text-link"
-export { Toggle, type ToggleProps } from "./primitives/toggle"
+export { Toggle, type ToggleProps, type ToggleVariant } from "./primitives/toggle"
 export {
   Token,
   defaultTokenLabels,
@@ -466,5 +472,6 @@ export {
   type TypographyAs,
   type TypographyProps,
   type TypographyTone,
+  type TypographyVariant,
   type TypographyWeight,
 } from "./primitives/typography"

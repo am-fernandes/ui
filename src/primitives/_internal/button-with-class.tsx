@@ -80,12 +80,16 @@ export type ButtonWidth = "fit" | "full"
  */
 export type ButtonText = string | number | boolean | null | undefined | readonly ButtonText[]
 
+/** The look of a `Button`: one filled primary per area, the rest quieter. */
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]>
+
 export interface ButtonProps
   extends Omit<
-      ClosedDomProps<React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonDomProp>,
-      "onClick"
-    >,
-    VariantProps<typeof buttonVariants> {
+    ClosedDomProps<React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonDomProp>,
+    "onClick"
+  > {
+  /** @default "default" */
+  variant?: ButtonVariant
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as
    * an `Input`, an `IconButton` or a `Toggle` of that size. @default "md"

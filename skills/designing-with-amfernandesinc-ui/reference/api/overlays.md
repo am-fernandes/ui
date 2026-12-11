@@ -10,12 +10,12 @@
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
+| `variant` | `AlertVariant` | `"default"` | — |
 | `title` | `React.ReactNode` | — | — |
 | `description` | `React.ReactNode` | — | — |
 | `icon` | `React.ReactNode` | — | — |
 | `action` | `React.ReactNode` | — | — |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
-| `variant` | `"default" \| "destructive" \| "info" \| "success" \| "warning"` | `"default"` | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
@@ -25,14 +25,25 @@ Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang
 
 ```ts
 export interface AlertProps
-  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title">,
-    VariantProps<typeof alertVariants> {
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
+  /** @default "default" */
+  variant?: AlertVariant
   title?: React.ReactNode
   description?: React.ReactNode
   icon?: React.ReactNode
   action?: React.ReactNode
   ref?: React.Ref<HTMLDivElement>
 }
+```
+
+### AlertVariant
+
+`import type { AlertVariant } from "@amfernandesinc/ui"`
+
+The tone of an `Alert`: neutral, or the status it reports.
+
+```ts
+export type AlertVariant = NonNullable<VariantProps<typeof alertVariants>["variant"]>
 ```
 
 ## `overlays/alert-dialog` — `@amfernandesinc/ui/alert-dialog`
@@ -663,6 +674,7 @@ export type ProgressSize = "sm" | "md"
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
+| `side` | `SheetSide` | `"right"` | — |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Width of a side panel (`left`, `right`) from the `sm` breakpoint up: `sm` 320px, `md` 384px, `lg` 672px. Below it, 3/4 of the screen. Top and bottom panels take the whole width. |
 | `trigger` | `React.ReactNode` | — | — |
 | `title` | `React.ReactNode` | **obrigatória** | — |
@@ -681,14 +693,15 @@ export type ProgressSize = "sm" | "md"
 | `onCloseAutoFocus` | `(event: Event) => void` | — | Handler do foco ao fechar. Por padrão o foco volta para o `trigger`; sem `trigger` (aberto por `open`, a partir de um botão da página ou de um item de menu), volta para o elemento que tinha o foco quando o painel abriu. Chame `event.preventDefault()` para mandar o foco para outro lugar. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | The content panel (`[data-slot="sheet-content"]`). |
 | `contentProps` | `OverlayContentProps` | — | Attributes for the content panel: `id`, `data-*`, `aria-*`, handlers. The overlay's own props win over these. |
-| `side` | `"bottom" \| "left" \| "right" \| "top"` | `"right"` | — |
 
 ### SheetProps
 
 `import type { SheetProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "size"> {
+export interface SheetProps {
+  /** @default "right" */
+  side?: SheetSide
   /**
    * Width of a side panel (`left`, `right`) from the `sm` breakpoint up:
    * `sm` 320px, `md` 384px, `lg` 672px. Below it, 3/4 of the screen. Top and
@@ -764,6 +777,16 @@ export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "si
    */
   contentProps?: OverlayContentProps
 }
+```
+
+### SheetSide
+
+`import type { SheetSide } from "@amfernandesinc/ui"`
+
+The edge a `Sheet` slides in from.
+
+```ts
+export type SheetSide = NonNullable<VariantProps<typeof sheetVariants>["side"]>
 ```
 
 ## `overlays/sonner` — `@amfernandesinc/ui/sonner`

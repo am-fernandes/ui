@@ -79,8 +79,6 @@ const toggleVariants = cva(
         sm: `${controlHeight.sm} ${controlPaddingX.sm}`,
         md: `${controlHeight.md} ${controlPaddingX.md}`,
         lg: `${controlHeight.lg} ${controlPaddingX.lg}`,
-        // The name `md` had before every control shared `sm | md | lg`.
-        default: `${controlHeight.md} ${controlPaddingX.md}`,
       },
     },
     defaultVariants: {
@@ -90,23 +88,26 @@ const toggleVariants = cva(
   },
 )
 
+/** The colour of a pressed `Toggle`. */
+export type ToggleVariant = NonNullable<VariantProps<typeof toggleVariants>["variant"]>
+
 export interface ToggleProps
   extends Omit<
-      ClosedDomProps<
-        React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
-        "disabled",
-        React.ButtonHTMLAttributes<HTMLButtonElement>
-      >,
-      "asChild"
+    ClosedDomProps<
+      React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
+      "disabled",
+      React.ButtonHTMLAttributes<HTMLButtonElement>
     >,
-    VariantProps<typeof toggleVariants> {
+    "asChild"
+  > {
+  /** @default "default" */
+  variant?: ToggleVariant
   /**
    * `sm` 32px, `md` 40px, `lg` 44px: the height of the whole box, the same as
-   * a `Button` or an `Input` of that size. `"default"` is the deprecated name
-   * of `"md"` and still works.
+   * a `Button` or an `Input` of that size.
    * @default "md"
    */
-  size?: ControlSize | "default"
+  size?: ControlSize
   ref?: React.Ref<React.ElementRef<typeof TogglePrimitive.Root>>
 }
 

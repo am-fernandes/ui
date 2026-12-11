@@ -69,7 +69,12 @@ const sheetVariants = cva(
   },
 )
 
-export interface SheetProps extends Omit<VariantProps<typeof sheetVariants>, "size"> {
+/** The edge a `Sheet` slides in from. */
+export type SheetSide = NonNullable<VariantProps<typeof sheetVariants>["side"]>
+
+export interface SheetProps {
+  /** @default "right" */
+  side?: SheetSide
   /**
    * Width of a side panel (`left`, `right`) from the `sm` breakpoint up:
    * `sm` 320px, `md` 384px, `lg` 672px. Below it, 3/4 of the screen. Top and
