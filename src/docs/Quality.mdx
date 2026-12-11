@@ -221,10 +221,14 @@ exclude: ["src/**/*.stories.tsx", "src/**/*.test.tsx", "src/docs/**", "src/index
 | **Hover real** | "Tooltip aparece com hover + delay e some no mouse-leave?" | Playwright E2E |
 | **Portal interaction** | "Conteúdo portaled acessível via roles globais?" | Playwright E2E |
 
+### O pacote como o app o recebe
+
+`bun run test:consumer` (job "Consumer apps" do CI) empacota a lib com `npm pack` e a instala do tarball em dois apps de `tests/consumer/`: um Vite e um Next.js com App Router, ambos com Tailwind v4 e TypeScript estrito. Para cada um: o build passa (o Vite confere também os `.d.ts` do pacote, com `skipLibCheck` desligado), o lint do app com os plugins do pacote não acusa nada nas telas boas e acusa exatamente o esperado nas ruins, o CSS gerado tem as classes da lib, e a página aberta no Chromium tem o botão com o estilo do sistema, o clique funciona, o `Dialog` abre centrado, o tema escuro salvo volta depois do reload e o console fica sem erro. No Next, a página é um Server Component que importa a lib.
+
 ### O que NÃO testamos
 
 - **Firefox** — o Playwright roda em Chromium e, nos specs de formulários, overlays, primitivos, UI nativa, iPhone e iPad, também em WebKit (job "E2E WebKit" do CI). O Storybook test-runner e o visual ficam só no Chromium. Firefox não está no CI.
-- **Render server-side (SSR/RSC)** — a lib é client-only (`"use client"` nos componentes interativos). Nenhum teste exercita Next.js RSC.
+- **Outros frameworks** — o pacote instalado é testado num app Vite e num Next.js com App Router (job "Consumer apps", ver abaixo). Remix, Astro e afins não estão no CI.
 - **Implementação interna** — testes asseram comportamento, não tipo de hook, não classes intermediárias.
 
 > **Visual regression JÁ está coberta:** `tests/e2e/visual.spec.ts` mantém 95 baselines (85 no tema claro, 10 no escuro) via `toHaveScreenshot` (Google Fonts bloqueado em cada teste para determinismo). Layout responsivo é coberto em E2E pelos projects `mobile-chromium` (Pixel 5) e `tablet-chromium` (iPad gen 7).

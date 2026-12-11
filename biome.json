@@ -2,7 +2,7 @@
   "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
-    "ignore": ["dist", "storybook-static", "node_modules", "lint/__fixtures__"]
+    "ignore": ["dist", "storybook-static", "node_modules", "lint/__fixtures__", "tests/consumer"]
   },
   "formatter": {
     "enabled": true,

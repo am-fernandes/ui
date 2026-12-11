@@ -166,6 +166,26 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
+  consumer:
+    name: Consumer apps (Vite + Next.js, pacote instalado)
+    # A lib como o app a recebe: `npm pack`, instalada do tarball num app Vite
+    # e num Next.js (App Router) com Tailwind v4, build, lint do app com os
+    # plugins do pacote e a página aberta no Chromium (estilo, clique, Dialog,
+    # tema escuro, nenhum erro no console). Ver tests/consumer/README.md.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+      - run: bun run test:consumer
+
   storybook-tests:
     name: Storybook tests (interaction + a11y)
     # Playwright 1.60 não roda no ubuntu-latest atual (Ubuntu 26.04: "Playwright
