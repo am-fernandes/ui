@@ -140,6 +140,32 @@ jobs:
           path: playwright-report/
           retention-days: 14
 
+  e2e-webkit:
+    name: E2E WebKit (Safari, desktop + iPhone + iPad)
+    # O motor do Safari, onde quem usa iPhone ou iPad encontra a lib: os specs
+    # que mais mudam entre motores (validação nativa, foco, overlays, pickers,
+    # toque). Job à parte para não somar ao tempo do E2E no Chromium.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - name: Install Playwright WebKit
+        run: bunx playwright install --with-deps webkit
+      - run: bun run build-storybook
+      - run: bun run test:e2e:ci:webkit
+        env:
+          CI: "true"
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-webkit-report
+          path: playwright-report/
+          retention-days: 14
+
   storybook-tests:
     name: Storybook tests (interaction + a11y)
     # Playwright 1.60 não roda no ubuntu-latest atual (Ubuntu 26.04: "Playwright

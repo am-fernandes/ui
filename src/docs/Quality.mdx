@@ -69,7 +69,7 @@ export const PlaywrightStat = ({ label, value, sub }) => (
 
 <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0,1fr))", gap: "0.75rem", marginTop: "1rem" }}>
   <PlaywrightStat label="E2E specs" value={E2E_SPECS.length} sub="arquivos *.spec.ts" />
-  <PlaywrightStat label="E2E tests" value={E2E_TOTAL_TESTS} sub="tests em Chromium real" />
+  <PlaywrightStat label="E2E tests" value={E2E_TOTAL_TESTS} sub="tests em Chromium e WebKit reais" />
   <PlaywrightStat label="Storybook stories" value={STORYBOOK_STATS.totalStoryFiles} sub="files de story" />
   <PlaywrightStat label="play functions" value={STORYBOOK_STATS.playFunctionsTotal} sub={`em ${STORYBOOK_STATS.playFunctionFiles} stories`} />
 </div>
@@ -162,7 +162,7 @@ export const CoverageTable = () => {
 |---|---|---|---|
 | **Unit** | vitest + jsdom + @testing-library/react | DOM simulado | Lógica, ARIA, eventos sintéticos, controlled state, validação de props |
 | **Storybook test runner** | @storybook/test-runner (Playwright internamente) | Chromium real, headless | Smoke render de todas as stories + `play` functions com asserções |
-| **E2E** | @playwright/test | Chromium real | Focus trap, hover, drag-and-drop, layout responsivo, atalho de teclado em browser |
+| **E2E** | @playwright/test | Chromium real; WebKit (o motor do Safari) nos specs de formulários, overlays, primitivos, UI nativa, iPhone e iPad | Focus trap, hover, drag-and-drop, layout responsivo, atalho de teclado em browser |
 
 ### Stack detalhada
 
@@ -175,12 +175,12 @@ export const CoverageTable = () => {
 | E2E runner | [`@playwright/test`](https://playwright.dev) | ^1.60 |
 | Storybook runner | [`@storybook/test-runner`](https://storybook.js.org/docs/writing-tests/test-runner) | ^0.24 |
 | Asserções em play fn | [`@storybook/test`](https://storybook.js.org/docs/writing-tests/component-testing) | ^8.6 |
-| Browser | Chromium 1223 (bundled) | — |
+| Browsers | Chromium e WebKit (bundled) | — |
 
 Configs:
 - `vitest.config.ts` — runner unit + coverage exclude
 - `vitest.setup.ts` — polyfills do jsdom (matchMedia, ResizeObserver, IntersectionObserver, scrollIntoView, URL.createObjectURL)
-- `playwright.config.ts` — projeto Chromium + webServer auto-start do storybook em modo dev
+- `playwright.config.ts` — projetos Chromium (desktop, Pixel 5, iPad) e WebKit (Safari desktop, iPhone 13, iPad) + webServer auto-start do storybook em modo dev
 - `.storybook/test-runner.ts` — hooks placeholder para futuras checagens a11y/visuais
 
 ### Provider de cobertura (v8 vs Istanbul)
@@ -223,7 +223,7 @@ exclude: ["src/**/*.stories.tsx", "src/**/*.test.tsx", "src/docs/**", "src/index
 
 ### O que NÃO testamos
 
-- **Browsers não-Chromium** — todas as camadas (vitest jsdom, Storybook test-runner, Playwright) rodam em Chromium. WebKit/Firefox não estão no CI; rodadas manuais quando necessário.
+- **Firefox** — o Playwright roda em Chromium e, nos specs de formulários, overlays, primitivos, UI nativa, iPhone e iPad, também em WebKit (job "E2E WebKit" do CI). O Storybook test-runner e o visual ficam só no Chromium. Firefox não está no CI.
 - **Render server-side (SSR/RSC)** — a lib é client-only (`"use client"` nos componentes interativos). Nenhum teste exercita Next.js RSC.
 - **Implementação interna** — testes asseram comportamento, não tipo de hook, não classes intermediárias.
 

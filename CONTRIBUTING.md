@@ -303,6 +303,7 @@ Oito jobs em paralelo:
 | **Build Storybook** | `bun run build-storybook` | sim |
 | **Visual regression** | `bunx playwright install chromium && bun run test:visual` | sim |
 | **E2E (Playwright)** | `bun run build-storybook` + `bun run test:e2e:ci` (os specs de `tests/e2e/` contra o Storybook estático, desktop + mobile + tablet, menos o visual) | sim |
+| **E2E WebKit (Safari)** | `bunx playwright install webkit` + `bun run build-storybook` + `bun run test:e2e:ci:webkit` (os specs de formulários, overlays, primitivos e UI nativa, e os de iPhone e iPad, no motor do Safari) | sim |
 | **Storybook tests (interaction + a11y)** | `bun run build-storybook` + `bun run test:storybook:ci` | sim |
 
 Local equivalente: `bun run ci:local` roda todos exceto o visual (que precisa do Chromium headful).
