@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 
+import { UIProvider } from "../overlays/ui-provider"
 import { CheckboxGroup } from "./checkbox-group"
 
 const OPTIONS = [
@@ -258,6 +259,31 @@ describe("CheckboxGroup", () => {
       expect(form.checkValidity()).toBe(true)
       await user.click(screen.getByRole("button", { name: "Enviar" }))
       expect(onSubmit).toHaveBeenCalledTimes(1)
+    })
+
+    it("says required in the app's words, from labels or from UIProvider", () => {
+      const { rerender } = render(
+        <CheckboxGroup
+          label="Interesses"
+          options={OPTIONS}
+          required
+          labels={{ required: "required" }}
+        />,
+      )
+      expect(screen.getByRole("group", { name: "Interesses required" })).toBeInTheDocument()
+      rerender(
+        <UIProvider theme={false} labels={{ checkboxGroup: { required: "requerido" } }}>
+          <CheckboxGroup label="Interesses" options={OPTIONS} required />
+        </UIProvider>,
+      )
+      expect(screen.getByRole("group", { name: "Interesses requerido" })).toBeInTheDocument()
+    })
+
+    it("named by aria-label, still says it is required", () => {
+      render(<CheckboxGroup aria-label="Interesses" options={OPTIONS} required />)
+      expect(screen.getByRole("group", { name: "Interesses" })).toHaveAccessibleDescription(
+        "obrigatório",
+      )
     })
 
     it("a disabled required group does not stop the form", () => {

@@ -381,6 +381,8 @@ export {
 export { Checkbox, type CheckboxProps } from "./primitives/checkbox"
 export {
   CheckboxGroup,
+  defaultCheckboxGroupLabels,
+  type CheckboxGroupLabels,
   type CheckboxGroupOption,
   type CheckboxGroupProps,
 } from "./primitives/checkbox-group"

@@ -8,6 +8,7 @@ import { useComposedRefs } from "./_internal/compose-refs"
 import type { ClosedDomProps } from "./_internal/dom-props"
 import { formOf } from "./_internal/form-of"
 import { Label } from "./_internal/label"
+import { useLibraryLabels } from "./_internal/library-labels"
 import { RequiredProxy } from "./_internal/required-proxy"
 import { omitStyleProps } from "./_internal/strip-style-props"
 import { useControllableState } from "./_internal/use-controllable-state"
@@ -20,6 +21,18 @@ export interface CheckboxGroupOption {
   /** A line under the label: what checking it means ("Pode aprovar propostas"). */
   description?: React.ReactNode
   disabled?: boolean
+}
+
+export interface CheckboxGroupLabels {
+  /**
+   * Read with the group's name when it is `required`: a group cannot be
+   * `aria-required`, so its name says it.
+   */
+  required: string
+}
+
+export const defaultCheckboxGroupLabels: CheckboxGroupLabels = {
+  required: "obrigatório",
 }
 
 export interface CheckboxGroupProps
@@ -54,6 +67,8 @@ export interface CheckboxGroupProps
    * checked; the options are indented under it. It is not sent in the form.
    */
   selectAll?: React.ReactNode
+  /** Texts of the group. Defaults in `defaultCheckboxGroupLabels`. */
+  labels?: Partial<CheckboxGroupLabels>
   id?: string
   ref?: React.Ref<HTMLDivElement>
 }
@@ -90,11 +105,13 @@ function CheckboxGroup({
   name,
   form,
   selectAll,
+  labels,
   "aria-describedby": describedBy,
   ref,
   ...props
 }: CheckboxGroupProps) {
   const ids = useFieldIds(id)
+  const l = { ...defaultCheckboxGroupLabels, ...useLibraryLabels("checkboxGroup"), ...labels }
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const [value, setStoredValue] = useControllableState<string[]>(
     valueProp,
@@ -142,6 +159,9 @@ function CheckboxGroup({
   const hasLabel = label != null && label !== ""
   const hasSelectAll = selectAll != null && selectAll !== ""
   const optionId = (index: number) => `${ids.controlId}-option-${index}`
+  // Named by `aria-label` (no visible label to carry it), the required text
+  // is read from the description instead.
+  const requiredHintId = required && !hasLabel ? `${ids.controlId}-required` : undefined
 
   const toggle = (optionValue: string, on: boolean) => {
     if (resetting.current) return
@@ -185,7 +205,7 @@ function CheckboxGroup({
           as="span"
           required={required}
           // A group cannot be `aria-required`: its name says it.
-          requiredText="obrigatório"
+          requiredText={l.required}
           id={ids.labelId}
         >
           {label}
@@ -208,6 +228,7 @@ function CheckboxGroup({
         aria-labelledby={hasLabel ? ids.labelId : undefined}
         aria-describedby={ids.describedBy(
           { description: hasDescription, error: hasError },
+          requiredHintId,
           describedBy,
         )}
         {...omitStyleProps(props)}
@@ -291,6 +312,11 @@ function CheckboxGroup({
           })}
         </div>
       </div>
+      {requiredHintId ? (
+        <span id={requiredHintId} className="sr-only">
+          {l.required}
+        </span>
+      ) : null}
       {required && !disabled && value.length === 0 ? (
         <RequiredProxy kind="check-group" form={form} />
       ) : null}

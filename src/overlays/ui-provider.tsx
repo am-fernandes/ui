@@ -36,6 +36,7 @@ import {
 } from "../primitives/_internal/validation-labels"
 import { ValidationLabelsContext } from "../primitives/_internal/validation-labels-context"
 import type { ButtonLabels } from "../primitives/button"
+import type { CheckboxGroupLabels } from "../primitives/checkbox-group"
 import type { NumberInputLabels } from "../primitives/number-input"
 import type { SkeletonLabels } from "../primitives/skeleton"
 import type { SliderLabels } from "../primitives/slider"
@@ -67,6 +68,7 @@ export interface UIProviderLabels {
   button?: Partial<ButtonLabels>
   calendar?: Partial<CalendarDayPickerLabels> & Partial<CalendarLabels>
   cepInput?: Partial<CEPInputLabels>
+  checkboxGroup?: Partial<CheckboxGroupLabels>
   /** `BarChart` and `LineChart`. */
   chart?: Partial<ChartLabels>
   combobox?: Partial<ComboboxLabels>
