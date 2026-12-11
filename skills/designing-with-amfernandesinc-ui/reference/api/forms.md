@@ -641,7 +641,7 @@ export interface DateRangeValue {
 
 `import { FilterBar } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/filter-bar"`
 
-The row of filters above a list or table: a panel with the fields side by side at a width the lib picks (224px; a period picker keeps its two boxes), their boxes lined up at the bottom, wrapping when there is no room. When the bar is narrow (a phone), each field takes the whole width. In place of `flex flex-wrap items-end gap-3` and `w-56` wrappers. Goes inside your `<form>` when the filters are sent.
+The row of filters above a list or table: a panel with the fields side by side at a width the lib picks (224px; 256px for a period, which fits both dates), their boxes lined up at the bottom, wrapping when there is no room. When the bar is narrow (a phone), each field takes the whole width. In place of `flex flex-wrap items-end gap-3` and `w-56` wrappers. Goes inside your `<form>` when the filters are sent.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|

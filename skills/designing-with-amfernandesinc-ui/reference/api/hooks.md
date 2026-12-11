@@ -2,11 +2,11 @@
 
 # API: Hooks
 
-## `hooks/use-copy-to-clipboard`
+## `hooks/use-copy-to-clipboard` — `@amfernandesinc/ui/hooks/use-copy-to-clipboard`
 
 ### useCopyToClipboard
 
-`import { useCopyToClipboard } from "@amfernandesinc/ui"`
+`import { useCopyToClipboard } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/hooks/use-copy-to-clipboard"`
 
 Copies text to the clipboard and tells the user. `copy(text)` resolves to `true` when it worked. `copied` turns `true` for `resetAfter` milliseconds after a copy, so a button can swap its icon for a check. The error toast stays until it is closed (the library's `toast`). Outside a secure context (plain http), where `navigator.clipboard` does not exist, it falls back to the browser's copy command. Pass the options inline or memoised; a new object every render is fine, the hook reads them through a ref.
 
@@ -29,11 +29,11 @@ export interface UseCopyToClipboardOptions {
 }
 ```
 
-## `hooks/use-debounce`
+## `hooks/use-debounce` — `@amfernandesinc/ui/hooks/use-debounce`
 
 ### useDebounce
 
-`import { useDebounce } from "@amfernandesinc/ui"`
+`import { useDebounce } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/hooks/use-debounce"`
 
 ```ts
 useDebounce<T>(value: T, delay: number): T
@@ -51,11 +51,11 @@ useDebounce<T>(value: T, delay: number): T
 useIsMobile(): boolean
 ```
 
-## `hooks/use-table-pagination`
+## `hooks/use-table-pagination` — `@amfernandesinc/ui/hooks/use-table-pagination`
 
 ### useTablePagination
 
-`import { useTablePagination } from "@amfernandesinc/ui"`
+`import { useTablePagination } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/hooks/use-table-pagination"`
 
 Volta à página 0 quando os valores de `resetDeps` mudam, comparados pelo JSON. Set e Map viram `{}`: passe um array (`[...filtros]`). Em um array, função e `undefined` viram `null`; em um objeto, essas propriedades somem. BigInt e referência circular lançam erro no render.
 
