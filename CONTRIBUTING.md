@@ -235,7 +235,7 @@ Definidos em `src/styles/tokens.css` dentro de `@theme inline`. Os mais usados:
 | `--duration-medium` | 410ms | Sheet, menu mobile do AppShell. |
 | `--duration-medium-max` | 550ms | Dialog, AlertDialog e backdrop (entrada). |
 | `--duration-exit` | = `--duration-fast` | Toda saída, com `--ease-exit`. |
-| `--z-overlay` | 40 | Backdrop de modal. |
+| `--z-overlay` | 40 | Reservado, sem uso na lib: o backdrop de um modal fica no `--z-modal`, junto do painel. |
 | `--z-modal` | 50 | Dialog, AlertDialog, Sheet, CommandPalette. |
 | `--z-popover` | 60 | Popover, Combobox, DateInput, DateRangePicker. |
 | `--z-tooltip` | 70 | Tooltip. |
@@ -298,16 +298,16 @@ Oito jobs em paralelo:
 | Job | Comando | Falha bloqueia merge? |
 |---|---|---|
 | **Typecheck** | `bun run typecheck` | sim |
-| **Lint** | `bun run lint` (biome) | sim |
+| **Lint** | `bun run lint` (biome) + `bun run audit:contrast` (contraste dos tokens e visão de cor) | sim |
 | **Unit tests + coverage gate (95%)** | `bun run test:coverage` + `bun scripts/coverage-gate.ts` | sim |
 | **Build** | `bun run build` | sim |
 | **Build Storybook** | `bun run build-storybook` | sim |
 | **Visual regression** | `bunx playwright install chromium && bun run test:visual` | sim |
 | **E2E (Playwright)** | `bun run build-storybook` + `bun run test:e2e:ci` (os specs de `tests/e2e/` contra o Storybook estático, desktop + mobile + tablet, menos o visual) | sim |
 | **E2E WebKit (Safari)** | `bunx playwright install webkit` + `bun run build-storybook` + `bun run test:e2e:ci:webkit` (os specs de formulários, overlays, primitivos e UI nativa, e os de iPhone e iPad, no motor do Safari) | sim |
-| **Storybook tests (interaction + a11y)** | `bun run build-storybook` + `bun run test:storybook:ci` | sim |
+| **Storybook tests (interaction + a11y)** | `bunx playwright install chromium` + `bun run test:storybook:ci` (as stories rodam pelo Vitest no Chromium, sem o build estático) | sim |
 
-Local equivalente: `bun run ci:local` roda todos exceto o visual (que precisa do Chromium headful).
+Local equivalente: `bun run ci:local` roda o lint, o contraste, o typecheck, os testes com o gate de cobertura, os dois builds e as stories. O visual e o e2e ficam de fora: rode `bun run test:visual` e `bun run test:e2e:ci` à parte.
 
 O **coverage gate** falha se `lines`, `statements` ou `functions` ficarem abaixo de 95%. `branches` é reportado mas não bloqueia (métrica volátil). Atualmente estamos em ~97% / ~95% / ~92% — bem acima da margem.
 

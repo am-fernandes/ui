@@ -34,6 +34,9 @@ jobs:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - run: bun run lint
+      # The tokens against WCAG AA and the colour-vision limits.
+      - name: Contrast audit
+        run: bun run audit:contrast
 
   test:
     name: Unit tests + coverage gate (95%)

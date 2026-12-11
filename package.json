@@ -425,7 +425,7 @@
     "changeset:version": "changeset version && biome check --write package.json CHANGELOG.md",
     "changeset:publish": "changeset publish",
     "coverage:gate": "bun scripts/coverage-gate.ts",
-    "ci:local": "bun run lint && bun run typecheck && bun run test:coverage && bun run coverage:gate && bun run build && bun run build-storybook"
+    "ci:local": "bun run lint && bun run audit:contrast && bun run typecheck && bun run test:coverage && bun run coverage:gate && bun run build && bun run build-storybook && bun run test:storybook"
   },
   "dependencies": {
     "@date-fns/tz": "^1.4.1",
