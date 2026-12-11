@@ -141,6 +141,7 @@ function Token({
   labels,
   ref,
   onPointerEnter,
+  onFocus,
   ...rawProps
 }: TokenProps) {
   const renderLink = useRenderLink()
@@ -239,7 +240,10 @@ function Token({
         measureTruncation()
         onPointerEnter?.(event)
       }}
-      onFocus={measureTruncation}
+      onFocus={(event) => {
+        measureTruncation()
+        onFocus?.(event)
+      }}
       className={cn(
         "relative inline-flex max-w-full shrink-0 items-center rounded-inner border font-medium leading-none whitespace-nowrap",
         palette.root,

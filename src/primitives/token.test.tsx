@@ -70,6 +70,7 @@ describe("Token", () => {
 
   it("passes other attributes to the chip: id, data-*, aria-*, handlers", () => {
     const onPointerEnter = vi.fn()
+    const onFocus = vi.fn()
     const { container } = render(
       <Token
         label="X"
@@ -77,6 +78,7 @@ describe("Token", () => {
         data-testid="filtro"
         aria-describedby="dica"
         onPointerEnter={onPointerEnter}
+        onFocus={onFocus}
       />,
     )
     const chip = root(container)
@@ -87,6 +89,9 @@ describe("Token", () => {
     expect(chip).toHaveAttribute("data-slot", "token")
     fireEvent.pointerEnter(chip)
     expect(onPointerEnter).toHaveBeenCalledTimes(1)
+    // The chip measures its label on focus, and the app's handler still runs.
+    fireEvent.focus(chip)
+    expect(onFocus).toHaveBeenCalledTimes(1)
     // A label that fits gets no title (truncation is measured in tests/e2e/token.spec.ts).
     expect(screen.getByText("X")).not.toHaveAttribute("title")
   })
