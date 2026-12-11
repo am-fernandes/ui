@@ -306,7 +306,7 @@ export const cpfOk = isValidCPF("529.982.247-25") // true
 
 ## Textos e idioma
 
-Todo texto embutido vem de um objeto `labels` com padrão pt-BR (`defaultDataTableLabels`, `defaultSelectLabels`…, 33 ao todo). Troque só o que precisa, num componente (`labels={{ placeholder: "Choose…" }}`) ou no app todo, uma vez, em `<UIProvider labels={{ select: { placeholder: "Choose…" } }}>`. Textos que dependem de quantidade são funções. `Dialog`/`Sheet` usam `closeLabel`; `AlertDialog`, `confirmLabel`/`cancelLabel`. Não escreva texto pt-BR fixo dentro de componentes seus que devam ser traduzíveis. Veja [`reference/i18n.md`](reference/i18n.md).
+Todo texto embutido vem de um objeto `labels` com padrão pt-BR (`defaultDataTableLabels`, `defaultSelectLabels`…, 37 ao todo). Troque só o que precisa, num componente (`labels={{ placeholder: "Choose…" }}`) ou no app todo, uma vez, em `<UIProvider labels={{ select: { placeholder: "Choose…" } }}>`. Textos que dependem de quantidade são funções. `Dialog`/`Sheet`, `AlertDialog` e `Collapsible` não têm `labels`: no app todo, as chaves `dialog`, `alertDialog` e `collapsible`; numa instância, `closeLabel`, `confirmLabel`/`cancelLabel` e `triggerLabel`. Não escreva texto pt-BR fixo dentro de componentes seus que devam ser traduzíveis. Veja [`reference/i18n.md`](reference/i18n.md).
 
 ## Imports, SSR e ícones
 

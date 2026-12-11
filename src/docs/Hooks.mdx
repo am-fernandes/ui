@@ -543,7 +543,7 @@ Todas aceitam entrada mascarada ou só dígitos (idempotente).
 
 ## i18n labels
 
-Todo componente com texto visível expõe `labels?: Partial<XLabels>` e um `defaultXLabels` correspondente; são **31 objetos** em 32 componentes (detalhes e tabela completa em **Foundations/i18n**). Os defaults são em **pt-BR**.
+Todo texto visível de um componente sai de um objeto `XLabels` com um `defaultXLabels` correspondente; são **37 objetos** (detalhes e tabela completa em **Foundations/i18n**). Os defaults são em **pt-BR**; troque no app inteiro em `<UIProvider labels>` ou numa instância pela prop `labels`.
 
 ```tsx
 import { DataTable } from "@amfernandesinc/ui"
