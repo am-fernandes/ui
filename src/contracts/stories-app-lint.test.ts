@@ -49,7 +49,10 @@ describe("stories pass the app lint plugin", () => {
     )
     expect(stories.length).toBeGreaterThan(60)
     const silenced = stories.filter((file) =>
-      /biome-ignore lint(?:\/plugin)?\s*:/.test(readFileSync(join(root, "src", file), "utf8")),
+      // Also the file-wide (`-all`) and range (`-start`) forms.
+      /biome-ignore(?:-all|-start)?\s+lint(?:\/plugin)?\s*:/.test(
+        readFileSync(join(root, "src", file), "utf8"),
+      ),
     )
     expect(silenced).toEqual([])
   })
