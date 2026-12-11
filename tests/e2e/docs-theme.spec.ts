@@ -14,9 +14,11 @@ const docs = (id: string, theme?: "Escuro") =>
   `/iframe.html?id=${id}&viewMode=docs${theme ? `&globals=theme:${theme}` : ""}`
 
 async function expectTheme(page: Page, dark: boolean) {
+  // The docs blocks load on demand: on the dev server, compiled the first time.
   await expect(page.locator(".sbdocs-wrapper")).toHaveCSS(
     "background-color",
     dark ? DARK_PAGE : LIGHT_PAGE,
+    { timeout: 30_000 },
   )
   if (dark) await expect(page.locator("html")).toHaveClass(/\bdark\b/)
   else await expect(page.locator("html")).not.toHaveClass(/\bdark\b/)
