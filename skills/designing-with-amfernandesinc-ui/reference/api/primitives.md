@@ -517,6 +517,8 @@ Lays out `Button` / `IconButton` (and similar actions) with a fixed gap and clos
 | `aria-label` | `string` | — | Name of the group when the set of actions is meaningful ("Ações do formulário"). Omit for a purely visual cluster. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
+Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
+
 ### ButtonGroupAlign
 
 `import type { ButtonGroupAlign } from "@amfernandesinc/ui"`
@@ -538,7 +540,8 @@ export type ButtonGroupOrientation = "auto" | "horizontal" | "vertical"
 `import type { ButtonGroupProps } from "@amfernandesinc/ui"`
 
 ```ts
-export interface ButtonGroupProps {
+export interface ButtonGroupProps
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "role"> {
   children: React.ReactNode
   /**
    * Where the buttons sit along the main axis. The group spans its container

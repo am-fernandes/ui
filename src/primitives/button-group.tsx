@@ -3,6 +3,7 @@
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
 export type ButtonGroupAlign = "start" | "center" | "end" | "between"
@@ -16,7 +17,8 @@ const alignClass: Record<ButtonGroupAlign, string> = {
   between: "justify-between",
 }
 
-export interface ButtonGroupProps {
+export interface ButtonGroupProps
+  extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "role"> {
   children: React.ReactNode
   /**
    * Where the buttons sit along the main axis. The group spans its container
@@ -77,13 +79,13 @@ function ButtonGroup({
     <div
       ref={ref}
       // biome-ignore lint/a11y/useSemanticElements: <fieldset> forces legend/min-inline-size and fights the flex layout; role=group is the ARIA pattern for action clusters.
+      {...props}
       role="group"
       aria-label={ariaLabel}
       data-slot="button-group"
       data-align={align}
       data-orientation={orientation}
       data-width={width}
-      {...props}
       className={cn(
         "flex gap-2",
         isVertical

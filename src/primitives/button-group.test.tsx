@@ -92,4 +92,24 @@ describe("ButtonGroup", () => {
     expect(group).not.toHaveStyle({ gap: "99px" })
     expect(group).toHaveClass("justify-end")
   })
+
+  it("passes the closed list of attributes and keeps its own role and slot", () => {
+    render(
+      <ButtonGroup
+        id="acoes"
+        data-testid="grupo"
+        data-slot="outro"
+        aria-describedby="dica"
+        aria-label="Ações"
+      >
+        <Button>Salvar</Button>
+      </ButtonGroup>,
+    )
+    const group = screen.getByTestId("grupo")
+    expect(group).toHaveAttribute("id", "acoes")
+    expect(group).toHaveAttribute("aria-describedby", "dica")
+    expect(group).toHaveAttribute("role", "group")
+    expect(group).toHaveAttribute("data-slot", "button-group")
+    expect(screen.getByRole("group", { name: "Ações" })).toBe(group)
+  })
 })
