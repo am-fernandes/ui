@@ -162,6 +162,8 @@ function CheckboxGroup({
         ? false
         : "indeterminate"
   const toggleAll = () => {
+    // A reset also resets this box, which would check or clear every option.
+    if (resetting.current) return
     const next = new Set(latest.current)
     for (const option of enabled) {
       if (allState === true) next.delete(option.value)

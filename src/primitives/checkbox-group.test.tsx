@@ -321,5 +321,35 @@ describe("CheckboxGroup", () => {
       expect(onValueChange.mock.calls).toEqual([[["casa"]]])
       expect(new FormData(form).getAll("tipo")).toEqual(["casa"])
     })
+
+    it("a reset with select-all brings back the options it started with, not all of them", async () => {
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      render(
+        <form data-testid="form">
+          <CheckboxGroup
+            label="Interesses"
+            name="tipo"
+            options={OPTIONS}
+            defaultValue={["casa"]}
+            selectAll="Todos"
+            onValueChange={onValueChange}
+          />
+        </form>,
+      )
+      const form = screen.getByTestId("form") as HTMLFormElement
+      await user.click(box("Todos"))
+      expect(new FormData(form).getAll("tipo")).toEqual(["apto", "casa", "terreno"])
+      onValueChange.mockClear()
+      act(() => form.reset())
+      await waitFor(() => expect(isChecked("Terreno")).toBe("false"))
+      // The select-all box resets too; it must not check everything again.
+      await new Promise((resolve) => setTimeout(resolve, 10))
+      expect(isChecked("Casa")).toBe("true")
+      expect(isChecked("Apartamento")).toBe("false")
+      expect(isChecked("Terreno")).toBe("false")
+      expect(onValueChange.mock.calls).toEqual([[["casa"]]])
+      expect(new FormData(form).getAll("tipo")).toEqual(["casa"])
+    })
   })
 })
