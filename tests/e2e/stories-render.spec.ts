@@ -1,6 +1,7 @@
 import { type Page, expect, test } from "@playwright/test"
 
-// Every story renders, without an error and without blocking the page. A
+// Every story and every docs page renders, without an error and without
+// blocking the page. A
 // story that hangs freezes the docs page for whoever opens it, and only the
 // stories some other test visits would catch it. One did: Storybook's "Show
 // code" serializes the JSX on every render, and `{...args}` (full of `fn()`
@@ -61,3 +62,35 @@ for (let shard = 0; shard < SHARDS; shard++) {
     expect(broken).toEqual([])
   })
 }
+
+// Every docs page (a component's autodocs and each MDX page) shows its
+// content. A build once emitted `import(null)` in Storybook's DocsRenderer:
+// every docs page came out blank, and no test opened one.
+test("every docs page renders", async ({ page }) => {
+  test.setTimeout(600_000)
+  const response = await page.request.get("/index.json")
+  const { entries } = (await response.json()) as {
+    entries: Record<string, { type: string; id: string }>
+  }
+  const ids = Object.values(entries)
+    .filter((entry) => entry.type === "docs")
+    .map((entry) => entry.id)
+    .sort()
+  expect(ids.length).toBeGreaterThan(60)
+  const broken: string[] = []
+  for (const id of ids) {
+    const errors: string[] = []
+    const onError = (error: Error) => errors.push(error.message.slice(0, 200))
+    page.on("pageerror", onError)
+    await page.goto(`/iframe.html?id=${id}&viewMode=docs`, { waitUntil: "domcontentloaded" })
+    const shown = await page
+      .locator(".sbdocs-content")
+      .first()
+      .waitFor({ timeout: 15_000 })
+      .then(() => true)
+      .catch(() => false)
+    page.off("pageerror", onError)
+    if (!shown || errors.length > 0) broken.push(`${id}: ${errors.join(" | ") || "blank"}`)
+  }
+  expect(broken).toEqual([])
+})

@@ -1,12 +1,31 @@
-import { DocsContainer, type DocsContainerProps } from "@storybook/addon-docs/blocks"
+import type { DocsContainerProps } from "@storybook/addon-docs/blocks"
 import * as React from "react"
 import { GLOBALS_UPDATED } from "storybook/internal/core-events"
 import type { Globals } from "storybook/internal/types"
 
-import { docsDark, docsLight } from "./theme"
-
 /** The toolbar's dark theme (`withThemeByClassName` in preview.tsx). */
 const DARK = "Escuro"
+
+/**
+ * Storybook's own container, with the two themes, loaded when a docs page
+ * opens. Imported statically, the docs blocks join the preview's main chunk,
+ * and the CI build then emits `import(null)` in Storybook's DocsRenderer:
+ * every docs page came out blank. Loaded here, they stay in their own chunk,
+ * as without this container.
+ */
+const LazyContainer = React.lazy(async () => {
+  const [{ DocsContainer }, { docsDark, docsLight }] = await Promise.all([
+    import("@storybook/addon-docs/blocks"),
+    import("./theme"),
+  ])
+  function Container({
+    dark,
+    ...props
+  }: React.PropsWithChildren<DocsContainerProps & { dark: boolean }>) {
+    return <DocsContainer {...props} theme={dark ? docsDark : docsLight} />
+  }
+  return { default: Container }
+})
 
 /**
  * The theme chosen when the page opened: the preview store's, else the
@@ -44,8 +63,10 @@ export function ThemedDocsContainer({
   }, [dark])
 
   return (
-    <DocsContainer {...props} context={context} theme={dark ? docsDark : docsLight}>
-      {children}
-    </DocsContainer>
+    <React.Suspense fallback={null}>
+      <LazyContainer {...props} context={context} dark={dark}>
+        {children}
+      </LazyContainer>
+    </React.Suspense>
   )
 }
