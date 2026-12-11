@@ -60,10 +60,15 @@ test.describe("Pagination", () => {
 
     await gotoPagination(page, "navigation-pagination--links")
     // 1 2 3 4 5 … 8 → 1 … 4 5 6 7 8
+    // The browser follows the link first and the page changes right after
+    // (see goAfterNavigation): wait for the current page, not just the URL,
+    // or "next" may still point past the page before.
     await page.getByRole("link", { name: "Página 5", exact: true }).click()
     await expect(page).toHaveURL(/#pagina-5$/)
+    await expect(current(page)).toHaveText("5")
     await page.getByRole("link", { name: "Página 7", exact: true }).click()
     await expect(page).toHaveURL(/#pagina-7$/)
+    await expect(current(page)).toHaveText("7")
     const nextLink = page.getByRole("link", { name: "Próxima página" })
     await nextLink.focus()
     await page.keyboard.press("Enter")
