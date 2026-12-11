@@ -18,8 +18,8 @@ export interface FilterBarProps extends ClosedDomProps<React.HTMLAttributes<HTML
 
 /**
  * The row of filters above a list or table: a panel with the fields side by
- * side at a width the lib picks (224px; a period picker keeps its two
- * boxes), their boxes lined up at the bottom, wrapping when there is no room.
+ * side at a width the lib picks (224px; 256px for a period, which fits both
+ * dates), their boxes lined up at the bottom, wrapping when there is no room.
  * When the bar is narrow (a phone), each field takes the whole width. In
  * place of `flex flex-wrap items-end gap-3` and `w-56` wrappers. Goes inside
  * your `<form>` when the filters are sent.
@@ -39,7 +39,9 @@ function FilterBar({ children, ref, ...rawProps }: FilterBarProps) {
           "flex min-w-0 flex-col gap-3",
           "@lg:flex-row @lg:flex-wrap @lg:items-end",
           "@lg:[&>*]:w-56",
-          "@lg:[&>[data-slot=button]]:w-auto @lg:[&>[data-slot=date-range-picker]]:w-auto",
+          // A button keeps its own width. The period picker sits in its
+          // field: one size up, so "dd/mm/aaaa — dd/mm/aaaa" is never cut.
+          "@lg:[&>[data-slot=button]]:w-auto @lg:[&>:has([data-slot=date-range-picker])]:w-64",
         )}
       >
         {children}

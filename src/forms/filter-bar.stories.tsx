@@ -16,7 +16,7 @@ const meta: Meta<typeof FilterBar> = {
         component: [
           "A linha de filtros acima de uma lista ou tabela, no lugar de `flex flex-wrap items-end gap-3` e de wrappers `w-56`.",
           "",
-          "- Os campos ficam lado a lado com a largura que a lib escolhe (224px; o período mantém as duas caixas), com as caixas alinhadas embaixo.",
+          "- Os campos ficam lado a lado com a largura que a lib escolhe (224px; o período, 256px, cabe as duas datas), com as caixas alinhadas embaixo.",
           "- Numa barra estreita (celular), cada campo ocupa a largura toda.",
           '- Use `size="sm"` nos campos e nos botões. Para enviar, ponha a barra dentro do seu `<form>`.',
         ].join("\n"),

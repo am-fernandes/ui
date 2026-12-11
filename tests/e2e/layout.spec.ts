@@ -64,6 +64,19 @@ test.describe("FilterBar", () => {
     const field = await bar.locator('[data-slot="filter-bar-fields"] > *').first().boundingBox()
     expect(Math.round(field?.width ?? 0)).toBe(224)
     expect(limpar.width).toBeLessThan(120)
+    // The period is one size up, and a whole period fits in its box.
+    const period = bar.locator(
+      '[data-slot="filter-bar-fields"] > :has([data-slot="date-range-picker"])',
+    )
+    expect(Math.round((await period.boundingBox())?.width ?? 0)).toBe(256)
+    const cut = await period
+      .locator("button span[id]")
+      .first()
+      .evaluate((span) => {
+        span.textContent = "28/02/2026 — 31/12/2026"
+        return span.scrollWidth > span.clientWidth
+      })
+    expect(cut).toBe(false)
     await expectNoA11yViolations(page, "#storybook-root")
   })
 
