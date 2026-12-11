@@ -1350,15 +1350,22 @@ test.describe("DropdownMenu", () => {
     await expect(trigger).toBeFocused()
     await expect(page.getByRole("tooltip")).toHaveCount(0)
 
-    // Escape closes the menu only.
-    await trigger.click()
+    // Keyboard: reached by Tab, Enter opens the menu, Escape closes the menu
+    // only. (Whether a control focused by the mouse turns :focus-visible on a
+    // key press, and so shows its tooltip, is the engine's call: Chromium
+    // says yes, the WebKit of Playwright 1.60 no. A keyboard user gets there
+    // by Tab, which every engine marks.)
+    await page.keyboard.press("Tab")
+    await page.keyboard.press("Shift+Tab")
+    await expect(trigger).toBeFocused()
+    await page.keyboard.press("Enter")
     await expect(page.getByRole("menu")).toBeVisible()
     await page.keyboard.press("Escape")
     await expect(page.getByRole("menu")).toHaveCount(0)
     await expect(dialog).toBeVisible()
     await expect(trigger).toBeFocused()
 
-    // Now in keyboard mode, the trigger shows its tooltip. Escape dismisses
+    // Back on the trigger by keyboard, it shows its tooltip. Escape dismisses
     // the topmost layer first (WCAG 1.4.13), then the dialog.
     await expect(page.getByRole("tooltip", { name: "Ações da proposta" })).toBeVisible()
     await page.keyboard.press("Escape")
