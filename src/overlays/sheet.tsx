@@ -17,7 +17,7 @@ import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { motionSheet, sheetOverlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
-import { modalBodyClass } from "./_internal/modal-body"
+import { keepFocusRingInView, modalBodyClass } from "./_internal/modal-body"
 import { DEFAULT_CLOSE_LABEL, ModalCloseButton, titleBesideClose } from "./_internal/modal-close"
 import {
   type ModalFooter,
@@ -249,7 +249,11 @@ function Sheet({
               </DialogPrimitive.Description>
             ) : null}
             {children ? (
-              <div data-slot="sheet-body" className={cn(modalBodyClass(), "flex-1")}>
+              <div
+                data-slot="sheet-body"
+                className={cn(modalBodyClass(), "flex-1")}
+                onFocus={keepFocusRingInView}
+              >
                 {children}
               </div>
             ) : null}

@@ -13,7 +13,7 @@ import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
 import { libraryClass } from "./_internal/library-class"
-import { modalBodyClass } from "./_internal/modal-body"
+import { keepFocusRingInView, modalBodyClass } from "./_internal/modal-body"
 import { useModalOpen, useReturnFocus } from "./_internal/modal-state"
 import { OverlayContainerProvider, useOverlayContainerState } from "./_internal/overlay-container"
 import { isToastFocused } from "./_internal/toasts"
@@ -228,6 +228,7 @@ function AlertDialog({
               <div
                 data-slot="alert-dialog-body"
                 className={cn(modalBodyClass(), "flex flex-col gap-4 *:shrink-0")}
+                onFocus={keepFocusRingInView}
               >
                 {children}
               </div>

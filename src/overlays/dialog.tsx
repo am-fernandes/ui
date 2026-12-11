@@ -17,7 +17,7 @@ import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
 import { readLibraryClass } from "./_internal/library-class"
-import { modalBodyClass } from "./_internal/modal-body"
+import { keepFocusRingInView, modalBodyClass } from "./_internal/modal-body"
 import { DEFAULT_CLOSE_LABEL, ModalCloseButton, titleBesideClose } from "./_internal/modal-close"
 import {
   type ModalFooter,
@@ -234,6 +234,7 @@ function Dialog({
               <div
                 data-slot="dialog-body"
                 className={modalBodyClass(padding === "none" ? "p-0" : painted)}
+                onFocus={keepFocusRingInView}
               >
                 {children}
               </div>
