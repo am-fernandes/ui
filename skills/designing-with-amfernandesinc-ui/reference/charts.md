@@ -139,7 +139,7 @@ export function KpiVendas({ historico }: { historico: number[] }) {
 ## Boas práticas
 
 - O `title` diz o que o gráfico mostra ("Leads por mês"), não "Gráfico 1". A `description` dá contexto (período, fonte, lacunas).
-- Um eixo só. Medidas diferentes: dois gráficos lado a lado (`grid gap-4 lg:grid-cols-2`), cada um num `Card padding="compact"` ou `"none"`.
+- Um eixo só. Medidas diferentes: dois gráficos lado a lado (`<Grid columns={2}>`), cada um num `Card padding="compact"` ou `"none"`.
 - Dashboard: filtros numa linha acima dos gráficos (`SegmentedControl` para período, `Combobox multiple` para empreendimentos), aplicando a todos.
 - Muitos pontos no eixo x: os rótulos se espaçam sozinhos; não gire texto.
 - Textos fixos (`keyboardHint`, `empty`, `loading`, `legend`, `category`, `missing`) em `labels` (`defaultChartLabels`).

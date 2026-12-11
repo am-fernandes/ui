@@ -52,7 +52,7 @@ Para conferir: abra um `Dialog` no app. Se ele aparece centralizado, com fundo `
 ### Ordem e duplicação
 
 - `@amfernandesinc/ui/styles` já faz `@import "tailwindcss"` e `@import "tw-animate-css"`. Não importe de novo.
-- Se o app tem o seu próprio `@theme`, use-o só para tokens **novos** do app (uma cor de marca de um produto específico, por exemplo), nunca para `--color-primary`, `--radius-*`, `--font-*`, `--z-*`, `--duration-*`.
+- O app não declara tokens: nem redefine os da lib nem cria um no mesmo espaço de nomes (`@theme { --color-marca }`, `:root { --primary }`). O plugin de CSS recusa. Uma cor ou medida que falta é mudança na lib.
 
 ## Vite
 
@@ -104,10 +104,9 @@ Os helpers de `@amfernandesinc/ui/lib/*` (datas, dinheiro, validadores) não tê
 
 ## Tema escuro
 
-- Ligue com a classe `dark` no `<html>` (ou num ancestral da parte que deve ficar escura). Os tokens trocam sozinhos e `color-scheme` acompanha, então barras de rolagem e campos nativos também escurecem.
-- O que o navegador desenha sozinho também segue o sistema, sem nada no app: `checkbox`, `radio`, `range` e `progress` nativos na cor primária (`accent-color`, também numa parte escura); campo preenchido pelo autofill com a superfície e o texto do campo, sem o azul do Chrome; e nenhum realce cinza ao tocar no celular.
+- O tema vale para a página inteira: a classe `dark` no `<html>`, que o `UIProvider` põe e tira (com `theme={false}`, quem põe é o `next-themes`). Não há seção escura numa página clara: o lint recusa `className` no app. Os tokens trocam sozinhos e `color-scheme` acompanha, então barras de rolagem e campos nativos também escurecem.
+- O que o navegador desenha sozinho também segue o sistema, sem nada no app: `checkbox`, `radio`, `range` e `progress` nativos na cor primária (`accent-color`); campo preenchido pelo autofill com a superfície e o texto do campo, sem o azul do Chrome; e nenhum realce cinza ao tocar no celular.
 - Prefira `<UIProvider>` na raiz: ele chama `installTheme()`, monta toaster e title-tooltips, e compartilha o store com o `AppShell`. O shell desenha o seletor (sol no escuro, lua no claro) na linha do pé do menu, entre o nome e o sair — não monte outro na navbar nem no footer. A escolha fica em `defaultTheme` (`amf-ui:theme`); um app que já usa outra chave passa `themeStorageKey="chave-antiga"` no provider (a lib cria e guarda o store). Só quem precisa do store em outro lugar cria o tema, uma vez, no módulo (`export const tema = createTheme({ storageKey: "chave-antiga" })`, fora de qualquer componente: dentro do JSX, cada render cria outro store), e passa `theme={tema}`. `next-themes` (`attribute="class"`): `theme={false}` no provider; o shell então esconde o próprio seletor sozinho (`themeToggle` traz de volta, se o app quiser).
-- Ajustes só do escuro: variante `dark:` do Tailwind (já configurada para a classe `dark`).
 - Os gráficos têm cores próprias validadas para cada tema; não as troque.
 
 Para o tema não piscar ao carregar, o `<head>` precisa do script devolvido por `themeInitScript(storageKey)`, antes de qualquer conteúdo. Sem argumento, a chave é `amf-ui:theme`, a mesma de `defaultTheme`. Se passar uma chave ao `createTheme`, use essa mesma no script.
@@ -278,6 +277,15 @@ Os tipos já recusam `className`, `style` e `asChild` nos componentes. O que ele
 - **Aviso no código:** `@radix-ui/react-*`, `react-day-picker`, `cmdk` e `input-otp` direto (a lib já os embrulha).
 - **Erro no CSS:** redefinir um token da lib, ou criar um no mesmo espaço de nomes (`:root { --primary }`, `.dark { --background }`, `@theme { --color-marca, --radius-* }`); reestilizar um componente por `[data-slot]`.
 
-Uma linha marcada com `biome-ignore lint/plugin: <motivo>`, ou um arquivo com `biome-ignore-all`, fica fora, com o motivo à vista (veja "Fora da lib", acima). Um app que passa no lint é um app que só monta componentes da lib.
+Uma linha marcada com `biome-ignore lint/plugin: <motivo>`, ou um arquivo com `biome-ignore-all`, fica fora, com o motivo à vista (veja "Fora da lib", acima). O comentário vale para a linha seguinte: num elemento em várias linhas (o formatter quebra os longos), ponha-o dentro da tag, logo antes do atributo recusado:
+
+```tsx
+// fora da verificação: ilustra o comentário de exceção dentro da tag
+<div
+  ref={mapa}
+  // biome-ignore lint/plugin: o mapa de terceiros pede a altura no próprio elemento
+  style={{ height: 480 }}
+/>
+``` Um app que passa no lint é um app que só monta componentes da lib.
 
 Precisa do Biome 2 (plugins GritQL). Com ESLint, as mesmas regras viram revisão: procure essas strings no app.

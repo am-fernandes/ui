@@ -7,13 +7,13 @@ A lib é uma biblioteca de UI, não um framework de formulário: não há `<Form
 | Prop | O que faz |
 |---|---|
 | `label` | Rótulo visível e nome acessível. Sem rótulo visível, use `aria-label` (ou `labelPosition="hidden"`, que mantém o rótulo para o leitor de tela). |
-| `labelPosition` | `"up"` (padrão), `"left"` (alinhado ao controle, bom em formulários largos), `"hidden"`. |
+| `labelPosition` | `"up"` (padrão), `"left"` (alinhado ao controle, bom em formulários largos), `"hidden"`. Nos campos de caixa (do `Input` ao `TimePicker`, `MultiInput`, `InputOTP`, `SegmentedControl`); `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`, `Slider` e `FileUpload` têm o rótulo num lugar fixo. |
 | `description` | Ajuda abaixo do campo, ligada por `aria-describedby`. Formato esperado, exemplo, limite. |
 | `error` | String do erro. Pinta a borda, marca `aria-invalid`, mostra a mensagem com `role="alert"`. `undefined` ou `""` = sem erro. |
-| `required` | Asterisco, obrigatório para o navegador e o leitor de tela. |
+| `required` | Asterisco, obrigatório para o navegador e o leitor de tela. Todos, menos o `Slider`, que sempre tem valor. |
 | `disabled` | Indisponível e **fora** do `FormData`. |
-| `readOnly` | Mostra o valor, recebe foco, dá para copiar, **vai** no `FormData`, não edita. Use para dados que o usuário vê mas não pode mudar. |
-| `size` | `"sm"` 32px, `"md"` 40px (padrão), `"lg"` 44px. Campos e botões do mesmo tamanho alinham. |
+| `readOnly` | Mostra o valor, recebe foco, dá para copiar, **vai** no `FormData`, não edita. Use para dados que o usuário vê mas não pode mudar. Nos campos de caixa e no `FileUpload`; `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`, `SegmentedControl` e `Slider` não têm (use `disabled`, ou mostre o valor num `DescriptionList`). |
+| `size` | `"sm"` 32px, `"md"` 40px (padrão), `"lg"` 44px. Campos e botões do mesmo tamanho alinham. Nos campos de caixa (o `InputOTP` não tem); os de marcar e o `FileUpload` têm altura própria. |
 | `name`, `form` | O valor entra no `FormData` (sem máscara, ver tabela abaixo). `form` liga a um `<form>` em outro ponto da página. |
 | `id` | Id do controle; sem ele a lib gera um. |
 | `ref` | O elemento do controle (input, botão gatilho), como prop comum. |
@@ -565,8 +565,8 @@ export function DocumentosDoContrato({
 - Grade: `<FormLayout>` dentro do `<form>` (2 colunas por padrão, `columns={1|2|3}`). As colunas seguem a largura do próprio formulário, não da tela: num `Dialog` ele fica em uma coluna. `Textarea` e `FileUpload` ocupam a linha inteira sozinhos; para outro campo largo, `<FormRow>`. Não escreva `grid gap-4 sm:grid-cols-2` nem `sm:col-span-2`.
 - Botões: `actions` do `FormLayout` (última linha, à direita, empilham no celular).
 - Seções: um `Card` por grupo (`title`, `description`), ou `Separator` + `Typography variant="section"` (o mesmo tamanho do título do `Card`).
-- Ordem das ações: secundária (`variant="outline"` ou `ghost`) antes da principal. Num `Dialog`/`Sheet`, as ações vão no `footer` (`form="id-do-form"` no botão de envio).
-- Linha de filtros: `<Inline as="section" aria-label="Filtros" gap="md" alignY="end">`, todos com o mesmo `size` (`sm` em barras densas).
+- Ordem das ações: secundária (`variant="outline"` ou `ghost`) antes da principal. Num `Dialog`/`Sheet`, as ações são `primaryAction` e `secondaryAction` (`primaryAction={{ label: "Salvar", form: "id-do-form" }}` envia o formulário do corpo).
+- Linha de filtros: `<FilterBar aria-label="Filtros">`, com os campos em `size="sm"` (224px cada; no celular, um por linha).
 - Formulário longo: `labelPosition="left"` em telas largas economiza altura; `Stepper` para dividir em etapas.
 
 ## Erros, carregamento e envio

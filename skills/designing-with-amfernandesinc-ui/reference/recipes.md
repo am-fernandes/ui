@@ -614,7 +614,7 @@ export function NovaVenda({ salvar }: { salvar: (v: Venda) => Promise<void> }) {
 }
 ```
 
-`Card` aceita `headingLevel` de 2 a 6: o `h1` da página vem do `PageLayout`, que também leva o avatar de um registro (`avatar`).
+`Card` aceita `headingLevel` de 1 a 6 (abaixo do `PageLayout`, 2 ou mais): o `h1` da página vem do `PageLayout`, que também leva o avatar de um registro (`avatar`).
 
 ## 5. Configurações
 

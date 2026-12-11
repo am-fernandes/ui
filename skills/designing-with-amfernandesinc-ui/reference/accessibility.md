@@ -23,16 +23,16 @@ A lib entrega componentes WCAG 2.1 AA: contraste nos dois temas, foco visível, 
 
 ### Estrutura
 
-- Um `h1` por página (`Typography variant="heading" as="h1"`). `Card`, `EmptyState`, `Accordion` e `Schedule` têm `headingLevel`: ajuste à hierarquia (um card sob o `h1` usa 2).
+- Um `h1` por página: o `title` do `PageLayout`. `Card`, `EmptyState`, `Accordion` e `Schedule` têm `headingLevel` (1 a 6): ajuste à hierarquia (um card sob o `h1` usa 2).
 - O `AppShell` já cria o `<main id="conteudo">`, a navegação principal e o link "Pular para o conteúdo". Não aninhe outro `<main>`.
-- Seções da página: `<section aria-labelledby>` com o título dela, quando ajudam a navegar.
-- Ordem do DOM = ordem visual. Não reordene com `order-*` coisas que o teclado percorre.
+- Seções da página: `Card` com `title`, ou `Stack as="section"` com `aria-label`, quando ajudam a navegar.
+- Ordem do DOM = ordem visual: a ordem em que você escreve os componentes é a que o teclado percorre.
 
 ### Interação
 
 - Clicável é `Button`, `IconButton`, link ou `onRowClick` da `DataTable`. Nunca `div`/`span` com `onClick`.
 - Link navega (`href`), botão age. Um "Ver detalhes" que abre outra página é link: `<Button href="…">` (com roteador, o `renderLink` do `UIProvider` vale para ele).
-- Não tire o foco visível; num elemento clicável seu, `focus-visible:focus-outline`.
+- O foco visível é dos componentes; não há elemento clicável seu para pintar.
 - Depois de uma ação, o foco vai para um lugar que faça sentido: os overlays já devolvem o foco ao gatilho; depois de excluir uma linha, foque a lista ou o próximo item.
 - Atalhos de teclado (⌘K) são extras: tudo precisa funcionar sem eles.
 
@@ -46,10 +46,10 @@ A lib entrega componentes WCAG 2.1 AA: contraste nos dois temas, foco visível, 
 
 ### Visual
 
-- Use só tokens de cor: o contraste foi validado nos dois temas. Texto seu sobre `bg-muted` usa `text-foreground` ou `text-muted-foreground`, nada mais claro.
-- Não diminua texto abaixo de `text-xs` (12px) nem alvos clicáveis abaixo de 24px.
+- O contraste dos componentes foi validado nos dois temas. Texto secundário é `Typography tone="muted"`, nada mais claro.
+- O menor texto é `Typography variant="caption"` (12px) e o menor alvo clicável, um controle `size="sm"` (32px).
 - Funciona a 360px de largura e com zoom de 200%: sem rolagem horizontal da página (tabelas largas rolam dentro da `DataTable`).
-- Animações suas: `motion-safe:`/`motion-reduce:`.
+- Movimento é dos componentes, e todos respeitam o movimento reduzido do sistema.
 
 ## Como testar
 

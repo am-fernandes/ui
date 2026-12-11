@@ -23,7 +23,7 @@ Controle de abertura: sem `open`, o overlay cuida de si (abre pelo `trigger`). C
 
 ## Dialog
 
-`title` é obrigatório (nome acessível). O `footer` fica sempre visível no fim; aceita uma função que recebe `close`. `padding` segue a escala do `Card`: `"default"` (24px), `"compact"` (16px, confirmação curta ou formulário denso) e `"none"` (conteúdo de borda a borda). Formulário dentro: o `<form id>` no corpo e o botão de envio no `footer` com `form="id"`.
+`title` é obrigatório (nome acessível). As ações são dados: `primaryAction` e `secondaryAction`, sempre visíveis no fim. `padding` segue a escala do `Card`: `"default"` (24px), `"compact"` (16px, confirmação curta ou formulário denso) e `"none"` (conteúdo de borda a borda). Formulário dentro: o `<form id>` no corpo e `primaryAction={{ label, form: "id" }}`.
 
 ```tsx
 import * as React from "react"
@@ -130,7 +130,7 @@ export function ExcluirLead({ nome, excluir }: { nome: string; excluir: () => Pr
 
 ## Popover
 
-`trigger` (abre e fecha) ou `anchor` (só aponta; você abre com `open`). Nomeie com `aria-label` ou `aria-labelledby` (é um `role="dialog"`). `side`, `align`, `collisionPadding`, `modal`; a distância do gatilho (4px) é da lib.
+`trigger` (abre e fecha) ou `anchor` (só aponta; você abre com `open`). Nomeie com `aria-label` ou `aria-labelledby` (é um `role="dialog"`). `side`, `align`, `modal`; a distância do gatilho (4px) e da borda da tela (8px) é da lib.
 
 ```tsx
 import { Columns3 } from "lucide-react"
