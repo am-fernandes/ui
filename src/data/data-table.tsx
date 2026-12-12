@@ -174,6 +174,18 @@ function defaultRowCount(filtered: number, total: number): string {
   return `${numberFormatter.format(filtered)} de ${totalStr} registros`
 }
 
+/** The Pagination texts one level of DataTable labels sets, and only those. */
+function paginationLabelsOf(
+  source: Partial<DataTableLabels> | undefined,
+): Partial<PaginationLabels> {
+  if (!source) return {}
+  const named: Partial<PaginationLabels> = {}
+  if (source.paginationPrevious !== undefined) named.previous = source.paginationPrevious
+  if (source.paginationNext !== undefined) named.next = source.paginationNext
+  if (source.pageSize !== undefined) named.pageSize = source.pageSize
+  return { ...named, ...source.pagination }
+}
+
 export const defaultDataTableLabels: DataTableLabels = {
   search: "Buscar...",
   searchAriaLabel: "Buscar na tabela",
@@ -975,10 +987,25 @@ function DataTable<TData>({
     handlePaginationChange,
   ])
 
+  const appLabels = useLibraryLabels("dataTable")
+  const appPaginationLabels = useLibraryLabels("pagination")
   const mergedLabels: DataTableLabels = {
     ...defaultDataTableLabels,
-    ...useLibraryLabels("dataTable"),
+    ...appLabels,
     ...labels,
+  }
+  // The footer's Pagination, from the most general to the most specific:
+  // the table's own words, the app's `labels.pagination` (UIProvider), then
+  // the app's `labels.dataTable` and this table's `labels`, each with its
+  // `pagination` object over its three control names. A level that does not
+  // name a text leaves the one before it.
+  const footerPaginationLabels: Partial<PaginationLabels> = {
+    previous: defaultDataTableLabels.paginationPrevious,
+    next: defaultDataTableLabels.paginationNext,
+    pageSize: defaultDataTableLabels.pageSize,
+    ...appPaginationLabels,
+    ...paginationLabelsOf(appLabels),
+    ...paginationLabelsOf(labels),
   }
   const resolvedSearchPlaceholder = searchPlaceholder ?? mergedLabels.search
   const resolvedEmptyMessage = emptyMessage ?? mergedLabels.empty
@@ -1739,12 +1766,7 @@ function DataTable<TData>({
               }}
               disabled={loading}
               size={compact ? "sm" : "md"}
-              labels={{
-                previous: mergedLabels.paginationPrevious,
-                next: mergedLabels.paginationNext,
-                pageSize: mergedLabels.pageSize,
-                ...mergedLabels.pagination,
-              }}
+              labels={footerPaginationLabels}
             />
           ) : null}
         </div>

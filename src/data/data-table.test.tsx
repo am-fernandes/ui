@@ -28,6 +28,7 @@ function exportCall(n = 0): [Record<string, unknown>[], string, string, ExportSh
   return [records, filename, sheetName, sheet]
 }
 
+import { UIProvider } from "../overlays/ui-provider"
 import type { ExportSheet } from "./_xlsx-export"
 import { dateColumn, formattedColumn } from "./columns"
 import { DataTable } from "./data-table"
@@ -1047,6 +1048,64 @@ describe("DataTable", () => {
       expect(screen.getByRole("button", { name: "Seguinte" })).toBeInTheDocument()
       expect(screen.getByRole("combobox", { name: "Por página" })).toBeInTheDocument()
       expect(screen.getByText("1 a 5 de 12")).toBeInTheDocument()
+    })
+
+    it("uses the app's labels.pagination from UIProvider, below the table's own labels", () => {
+      const { unmount } = render(
+        <UIProvider
+          theme={false}
+          labels={{
+            pagination: { previous: "Previous", next: "Next", pageSize: "Rows per page" },
+          }}
+        >
+          <DataTable
+            columns={columns}
+            data={many}
+            pagination={{ pageSize: 5, pageSizeOptions: [5, 10] }}
+          />
+        </UIProvider>,
+      )
+      expect(screen.getByRole("button", { name: "Previous" })).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument()
+      expect(screen.getByRole("combobox", { name: "Rows per page" })).toBeInTheDocument()
+      unmount()
+
+      // labels.dataTable in the provider and the table's labels come on top,
+      // and each nested `pagination` adds to the one before it.
+      render(
+        <UIProvider
+          theme={false}
+          labels={{
+            pagination: { previous: "Previous", next: "Next" },
+            dataTable: {
+              paginationNext: "Seguinte",
+              pagination: { range: (from, to, total) => `${from}-${to} of ${total}` },
+            },
+          }}
+        >
+          <DataTable
+            columns={columns}
+            data={many}
+            pagination={{ pageSize: 5 }}
+            labels={{ pagination: { navigation: "Páginas da tabela" } }}
+          />
+        </UIProvider>,
+      )
+      expect(screen.getByRole("button", { name: "Previous" })).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Seguinte" })).toBeInTheDocument()
+      expect(screen.getByRole("navigation", { name: "Páginas da tabela" })).toBeInTheDocument()
+      expect(screen.getByText("1-5 of 12")).toBeInTheDocument()
+    })
+
+    it("keeps its own name for the page-size select when nobody names it", () => {
+      render(
+        <DataTable
+          columns={columns}
+          data={many}
+          pagination={{ pageSize: 5, pageSizeOptions: [5, 10] }}
+        />,
+      )
+      expect(screen.getByRole("combobox", { name: "Linhas por página" })).toBeInTheDocument()
     })
 
     it("keeps the focus on next when the page changes", async () => {
