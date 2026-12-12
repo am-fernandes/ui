@@ -54,6 +54,26 @@ describe("actions as data in Dialog and Sheet", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
   })
 
+  for (const Modal of [Dialog, Sheet]) {
+    it(`${Modal.displayName}: an action that is a link closes the modal on its way out`, async () => {
+      const onOpenChange = vi.fn()
+      render(
+        <Modal
+          defaultOpen
+          onOpenChange={onOpenChange}
+          title="Lead salvo"
+          primaryAction={{ label: "Ver lead", href: "#lead-42" }}
+          secondaryAction={{ label: "Ver todos", href: "#leads" }}
+        />,
+      )
+      const link = screen.getByRole("link", { name: "Ver lead" })
+      expect(link).toHaveAttribute("href", "#lead-42")
+      await userEvent.click(link)
+      expect(onOpenChange).toHaveBeenCalledWith(false)
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    })
+  }
+
   it("an async primary spins, then closes when it resolves", async () => {
     const work = deferred()
     const onClick = vi.fn(() => work.promise)

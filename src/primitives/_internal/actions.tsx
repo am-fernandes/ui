@@ -17,11 +17,17 @@ export interface ActionSpec {
    * button shows a spinner and ignores clicks until it settles. In a
    * `Dialog` or `Sheet`, the main action closes the modal when it returns or
    * its Promise resolves, and leaves it open when it throws or rejects; a
-   * second action with an `onClick` ("Limpar") leaves it open.
+   * second action with an `onClick` ("Limpar") leaves it open. While the
+   * Promise runs, the X, Escape and the second action wait for it: give the
+   * request a timeout, so a Promise that never settles cannot hold the modal
+   * open.
    */
   // biome-ignore lint/suspicious/noConfusingVoidType: a handler that returns nothing, or a Promise to wait for
   onClick?: () => void | Promise<unknown>
-  /** Makes it a link (through the `UIProvider`'s `renderLink`). */
+  /**
+   * Makes it a link (through the `UIProvider`'s `renderLink`). In a `Dialog`
+   * or `Sheet`, a click on it also closes the modal.
+   */
   href?: string
   /**
    * Submits the form with this `id` (`type="submit" form="…"`): the form in
@@ -94,8 +100,10 @@ function ActionButton({
     // A submit button: the form's own `onSubmit` does the work.
     if (action.form != null) return
     if (action.onClick == null) {
-      // A link navigates by itself; with nothing at all, it only closes.
-      if (action.href == null) latestEmpty.current?.()
+      // A link navigates by itself and, in a modal, closes it on the way out
+      // (a client-side route leaves the page mounted); with nothing at all,
+      // the action only closes.
+      latestEmpty.current?.()
       return
     }
     const result = action.onClick()
@@ -145,8 +153,9 @@ export interface ActionsProps {
   /** @default "md" */
   size?: "sm" | "md"
   /**
-   * A modal's close: after the main action's work is done, and on a click on
-   * an action with nothing to do (the "Cancelar").
+   * A modal's close: after the main action's work is done, on a click on a
+   * link action (`href`), and on a click on an action with nothing to do
+   * (the "Cancelar").
    */
   onClose?: () => void
   /**
