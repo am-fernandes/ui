@@ -60,9 +60,11 @@ function Table<Row>({
       {caption != null ? <caption className={styles.caption}>{caption}</caption> : null}
       <thead className={styles.header}>
         <tr className="border-b">
-          {columns.map((column) => (
+          {columns.map((column, index) => (
             <th
-              key={column.header}
+              // Two columns may share a header ("", "Valor"): the position is the key.
+              // biome-ignore lint/suspicious/noArrayIndexKey: columns are a fixed list, in order
+              key={index}
               scope="col"
               className={cn(styles.head, compact && "py-2", column.numeric && "text-right")}
             >
@@ -74,9 +76,10 @@ function Table<Row>({
       <tbody className={styles.body}>
         {rows.map((row) => (
           <tr key={getRowId(row)} data-slot="table-row" className={styles.row}>
-            {columns.map((column) => (
+            {columns.map((column, index) => (
               <td
-                key={column.header}
+                // biome-ignore lint/suspicious/noArrayIndexKey: columns are a fixed list, in order
+                key={index}
                 className={cn(
                   styles.cell,
                   compact && "py-2",

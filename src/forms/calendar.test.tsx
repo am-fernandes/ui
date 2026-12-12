@@ -93,6 +93,11 @@ describe("Calendar", () => {
     expect(dayButton("2025-06-18")).not.toBeDisabled()
   })
 
+  it("an invalid Date in disabledDays blocks no day instead of throwing", () => {
+    render(<Calendar mode="single" defaultMonth={FIXED_MONTH} disabledDays={new Date("")} />)
+    expect(dayButton("2025-06-17")).not.toBeDisabled()
+  })
+
   it("disabledDays accepts a custom predicate function", () => {
     render(
       <Calendar

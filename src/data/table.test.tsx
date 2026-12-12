@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { Table } from "./table"
 
@@ -37,6 +37,30 @@ describe("Table", () => {
     const valor = screen.getAllByRole("cell", { name: "R$ 1.000,00" })[0] as HTMLElement
     expect(valor).toHaveClass("text-right", "tabular-nums")
     expect(table.querySelector("caption")).toHaveTextContent("Valores em reais")
+  })
+
+  it("two columns with the same header each keep their own cells", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    render(
+      <Table
+        aria-label="Parcelas"
+        columns={[
+          { header: "Data", cell: (p: Parcela) => p.vencimento },
+          { header: "", cell: (p: Parcela) => `#${p.n}` },
+          { header: "", cell: (p: Parcela) => p.valor },
+        ]}
+        rows={parcelas}
+        getRowId={(p) => String(p.n)}
+      />,
+    )
+    const first = screen.getAllByRole("row")[1] as HTMLElement
+    expect([...first.querySelectorAll("td")].map((td) => td.textContent)).toEqual([
+      "10/01/2027",
+      "#1",
+      "R$ 1.000,00",
+    ])
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
   })
 
   it("compact makes the rows shorter", () => {

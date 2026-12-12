@@ -60,6 +60,9 @@ export function resolveDisabledDays(
 
   if (isDateInstance(input)) return (date) => matchesDate(date, input)
   if (typeof input === "string") return (date) => matchesPreset(date, input)
+  // An invalid Date (`new Date("")` from an empty field) or anything else
+  // that is not a list blocks no day, instead of throwing on render.
+  if (!Array.isArray(input)) return undefined
   // Array of presets or dates
   return (date) =>
     (input as Array<Date | DisabledDayPreset>).some((entry) =>
