@@ -14,26 +14,52 @@
 language css
 
 or {
+  // Os tokens da lib: as famílias que só ela usa (`--primary*`, `--chart-*`,
+  // `--color-*`, `--radius-*`…) e, nas de nome comum, só os nomes dela
+  // (`--sidebar`, `--z-modal`, `--font-sans`): `--sidebar-width` ou
+  // `--z-header` do app não são tokens.
   CssDeclaration() as $decl where {
-    $decl <: r"--(?:accent|animate|aspect|background|blur|border|breakpoint|card|category|chart|color|connector|container|default|destructive|drop|duration|ease|field|focus|font|foreground|info|input|inset|leading|link|motion|muted|perspective|placeholder|popover|primary|radius|ring|secondary|selection|shadow|sidebar|spacing|state|subtle|success|text|tracking|warning|z)\b[\s\S]*",
+    $decl <: r"--(?:(?:accent|animate|background|border|card|category|chart|color|connector|default-transition|destructive|duration|ease|field|focus-outline|foreground|info|input|motion|muted|placeholder|popover|primary|radius|ring|secondary|selection|subtle|success|warning)\b[\s\S]*|(?:sidebar(?:-(?:accent|accent-foreground|border|foreground|primary|primary-foreground|ring))?|z-(?:modal|overlay|popover|toast|tooltip)|state-(?:hover|pressed)-opacity|font-(?:mono|sans)|link|spacing-control-(?:sm|md|lg))(?:[\s:][\s\S]*)?)",
     register_diagnostic(
       span=$decl,
       message="Não redefina um token da lib (nem crie um no mesmo espaço de nomes, como `--color-*`): cor, raio, espaço, fonte e movimento são do sistema. Precisa de outro? É mudança na lib.",
       severity="error"
     )
   },
+  // No `@theme` do Tailwind, um nome novo nos outros espaços do tema (fonte,
+  // sombra, texto, espaço…) cria utilitários ao lado dos da lib. Fora do
+  // `@theme`, no `:root` do app, esses nomes são só variáveis dele.
+  CssDeclaration() as $decl where {
+    $decl <: r"--(?:aspect|blur|breakpoint|container|drop-shadow|font|inset|inset-shadow|leading|perspective|shadow|sidebar|spacing|state|text|tracking|z)\b[\s\S]*",
+    $decl <: within CssAtRule() as $theme where { $theme <: r"@theme\b[\s\S]*" },
+    register_diagnostic(
+      span=$decl,
+      message="Não crie um token no tema da lib (`@theme { --font-*, --shadow-*, --text-* }`): ele vira utilitário ao lado dos da lib. Variável do app vai no `:root`, com um nome dele.",
+      severity="error"
+    )
+  },
+  // `[data-slot]` é o gancho de estilo da lib. `data-variant`, `data-tone` e
+  // `data-size` também são nomes comuns em outros componentes: aviso.
   CssAttributeSelector() as $sel where {
-    $sel <: r"\[data-(?:slot|variant|tone|size)\b[\s\S]*",
+    $sel <: r"\[data-slot\b[\s\S]*",
     register_diagnostic(
       span=$sel,
-      message="Não reestilize a lib por `[data-slot]` (nem `data-variant`, `data-tone`, `data-size`): use as props semânticas do componente; o que faltar é mudança na lib.",
+      message="Não reestilize a lib por `[data-slot]`: use as props semânticas do componente; o que faltar é mudança na lib.",
       severity="error"
+    )
+  },
+  CssAttributeSelector() as $sel where {
+    $sel <: r"\[data-(?:variant|tone|size)\b[\s\S]*",
+    register_diagnostic(
+      span=$sel,
+      message="`[data-variant]`, `[data-tone]` e `[data-size]` também marcam os componentes da lib: se o seletor pega um deles, use as props semânticas; se é de um componente do app, ignore com um biome-ignore.",
+      severity="warn"
     )
   },
   // As classes e os utilitários da lib (raio, cor de token, anel de foco,
   // camada de estado): reescrevê-los no app muda todos os componentes.
   CssClassSelector() as $sel where {
-    $sel <: r"\.(?:[a-z0-9\\:-]*?(?:rounded-(?:inner|element|container)|focus-outline(?:-inset)?|state-(?:layer|hover|pressed)|field-(?:error|states)|h-control-[a-z]+|(?:bg|text|border|ring|outline|fill|stroke|accent|caret|decoration|divide|placeholder|from|via|to|shadow)-(?:accent|background|border|card|category|chart|destructive|field|foreground|info|input|link|muted|popover|primary|ring|secondary|sidebar|subtle|success|warning))\b[\s\S]*)",
+    $sel <: r"\.(?:(?:[a-z0-9-]+\\:)*(?:rounded-(?:inner|element|container)|focus-outline(?:-inset)?|state-(?:layer|hover|pressed)|field-(?:error|states)|h-control-[a-z]+|(?:bg|text|border|ring|outline|fill|stroke|accent|caret|decoration|divide|placeholder|from|via|to|shadow)-(?:accent|background|border|card|category|chart|destructive|field|foreground|info|input|link|muted|popover|primary|ring|secondary|sidebar|subtle|success|warning))\b[\s\S]*)",
     register_diagnostic(
       span=$sel,
       message="Não reescreva uma classe da lib (`rounded-element`, `bg-primary`, `focus-outline`…): ela pinta todos os componentes. Use as props semânticas; o que faltar é mudança na lib.",

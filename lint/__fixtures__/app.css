@@ -1,15 +1,28 @@
-/* Fixture of lint/amf-ui-css.grit: every line marked `erro` must be reported,
-   and nothing else. */
+/* Fixture of lint/amf-ui-css.grit: every line marked `erro` or `aviso` must
+   be reported with that severity, and nothing else. */
 @import "tailwindcss";
 
 :root {
   --primary: oklch(0.5 0.2 250); /* erro */
   --app-header-height: 3rem;
+  /* Common names that are the app's own variables, not tokens of the lib. */
+  --sidebar-width: 16rem;
+  --z-header: 10;
+  --text-intro: 1.125rem;
+  --font-size-base: 1rem;
+  --link-hover: inherit;
+  --state-loading: 0;
+  --container-max: 72rem;
+  --sidebar: 1rem; /* erro */
+  --z-modal: 1; /* erro */
+  --font-sans: serif; /* erro */
 }
 
 @theme {
   --color-marca: #1a73e8; /* erro */
   --radius-container: 0; /* erro */
+  --font-marca: "Marca"; /* erro */
+  --shadow-cartao: none; /* erro */
 }
 
 .dark {
@@ -32,7 +45,11 @@
   background: red;
 }
 
-[data-variant="destructive"] { /* erro */
+.dark\:md\:text-muted-foreground { /* erro */
+  background: red;
+}
+
+[data-variant="destructive"] { /* aviso */
   color: red;
 }
 
@@ -42,6 +59,8 @@
 
 .backgrounds,
 .text-center-x,
+.subtext-info,
+.headertext-primary,
 [data-id="x"] {
   color: inherit;
 }

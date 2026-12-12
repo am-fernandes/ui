@@ -44,7 +44,9 @@ function lint(file: string) {
   const output = `${run.stdout}${run.stderr}`
   const name = path.basename(file).replace(".", "\\.")
   const found = { error: [] as number[], warn: [] as number[] }
-  const blocks = output.split(new RegExp(`\\n(?=\\S+${name}:\\d+:\\d+ plugin)`))
+  // One block per diagnostic (plugin or parse), so a warning never takes
+  // the `×` of the diagnostic printed after it.
+  const blocks = output.split(new RegExp(`\\n(?=\\S+${name}:\\d+:\\d+ )`))
   for (const block of blocks) {
     const at = block.match(new RegExp(`${name}:(\\d+):\\d+ plugin`))
     if (!at) continue
@@ -76,7 +78,7 @@ describe("app lint plugins (lint/amf-ui.grit, lint/amf-ui-css.grit)", () => {
     const { output, found } = lint(fixture)
     expect(output, output).toContain("Checked 1 file")
     expect(found.error.sort((a, b) => a - b)).toEqual(expected(fixture, "erro"))
-    expect(found.warn).toEqual([])
+    expect(found.warn.sort((a, b) => a - b)).toEqual(expected(fixture, "aviso"))
   }, 150_000)
 
   it("covers every token the library defines: none can be redefined by the app", () => {
