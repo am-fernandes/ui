@@ -156,27 +156,71 @@ export interface UIProviderProps {
   labels?: UIProviderLabels
 }
 
-/** Set inside a `UIProvider`: a nested one adds nothing. */
+/** Set inside a `UIProvider`: a nested one only adds texts and links. */
 const InsideUIProvider = React.createContext(false)
 
 /**
  * Single root setup for `@amfernandesinc/ui`. Mount once at the root of the
  * app to install the theme store, mount `<Toaster />` and `<TitleTooltips />`,
  * and provide the theme store to `<AppShell>` automatically.
+ *
+ * A `UIProvider` inside another (a section in another language, an embedded
+ * app with its own router) applies its `labels` (each component's over the
+ * outer one's) and its `renderLink` to what it wraps. The theme, the toaster
+ * and the title tooltips stay the outermost one's.
  */
 function UIProvider(props: UIProviderProps) {
   const nested = React.useContext(InsideUIProvider)
-  React.useEffect(() => {
-    if (nested && process.env.NODE_ENV !== "production") {
-      console.warn(
-        "[UIProvider] is nested inside another one: only the outermost sets up the library. Mount one, at the root.",
-      )
-    }
-  }, [nested])
-  // A second provider (a page, a story decorator) would install the theme
-  // twice and mount a second toaster: the outermost one already did.
-  if (nested) return <>{props.children}</>
+  if (nested) return <NestedUIProvider {...props} />
   return <RootUIProvider {...props} />
+}
+
+/** What only the outermost provider sets up. */
+const ROOT_ONLY = ["theme", "themeStorageKey", "toaster", "titleTooltips"] as const
+
+function NestedUIProvider({ children, renderLink, labels, ...props }: UIProviderProps) {
+  const ignored = ROOT_ONLY.filter((key) => props[key] !== undefined)
+  const ignoredKey = ignored.join(",")
+  React.useEffect(() => {
+    if (ignoredKey === "" || process.env.NODE_ENV === "production") return
+    console.warn(
+      `[UIProvider] is nested inside another one: ${ignoredKey
+        .split(",")
+        .map((key) => `\`${key}\``)
+        .join(
+          ", ",
+        )} only apply in the outermost one. A nested provider passes on \`labels\` and \`renderLink\`.`,
+    )
+  }, [ignoredKey])
+
+  const outerLabels = React.useContext(LibraryLabelsContext)
+  const outerValidation = React.useContext(ValidationLabelsContext)
+  const libraryLabels = React.useMemo(() => {
+    if (!labels) return outerLabels
+    const merged: Record<string, unknown> = { ...outerLabels }
+    for (const [key, value] of Object.entries(labels)) {
+      const outer = merged[key]
+      merged[key] =
+        value && typeof value === "object" && outer && typeof outer === "object"
+          ? { ...outer, ...value }
+          : value
+    }
+    return merged as UIProviderLabels
+  }, [outerLabels, labels])
+  const validation = labels?.validation
+  const validationLabels = React.useMemo(
+    () => (validation ? { ...outerValidation, ...validation } : outerValidation),
+    [outerValidation, validation],
+  )
+
+  const content = (
+    <ValidationLabelsContext.Provider value={validationLabels}>
+      <LibraryLabelsContext.Provider value={libraryLabels}>
+        {children}
+      </LibraryLabelsContext.Provider>
+    </ValidationLabelsContext.Provider>
+  )
+  return renderLink ? <LinkProvider renderLink={renderLink}>{content}</LinkProvider> : content
 }
 
 function RootUIProvider({

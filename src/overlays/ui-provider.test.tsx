@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react"
+import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -8,6 +8,7 @@ import { Combobox } from "../forms/combobox"
 import { DateRangePicker } from "../forms/date-range-picker"
 import { AppShell } from "../navigation/app-shell"
 import { Breadcrumb } from "../navigation/breadcrumb"
+import { Pagination } from "../navigation/pagination"
 import { Badge } from "../primitives/badge"
 import { Button } from "../primitives/button"
 import { AlertDialog } from "./alert-dialog"
@@ -101,7 +102,7 @@ describe("UIProvider", () => {
     expect(term).toHaveAttribute("title", "Permanece nativo")
   })
 
-  it("a nested UIProvider adds nothing: one toaster, one theme, a warning", async () => {
+  it("a nested UIProvider keeps one toaster and one theme, and warns about the theme it ignores", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     const other = createTheme({ storageKey: "outro:tema" })
     const install = vi.spyOn(other, "installTheme")
@@ -112,13 +113,46 @@ describe("UIProvider", () => {
         </UIProvider>
       </UIProvider>,
     )
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("[UIProvider]"))
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("`theme`"))
     expect(install).not.toHaveBeenCalled()
     act(() => {
       toast("aninhado")
     })
     await screen.findByText("aninhado")
     expect(screen.getAllByText("aninhado")).toHaveLength(1)
+  })
+
+  it("a nested UIProvider passes on its labels and renderLink to what it wraps", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    render(
+      <UIProvider labels={{ pagination: { previous: "Anterior", next: "Seguinte" } }}>
+        <Pagination page={1} totalPages={3} onPageChange={() => {}} />
+        <section aria-label="Embutido">
+          <UIProvider
+            labels={{ pagination: { next: "Next" } }}
+            renderLink={({ href, ...props }) => (
+              <a data-router-link={href} href={href} {...props} />
+            )}
+          >
+            <Pagination page={1} totalPages={3} onPageChange={() => {}} />
+            <Button href="/propostas">Propostas</Button>
+          </UIProvider>
+        </section>
+      </UIProvider>,
+    )
+    const inner = within(screen.getByRole("region", { name: "Embutido" }))
+    // The inner `next` wins; `previous` comes from the outer provider.
+    expect(inner.getByRole("button", { name: "Next" })).toBeInTheDocument()
+    expect(inner.getByRole("button", { name: "Anterior" })).toBeInTheDocument()
+    expect(inner.getByRole("link", { name: "Propostas" })).toHaveAttribute(
+      "data-router-link",
+      "/propostas",
+    )
+    // Outside it, the outer texts.
+    expect(screen.getAllByRole("button", { name: "Seguinte" })).toHaveLength(1)
+    // Only texts and links: nothing ignored, nothing to warn about.
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
   })
 
   it("renderLink reaches every link of the library, given once at the root", () => {
