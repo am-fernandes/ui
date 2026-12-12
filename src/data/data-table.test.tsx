@@ -708,6 +708,50 @@ describe("DataTable", () => {
     })
   })
 
+  describe("rowTone", () => {
+    type Cliente = { id: string; nome: string; ativo: boolean }
+    const cols: ColumnDef<Cliente>[] = [{ accessorKey: "nome", header: "Nome" }]
+    const data: Cliente[] = [
+      { id: "a", nome: "Ana", ativo: true },
+      { id: "b", nome: "Bia", ativo: false },
+      { id: "c", nome: "Caio", ativo: true },
+    ]
+    const rowOf = (name: string) => screen.getByRole("cell", { name }).closest("tr") as HTMLElement
+
+    it("marks each row with its tone, and none for default or undefined", () => {
+      render(
+        <DataTable
+          columns={cols}
+          data={data}
+          rowTone={(row, index) => (index === 0 ? "accent" : row.ativo ? "default" : "muted")}
+        />,
+      )
+      expect(rowOf("Ana")).toHaveAttribute("data-tone", "accent")
+      expect(rowOf("Bia")).toHaveAttribute("data-tone", "muted")
+      expect(rowOf("Caio")).not.toHaveAttribute("data-tone")
+    })
+
+    // A highlighted row must not look selected: the selection bar's count
+    // would not match what the person sees.
+    it("an accent row does not use the selected row's fill, and a row can be both", async () => {
+      render(
+        <DataTable
+          columns={cols}
+          data={data}
+          getRowId={(row) => row.id}
+          selectable
+          rowTone={(row) => (row.id === "a" ? "accent" : undefined)}
+        />,
+      )
+      const ana = rowOf("Ana")
+      expect(ana).not.toHaveClass("bg-accent")
+      expect(ana).toHaveClass("bg-accent/50")
+      await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Ana" }))
+      expect(ana).toHaveAttribute("data-state", "selected")
+      expect(ana).toHaveAttribute("data-tone", "accent")
+    })
+  })
+
   describe("pinned columns", () => {
     interface Pedido {
       numero: string

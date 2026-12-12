@@ -226,7 +226,10 @@ export type DataTableRowTone = "default" | "muted" | "accent"
 const rowToneClass: Record<DataTableRowTone, string | undefined> = {
   default: undefined,
   muted: "bg-muted",
-  accent: "bg-accent text-accent-foreground",
+  // Not the selected row's fill (`bg-accent`): a softer tint and a bar on the
+  // start edge, so a highlighted row and a selected one read apart, and a
+  // row that is both shows both.
+  accent: "bg-accent/50 [&>td:first-child]:shadow-[inset_3px_0_0_var(--primary)]",
 }
 
 export interface DataTableProps<TData>
@@ -419,8 +422,9 @@ export interface DataTableProps<TData>
   getRowId?: (row: TData, index: number) => string
   /**
    * Semantic surface tone per row (`"muted"` for inactive/overdue rows,
-   * `"accent"` for highlighted rows). Return `undefined` or `"default"` to
-   * keep the standard surface.
+   * `"accent"` for highlighted rows: a soft tint and a bar on the start edge,
+   * never the selected row's fill, so it combines with `selectable`). Return
+   * `undefined` or `"default"` to keep the standard surface.
    */
   rowTone?: (row: TData, index: number) => DataTableRowTone | undefined
   /**
