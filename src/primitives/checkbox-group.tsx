@@ -11,7 +11,7 @@ import { Label } from "./_internal/label"
 import { useLibraryLabels } from "./_internal/library-labels"
 import { RequiredProxy } from "./_internal/required-proxy"
 import { omitStyleProps } from "./_internal/strip-style-props"
-import { useControllableState } from "./_internal/use-controllable-state"
+import { useControllableState, useSettleAfterEvent } from "./_internal/use-controllable-state"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useNativeError } from "./_internal/use-native-error"
 
@@ -119,14 +119,21 @@ function CheckboxGroup({
     onValueChange,
   )
   // The value of this event: two changes in one event (a select-all, a reset)
-  // build on each other, and the same options again are not reported.
+  // build on each other, and the same options again are not reported. After
+  // the event it is the rendered value again: a controlled parent that
+  // refused the change does not render, and the next click starts from what
+  // it kept.
   const latest = React.useRef(value)
   latest.current = value
+  const settle = useSettleAfterEvent(() => {
+    latest.current = value
+  })
   const setValue = (next: string[]) => {
     const previous = latest.current
     if (next.length === previous.length && next.every((item, index) => item === previous[index]))
       return
     latest.current = next
+    settle()
     setStoredValue(next)
   }
 

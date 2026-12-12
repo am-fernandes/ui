@@ -24,6 +24,19 @@ describe("Switch", () => {
     expect(onChange).toHaveBeenCalledWith(true)
   })
 
+  // A confirm the person cancels: the switch stays off and the next click
+  // asks again.
+  it("controlled: a parent that refuses the change hears the next click again", async () => {
+    const user = userEvent.setup()
+    const onCheckedChange = vi.fn()
+    render(<Switch label="Notificações" checked={false} onCheckedChange={onCheckedChange} />)
+    const control = screen.getByRole("switch", { name: "Notificações" })
+    await user.click(control)
+    await user.click(control)
+    expect(onCheckedChange.mock.calls).toEqual([[true], [true]])
+    expect(control).toHaveAttribute("aria-checked", "false")
+  })
+
   it("respects disabled", () => {
     render(<Switch label="X" disabled />)
     expect(screen.getByRole("switch", { name: "X" })).toBeDisabled()

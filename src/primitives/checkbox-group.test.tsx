@@ -69,6 +69,35 @@ describe("CheckboxGroup", () => {
     expect(onValueChange).toHaveBeenLastCalledWith(["apto", "casa", "antigo"])
   })
 
+  // A "pick at most two" rule in the parent: the refused option must not
+  // come back on the next click.
+  it("a controlled parent that refuses a change: the next click starts from what it kept", async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    function AtMostTwo() {
+      const [value, setValue] = React.useState(["apto", "casa"])
+      return (
+        <CheckboxGroup
+          label="Interesses"
+          options={OPTIONS}
+          value={value}
+          onValueChange={(next) => {
+            onValueChange(next)
+            if (next.length <= 2) setValue(next)
+          }}
+        />
+      )
+    }
+    render(<AtMostTwo />)
+    await user.click(box("Terreno"))
+    expect(onValueChange).toHaveBeenLastCalledWith(["apto", "casa", "terreno"])
+    expect(isChecked("Terreno")).toBe("false")
+    await user.click(box("Apartamento"))
+    expect(onValueChange).toHaveBeenLastCalledWith(["casa"])
+    expect(isChecked("Apartamento")).toBe("false")
+    expect(isChecked("Terreno")).toBe("false")
+  })
+
   it("starts from defaultValue when it keeps its own value", () => {
     render(<CheckboxGroup label="Interesses" options={OPTIONS} defaultValue={["casa"]} />)
     expect(isChecked("Casa")).toBe("true")
