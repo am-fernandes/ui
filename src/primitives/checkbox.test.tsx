@@ -6,6 +6,21 @@ import { describe, expect, it, vi } from "vitest"
 import { Checkbox } from "./checkbox"
 
 describe("Checkbox", () => {
+  // `{...register("x")}` from react-hook-form spreads onChange, which never
+  // fires on this button: the types refuse it.
+  it("does not take onChange or onInput", () => {
+    const handler = () => {}
+    render(
+      <>
+        {/* @ts-expect-error — the value comes through onCheckedChange */}
+        <Checkbox label="A" onChange={handler} />
+        {/* @ts-expect-error — the value comes through onCheckedChange */}
+        <Checkbox label="B" onInput={handler} />
+      </>,
+    )
+    expect(screen.getAllByRole("checkbox")).toHaveLength(2)
+  })
+
   it("renders the label associated with the checkbox", () => {
     render(<Checkbox label="Aceito" />)
     const box = screen.getByRole("checkbox", { name: "Aceito" })

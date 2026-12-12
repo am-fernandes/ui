@@ -82,7 +82,7 @@ or {
   // `register` liga o campo pelo `onChange` de um input. Checkbox e Switch são
   // botões (Radix) e não o disparam: o formulário enviaria o valor inicial.
   or { JsxOpeningElement(), JsxSelfClosingElement() } as $el where {
-    $el <: r"<(?:Checkbox|Switch)\s[\s\S]*\{\s*\.\.\.\s*register\([\s\S]*",
+    $el <: r"<(?:Checkbox|Switch)\s[\s\S]*\{\s*\.\.\.\s*(?:[A-Za-z_$][\w$]*\s*\.\s*)*register\([\s\S]*",
     register_diagnostic(span=$el, message="`register` não liga `Checkbox` nem `Switch`: eles não disparam o `onChange` de um input, e o formulário enviaria o valor inicial. Use `Controller` com `checked={field.value}` e `onCheckedChange={field.onChange}`.", severity="error")
   },
   or { JsModuleSource(), `require($_)`, JsImportCallExpression() } as $imp where {

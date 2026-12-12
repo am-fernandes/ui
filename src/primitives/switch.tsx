@@ -20,7 +20,9 @@ export interface SwitchProps
       "name" | "value" | "disabled" | "form" | "defaultChecked",
       React.ButtonHTMLAttributes<HTMLButtonElement>
     >,
-    "id" | "asChild"
+    // The control is a button: onChange/onInput never fire. The value comes
+    // through onCheckedChange (react-hook-form: a Controller, not register).
+    "id" | "asChild" | "onChange" | "onInput"
   > {
   label?: React.ReactNode
   description?: React.ReactNode

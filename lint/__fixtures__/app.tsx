@@ -21,6 +21,8 @@ const tm = import('tailwind-merge') // erro
 const palavra = "clsx"
 
 declare function register(name: string): object
+declare const form: { register(name: string): object }
+declare const methods: { form: { register(name: string): object } }
 declare const aceito: boolean
 declare function setAceito(value: boolean): void
 
@@ -42,6 +44,9 @@ export function Tela() {
         label="Ligado"
         {...register("ligado")}
       />
+      <Checkbox label="Termos" {...form.register("termos")} /> {/* erro */}
+      <Switch label="Avisos" {...methods.form.register("avisos")} /> {/* erro */}
+      <Input label="Cidade" {...form.register("cidade")} />
       <Checkbox label="Aceito" checked={aceito} onCheckedChange={setAceito} />
       <TextLink href="/ajuda">Ajuda</TextLink>
       <button type="button">nativo</button> {/* erro */}

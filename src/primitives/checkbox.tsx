@@ -18,7 +18,9 @@ export interface CheckboxProps
       "name" | "value" | "disabled" | "form",
       React.ButtonHTMLAttributes<HTMLButtonElement>
     >,
-    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "asChild"
+    // The control is a button: onChange/onInput never fire. The value comes
+    // through onCheckedChange (react-hook-form: a Controller, not register).
+    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "asChild" | "onChange" | "onInput"
   > {
   label?: React.ReactNode
   description?: React.ReactNode
