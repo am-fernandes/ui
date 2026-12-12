@@ -414,6 +414,7 @@
     "test:server-import": "node --conditions=react-server scripts/server-import.mjs",
     "test:e2e:webkit": "playwright test --project=webkit --project=mobile-webkit --project=tablet-webkit",
     "test:visual": "playwright test tests/e2e/visual.spec.ts --project=chromium",
+    "test:e2e:dev-only": "playwright test tests/e2e/token-guard.spec.ts --project=chromium",
     "test:visual:update": "playwright test tests/e2e/visual.spec.ts --project=chromium --update-snapshots",
     "test:storybook": "vitest run --project=storybook",
     "test:storybook:ci": "vitest run --project=storybook",
