@@ -10,7 +10,9 @@ import { describe, expect, it } from "vitest"
  * lints with Biome 1.9). Every line of a fixture marked `erro` or `aviso` is
  * reported with that severity, and no other line is.
  */
-const BIOME = "@biomejs/biome@2.6.10"
+// Biome 2, pinned in the lockfile as the `biome-2` devDependency: no
+// download at test time.
+const BIOME = path.join(__dirname, "..", "node_modules", "biome-2", "bin", "biome")
 const jsPlugin = path.join(__dirname, "amf-ui.grit")
 const cssPlugin = path.join(__dirname, "amf-ui-css.grit")
 const fixtures = path.join(__dirname, "__fixtures__")
@@ -35,8 +37,8 @@ function lint(file: string) {
     }),
   )
   const run = spawnSync(
-    "bunx",
-    ["--bun", BIOME, "lint", `--config-path=${configDir}`, "--max-diagnostics=100", file],
+    process.execPath,
+    [BIOME, "lint", `--config-path=${configDir}`, "--max-diagnostics=100", file],
     { encoding: "utf8", timeout: 120_000 },
   )
   const output = `${run.stdout}${run.stderr}`

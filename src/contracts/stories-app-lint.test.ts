@@ -14,8 +14,10 @@ import { describe, expect, it } from "vitest"
  * from `.storybook/stand-ins.tsx`, as it is a named component in the app.
  * No story silences the plugin: a gap the lib leaves is fixed in the lib.
  */
-const BIOME = "@biomejs/biome@2.6.10"
 const root = join(__dirname, "..", "..")
+// Biome 2 (the repo lints with 1.9), pinned in the lockfile as the `biome-2`
+// devDependency: no download at test time.
+const BIOME = join(root, "node_modules", "biome-2", "bin", "biome")
 
 describe("stories pass the app lint plugin", () => {
   it("no class, style, raw table, heading or link left in a story", () => {
@@ -30,8 +32,8 @@ describe("stories pass the app lint plugin", () => {
       }),
     )
     const run = spawnSync(
-      "bunx",
-      ["--bun", BIOME, "lint", `--config-path=${configDir}`, "--max-diagnostics=none", "src"],
+      process.execPath,
+      [BIOME, "lint", `--config-path=${configDir}`, "--max-diagnostics=none", "src"],
       { cwd: root, encoding: "utf8", timeout: 120_000 },
     )
     const output = `${run.stdout}${run.stderr}`
@@ -41,6 +43,9 @@ describe("stories pass the app lint plugin", () => {
       (m) => m[1],
     )
     expect(found).toEqual([])
+    // An error the pattern above does not read (another path format, a
+    // plugin that fails to load) still fails the run.
+    expect(run.status, output.slice(-2000)).toBe(0)
   }, 150_000)
 
   it("no story silences the plugin", () => {
