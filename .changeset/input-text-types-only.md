@@ -1,5 +1,5 @@
 ---
-"@amfernandesinc/ui": minor
+"@amfernandesinc/ui": major
 ---
 
 **`Input` só aceita tipos de texto.** `type` passa a ser `InputType`: `text`, `email`, `password`, `search`, `tel` ou `url`. Os outros tipos desenham o seletor do próprio navegador (data, cor, faixa, arquivo, setas de número), que a lib substitui por `DateInput`, `TimePicker`, `Slider`, `FileUpload` e `NumberInput`.

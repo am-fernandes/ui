@@ -1,5 +1,5 @@
 ---
-"@amfernandesinc/ui": minor
+"@amfernandesinc/ui": major
 ---
 
 **Tamanhos em escalas fechadas: nenhum componente aceita mais altura ou largura em px ou CSS.** A lib decide os tamanhos, como já decidia cores e espaços.

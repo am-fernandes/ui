@@ -1,5 +1,5 @@
 ---
-"@amfernandesinc/ui": minor
+"@amfernandesinc/ui": major
 ---
 
 **`Button` recebe só texto nos `children` e o ícone em `icon`.** `children` passa a ser `ButtonText` (texto, número, ou uma lista deles, como em `Cliques: {n}`). O ícone vai em `icon` (um elemento, como `<Plus />`), com tamanho, espaço e `aria-hidden` da lib. `iconPosition="end"` o põe depois do rótulo, para "Continuar →" e gatilhos de menu.

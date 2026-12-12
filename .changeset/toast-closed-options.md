@@ -1,5 +1,5 @@
 ---
-"@amfernandesinc/ui": minor
+"@amfernandesinc/ui": major
 ---
 
 **`toast()` aceita só texto e uma lista fechada de opções.** `ToastOptions` deixa de ser o `ExternalToast` do Sonner menos cinco chaves e vira: `id`, `description` (texto), `duration`, `dismissible`, `action` e `cancel` (`{ label, onClick }`), `onDismiss` e `onAutoClose`. A mensagem de `toast()` e os resultados de `toast.promise` também são texto.

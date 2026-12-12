@@ -1,5 +1,5 @@
 ---
-"@amfernandesinc/ui": minor
+"@amfernandesinc/ui": major
 ---
 
 **`Calendar` repassa ao react-day-picker só uma lista fechada de props.** Ficam a seleção (`mode`, `selected`, `onSelect`, `required`, `min`, `max`, `excludeDisabled`, `resetOnSelect`), os meses (`month`, `defaultMonth`, `onMonthChange`, `startMonth`, `endMonth`, `numberOfMonths`, `showOutsideDays`, `captionLayout`), os dias desligados ou marcados (`disabled`, `disabledDays`, `modifiers`, `today`), `labels`, `autoFocus`, `id`, `title`, `aria-*` e `data-*`.

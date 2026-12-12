@@ -1,5 +1,5 @@
 ---
-"@amfernandesinc/ui": minor
+"@amfernandesinc/ui": major
 ---
 
 **O link do roteador entra uma vez, no `UIProvider`.** `<UIProvider renderLink={({ href, ...props }) => <Link to={href} {...props} />}>` vale para todo link da lib: `Button`, `Badge` e `Token` com `href`, `Breadcrumb`, `Pagination` e os itens do `AppShell`. Quem monta as peças do provider soltas usa o novo `<LinkProvider renderLink={…}>`.

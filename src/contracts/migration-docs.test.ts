@@ -87,6 +87,15 @@ describe("migration notes", () => {
     expect(unmapped).toEqual([])
   })
 
+  // CONTRIBUTING: `major` for what breaks an app. A breaking change filed as
+  // minor lands under "Minor Changes" in the CHANGELOG.
+  it("every changeset that breaks is a major", () => {
+    const notMajor = breaking
+      .filter(({ text }) => !text.includes('"@amfernandesinc/ui": major'))
+      .map(({ slug }) => slug)
+    expect(notMajor).toEqual([])
+  })
+
   it("the release opens with the summary (the major changeset, sorted first)", () => {
     const first = changesets.map((c) => c.slug).sort()[0]
     const summary = changesets.find((c) => c.slug === SUMMARY)

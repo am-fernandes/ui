@@ -1,5 +1,5 @@
 ---
-"@amfernandesinc/ui": minor
+"@amfernandesinc/ui": major
 ---
 
 Nenhum componente aceita escape hatch de estilo. O que os apps repetiam vira prop; a posição e o espaço vêm dos componentes de layout (`Stack`, `Inline`, `Grid`, `PageLayout`, `FormLayout`, `FilterBar`).
