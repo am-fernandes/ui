@@ -423,7 +423,8 @@ export interface BreadcrumbItemData {
   href?: string
   /**
    * Runs when the link is clicked and receives the event:
-   * `event.preventDefault()` stops the navigation.
+   * `event.preventDefault()` stops the navigation. A step folded into the
+   * "…" menu by `maxItems` runs it too.
    */
   onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void
   /** Marks the current page. Auto-detected as true when href is omitted on the last item. */

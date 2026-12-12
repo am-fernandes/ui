@@ -19,11 +19,17 @@ export interface ActionSpec {
    * button shows a spinner and ignores clicks until it settles. In a
    * `Dialog` or `Sheet`, the main action closes the modal when it returns or
    * its Promise resolves, and leaves it open when it throws or rejects; a
-   * second action with an `onClick` ("Limpar") leaves it open.
+   * second action with an `onClick` ("Limpar") leaves it open. While the
+   * Promise runs, the X, Escape and the second action wait for it: give the
+   * request a timeout, so a Promise that never settles cannot hold the modal
+   * open.
    */
   // biome-ignore lint/suspicious/noConfusingVoidType: a handler that returns nothing, or a Promise to wait for
   onClick?: () => void | Promise<unknown>
-  /** Makes it a link (through the `UIProvider`'s `renderLink`). */
+  /**
+   * Makes it a link (through the `UIProvider`'s `renderLink`). In a `Dialog`
+   * or `Sheet`, a click on it also closes the modal.
+   */
   href?: string
   /**
    * Submits the form with this `id` (`type="submit" form="…"`): the form in
@@ -616,7 +622,9 @@ export interface CheckboxProps
       "name" | "value" | "disabled" | "form",
       React.ButtonHTMLAttributes<HTMLButtonElement>
     >,
-    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "asChild"
+    // The control is a button: onChange/onInput never fire. The value comes
+    // through onCheckedChange (react-hook-form: a Controller, not register).
+    "id" | "checked" | "defaultChecked" | "onCheckedChange" | "asChild" | "onChange" | "onInput"
   > {
   label?: React.ReactNode
   description?: React.ReactNode
@@ -1676,7 +1684,9 @@ export interface SwitchProps
       "name" | "value" | "disabled" | "form" | "defaultChecked",
       React.ButtonHTMLAttributes<HTMLButtonElement>
     >,
-    "id" | "asChild"
+    // The control is a button: onChange/onInput never fire. The value comes
+    // through onCheckedChange (react-hook-form: a Controller, not register).
+    "id" | "asChild" | "onChange" | "onInput"
   > {
   label?: React.ReactNode
   description?: React.ReactNode

@@ -384,7 +384,7 @@ export interface TruncateOption {
 | `labels` | `Partial<DataTableLabels>` | — | Overridable copy. All keys optional — defaults are pt-BR. |
 | `onRowClick` | `(row: TData, event: React.MouseEvent<HTMLTableRowElement>) => void` | — | Makes every body row clickable. A click anywhere on the row calls it; the keyboard and screen readers reach it through a real `<button>` that wraps the first cell's content (named by that content), so Tab, Enter and Space work and the row is still a row. A click or key press that starts in a control inside the row (button, link, field, menu) belongs to that control and never calls `onRowClick`. Keep the first cell free of controls: a button cannot hold another one. |
 | `getRowId` | `(row: TData, index: number) => string` | — | A stable id for each row (its key in the database, not its position). React keys the rows by it, so a row's state (a field typed in, an open menu) stays with that row when the page, the sort or the data changes; row selection is kept by it too. Default: the row's index in `data`. |
-| `rowTone` | `(row: TData, index: number) => DataTableRowTone \| undefined` | — | Semantic surface tone per row (`"muted"` for inactive/overdue rows, `"accent"` for highlighted rows). Return `undefined` or `"default"` to keep the standard surface. |
+| `rowTone` | `(row: TData, index: number) => DataTableRowTone \| undefined` | — | Semantic surface tone per row (`"muted"` for inactive/overdue rows, `"accent"` for highlighted rows: a soft tint and a bar on the start edge, never the selected row's fill, so it combines with `selectable`). Return `undefined` or `"default"` to keep the standard surface. |
 | `loading` | `boolean` | `false` | When `true`, the body renders skeleton rows in place of data: as many as the current page size (5 without pagination). The row count and the export button skeleton-ize, the pager is unavailable, and `labels.loading` is announced through the table's status region. `aria-busy` is set on the wrapper. |
 | `error` | `React.ReactNode` | — | The data failed to load. Shown in the body (as an alert) instead of the rows or the empty message, so a failed request does not read as "Nenhum resultado". `true` shows `labels.error`. Ignored while `loading`. |
 | `onRetry` | `() => void` | — | With `error`, renders a `labels.retry` ("Tentar de novo") button that calls it. |
@@ -791,8 +791,9 @@ export interface DataTableProps<TData>
   getRowId?: (row: TData, index: number) => string
   /**
    * Semantic surface tone per row (`"muted"` for inactive/overdue rows,
-   * `"accent"` for highlighted rows). Return `undefined` or `"default"` to
-   * keep the standard surface.
+   * `"accent"` for highlighted rows: a soft tint and a bar on the start edge,
+   * never the selected row's fill, so it combines with `selectable`). Return
+   * `undefined` or `"default"` to keep the standard surface.
    */
   rowTone?: (row: TData, index: number) => DataTableRowTone | undefined
   /**

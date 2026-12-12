@@ -1289,7 +1289,7 @@ export type TourTarget = React.RefObject<HTMLElement | null> | string | (() => H
 
 `import { UIProvider } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/ui-provider"`
 
-Single root setup for `@amfernandesinc/ui`. Mount once at the root of the app to install the theme store, mount `<Toaster />` and `<TitleTooltips />`, and provide the theme store to `<AppShell>` automatically.
+Single root setup for `@amfernandesinc/ui`. Mount once at the root of the app to install the theme store, mount `<Toaster />` and `<TitleTooltips />`, and provide the theme store to `<AppShell>` automatically. A `UIProvider` inside another (a section in another language, an embedded app with its own router) applies its `labels` (each component's over the outer one's) and its `renderLink` to what it wraps. The theme, the toaster and the title tooltips stay the outermost one's.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
