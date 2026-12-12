@@ -217,7 +217,16 @@ function entryKey(entry: DropdownMenuEntry, index: number) {
   return entry.id ?? `${entry.type ?? "item"}-${index}`
 }
 
-function ActionRow({ item }: { item: DropdownMenuActionItem }) {
+/**
+ * Library-only: a link row that also runs a click handler of its own with the
+ * click event (the `onClick` of a Breadcrumb step folded into the "…" menu).
+ * Not part of the public `DropdownMenuActionItem`.
+ */
+export interface LinkRowWithClick extends DropdownMenuActionItem {
+  onLinkClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void
+}
+
+function ActionRow({ item }: { item: LinkRowWithClick }) {
   // A link item goes through the app's router link, as every link of the
   // library does (a hidden Breadcrumb step is one of these).
   const renderLink = useRenderLink()
@@ -253,6 +262,7 @@ function ActionRow({ item }: { item: DropdownMenuActionItem }) {
         data-variant={item.variant ?? "default"}
         className={className}
         onSelect={keepOpenHandler(item.keepOpen, item.onSelect)}
+        onClick={item.onLinkClick as React.MouseEventHandler<HTMLDivElement> | undefined}
       >
         {renderLinkElement(renderLink, {
           href: item.href as string,

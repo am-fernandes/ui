@@ -6,7 +6,7 @@ import type * as React from "react"
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
-import { DropdownMenu } from "../overlays/dropdown-menu"
+import { DropdownMenu, type LinkRowWithClick } from "../overlays/dropdown-menu"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
@@ -22,7 +22,8 @@ export interface BreadcrumbItemData {
   href?: string
   /**
    * Runs when the link is clicked and receives the event:
-   * `event.preventDefault()` stops the navigation.
+   * `event.preventDefault()` stops the navigation. A step folded into the
+   * "…" menu by `maxItems` runs it too.
    */
   onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void
   /** Marks the current page. Auto-detected as true when href is omitted on the last item. */
@@ -107,11 +108,16 @@ function Breadcrumb({ items, maxItems, labels: labelsProp, ref, ...props }: Brea
                       <Ellipsis aria-hidden="true" className="size-4" />
                     </button>
                   }
-                  items={hiddenItems.map((item, i) => ({
-                    id: `${i}-${item.href ?? ""}`,
-                    label: item.label,
-                    href: item.href,
-                  }))}
+                  items={hiddenItems.map(
+                    (item, i): LinkRowWithClick => ({
+                      id: `${i}-${item.href ?? ""}`,
+                      label: item.label,
+                      href: item.href,
+                      // The step's own click (analytics, `preventDefault`)
+                      // runs in the menu too.
+                      onLinkClick: item.onClick,
+                    }),
+                  )}
                 />
                 {separator}
               </li>

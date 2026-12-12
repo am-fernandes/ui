@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import type * as React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { RenderLinkProps } from "@/lib/render-link"
@@ -162,6 +163,31 @@ describe("Breadcrumb", () => {
       "data-router-link",
       "/empreendimentos",
     )
+  })
+
+  it("a hidden step keeps its onClick, with the click event", async () => {
+    const clicked: string[] = []
+    const onClick = vi.fn((event: React.MouseEvent<HTMLAnchorElement>) => {
+      clicked.push(event.currentTarget.getAttribute("href") ?? "")
+      event.preventDefault()
+    })
+    render(
+      <Breadcrumb
+        maxItems={3}
+        items={[
+          { label: "Início", href: "/" },
+          { label: "Empreendimentos", href: "/empreendimentos", onClick },
+          { label: "Residencial Aurora", href: "/empreendimentos/aurora" },
+          { label: "1204" },
+        ]}
+      />,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Mostrar itens ocultos da trilha" }))
+    const menu = await screen.findByRole("menu")
+    await userEvent.click(within(menu).getByRole("menuitem", { name: "Empreendimentos" }))
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(clicked).toEqual(["/empreendimentos"])
+    expect(onClick.mock.calls[0]?.[0].defaultPrevented).toBe(true)
   })
 
   it("does not collapse when the trail fits maxItems", () => {
