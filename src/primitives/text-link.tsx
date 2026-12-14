@@ -5,7 +5,7 @@ import * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
-import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
+import { isSafeLink } from "@/lib/url"
 import type { ClosedDomProps } from "./_internal/dom-props"
 import { useLibraryLabels } from "./_internal/library-labels"
 import { omitStyleProps } from "./_internal/strip-style-props"
@@ -71,7 +71,7 @@ function TextLink({
   const appLabels = useLibraryLabels("textLink")
   const newTab = labels?.newTab ?? appLabels?.newTab ?? defaultTextLinkLabels.newTab
   const props = omitStyleProps(rawProps)
-  const safe = href !== "" && isAllowedUrl(href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
+  const safe = isSafeLink(href)
 
   React.useEffect(() => {
     if (process.env.NODE_ENV === "production" || safe) return

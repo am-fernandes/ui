@@ -5,7 +5,7 @@ import { Check, ChevronRight, Circle } from "lucide-react"
 import * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
-import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
+import { isSafeLink } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
@@ -241,7 +241,7 @@ function ActionRow({ item }: { item: LinkRowWithClick }) {
     </>
   )
 
-  const hrefIsSafe = item.href != null && isAllowedUrl(item.href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
+  const hrefIsSafe = isSafeLink(item.href)
   const safeHref = hrefIsSafe ? item.href : undefined
   if (
     process.env.NODE_ENV !== "production" &&

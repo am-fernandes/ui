@@ -5,7 +5,7 @@ import type * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
-import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
+import { isSafeLink } from "@/lib/url"
 import { DropdownMenu, type LinkRowWithClick } from "../overlays/dropdown-menu"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
@@ -127,8 +127,7 @@ function Breadcrumb({ items, maxItems, labels: labelsProp, ref, ...props }: Brea
           const { item, index } = entry
           const isLast = index === items.length - 1
           const isCurrent = item.isCurrentPage ?? (isLast && !item.href)
-          const hrefIsSafe =
-            item.href != null && isAllowedUrl(item.href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
+          const hrefIsSafe = isSafeLink(item.href)
           if (
             process.env.NODE_ENV !== "production" &&
             item.href != null &&

@@ -5,7 +5,7 @@ import * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
-import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
+import { isSafeLink } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { badgeVariants } from "./_internal/badge-variants"
 import type { ClosedDomProps } from "./_internal/dom-props"
@@ -92,8 +92,7 @@ function Badge({
 }: BadgeProps) {
   const renderLink = useRenderLink()
   const props = omitStyleProps(rawProps)
-  const hrefIsSafe =
-    href != null && href !== "" && isAllowedUrl(href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
+  const hrefIsSafe = isSafeLink(href)
 
   React.useEffect(() => {
     if (process.env.NODE_ENV === "production") return

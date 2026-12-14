@@ -6,7 +6,7 @@ import * as React from "react"
 
 import { renderLinkElement } from "@/lib/_internal/link-context"
 import type { RenderLink, RenderLinkProps } from "@/lib/render-link"
-import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
+import { isSafeLink } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { motionMenu } from "../../overlays/_internal/animations"
 import { useLayerTheme } from "../../overlays/_internal/layer-theme"
@@ -14,10 +14,6 @@ import { useOverlayContainer } from "../../overlays/_internal/overlay-container"
 import { Tooltip } from "../../overlays/tooltip"
 import { ignoreActivation } from "../../primitives/_internal/soft-disabled"
 import { isModifiedClick } from "./link-click"
-
-function isSafeHref(href: string | undefined): href is string {
-  return href != null && isAllowedUrl(href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
-}
 
 const flyoutContentClass = cn(
   "z-(--z-popover) min-w-48 overflow-y-auto overflow-x-hidden",
@@ -88,7 +84,7 @@ function FlyoutEntry({ item, isActive, renderLink }: FlyoutProps) {
     </>
   )
 
-  if (isSafeHref(item.href) && !item.disabled) {
+  if (isSafeLink(item.href) && !item.disabled) {
     const linkProps: RenderLinkProps & { "data-slot": string } = {
       href: item.href,
       "data-slot": "app-shell-flyout-item",
@@ -416,7 +412,7 @@ export const AppShellNavItem = React.memo(function AppShellNavItem({
     </>
   )
 
-  const hrefIsSafe = isSafeHref(item.href)
+  const hrefIsSafe = isSafeLink(item.href)
   if (
     process.env.NODE_ENV !== "production" &&
     item.href != null &&

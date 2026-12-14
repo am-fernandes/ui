@@ -5,7 +5,7 @@ import * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
-import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
+import { isSafeLink } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { Select } from "../forms/select"
 import { buttonVariants } from "../primitives/_internal/button-with-class"
@@ -227,7 +227,7 @@ function Pagination({
   const hrefFor = (target: number): string | undefined => {
     if (!getPageHref) return undefined
     const href = getPageHref(target)
-    if (isAllowedUrl(href, DEFAULT_ALLOWED_LINK_PROTOCOLS)) return href
+    if (isSafeLink(href)) return href
     if (process.env.NODE_ENV !== "production") {
       console.warn(
         `[Pagination] href "${href}" was blocked because its protocol is not on the allowlist. Rendering a button instead.`,

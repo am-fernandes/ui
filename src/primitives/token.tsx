@@ -5,7 +5,7 @@ import * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
-import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
+import { isSafeLink } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useTruncationTooltip } from "../overlays/_internal/tooltip-open"
 import { Tooltip } from "../overlays/tooltip"
@@ -150,7 +150,7 @@ function Token({
   const palette = colorClasses[color]
   const sizing = sizeClasses[size]
 
-  const hrefIsSafe = href != null && isAllowedUrl(href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
+  const hrefIsSafe = isSafeLink(href)
   if (process.env.NODE_ENV !== "production" && href != null && href !== "" && !hrefIsSafe) {
     console.warn(
       `[Token] href "${href}" was blocked because its protocol is not on the allowlist. Rendering the token without a link.`,

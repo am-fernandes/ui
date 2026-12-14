@@ -5,7 +5,7 @@ import * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
-import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
+import { isSafeLink } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
@@ -87,8 +87,7 @@ function PageLayout({
   const props = omitStyleProps(rawProps)
   const renderLink = useRenderLink()
 
-  const safeBack =
-    back != null && isAllowedUrl(back.href, DEFAULT_ALLOWED_LINK_PROTOCOLS) ? back : null
+  const safeBack = back != null && isSafeLink(back.href) ? back : null
   const both = breadcrumb != null && back != null
   React.useEffect(() => {
     if (process.env.NODE_ENV === "production") return

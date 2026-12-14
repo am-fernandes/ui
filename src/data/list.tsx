@@ -5,7 +5,7 @@ import * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
-import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
+import { isSafeLink } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import type { Density } from "../primitives/_internal/scale"
@@ -62,8 +62,7 @@ function List({ items, density = "default", ref, ...rawProps }: ListProps) {
   const renderLink = useRenderLink()
   const compact = density === "compact"
 
-  const hrefIsSafe = (item: ListItemData) =>
-    item.href != null && isAllowedUrl(item.href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
+  const hrefIsSafe = (item: ListItemData) => isSafeLink(item.href)
   const blocked = items.filter((item) => item.href != null && !hrefIsSafe(item))
   const blockedKey = blocked.map((item) => item.href).join(" ")
   React.useEffect(() => {
