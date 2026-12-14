@@ -193,7 +193,7 @@ interface ComboboxMultipleProps extends ComboboxBaseProps {
   onValueChange?: (value: string[]) => void
   maxBadges?: number
   /**
-   * Hide the chip row that sits above the trigger. With many selections
+   * Hide the chip row that sits below the trigger. With many selections
    * the chips wrap and push surrounding rows around — set `false` for
    * a compact filter row where only the count in the trigger matters.
    * Defaults to `true` to preserve existing behaviour.
@@ -576,7 +576,6 @@ export function Combobox(props: ComboboxProps) {
           onBlur?.(e)
         }}
       >
-        {multiBadges}
         <div className="relative" data-slot="combobox-control">
           <Popover
             open={open}
@@ -696,6 +695,7 @@ export function Combobox(props: ComboboxProps) {
           </Popover>
           {clearButton}
         </div>
+        {multiBadges}
         {name != null && name !== ""
           ? (props.multiple ? chosen : [chosen[0] ?? ""]).map((entry) => (
               <input
