@@ -3,7 +3,7 @@
  * Run `bun run sync:e2e-stats` to refresh.
  *
  * Source: tests/e2e/*.spec.ts + src story files
- * Generated: 2026-12-11T21:21:40.179Z
+ * Generated: 2026-12-14T21:22:39.474Z
  */
 
 export interface E2ESpec {
@@ -12,22 +12,22 @@ export interface E2ESpec {
   describes: number
 }
 
-export const E2E_GENERATED_AT = "2026-12-11T21:21:40.179Z"
+export const E2E_GENERATED_AT = "2026-12-14T21:22:39.474Z"
 
 export const E2E_SPECS: readonly E2ESpec[] = [
   {
     file: "charts.spec.ts",
-    tests: 11,
+    tests: 26,
     describes: 8,
   },
   {
     file: "control-size.spec.ts",
-    tests: 1,
+    tests: 3,
     describes: 1,
   },
   {
     file: "data-display.spec.ts",
-    tests: 12,
+    tests: 13,
     describes: 4,
   },
   {
@@ -42,7 +42,7 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "domain.spec.ts",
-    tests: 64,
+    tests: 100,
     describes: 34,
   },
   {
@@ -52,7 +52,7 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "forced-colors.spec.ts",
-    tests: 1,
+    tests: 5,
     describes: 0,
   },
   {
@@ -62,7 +62,7 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "forms.spec.ts",
-    tests: 45,
+    tests: 47,
     describes: 31,
   },
   {
@@ -82,27 +82,27 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "navigation.spec.ts",
-    tests: 30,
+    tests: 31,
     describes: 6,
   },
   {
     file: "number-input.spec.ts",
-    tests: 11,
+    tests: 18,
     describes: 4,
   },
   {
     file: "overlays.spec.ts",
-    tests: 74,
+    tests: 85,
     describes: 19,
   },
   {
     file: "pagination.spec.ts",
-    tests: 12,
+    tests: 15,
     describes: 1,
   },
   {
     file: "primitives.spec.ts",
-    tests: 53,
+    tests: 78,
     describes: 18,
   },
   {
@@ -112,17 +112,17 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "schedule.spec.ts",
-    tests: 22,
+    tests: 30,
     describes: 6,
   },
   {
     file: "select.spec.ts",
-    tests: 11,
+    tests: 15,
     describes: 4,
   },
   {
     file: "slider.spec.ts",
-    tests: 11,
+    tests: 16,
     describes: 5,
   },
   {
@@ -132,7 +132,7 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "stories-render.spec.ts",
-    tests: 2,
+    tests: 7,
     describes: 0,
   },
   {
@@ -142,12 +142,12 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "theme-ancestor.spec.ts",
-    tests: 2,
+    tests: 5,
     describes: 1,
   },
   {
     file: "timeline.spec.ts",
-    tests: 4,
+    tests: 14,
     describes: 1,
   },
   {
@@ -157,7 +157,7 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "token.spec.ts",
-    tests: 11,
+    tests: 14,
     describes: 1,
   },
   {
@@ -172,12 +172,12 @@ export const E2E_SPECS: readonly E2ESpec[] = [
   },
   {
     file: "visual.spec.ts",
-    tests: 88,
+    tests: 97,
     describes: 30,
   },
 ] as const
 
-export const E2E_TOTAL_TESTS = 572
+export const E2E_TOTAL_TESTS = 726
 
 export const STORYBOOK_STATS = {
   totalStoryFiles: 82,
