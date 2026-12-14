@@ -101,9 +101,9 @@ describe("FilterBar", () => {
       "@lg:flex-row",
       "@lg:items-start",
       "@lg:[&>*]:w-56",
-      "@lg:[&>[data-slot=button]]:mt-6",
       "@lg:[&>[data-slot=button]]:w-auto",
     )
+    expect(fields).not.toHaveClass("@lg:[&>[data-slot=button]]:mt-6")
     expect(screen.getByRole("textbox", { name: "Buscar" })).toBeInTheDocument()
   })
 

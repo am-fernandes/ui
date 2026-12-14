@@ -39,9 +39,7 @@ function FilterBar({ children, ref, ...rawProps }: FilterBarProps) {
           "flex min-w-0 flex-col gap-3",
           "@lg:flex-row @lg:flex-wrap @lg:items-start",
           "@lg:[&>*]:w-56",
-          // A button keeps its own width and sits on the controls' line: the
-          // label row above the fields is 20px plus the 4px gap.
-          "@lg:[&>[data-slot=button]]:mt-6 @lg:[&>[data-slot=button]]:w-auto",
+          "@lg:[&>[data-slot=button]]:w-auto",
           // The period picker sits in its field: one size up, so
           // "dd/mm/aaaa — dd/mm/aaaa" is never cut.
           "@lg:[&>:has([data-slot=date-range-picker])]:w-64",

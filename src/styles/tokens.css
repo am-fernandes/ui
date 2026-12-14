@@ -857,6 +857,15 @@ select:autofill {
   height: 24px;
 }
 
+@container (min-width: 32rem) {
+  [data-slot="filter-bar-fields"]:has(
+      > [data-slot="field-shell"][data-label-position="up"] > [data-slot="label"]:not(.sr-only)
+    )
+    > [data-slot="button"] {
+    margin-top: 1.5rem;
+  }
+}
+
 @media (max-height: 900px) {
   [data-slot="date-range-picker-calendar"] [data-slot="calendar"] {
     --cell-size: 1.5rem;
