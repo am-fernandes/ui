@@ -9,7 +9,7 @@ import type { RenderLinkProps } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { type LibraryClassProps, readLibraryClass } from "../../overlays/_internal/library-class"
-import { useHoverOrKeyboardTooltip } from "../../overlays/_internal/tooltip-open"
+import { useTruncationTooltip } from "../../overlays/_internal/tooltip-open"
 import { Tooltip } from "../../overlays/tooltip"
 import { useAnnounceWhen } from "./announce"
 import { useComposedRefs } from "./compose-refs"
@@ -228,13 +228,10 @@ function ButtonWithClass({
   const composedRef = useComposedRefs(controlRef, ref as React.Ref<HTMLElement>)
 
   const tooltipText = truncate ? textOfChildren(children) : ""
-  const [isTruncated, setIsTruncated] = React.useState(false)
-  const [tipOpen, handleTipOpenChange] = useHoverOrKeyboardTooltip(controlRef)
+  const truncation = useTruncationTooltip(labelRef, controlRef)
 
   const measureTruncation = () => {
-    if (!truncate) return
-    const el = labelRef.current
-    if (el) setIsTruncated(el.scrollWidth > el.clientWidth)
+    if (truncate) truncation.measure()
   }
 
   let labelContent: React.ReactNode = children
@@ -387,14 +384,7 @@ function ButtonWithClass({
 
   if (truncate && tooltipText !== "") {
     return (
-      <Tooltip
-        content={tooltipText}
-        open={isTruncated && tipOpen}
-        onOpenChange={(next) => {
-          if (next) measureTruncation()
-          handleTipOpenChange(next)
-        }}
-      >
+      <Tooltip content={tooltipText} open={truncation.open} onOpenChange={truncation.onOpenChange}>
         {element}
       </Tooltip>
     )

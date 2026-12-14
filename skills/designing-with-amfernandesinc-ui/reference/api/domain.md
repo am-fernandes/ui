@@ -328,6 +328,7 @@ const defaultFileUploadLabels: ResolvedFileUploadLabels = {
   noFiles: "Nenhum arquivo.",
   maxSizeHint: (limit) => `até ${limit}`,
   sizeUnits: { bytes: "B", kilobytes: "KB", megabytes: "MB", gigabytes: "GB" },
+  acceptCategories: { image: "Imagens", video: "Vídeos", audio: "Áudios", text: "Textos" },
 }
 ```
 
@@ -450,6 +451,7 @@ export interface FileUploadLabels {
    * always written the Brazilian way: `1,5 MB`.
    */
   sizeUnits?: FileSizeUnits
+  acceptCategories?: { image: string; video: string; audio: string; text: string }
 }
 ```
 

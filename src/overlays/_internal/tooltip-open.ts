@@ -43,10 +43,17 @@ export function useHoverOrKeyboardTooltip(
   return [open, onOpenChange] as const
 }
 
+export interface TruncationTooltip {
+  truncated: boolean
+  open: boolean
+  measure: () => void
+  onOpenChange: (next: boolean) => void
+}
+
 export function useTruncationTooltip(
   textRef: React.RefObject<HTMLElement | null>,
   hoverRef: React.RefObject<Element | null> = textRef,
-) {
+): TruncationTooltip {
   const [truncated, setTruncated] = React.useState(false)
   const [tipOpen, onTipOpenChange] = useHoverOrKeyboardTooltip(hoverRef)
   const measure = React.useCallback(() => {

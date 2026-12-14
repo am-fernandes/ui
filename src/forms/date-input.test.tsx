@@ -102,9 +102,15 @@ describe("DateInput", () => {
   })
 
   it("reads a two-digit year past the pivot (20 years ahead) as the 1900s", async () => {
-    render(<Controlled onChangeSpy={vi.fn()} />)
-    await userEvent.type(input(), "15/03/85{Enter}")
-    expect(input()).toHaveValue("15/03/1985")
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-06-15T12:00:00-03:00"))
+    try {
+      render(<Controlled onChangeSpy={vi.fn()} />)
+      await userEvent.type(input(), "15/03/85{Enter}")
+      expect(input()).toHaveValue("15/03/1985")
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("Tab to the calendar button completes the two-digit year without an error", async () => {

@@ -133,7 +133,7 @@ export interface FileUploadLabels {
    * always written the Brazilian way: `1,5 MB`.
    */
   sizeUnits?: FileSizeUnits
-  acceptCategories?: Record<string, string>
+  acceptCategories?: { image: string; video: string; audio: string; text: string }
 }
 
 /** Unit texts of the sizes `FileUpload` shows. */

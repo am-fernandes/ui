@@ -24,6 +24,7 @@ import {
   isoToDigits,
   maskDateDigits,
   toIsoDate,
+  todayIn,
 } from "./_internal/date-only"
 import { type DisabledDays, resolveDisabledDays } from "./_internal/disabled-days"
 import { Calendar } from "./calendar"
@@ -63,7 +64,7 @@ const calendarButtonClasses: Record<ControlSize, { button: string; input: string
 function withFullYear(digits: string): string {
   if (!/^\d{6}$/.test(digits)) return digits
   const shortYear = Number(digits.slice(4))
-  const century = shortYear > (new Date().getFullYear() % 100) + 20 ? "19" : "20"
+  const century = shortYear > (todayIn().getFullYear() % 100) + 20 ? "19" : "20"
   return `${digits.slice(0, 4)}${century}${digits.slice(4)}`
 }
 
