@@ -862,7 +862,10 @@ export const English: Story = {
           filtered === total
             ? `${total} record${total === 1 ? "" : "s"}`
             : `${filtered} of ${total} records`,
-        pagination: { pageOf: (page, total) => `Page ${page} of ${total}` },
+        pagination: {
+          pageOf: (page, total) => `Page ${page} of ${total}`,
+          range: (from, to, total) => `${from}–${to} of ${total}`,
+        },
         sortBy: (h) => `Sort by ${h}`,
         exportTrigger: "Export to Excel",
         exportFiltered: "Export filtered data",
