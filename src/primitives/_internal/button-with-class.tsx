@@ -46,7 +46,7 @@ const buttonVariants = cva(
         default:
           "border-transparent bg-primary text-primary-foreground not-aria-disabled:hover:bg-primary-hover not-aria-disabled:active:bg-primary-pressed",
         destructive: "border-transparent bg-destructive text-destructive-foreground state-layer",
-        outline: "border-input bg-card state-layer",
+        outline: "border-input bg-card text-foreground state-layer",
         secondary: "border-transparent bg-secondary text-secondary-foreground state-layer",
         ghost: "border-transparent state-layer",
         // A link has no box, in forced colours too: no border, the link colour.

@@ -385,7 +385,7 @@ describe("Button", () => {
 
   it("keeps the state layer on the other variants", () => {
     render(<Button variant="outline">x</Button>)
-    expect(screen.getByRole("button")).toHaveClass("state-layer", "bg-card")
+    expect(screen.getByRole("button")).toHaveClass("state-layer", "bg-card", "text-foreground")
   })
 
   it("forwards ref", () => {
