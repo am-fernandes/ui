@@ -10,6 +10,7 @@ import { motionPopover } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
 import { readLibraryClass } from "./_internal/library-class"
+import { useModalOpen, useReturnFocus } from "./_internal/modal-state"
 import { useOverlayContainer } from "./_internal/overlay-container"
 import { asAnchorElement, asTriggerElement } from "./_internal/trigger-child"
 
@@ -108,6 +109,22 @@ function Popover({
   contentProps,
   ...libraryProps
 }: PopoverProps) {
+  const [isOpen, setOpen] = useModalOpen({ open, defaultOpen, onOpenChange })
+  const interactedOutsideRef = React.useRef(false)
+  const handleOpenChange = (next: boolean) => {
+    if (next) interactedOutsideRef.current = false
+    setOpen(next)
+  }
+  const returnFocus = useReturnFocus({
+    open: isOpen,
+    hasTrigger: Boolean(trigger),
+    onCloseAutoFocus: (event) => {
+      if (interactedOutsideRef.current) {
+        interactedOutsideRef.current = false
+        event.preventDefault()
+      }
+    },
+  })
   // Inside a Dialog, AlertDialog or Sheet the content renders into the modal
   // (not into <body>), where the wheel and touch scrolling are not locked.
   // `null`: the modal is mounting; its element comes in the next pass.
@@ -146,12 +163,7 @@ function Popover({
   }, [named])
 
   return (
-    <PopoverPrimitive.Root
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange}
-      modal={modal}
-    >
+    <PopoverPrimitive.Root open={isOpen} onOpenChange={handleOpenChange} modal={modal}>
       {trigger ? (
         <PopoverPrimitive.Trigger
           asChild
@@ -179,10 +191,14 @@ function Popover({
             collisionPadding={8}
             aria-label={ariaLabel}
             aria-labelledby={labelledBy}
-            onInteractOutside={onInteractOutside}
+            onInteractOutside={(event) => {
+              onInteractOutside?.(event)
+              if (!event.defaultPrevented) interactedOutsideRef.current = true
+            }}
             onPointerDownOutside={onPointerDownOutside}
             onFocusOutside={onFocusOutside}
             onEscapeKeyDown={onEscapeKeyDown}
+            onCloseAutoFocus={returnFocus}
             className={cn(
               "z-(--z-popover) rounded-container border border-border-strong bg-popover text-popover-foreground outline-none",
               widthClasses[width],

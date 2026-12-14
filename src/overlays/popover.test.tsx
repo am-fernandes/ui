@@ -241,6 +241,38 @@ describe("Popover anchor", () => {
     expect(screen.getByRole("dialog", { name: "Detalhes" })).toHaveTextContent("conteúdo")
   })
 
+  it("returns focus to the opener on Escape and opens again", async () => {
+    const user = userEvent.setup()
+    function Page() {
+      const [open, setOpen] = React.useState(false)
+      return (
+        <div>
+          <Popover
+            open={open}
+            onOpenChange={setOpen}
+            anchor={<span>Unidade 101</span>}
+            aria-label="Detalhes"
+          >
+            conteúdo
+          </Popover>
+          <button type="button" onClick={() => setOpen(true)}>
+            Ver detalhes
+          </button>
+        </div>
+      )
+    }
+    render(<Page />)
+    const opener = screen.getByRole("button", { name: "Ver detalhes" })
+    opener.focus()
+    await user.keyboard("{Enter}")
+    expect(screen.getByRole("dialog", { name: "Detalhes" })).toBeInTheDocument()
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    await waitFor(() => expect(opener).toHaveFocus())
+    await user.keyboard("{Enter}")
+    expect(screen.getByRole("dialog", { name: "Detalhes" })).toBeInTheDocument()
+  })
+
   it("warns in development when there is neither trigger nor anchor", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     render(
