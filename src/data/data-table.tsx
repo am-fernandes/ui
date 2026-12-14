@@ -1027,17 +1027,28 @@ function DataTable<TData>({
           : { filtered: data.length, total: data.length }
       : { filtered: table.getFilteredRowModel().rows.length, total: data.length }
 
+  const rowCountVisible = showRowCount && counts !== null
+  const paginationPageSize = paginationState.pageSize > 0 ? paginationState.pageSize : 10
+  const totalPagesFromItems = (items: number) =>
+    Math.max(1, Math.ceil(Math.max(0, items) / paginationPageSize))
+
   // What the pager knows about the total: the rows (client side, or
   // `rowCount`), the pages (`pageCount`), or nothing (cursor-like: next stays
-  // available while the page is full).
+  // available while the page is full). With the row count on screen, the
+  // pager gets the page count instead of the items, so it does not repeat the
+  // count as a range summary.
   const pageTotals: { totalItems?: number; totalPages?: number; hasMore?: boolean } =
     manualPagination
       ? pageCount != null
         ? { totalPages: pageCount }
         : rowCount != null
-          ? { totalItems: rowCount }
+          ? rowCountVisible
+            ? { totalPages: totalPagesFromItems(rowCount) }
+            : { totalItems: rowCount }
           : { hasMore: data.length >= paginationState.pageSize }
-      : { totalItems: table.getPrePaginationRowModel().rows.length }
+      : rowCountVisible
+        ? { totalPages: totalPagesFromItems(table.getPrePaginationRowModel().rows.length) }
+        : { totalItems: table.getPrePaginationRowModel().rows.length }
 
   // When the data shrinks under the current page, the table moves to the
   // last one in an effect; until then, show the last page instead of handing
@@ -1741,7 +1752,7 @@ function DataTable<TData>({
           data-slot="data-table-footer"
           className="-mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 pt-1 pb-3"
         >
-          {showRowCount && counts !== null ? (
+          {rowCountVisible ? (
             loading ? (
               <Skeleton width="32" height="4" />
             ) : (

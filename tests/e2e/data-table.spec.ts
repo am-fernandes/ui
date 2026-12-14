@@ -108,16 +108,20 @@ test.describe("DataTable: exportação em outro fuso", () => {
 })
 
 test.describe("DataTable: paginação", () => {
-  test("o rodapé usa a Pagination da lib, com páginas, faixa e foco estável", async ({ page }) => {
+  test("o rodapé usa a Pagination da lib, com páginas, contagem única e foco estável", async ({
+    page,
+  }) => {
     await gotoTable(page, "data-datatable--paginated-with-page-size-selector")
+    const footer = page.locator('[data-slot="data-table-footer"]')
     const nav = page.getByRole("navigation", { name: "Paginação" })
-    await expect(nav.getByText("1–5 de 15")).toBeVisible()
+    await expect(footer).toContainText("15 registros")
+    await expect(nav.locator('[data-slot="pagination-range"]')).toHaveCount(0)
     await nav.getByRole("button", { name: "Página 3" }).click()
     await expect(page.getByRole("cell", { name: "C-2026-011" })).toBeVisible()
-    await expect(nav.getByText("11–15 de 15")).toBeVisible()
+    await expect(footer).toContainText("15 registros")
 
     await nav.getByRole("button", { name: "Página 1" }).click()
-    const next = nav.getByRole("button", { name: "Próxima página" })
+    const next = page.getByRole("button", { name: "Próxima página" })
     await next.focus()
     await page.keyboard.press("Enter")
     await expect(nav.getByRole("button", { name: "Página 2" })).toHaveAttribute(
@@ -133,7 +137,7 @@ test.describe("DataTable: paginação", () => {
       "aria-current",
       "page",
     )
-    await expect(nav.getByText("1–10 de 15")).toBeVisible()
+    await expect(footer).toContainText("15 registros")
   })
 })
 

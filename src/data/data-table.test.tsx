@@ -999,6 +999,16 @@ describe("DataTable", () => {
       expect(pager()).toEqual({ current: "1", last: "3" })
     })
 
+    it("does not repeat the count as a range summary when showRowCount is on", () => {
+      render(
+        <DataTable columns={columns} data={many} pagination={{ pageSize: 5 }} showRowCount />,
+      )
+      const count = screen.getByText("12 registros")
+      expect(count).toBeInTheDocument()
+      expect(document.querySelector('[data-slot="pagination-range"]')).toBeNull()
+      expect(pager()).toEqual({ current: "1", last: "3" })
+    })
+
     it("aligns the pager to the end when it has no range summary", () => {
       render(
         <DataTable
