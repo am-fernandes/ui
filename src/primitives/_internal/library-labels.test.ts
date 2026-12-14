@@ -1,3 +1,4 @@
+import { createElement } from "react"
 import { describe, expect, it } from "vitest"
 
 import { mergeLabels } from "./library-labels"
@@ -30,6 +31,12 @@ describe("mergeLabels", () => {
       previous: "Anterior",
       next: "Seguinte",
     })
+  })
+
+  it("replaces a React element or an array instead of merging it", () => {
+    const app = createElement("i", null, "app")
+    expect(mergeLabels({ node: createElement("b") }, { node: app }).node).toBe(app)
+    expect(mergeLabels({ list: ["a", "b"] }, { list: ["c"] }).list).toEqual(["c"])
   })
 
   it("leaves the defaults it was given untouched", () => {

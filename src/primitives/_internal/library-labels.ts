@@ -4,6 +4,8 @@ import * as React from "react"
 
 import type { UIProviderLabels } from "../../overlays/ui-provider"
 
+type LabelGroup = Record<string, unknown>
+
 /** The texts the app gave to `<UIProvider labels>`, under each component's key. */
 export const LibraryLabelsContext = React.createContext<UIProviderLabels>({})
 
@@ -15,7 +17,7 @@ export function useLibraryLabels<K extends keyof UIProviderLabels>(key: K): UIPr
   return React.useContext(LibraryLabelsContext)[key]
 }
 
-export function mergeLabels<T extends object>(base: T, ...layers: (object | undefined)[]): T {
+export function mergeLabels<T extends object>(base: T, ...layers: (Partial<T> | undefined)[]): T {
   return layers.reduce<T>(
     (merged, layer) => (layer === undefined ? merged : mergeLayer(merged, layer)),
     base,
@@ -23,14 +25,20 @@ export function mergeLabels<T extends object>(base: T, ...layers: (object | unde
 }
 
 function mergeLayer<T extends object>(outer: T, inner: object): T {
-  const merged = { ...outer } as Record<string, unknown>
+  const merged = { ...outer } as LabelGroup
   for (const [key, value] of Object.entries(inner)) {
     if (value === undefined) continue
     const base = merged[key]
-    merged[key] =
-      base && value && typeof base === "object" && typeof value === "object"
-        ? mergeLayer(base, value)
-        : value
+    merged[key] = isLabelGroup(base) && isLabelGroup(value) ? mergeLayer(base, value) : value
   }
   return merged as T
+}
+
+function isLabelGroup(value: unknown): value is LabelGroup {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    Object.getPrototypeOf(value) === Object.prototype &&
+    !React.isValidElement(value)
+  )
 }
