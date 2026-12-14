@@ -242,6 +242,7 @@ function ActionRow({ item }: { item: LinkRowWithClick }) {
   )
 
   const hrefIsSafe = item.href != null && isAllowedUrl(item.href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
+  const safeHref = hrefIsSafe ? item.href : undefined
   if (
     process.env.NODE_ENV !== "production" &&
     item.href != null &&
@@ -253,7 +254,7 @@ function ActionRow({ item }: { item: LinkRowWithClick }) {
     )
   }
 
-  if (hrefIsSafe) {
+  if (safeHref !== undefined) {
     return (
       <DropdownMenuPrimitive.Item
         asChild
@@ -262,10 +263,10 @@ function ActionRow({ item }: { item: LinkRowWithClick }) {
         data-variant={item.variant ?? "default"}
         className={className}
         onSelect={keepOpenHandler(item.keepOpen, item.onSelect)}
-        onClick={item.onLinkClick as React.MouseEventHandler<HTMLDivElement> | undefined}
       >
         {renderLinkElement(renderLink, {
-          href: item.href as string,
+          href: safeHref,
+          onClick: item.onLinkClick,
           target: item.target,
           rel: item.target === "_blank" ? "noopener noreferrer" : undefined,
           children: content,
