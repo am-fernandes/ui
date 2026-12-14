@@ -75,7 +75,11 @@ function Table<Row>({
       </thead>
       <tbody className={styles.body}>
         {rows.map((row) => (
-          <tr key={getRowId(row)} data-slot="table-row" className={styles.row}>
+          <tr
+            key={getRowId(row)}
+            data-slot="table-row"
+            className={cn(styles.row, "hover:state-hover")}
+          >
             {columns.map((column, index) => (
               <td
                 // biome-ignore lint/suspicious/noArrayIndexKey: columns are a fixed list, in order

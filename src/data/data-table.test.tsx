@@ -787,6 +787,12 @@ describe("DataTable", () => {
   })
 
   describe("shared table styles", () => {
+    it("highlights body rows on hover, not the header", () => {
+      const { container } = render(<DataTable columns={columns} data={data} />)
+      expect(container.querySelector("thead tr")).not.toHaveClass("hover:state-hover")
+      expect(container.querySelector("tbody tr")).toHaveClass("hover:state-hover")
+    })
+
     it("draws rows, headers and cells with tableStyles(), so both stay alike", async () => {
       const { tableStyles } = await import("./_internal/table-styles")
       const t = tableStyles()

@@ -1654,6 +1654,7 @@ function DataTable<TData>({
                       data-state={selectable && selectedSet.has(row.id) ? "selected" : undefined}
                       data-tone={tone && tone !== "default" ? tone : undefined}
                       className={cn(
+                        "hover:state-hover",
                         pinnedLeftIds.length > 0 && "bg-card",
                         interactive &&
                           "cursor-pointer has-[[data-row-action]:focus-visible]:state-hover",
