@@ -219,9 +219,11 @@ export function useNativeError(
   // Read at the event, not a dependency: swapping labels does not re-listen.
   const labels = React.useContext(ValidationLabelsContext)
   const labelsRef = React.useRef(labels)
-  labelsRef.current = labels
   const shownRef = React.useRef(false)
-  shownRef.current = nativeError !== undefined
+  React.useLayoutEffect(() => {
+    labelsRef.current = labels
+    shownRef.current = nativeError !== undefined
+  })
 
   React.useEffect(() => {
     const root = rootRef.current

@@ -542,14 +542,14 @@ function FileUpload({
   const renderedDescription =
     description !== undefined ? description : defaultDescription(mergedLabels, accept, maxSize)
 
-  const hasError = (error != null && error !== "") || showMissing
+  const hasError = hasAppError || showMissing
   const hasHint = renderedDescription != null && renderedDescription !== ""
   const hasRejections = showRejections && rejected.length > 0
   // The label names the dropzone; the type and size hint, the error and the
   // reasons of the last refusal describe it, so a screen reader hears them.
   const describedBy = [
     hasHint ? hintId : null,
-    error != null && error !== "" ? errorId : null,
+    hasAppError ? errorId : null,
     showMissing ? requiredErrorId : null,
     hasRejections ? rejectionsId : null,
   ]
@@ -660,7 +660,7 @@ function FileUpload({
           {renderedDescription}
         </span>
       ) : null}
-      {error != null && error !== "" ? (
+      {hasAppError ? (
         <p id={errorId} role="alert" className="text-xs text-destructive-text">
           {error}
         </p>

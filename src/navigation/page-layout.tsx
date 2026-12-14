@@ -87,7 +87,8 @@ function PageLayout({
   const props = omitStyleProps(rawProps)
   const renderLink = useRenderLink()
 
-  const backIsSafe = back != null && isAllowedUrl(back.href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
+  const safeBack =
+    back != null && isAllowedUrl(back.href, DEFAULT_ALLOWED_LINK_PROTOCOLS) ? back : null
   const both = breadcrumb != null && back != null
   React.useEffect(() => {
     if (process.env.NODE_ENV === "production") return
@@ -98,16 +99,16 @@ function PageLayout({
     }
   }, [both])
 
-  const backLink = backIsSafe
+  const backLink = safeBack
     ? renderLinkElement(renderLink, {
-        href: (back as PageLayoutBack).href,
+        href: safeBack.href,
         "data-slot": "page-layout-back",
         className:
           "inline-flex w-fit items-center gap-1 rounded-inner text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:focus-outline [&_svg]:size-4",
         children: (
           <>
             <ArrowLeftIcon aria-hidden />
-            {(back as PageLayoutBack).label}
+            {safeBack.label}
           </>
         ),
       } as RenderLinkProps)

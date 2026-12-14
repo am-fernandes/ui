@@ -104,10 +104,7 @@ function TextLink({
         {children}
         {external ? (
           <>
-            <ExternalLinkIcon
-              aria-hidden
-              className="ml-0.5 inline size-[0.85em] align-[-0.05em] no-underline"
-            />
+            <ExternalLinkIcon aria-hidden className="ml-0.5 inline size-[0.85em] align-[-0.05em]" />
             <span className="sr-only"> {newTab}</span>
           </>
         ) : null}

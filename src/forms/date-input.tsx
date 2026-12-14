@@ -332,9 +332,9 @@ function DateInput({
 
   const completeShortYear = () => {
     const full = withFullYear(digits)
-    if (full === digits || digitsToIso(full) == null) return false
+    const iso = digitsToIso(full)
+    if (full === digits || iso == null) return false
     setDigits(full)
-    const iso = digitsToIso(full) as string
     const problem = problemWith(iso)
     if (problem == null) {
       setOwnError(null)
