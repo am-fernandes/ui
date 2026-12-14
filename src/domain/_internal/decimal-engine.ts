@@ -7,6 +7,8 @@
  * `15,00`. `null` is an empty field.
  */
 
+import { startsNegative } from "@/lib/currency"
+
 /** Fifteen digits: what round-trips exactly through a float. */
 export const MAX_UNITS = 999_999_999_999_999
 
@@ -118,7 +120,7 @@ export function applyNumberEdit(input: NumberEditInput): NumberEdit {
 
   const hasDigits = /\d/.test(edited)
   const magnitude = digits === "" ? 0 : Number(digits)
-  const negative = allowNegative && !edited.includes("+") && minusSigns(edited) % 2 === 1
+  const negative = allowNegative && startsNegative(edited)
 
   let units: number | null = negative ? -magnitude : magnitude
   if (allowEmpty && (!hasDigits || (deleting && previous === 0 && magnitude === 0))) units = null

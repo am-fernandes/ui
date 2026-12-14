@@ -245,7 +245,7 @@ export const Negative: Story = {
     docs: {
       description: {
         story:
-          "`allowNegative` aceita valores negativos: a tecla de menos torna o valor negativo, uma segunda (ou `+`) volta a positivo, e um número negativo colado mantém o sinal. O campo abre o teclado de texto no celular, porque o teclado numérico do iOS não tem o sinal de menos.",
+          "`allowNegative` aceita valores negativos: um `-` digitado antes do número o torna negativo, e um `+` antes dele volta a positivo. Um sinal digitado depois dos números é ignorado, e um número negativo colado mantém o sinal. O campo abre o teclado de texto no celular, porque o teclado numérico do iOS não tem o sinal de menos.",
       },
     },
   },
