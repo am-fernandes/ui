@@ -652,6 +652,16 @@ test.describe("DateRangePicker: tamanhos", () => {
 })
 
 test.describe("TimePicker: digitar", () => {
+  test("clicar numa hora com 09 seleciona os dígitos, e digitar 3 substitui o 09", async ({
+    page,
+  }) => {
+    await gotoStory(page, "forms-timepicker--default", "Valor: 09:30")
+    const hour = page.getByRole("textbox", { name: "Horas" })
+    await hour.click()
+    await page.keyboard.type("3")
+    await expect(hour).toHaveValue("3")
+  })
+
   test("9:30 vira 09:30 e sair do campo não apaga nada", async ({ page }) => {
     await gotoStory(page, "forms-timepicker--empty", "Valor: (vazio)")
     const hour = page.getByRole("textbox", { name: "Horas" })
