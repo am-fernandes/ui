@@ -180,6 +180,21 @@ describe("MultiInput", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("erro")
   })
 
+  it("keeps the remove button from shrinking on a long token", () => {
+    render(
+      <MultiInput
+        value={[
+          "responsável técnico com um nome muito grande que não cabe em uma única linha do campo de etiquetas",
+        ]}
+        onValueChange={vi.fn()}
+        prefix="R$ "
+        suffix=" dias"
+      />,
+    )
+    const remove = screen.getByRole("button", { name: /^Remover / })
+    expect(remove).toHaveClass("size-4", "shrink-0")
+  })
+
   it("clicking the remove button removes that token and keeps the focus in the input", async () => {
     const user = userEvent.setup()
     const onValueChange = vi.fn()

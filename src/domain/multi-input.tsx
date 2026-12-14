@@ -426,7 +426,7 @@ function MultiInput(props: MultiInputProps) {
                 aria-label={l.remove(renderToken(token))}
                 // The × stays small inside the chip; the hit area around it
                 // is 24 by 24 px (WCAG 2.5.8).
-                className="relative ml-0.5 inline-flex size-4 items-center justify-center rounded-inner cursor-pointer state-layer focus-visible:focus-outline before:absolute before:-inset-1"
+                className="relative ml-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-inner cursor-pointer state-layer focus-visible:focus-outline before:absolute before:-inset-1"
                 onMouseDown={(e) => {
                   // Keep the focus where it is: a click on the × must not blur
                   // the text input, which would commit what is being typed.
