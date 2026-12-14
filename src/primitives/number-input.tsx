@@ -167,6 +167,7 @@ function NumberInput({
   const value = controlled ? valueProp : innerValue
   // The text being typed, while the field has focus; formatted otherwise.
   const [editing, setEditing] = React.useState<string | null>(null)
+  const dotDecimal = React.useRef(false)
   const allowNegative = min != null && min < 0
   const places = Math.max(decimals, decimalsOf(step))
   const editable = !disabled && !readOnly
@@ -209,6 +210,7 @@ function NumberInput({
   onFormReset.current = () => {
     if (controlled) return
     setEditing(null)
+    dotDecimal.current = false
     commit(initialValue.current)
     setLimitShown(false)
   }
@@ -244,6 +246,7 @@ function NumberInput({
     live.current = next
     commit(next)
     if (editing != null) setEditing(plain(next))
+    dotDecimal.current = false
   }
 
   const display = editing ?? (value == null ? "" : format(roundTo(value, places), places, true))
@@ -343,12 +346,14 @@ function NumberInput({
         trailingIcon={trailing}
         onFocus={(event) => {
           editedSinceFocus.current = false
+          dotDecimal.current = false
           setEditing(plain(value))
           onFocus?.(event)
         }}
         onBlur={(event) => {
           settle()
           if (editedSinceFocus.current) setLimitShown(true)
+          dotDecimal.current = false
           setEditing(null)
           onBlur?.(event)
         }}
@@ -361,7 +366,20 @@ function NumberInput({
         onChange={(event) => {
           const input = event.target
           const raw = input.value
-          const text = sanitize(raw, places, allowNegative)
+          const unsigned = raw.replace(/^\s*[-−]/, "")
+          const negativePrefix = allowNegative && raw !== unsigned ? "-" : ""
+          let text: string
+          if (places > 0 && dotDecimal.current && /^[1-9]\d{0,2},\d{3}$/.test(unsigned)) {
+            text = `${negativePrefix}${unsigned.replace(",", "")}`
+            dotDecimal.current = false
+          } else {
+            text = sanitize(raw, places, allowNegative)
+            if (places > 0 && !raw.includes(",") && (raw.match(/\./g) ?? []).length === 1) {
+              dotDecimal.current = true
+            } else if (!text.includes(",") && !raw.includes(".")) {
+              dotDecimal.current = false
+            }
+          }
           if (text !== raw) {
             // Write the clean text now and keep the caret where it was, less
             // what was dropped; a re-render alone would put it at the end.
@@ -382,6 +400,7 @@ function NumberInput({
           const pasted = parseBRNumber(event.clipboardData.getData("text"))
           event.preventDefault()
           if (pasted == null) return
+          dotDecimal.current = false
           const next = roundTo(allowNegative ? pasted : Math.abs(pasted), places)
           setEditing(plain(next))
           commit(next)

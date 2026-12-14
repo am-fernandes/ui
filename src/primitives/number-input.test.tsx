@@ -102,6 +102,17 @@ describe("NumberInput", () => {
     expect(input).toHaveValue("-5")
   })
 
+  it("reads a typed Brazilian thousands dot before the decimal comma", async () => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Área" decimals={2} onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Área" })
+    await userEvent.type(input, "1.250,5")
+    expect(input).toHaveValue("1250,5")
+    expect(onValueChange).toHaveBeenLastCalledWith(1250.5)
+    await userEvent.tab()
+    expect(input).toHaveValue("1.250,5")
+  })
+
   it("pastes with the library's rule: comma is decimal, a dot with 1–2 digits is decimal", () => {
     const onValueChange = vi.fn()
     render(<NumberInput label="Área" decimals={2} onValueChange={onValueChange} />)
