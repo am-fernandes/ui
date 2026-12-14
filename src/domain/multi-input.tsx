@@ -41,6 +41,8 @@ export interface MultiInputLabels {
   numberList: string
   /** Accessible name of an item's remove button; `item` has `prefix` and `suffix`. */
   remove: (item: string) => string
+  /** Shown when a numeric token is not a positive integer. */
+  invalidNumber: string
 }
 
 export const defaultMultiInputLabels: MultiInputLabels = {
@@ -49,6 +51,7 @@ export const defaultMultiInputLabels: MultiInputLabels = {
   list: "Lista de itens",
   numberList: "Lista de números",
   remove: (item) => `Remover ${item}`,
+  invalidNumber: "Use apenas números inteiros positivos.",
 }
 
 interface MultiInputBaseProps {
@@ -148,21 +151,21 @@ function parseStringInput(raw: string): string[] {
 
 interface ParsedNumberResult {
   tokens: number[]
-  hadInvalid: boolean
+  invalid: string[]
 }
 
 const INTEGER = /^\d+$/
 
 function parseNumberInput(raw: string): ParsedNumberResult {
   const tokens: number[] = []
-  let hadInvalid = false
+  const invalid: string[] = []
   for (const chunk of raw.split(/[/;\s]+/)) {
     if (chunk === "") continue
     const pieces = chunk.split(",")
     // In Portuguese "3,5" is three and a half, not the items 3 and 5. A list
     // has a space after the comma ("3, 5") or more than two items ("3,5,8").
     if (pieces.length === 2 && pieces.every((piece) => INTEGER.test(piece))) {
-      hadInvalid = true
+      invalid.push(chunk)
       continue
     }
     for (const piece of pieces) {
@@ -171,10 +174,10 @@ function parseNumberInput(raw: string): ParsedNumberResult {
       // and "12x" as 12.
       const n = Number(piece)
       if (INTEGER.test(piece) && Number.isSafeInteger(n) && n > 0) tokens.push(n)
-      else hadInvalid = true
+      else invalid.push(piece)
     }
   }
-  return { tokens, hadInvalid }
+  return { tokens, invalid }
 }
 
 function MultiInput(props: MultiInputProps) {
@@ -206,10 +209,12 @@ function MultiInput(props: MultiInputProps) {
   } = props
   const ids = useFieldIds(id)
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
+  const [ownError, setOwnError] = useState<string | null>(null)
   // Disabled wins: a disabled field is dimmed, not filled.
   const readOnly = readOnlyProp && !disabled
   const editable = !disabled && !readOnly
-  const hasError = error != null && error !== ""
+  const shownError = error != null && error !== "" ? error : (ownError ?? undefined)
+  const hasError = shownError != null
   const hasLabel = label != null && label !== ""
   const [inputValue, setInputValue] = useState("")
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -248,6 +253,7 @@ function MultiInput(props: MultiInputProps) {
   onReset.current = () => {
     if (isControlled) return
     setInputValue("")
+    setOwnError(null)
     setInternal(initial())
   }
   useEffect(() => {
@@ -278,25 +284,30 @@ function MultiInput(props: MultiInputProps) {
     return room === 0 ? null : fresh.slice(0, room)
   }
 
-  function commitFromRaw(raw: string): boolean {
+  function commitFromRaw(raw: string): string | null {
     if (props.type === "number") {
-      const { tokens: parsed, hadInvalid } = parseNumberInput(raw)
-      if (hadInvalid) onReject?.("invalid")
+      const { tokens: parsed, invalid } = parseNumberInput(raw)
+      if (invalid.length > 0) {
+        setOwnError(l.invalidNumber)
+        onReject?.("invalid")
+      }
       const numbers = current as number[]
       const accepted = accept(parsed, numbers)
-      if (accepted === null) return false
+      if (accepted === null) return raw
+      if (invalid.length === 0) setOwnError(null)
       if (accepted.length > 0) emit([...numbers, ...accepted].sort((a, b) => a - b))
-      return true
+      return invalid.length > 0 ? invalid.join(" ") : null
     }
     const strings = current as string[]
     const accepted = accept(parseStringInput(raw), strings)
-    if (accepted === null) return false
+    if (accepted === null) return raw
     if (accepted.length > 0) emit([...strings, ...accepted])
-    return true
+    return null
   }
 
   const commitInput = () => {
-    if (commitFromRaw(inputValue)) setInputValue("")
+    const leftover = commitFromRaw(inputValue)
+    setInputValue(leftover ?? "")
   }
 
   const removeToken = (token: string | number) => {
@@ -343,7 +354,8 @@ function MultiInput(props: MultiInputProps) {
     if (!text.includes("\n") && !text.includes(",") && !text.includes(";")) return
     e.preventDefault()
     // What was not taken stays in the field, on one line, to be fixed.
-    setInputValue(commitFromRaw(text) ? "" : text.replace(/\s+/g, " ").trim())
+    const leftover = commitFromRaw(text)
+    setInputValue((leftover ?? "").replace(/\s+/g, " ").trim())
   }
 
   const handleBlur = (e: FocusEvent<HTMLInputElement>) => {
@@ -364,7 +376,7 @@ function MultiInput(props: MultiInputProps) {
       errorId={ids.errorId}
       label={label}
       description={description}
-      error={error}
+      error={shownError}
       labelPosition={labelPosition}
       required={required}
       // The input carries aria-required: the label draws only the asterisk, so

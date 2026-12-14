@@ -88,17 +88,28 @@ describe("MultiInput", () => {
     expect(onValueChange).toHaveBeenLastCalledWith(["a", "b", "c"])
   })
 
-  it("invalid token in number mode is dropped and onReject is called with 'invalid'", () => {
+  it("invalid token in number mode warns, keeps the bad text and rejects with 'invalid'", () => {
     const onValueChange = vi.fn()
     const onReject = vi.fn()
     render(
-      <MultiInput type="number" value={[]} onValueChange={onValueChange} onReject={onReject} />,
+      <MultiInput
+        type="number"
+        defaultValue={[]}
+        onValueChange={onValueChange}
+        onReject={onReject}
+      />,
     )
     const input = screen.getByRole("textbox") as HTMLInputElement
-    fireEvent.change(input, { target: { value: "10 abc 20" } })
+    fireEvent.change(input, { target: { value: "abc 1,5 -2 7" } })
     fireEvent.keyDown(input, { key: "Enter" })
-    expect(onValueChange).toHaveBeenLastCalledWith([10, 20])
+    expect(onValueChange).toHaveBeenLastCalledWith([7])
     expect(onReject).toHaveBeenCalledWith("invalid")
+    expect(screen.getByRole("alert")).toHaveTextContent("números inteiros positivos")
+    expect(input).toHaveValue("abc 1,5 -2")
+    fireEvent.change(input, { target: { value: "9" } })
+    fireEvent.keyDown(input, { key: "Enter" })
+    expect(onValueChange).toHaveBeenLastCalledWith([7, 9])
+    expect(screen.queryByRole("alert")).toBeNull()
   })
 
   it("maxItems caps the total number of tokens and fires onReject with 'max-items'", () => {
