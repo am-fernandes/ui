@@ -718,6 +718,16 @@ describe("PercentageInput", () => {
       expect(screen.getByRole("alert")).toHaveTextContent("O valor mínimo é -10,00%.")
     })
 
+    it("com min negativo, um sinal digitado depois do número é ignorado", async () => {
+      const user = userEvent.setup()
+      render(<Limited min={-10} initial={12} />)
+      const input = screen.getByRole("textbox")
+      await user.click(input)
+      await user.keyboard("{End}-")
+      await user.tab()
+      expect(input).toHaveValue("12,00")
+    })
+
     it("sem min negativo o sinal é ignorado", async () => {
       const user = userEvent.setup()
       render(<Limited />)

@@ -52,7 +52,7 @@ function plainUnits(units: number | null, decimals: Decimals, negativeDraft: boo
 }
 
 function sanitizeDirect(raw: string, decimals: Decimals, allowNegative: boolean): string {
-  const negative = allowNegative && /^\s*[-−]/.test(raw)
+  const negative = allowNegative && /^\s*0*[-−]/.test(raw)
   let text = raw.replace(/[-−]/g, "")
   if (!text.includes(",") && (text.match(/\./g) ?? []).length === 1) {
     text = text.replace(".", ",")

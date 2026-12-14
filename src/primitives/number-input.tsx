@@ -107,7 +107,7 @@ function format(value: number, decimals: number, grouping: boolean): string {
  * separator of a numeric keypad, so it becomes the comma.
  */
 function sanitize(raw: string, decimals: number, allowNegative: boolean): string {
-  const negative = allowNegative && /^\s*[-−]/.test(raw)
+  const negative = allowNegative && /^\s*0*[-−]/.test(raw)
   let text = raw
   if (decimals > 0 && !text.includes(",") && (text.match(/\./g) ?? []).length === 1) {
     text = text.replace(".", ",")
