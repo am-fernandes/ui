@@ -5,7 +5,7 @@ import * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
-import { isSafeLink } from "@/lib/url"
+import { isSafeLink } from "@/primitives/_internal/safe-link"
 import type { ClosedDomProps } from "./_internal/dom-props"
 import { useLibraryLabels } from "./_internal/library-labels"
 import { omitStyleProps } from "./_internal/strip-style-props"

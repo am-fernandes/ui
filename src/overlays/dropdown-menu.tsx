@@ -5,8 +5,8 @@ import { Check, ChevronRight, Circle } from "lucide-react"
 import * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
-import { isSafeLink } from "@/lib/url"
 import { cn } from "@/lib/utils"
+import { isBlockedLink, isSafeLink } from "@/primitives/_internal/safe-link"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { motionMenu } from "./_internal/animations"
@@ -243,12 +243,7 @@ function ActionRow({ item }: { item: LinkRowWithClick }) {
 
   const hrefIsSafe = isSafeLink(item.href)
   const safeHref = hrefIsSafe ? item.href : undefined
-  if (
-    process.env.NODE_ENV !== "production" &&
-    item.href != null &&
-    item.href !== "" &&
-    !hrefIsSafe
-  ) {
+  if (process.env.NODE_ENV !== "production" && isBlockedLink(item.href)) {
     console.warn(
       `[DropdownMenu] href "${item.href}" was blocked because its protocol is not on the allowlist. Rendering the item as an action.`,
     )

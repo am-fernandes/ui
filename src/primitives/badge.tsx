@@ -5,8 +5,8 @@ import * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
-import { isSafeLink } from "@/lib/url"
 import { cn } from "@/lib/utils"
+import { isBlockedLink, isSafeLink } from "@/primitives/_internal/safe-link"
 import { badgeVariants } from "./_internal/badge-variants"
 import type { ClosedDomProps } from "./_internal/dom-props"
 import { skeletonFill } from "./_internal/skeleton-fill"
@@ -96,12 +96,12 @@ function Badge({
 
   React.useEffect(() => {
     if (process.env.NODE_ENV === "production") return
-    if (href != null && href !== "" && !hrefIsSafe) {
+    if (isBlockedLink(href)) {
       console.warn(
         `[Badge] href "${href}" was blocked because its protocol is not on the allowlist. Rendering as a plain span.`,
       )
     }
-  }, [href, hrefIsSafe])
+  }, [href])
 
   const classes = cn(
     badgeVariants({ variant }),

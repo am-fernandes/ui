@@ -5,7 +5,7 @@ import type * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
-import { isSafeLink } from "@/lib/url"
+import { isBlockedLink, isSafeLink } from "@/primitives/_internal/safe-link"
 import { DropdownMenu, type LinkRowWithClick } from "../overlays/dropdown-menu"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
@@ -128,12 +128,7 @@ function Breadcrumb({ items, maxItems, labels: labelsProp, ref, ...props }: Brea
           const isLast = index === items.length - 1
           const isCurrent = item.isCurrentPage ?? (isLast && !item.href)
           const hrefIsSafe = isSafeLink(item.href)
-          if (
-            process.env.NODE_ENV !== "production" &&
-            item.href != null &&
-            item.href !== "" &&
-            !hrefIsSafe
-          ) {
+          if (process.env.NODE_ENV !== "production" && isBlockedLink(item.href)) {
             console.warn(
               `[Breadcrumb] href "${item.href}" was blocked because its protocol is not on the allowlist. Rendering the item as plain text.`,
             )

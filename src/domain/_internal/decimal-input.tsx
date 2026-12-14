@@ -2,7 +2,8 @@
 
 import * as React from "react"
 
-import { parseBRNumber, startsNegative } from "@/lib/currency"
+import { parseBRNumber } from "@/lib/currency"
+import { startsNegative } from "../../primitives/_internal/minus-sign"
 import { useLimitError } from "../../primitives/_internal/use-limit-error"
 import { isSubmitInProgress } from "../../primitives/_internal/use-native-error"
 import {

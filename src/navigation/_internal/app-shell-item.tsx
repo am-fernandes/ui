@@ -6,8 +6,8 @@ import * as React from "react"
 
 import { renderLinkElement } from "@/lib/_internal/link-context"
 import type { RenderLink, RenderLinkProps } from "@/lib/render-link"
-import { isSafeLink } from "@/lib/url"
 import { cn } from "@/lib/utils"
+import { isBlockedLink, isSafeLink } from "@/primitives/_internal/safe-link"
 import { motionMenu } from "../../overlays/_internal/animations"
 import { useLayerTheme } from "../../overlays/_internal/layer-theme"
 import { useOverlayContainer } from "../../overlays/_internal/overlay-container"
@@ -413,12 +413,7 @@ export const AppShellNavItem = React.memo(function AppShellNavItem({
   )
 
   const hrefIsSafe = isSafeLink(item.href)
-  if (
-    process.env.NODE_ENV !== "production" &&
-    item.href != null &&
-    item.href !== "" &&
-    !hrefIsSafe
-  ) {
+  if (process.env.NODE_ENV !== "production" && isBlockedLink(item.href)) {
     console.warn(
       `[AppShell] href "${item.href}" was blocked because its protocol is not on the allowlist. Rendering the item as a button.`,
     )

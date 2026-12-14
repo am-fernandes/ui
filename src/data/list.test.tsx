@@ -63,6 +63,13 @@ describe("List", () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("[List]"))
   })
 
+  it("an empty href is no link and no warning", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    render(<List items={[{ id: "1", title: "Ana", href: "" }]} />)
+    expect(screen.queryByRole("link")).not.toBeInTheDocument()
+    expect(warn).not.toHaveBeenCalled()
+  })
+
   it("compact rows, and a list in a Card padding none loses its own box", () => {
     render(
       <Card title="Contratos" padding="none">

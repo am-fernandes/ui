@@ -29,10 +29,6 @@ export const DEFAULT_ALLOWED_LINK_PROTOCOLS = ["http:", "https:", "mailto:", "te
  * `window.location.href` client-side and `http://localhost/` during SSR,
  * so links like `/dashboard` or `#section` pass the link defaults.
  */
-export function isSafeLink(href: string | null | undefined): href is string {
-  return href != null && href !== "" && isAllowedUrl(href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
-}
-
 export function isAllowedUrl(value: string, allowed: readonly string[]): boolean {
   // Defense-in-depth: surface `javascript:` even if URL() somehow returned
   // a parsed object with a benign-looking protocol (legacy engines).

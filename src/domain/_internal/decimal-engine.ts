@@ -7,7 +7,7 @@
  * `15,00`. `null` is an empty field.
  */
 
-import { startsNegative } from "@/lib/currency"
+import { startsNegative } from "../../primitives/_internal/minus-sign"
 
 /** Fifteen digits: what round-trips exactly through a float. */
 export const MAX_UNITS = 999_999_999_999_999

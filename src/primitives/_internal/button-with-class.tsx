@@ -6,8 +6,8 @@ import * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
-import { isSafeLink } from "@/lib/url"
 import { cn } from "@/lib/utils"
+import { isBlockedLink, isSafeLink } from "@/primitives/_internal/safe-link"
 import { type LibraryClassProps, readLibraryClass } from "../../overlays/_internal/library-class"
 import { useTruncationTooltip } from "../../overlays/_internal/tooltip-open"
 import { Tooltip } from "../../overlays/tooltip"
@@ -204,12 +204,12 @@ function ButtonWithClass({
 
   React.useEffect(() => {
     if (process.env.NODE_ENV === "production") return
-    if (href != null && href !== "" && !hrefIsSafe) {
+    if (isBlockedLink(href)) {
       console.warn(
         `[Button] href "${href}" was blocked because its protocol is not on the allowlist. Rendering a button instead.`,
       )
     }
-  }, [href, hrefIsSafe])
+  }, [href])
 
   const isLink = hrefIsSafe
   // Two ways of being unavailable:
