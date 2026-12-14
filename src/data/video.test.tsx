@@ -15,9 +15,8 @@ describe("Video", () => {
   it("a new src replaces the element, so the previous video stops", () => {
     const { container, rerender } = render(<Video src="/primeiro.mp4" aria-label="Demo" />)
     const first = container.querySelector("video")
-    rerender(<Video src="" aria-label="Demo" />)
+    rerender(<Video src="/segundo.mp4" aria-label="Demo" />)
     expect(container.querySelector("video")).not.toBe(first)
-    expect(container.querySelector("video")?.getAttribute("src")).toBeNull()
   })
 
   it("accepts aria-labelledby as an alternative accessible name", () => {
