@@ -24,16 +24,11 @@ const affixPadding: Record<ControlSize, { leading: string; trailing: string }> =
  * the library replaces: `DateInput`, `TimePicker`, `Slider`, `FileUpload`,
  * `NumberInput`, `Checkbox`.
  */
-export type InputType = "text" | "email" | "password" | "search" | "tel" | "url"
+const INPUT_TYPE_LIST = ["text", "email", "password", "search", "tel", "url"] as const
 
-const INPUT_TYPES: ReadonlySet<string> = new Set<InputType>([
-  "text",
-  "email",
-  "password",
-  "search",
-  "tel",
-  "url",
-])
+export type InputType = (typeof INPUT_TYPE_LIST)[number]
+
+const INPUT_TYPES: ReadonlySet<string> = new Set<string>(INPUT_TYPE_LIST)
 
 export interface InputProps
   extends ClosedDomProps<React.InputHTMLAttributes<HTMLInputElement>, FieldDomProp> {
