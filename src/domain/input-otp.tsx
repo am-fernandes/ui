@@ -91,6 +91,17 @@ function acceptsLetters(pattern: string) {
   }
 }
 
+function pastedCode(pattern: string, pasted: string): string {
+  try {
+    const re = new RegExp(pattern)
+    return Array.from(pasted)
+      .filter((char) => re.test(char))
+      .join("")
+  } catch {
+    return pasted
+  }
+}
+
 function InputOTP({
   length,
   value,
@@ -183,6 +194,7 @@ function InputOTP({
         aria-required={required ? true : undefined}
         onComplete={onComplete}
         pattern={pattern}
+        pasteTransformer={readOnly ? undefined : (pasted) => pastedCode(pattern, pasted)}
         inputMode={inputMode ?? (acceptsLetters(pattern) ? "text" : "numeric")}
         disabled={disabled}
         aria-invalid={hasError ? true : undefined}

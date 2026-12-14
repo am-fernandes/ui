@@ -239,6 +239,58 @@ describe("InputOTP", () => {
       expect(onValueChange).toHaveBeenLastCalledWith("123")
     })
   })
+  describe("colar código", () => {
+    function pasteInto(input: HTMLElement, text: string) {
+      fireEvent.paste(input, { clipboardData: { getData: () => text } })
+    }
+
+    it.each(["123 456", "123-456", "Seu código é 123-456"])(
+      "extrai os dígitos de %s",
+      (paste) => {
+        const onValueChange = vi.fn()
+        function Wrapper() {
+          const [v, setV] = React.useState("")
+          return (
+            <InputOTP
+              length={6}
+              value={v}
+              onValueChange={(next) => {
+                setV(next)
+                onValueChange(next)
+              }}
+            />
+          )
+        }
+        render(<Wrapper />)
+        const input = screen.getByRole("textbox") as HTMLInputElement
+        pasteInto(input, paste)
+        expect(onValueChange).toHaveBeenLastCalledWith("123456")
+        expect(input.value).toBe("123456")
+      },
+    )
+
+    it("keeps letters that a custom pattern allows", () => {
+      const onValueChange = vi.fn()
+      function Wrapper() {
+        const [v, setV] = React.useState("")
+        return (
+          <InputOTP
+            length={6}
+            value={v}
+            onValueChange={(next) => {
+              setV(next)
+              onValueChange(next)
+            }}
+            pattern="^[a-zA-Z0-9]+$"
+          />
+        )
+      }
+      render(<Wrapper />)
+      pasteInto(screen.getByRole("textbox"), "AB-12 34")
+      expect(onValueChange).toHaveBeenLastCalledWith("AB1234")
+    })
+  })
+
   it("onBlur é chamado quando o foco sai do código", () => {
     const onBlur = vi.fn()
     render(<InputOTP length={4} value="" onValueChange={() => {}} onBlur={onBlur} />)
