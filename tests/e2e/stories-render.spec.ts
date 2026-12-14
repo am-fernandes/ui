@@ -7,13 +7,17 @@ import { type Page, expect, test } from "@playwright/test"
 // code" serializes the JSX on every render, and `{...args}` (full of `fn()`
 // spies) nested in a `List`'s `items` kept the page busy for good.
 
-async function storyIds(page: Page): Promise<string[]> {
+async function indexEntries(page: Page): Promise<{ type: string; id: string }[]> {
   const response = await page.request.get("/index.json")
   const { entries } = (await response.json()) as {
     entries: Record<string, { type: string; id: string }>
   }
   return Object.values(entries)
-    .filter((entry) => entry.type === "story")
+}
+
+async function idsOfType(page: Page, type: string): Promise<string[]> {
+  return (await indexEntries(page))
+    .filter((entry) => entry.type === type)
     .map((entry) => entry.id)
     .sort()
 }
@@ -43,7 +47,7 @@ for (let shard = 0; shard < SHARDS; shard++) {
   test(`every story renders (${shard + 1}/${SHARDS})`, async ({ context }) => {
     test.setTimeout(900_000)
     let page = await context.newPage()
-    const ids = (await storyIds(page)).filter((_, index) => index % SHARDS === shard)
+    const ids = (await idsOfType(page, "story")).filter((_, index) => index % SHARDS === shard)
     expect(ids.length).toBeGreaterThan(50)
     const broken: string[] = []
     for (const id of ids) {
@@ -68,14 +72,7 @@ for (let shard = 0; shard < SHARDS; shard++) {
 // every docs page came out blank, and no test opened one.
 test("every docs page renders", async ({ page }) => {
   test.setTimeout(600_000)
-  const response = await page.request.get("/index.json")
-  const { entries } = (await response.json()) as {
-    entries: Record<string, { type: string; id: string }>
-  }
-  const ids = Object.values(entries)
-    .filter((entry) => entry.type === "docs")
-    .map((entry) => entry.id)
-    .sort()
+  const ids = await idsOfType(page, "docs")
   expect(ids.length).toBeGreaterThan(60)
   const broken: string[] = []
   for (const id of ids) {
