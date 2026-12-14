@@ -370,7 +370,10 @@ function DateRangePicker({
                   endMonth={maxDate}
                 />
               </div>
-              <div className="flex shrink-0 justify-end gap-2 border-t p-3">
+              <div
+                data-slot="date-range-picker-actions"
+                className="flex shrink-0 justify-end gap-2 border-t p-3"
+              >
                 <Button variant="ghost" onClick={handleClear}>
                   {l.clear}
                 </Button>

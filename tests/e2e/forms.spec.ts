@@ -581,6 +581,17 @@ test.describe("DateRangePicker: cabe na tela", () => {
     })
   }
 
+  test("em 650px de altura, o calendário cabe inteiro sem rolagem", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 650 })
+    await gotoStory(page, "forms-daterangepicker--playground", "Selecione um período")
+    await page.getByRole("button", { name: /Período/ }).click()
+    const scroller = page.locator('[data-slot="date-range-picker-calendar"]')
+    await expect
+      .poll(() => scroller.evaluate((el) => el.scrollHeight <= el.clientHeight + 1))
+      .toBe(true)
+    await expect(page.getByRole("button", { name: "Confirmar" })).toBeInViewport()
+  })
+
   test("numa tela baixa, o calendário rola dentro do popover", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 480 })
     await gotoStory(page, "forms-daterangepicker--default", "Selecione um período")
