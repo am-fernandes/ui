@@ -12,3 +12,7 @@ do app e abre a página num navegador.
 
 O código em `src/` e `app/` tem de passar no lint do app sem nenhum aviso;
 o de `lint-bad/` tem de ser recusado.
+
+Os apps não têm lockfile de propósito: cada execução instala o que um app novo
+receberia hoje, dentro das majors fixadas no `package.json`. Uma versão nova de
+uma dependência pode, por isso, quebrar o CI sem mudança na lib.
