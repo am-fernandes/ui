@@ -98,4 +98,15 @@ describe("loading on the components", () => {
     expect(badge).not.toHaveClass("bg-success")
     expect(badge.querySelector(".invisible")).toHaveTextContent("Aprovado")
   })
+
+  it("Badge with dot loads as a dot, not as a pill with padding", () => {
+    const { container } = render(
+      <Badge variant="success" dot loading>
+        Aprovado
+      </Badge>,
+    )
+    const badge = container.firstElementChild as HTMLElement
+    expect(badge).toHaveClass("px-0", "py-0")
+    expect(badge).not.toHaveClass("px-2.5")
+  })
 })

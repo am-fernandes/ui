@@ -131,9 +131,8 @@ function Badge({
         data-slot="badge"
         data-loading=""
         className={cn(
-          badgeVariants({ variant: "outline" }),
+          dot ? dotBase : badgeVariants({ variant: "outline" }),
           !dot && shape === "counter" && counterBase,
-          dot && dotBase,
           "border-transparent",
           skeletonFill,
         )}
