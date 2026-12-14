@@ -64,6 +64,7 @@ async function serve(cmd: string, args: string[], cwd: string, url: string): Pro
     } catch {}
     await new Promise((resolve) => setTimeout(resolve, 500))
   }
+  if (server.exitCode === null) stop(server)
   throw new Error(`${url} did not answer in 60s`)
 }
 
