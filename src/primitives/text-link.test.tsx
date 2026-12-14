@@ -14,6 +14,20 @@ describe("TextLink", () => {
     vi.restoreAllMocks()
   })
 
+  it("a LinkProvider without renderLink keeps the router of the one around it", () => {
+    render(
+      <LinkProvider renderLink={routerLink}>
+        <LinkProvider>
+          <TextLink href="/contrato">Contrato</TextLink>
+        </LinkProvider>
+      </LinkProvider>,
+    )
+    expect(screen.getByRole("link", { name: "Contrato" })).toHaveAttribute(
+      "data-router-link",
+      "/contrato",
+    )
+  })
+
   it("takes a path through the router, underlined, in the sentence", () => {
     render(
       <LinkProvider renderLink={routerLink}>

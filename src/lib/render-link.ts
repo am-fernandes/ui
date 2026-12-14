@@ -43,5 +43,6 @@ export interface LinkProviderProps {
  * as peças do provider soltas.
  */
 export function LinkProvider({ renderLink, children }: LinkProviderProps) {
-  return React.createElement(RenderLinkContext.Provider, { value: renderLink }, children)
+  const outer = React.useContext(RenderLinkContext)
+  return React.createElement(RenderLinkContext.Provider, { value: renderLink ?? outer }, children)
 }
