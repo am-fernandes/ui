@@ -413,7 +413,10 @@ function MultiInput(props: MultiInputProps) {
           <span
             key={`${token}`}
             data-slot="multi-input-item"
-            className={cn(badgeVariants({ variant: "secondary" }), "gap-1 pr-1")}
+            className={cn(
+              badgeVariants({ variant: readOnly ? "outline" : "secondary" }),
+              "gap-1 pr-1",
+            )}
           >
             {renderToken(token)}
             {editable && (

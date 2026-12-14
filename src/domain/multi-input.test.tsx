@@ -756,6 +756,9 @@ describe("MultiInput", () => {
       expect(input).toHaveFocus()
       expect(screen.queryByRole("button", { name: /Remover/ })).toBeNull()
       expect(container.querySelector('[data-slot="multi-input"]')).toHaveAttribute("data-readonly")
+      const item = container.querySelector('[data-slot="multi-input-item"]')
+      expect(item).toHaveClass("text-foreground")
+      expect(item).not.toHaveClass("bg-secondary")
     })
 
     it("adds nothing from Enter or a paste, and removes nothing with Backspace", async () => {
