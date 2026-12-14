@@ -194,7 +194,7 @@ export const WithBadge: Story = {
         value: "snoozed",
         label: "Adiados",
         badge: (
-          <Badge variant="secondary" shape="counter">
+          <Badge variant="outline" shape="counter">
             3
           </Badge>
         ),
