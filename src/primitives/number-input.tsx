@@ -109,16 +109,17 @@ function format(value: number, decimals: number, grouping: boolean): string {
 function sanitize(raw: string, decimals: number, allowNegative: boolean): string {
   const negative = allowNegative && /^\s*[-−]/.test(raw)
   let text = raw
-  if (decimals > 0 && !text.includes(",") && (text.match(/\./g) ?? []).length === 1) {
+  if (!text.includes(",") && (text.match(/\./g) ?? []).length === 1) {
     text = text.replace(".", ",")
   }
-  text = text.replace(decimals > 0 ? /[^\d,]/g : /\D/g, "")
+  text = text.replace(/[^\d,]/g, "")
   const comma = text.indexOf(",")
   if (comma !== -1) {
+    const fractionDigits = decimals > 0 ? decimals : 2
     text = `${text.slice(0, comma + 1)}${text
       .slice(comma + 1)
       .replace(/,/g, "")
-      .slice(0, decimals)}`
+      .slice(0, fractionDigits)}`
   }
   return `${negative ? "-" : ""}${text}`
 }
@@ -365,7 +366,8 @@ function NumberInput({
             input.setSelectionRange(caret, caret)
           }
           setEditing(text)
-          commit(parseText(text))
+          const parsed = parseText(text)
+          commit(parsed == null ? null : roundTo(parsed, places))
         }}
         onPaste={(event) => {
           onPaste?.(event)

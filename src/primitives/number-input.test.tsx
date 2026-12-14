@@ -60,11 +60,21 @@ describe("NumberInput", () => {
     expect(input).toHaveValue("12,5")
   })
 
-  it("whole numbers by default: no comma", async () => {
-    render(<NumberInput label="Quartos" />)
-    const input = screen.getByRole("spinbutton", { name: "Quartos" })
-    await userEvent.type(input, "3,5")
-    expect(input).toHaveValue("35")
+  it("whole numbers by default: a typed decimal rounds instead of joining digits", async () => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Andar" onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Andar" })
+    await userEvent.type(input, "2,7")
+    expect(input).toHaveValue("3")
+    expect(onValueChange).toHaveBeenLastCalledWith(3)
+  })
+
+  it("takes a keypad dot as the decimal comma in whole numbers too", async () => {
+    render(<NumberInput label="Andar" />)
+    const input = screen.getByRole("spinbutton", { name: "Andar" })
+    await userEvent.type(input, "2.7")
+    await userEvent.tab()
+    expect(input).toHaveValue("3")
   })
 
   it("takes a minus sign only when min is negative", async () => {
