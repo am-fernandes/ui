@@ -589,6 +589,12 @@ test.describe("DateRangePicker: cabe na tela", () => {
     await expect
       .poll(() => scroller.evaluate((el) => el.scrollHeight <= el.clientHeight + 1))
       .toBe(true)
+    const weekHeights = await page
+      .locator('[data-slot="calendar"] .rdp-week')
+      .evaluateAll((rows) => [
+        ...new Set(rows.map((row) => Math.round(row.getBoundingClientRect().height))),
+      ])
+    expect(weekHeights).toHaveLength(1)
     await expect(page.getByRole("button", { name: "Confirmar" })).toBeInViewport()
   })
 
