@@ -18,14 +18,14 @@ const affixPadding: Record<ControlSize, { leading: string; trailing: string }> =
   lg: { leading: "pl-4", trailing: "pr-4" },
 }
 
+const INPUT_TYPE_LIST = ["text", "email", "password", "search", "tel", "url"] as const
+
 /**
  * The text kinds of `<input>`. Every other `type` draws the browser's own UI
  * (a date or colour picker, a range, a file chooser, number spinners), which
  * the library replaces: `DateInput`, `TimePicker`, `Slider`, `FileUpload`,
  * `NumberInput`, `Checkbox`.
  */
-const INPUT_TYPE_LIST = ["text", "email", "password", "search", "tel", "url"] as const
-
 export type InputType = (typeof INPUT_TYPE_LIST)[number]
 
 const INPUT_TYPES: ReadonlySet<string> = new Set<string>(INPUT_TYPE_LIST)
