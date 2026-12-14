@@ -475,7 +475,7 @@ function TimePicker({
           if (next && e.currentTarget.contains(next)) return
           onBlur?.(e)
         }}
-        onClick={(e) => {
+        onMouseDown={(e) => {
           if (disabled) return
           const target = e.target as Node
           if (target === hourRef.current || target === minuteRef.current) return
