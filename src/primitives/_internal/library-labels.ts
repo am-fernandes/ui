@@ -17,7 +17,18 @@ export function useLibraryLabels<K extends keyof UIProviderLabels>(key: K): UIPr
   return React.useContext(LibraryLabelsContext)[key]
 }
 
-export function mergeLabels<T extends object>(base: T, ...layers: (Partial<T> | undefined)[]): T {
+type LabelLayer<T> = {
+  [K in keyof T]?: NonNullable<T[K]> extends (...args: never[]) => unknown
+    ? T[K]
+    : NonNullable<T[K]> extends object
+      ? LabelLayer<NonNullable<T[K]>>
+      : T[K]
+}
+
+export function mergeLabels<T extends object>(
+  base: T,
+  ...layers: (NoInfer<LabelLayer<T>> | undefined)[]
+): T {
   return layers.reduce<T>(
     (merged, layer) => (layer === undefined ? merged : mergeLayer(merged, layer)),
     base,
