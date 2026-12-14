@@ -151,8 +151,7 @@ function DecimalInput({
   // A minus sign typed before any digit: shown, not part of the value yet.
   const [negativeDraft, setNegativeDraft] = React.useState(false)
   const [draft, setDraft] = React.useState<string | null>(null)
-  const display =
-    directEntry && draft != null ? draft : formatUnits(units, decimals, negativeDraft)
+  const display = directEntry && draft != null ? draft : formatUnits(units, decimals, negativeDraft)
 
   const minUnits = toUnits(min, decimals) ?? undefined
   const maxUnits = toUnits(max, decimals) ?? undefined

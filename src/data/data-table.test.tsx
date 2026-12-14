@@ -1006,9 +1006,7 @@ describe("DataTable", () => {
     })
 
     it("does not repeat the count as a range summary when showRowCount is on", () => {
-      render(
-        <DataTable columns={columns} data={many} pagination={{ pageSize: 5 }} showRowCount />,
-      )
+      render(<DataTable columns={columns} data={many} pagination={{ pageSize: 5 }} showRowCount />)
       const count = screen.getByText("12 registros")
       expect(count).toBeInTheDocument()
       expect(document.querySelector('[data-slot="pagination-range"]')).toBeNull()
@@ -1026,10 +1024,7 @@ describe("DataTable", () => {
         />,
       )
       const nav = screen.getByRole("navigation", { name: "Paginação" })
-      expect(nav.parentElement).toHaveClass(
-        "flex-1",
-        "[&>[data-slot=pagination]]:justify-end",
-      )
+      expect(nav.parentElement).toHaveClass("flex-1", "[&>[data-slot=pagination]]:justify-end")
     })
 
     it("goes straight to a page", async () => {

@@ -568,7 +568,7 @@ test.describe("CurrencyInput: valores negativos", () => {
 })
 
 test.describe("CurrencyInput e PercentageInput: campo vazio", () => {
-  test("CurrencyInput: com emptyValue=\"null\" o campo começa vazio, aceita zero e volta a vazio", async ({
+  test('CurrencyInput: com emptyValue="null" o campo começa vazio, aceita zero e volta a vazio', async ({
     page,
   }) => {
     await gotoStory(page, "domain-currencyinput--empty")
@@ -593,7 +593,7 @@ test.describe("CurrencyInput e PercentageInput: campo vazio", () => {
     await expect(internal).toHaveText("Valor interno: null")
   })
 
-  test("PercentageInput: com emptyValue=\"null\" o campo começa vazio, aceita zero e volta a vazio", async ({
+  test('PercentageInput: com emptyValue="null" o campo começa vazio, aceita zero e volta a vazio', async ({
     page,
   }) => {
     await gotoStory(page, "domain-percentageinput--empty")

@@ -244,30 +244,27 @@ describe("InputOTP", () => {
       fireEvent.paste(input, { clipboardData: { getData: () => text } })
     }
 
-    it.each(["123 456", "123-456", "Seu código é 123-456"])(
-      "extrai os dígitos de %s",
-      (paste) => {
-        const onValueChange = vi.fn()
-        function Wrapper() {
-          const [v, setV] = React.useState("")
-          return (
-            <InputOTP
-              length={6}
-              value={v}
-              onValueChange={(next) => {
-                setV(next)
-                onValueChange(next)
-              }}
-            />
-          )
-        }
-        render(<Wrapper />)
-        const input = screen.getByRole("textbox") as HTMLInputElement
-        pasteInto(input, paste)
-        expect(onValueChange).toHaveBeenLastCalledWith("123456")
-        expect(input.value).toBe("123456")
-      },
-    )
+    it.each(["123 456", "123-456", "Seu código é 123-456"])("extrai os dígitos de %s", (paste) => {
+      const onValueChange = vi.fn()
+      function Wrapper() {
+        const [v, setV] = React.useState("")
+        return (
+          <InputOTP
+            length={6}
+            value={v}
+            onValueChange={(next) => {
+              setV(next)
+              onValueChange(next)
+            }}
+          />
+        )
+      }
+      render(<Wrapper />)
+      const input = screen.getByRole("textbox") as HTMLInputElement
+      pasteInto(input, paste)
+      expect(onValueChange).toHaveBeenLastCalledWith("123456")
+      expect(input.value).toBe("123456")
+    })
 
     it("keeps letters that a custom pattern allows", () => {
       const onValueChange = vi.fn()

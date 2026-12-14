@@ -77,7 +77,9 @@ describe("Video", () => {
   })
 
   it("clears the video when src becomes empty", () => {
-    const { container, rerender } = render(<Video src="https://cdn.example.com/a.mp4" aria-label="Demo" />)
+    const { container, rerender } = render(
+      <Video src="https://cdn.example.com/a.mp4" aria-label="Demo" />,
+    )
     expect(container.querySelector("video")).toBeTruthy()
     rerender(<Video src="" aria-label="Demo" />)
     expect(container.querySelector("video")).toBeNull()

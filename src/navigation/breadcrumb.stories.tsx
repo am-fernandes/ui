@@ -11,9 +11,7 @@ const meta: Meta<typeof Breadcrumb> = {
   tags: ["autodocs"],
   decorators: [
     (Story) => (
-      <LinkProvider
-        renderLink={({ href, ...props }) => <Link {...props} href={`#${href}`} />}
-      >
+      <LinkProvider renderLink={({ href, ...props }) => <Link {...props} href={`#${href}`} />}>
         <Story />
       </LinkProvider>
     ),

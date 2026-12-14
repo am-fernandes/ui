@@ -324,7 +324,6 @@ describe("PercentageInput", () => {
       expect(input).toHaveValue("10,00")
     })
 
-
     it("o onPaste de quem usa o campo é chamado e pode cancelar a colagem", async () => {
       const user = userEvent.setup()
       const onValueChange = vi.fn()
