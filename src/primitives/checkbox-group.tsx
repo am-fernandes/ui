@@ -8,7 +8,7 @@ import { useComposedRefs } from "./_internal/compose-refs"
 import type { ClosedDomProps } from "./_internal/dom-props"
 import { formOf } from "./_internal/form-of"
 import { Label } from "./_internal/label"
-import { useLibraryLabels } from "./_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "./_internal/library-labels"
 import { RequiredProxy } from "./_internal/required-proxy"
 import { omitStyleProps } from "./_internal/strip-style-props"
 import { useControllableState, useSettleAfterEvent } from "./_internal/use-controllable-state"
@@ -111,7 +111,7 @@ function CheckboxGroup({
   ...props
 }: CheckboxGroupProps) {
   const ids = useFieldIds(id)
-  const l = { ...defaultCheckboxGroupLabels, ...useLibraryLabels("checkboxGroup"), ...labels }
+  const l = mergeLabels(defaultCheckboxGroupLabels, useLibraryLabels("checkboxGroup"), labels)
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const [value, setStoredValue] = useControllableState<string[]>(
     valueProp,

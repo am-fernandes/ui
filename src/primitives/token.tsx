@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 import { useTruncationTooltip } from "../overlays/_internal/tooltip-open"
 import { Tooltip } from "../overlays/tooltip"
 import type { ClosedDomProps } from "./_internal/dom-props"
-import { useLibraryLabels } from "./_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "./_internal/library-labels"
 import { ignoreActivation } from "./_internal/soft-disabled"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
@@ -146,7 +146,7 @@ function Token({
 }: TokenProps) {
   const renderLink = useRenderLink()
   const props = omitStyleProps(rawProps)
-  const l: TokenLabels = { ...defaultTokenLabels, ...useLibraryLabels("token"), ...labels }
+  const l: TokenLabels = mergeLabels(defaultTokenLabels, useLibraryLabels("token"), labels)
   const palette = colorClasses[color]
   const sizing = sizeClasses[size]
 

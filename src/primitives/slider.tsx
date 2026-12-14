@@ -5,7 +5,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
-import { useLibraryLabels } from "./_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "./_internal/library-labels"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useNativeError } from "./_internal/use-native-error"
 
@@ -111,7 +111,7 @@ function Slider(props: SliderProps) {
     ref,
   } = props
   const range = props.range === true
-  const labels = { ...defaultSliderLabels, ...useLibraryLabels("slider"), ...labelsProp }
+  const labels = mergeLabels(defaultSliderLabels, useLibraryLabels("slider"), labelsProp)
   const ids = useFieldIds(id)
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const rootRef = React.useRef<HTMLSpanElement>(null)

@@ -1,6 +1,6 @@
 "use client"
 
-import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { type DecimalFieldProps, DecimalInput } from "./_internal/decimal-input"
 
 export interface CurrencyInputLabels {
@@ -94,11 +94,11 @@ function CurrencyInput({
       defaultValue={defaultValue}
       onValueChange={(next) => report?.(allowEmpty ? next : (next ?? 0))}
       allowEmpty={allowEmpty}
-      limitLabels={{
-        ...defaultCurrencyInputLabels,
-        ...useLibraryLabels("currencyInput"),
-        ...labels,
-      }}
+      limitLabels={mergeLabels(
+        defaultCurrencyInputLabels,
+        useLibraryLabels("currencyInput"),
+        labels,
+      )}
       writeLimit={(text) => `R$ ${text}`}
       allowNegative={allowNegative}
     />

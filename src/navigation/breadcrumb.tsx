@@ -8,7 +8,7 @@ import type { RenderLinkProps } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { DropdownMenu, type LinkRowWithClick } from "../overlays/dropdown-menu"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
-import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface BreadcrumbItemData {
@@ -58,7 +58,7 @@ type Entry = { kind: "item"; item: BreadcrumbItemData; index: number } | { kind:
 
 function Breadcrumb({ items, maxItems, labels: labelsProp, ref, ...props }: BreadcrumbProps) {
   const renderLink = useRenderLink()
-  const labels = { ...defaultBreadcrumbLabels, ...useLibraryLabels("breadcrumb"), ...labelsProp }
+  const labels = mergeLabels(defaultBreadcrumbLabels, useLibraryLabels("breadcrumb"), labelsProp)
   const navigationLabel = labels.navigation
 
   const collapse = maxItems != null && maxItems >= 2 && items.length > maxItems

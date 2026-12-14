@@ -7,7 +7,7 @@ import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
-import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { type AspectRatio, aspectRatioValue } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
@@ -123,7 +123,7 @@ function Video({
   ref,
   ...rest
 }: VideoProps) {
-  const labels = { ...defaultVideoLabels, ...useLibraryLabels("video"), ...labelsProp }
+  const labels = mergeLabels(defaultVideoLabels, useLibraryLabels("video"), labelsProp)
   const wrapperRef = React.useRef<HTMLDivElement>(null)
   const videoRef = React.useRef<HTMLVideoElement>(null)
   const composedRef = useComposedRefs(videoRef, ref)

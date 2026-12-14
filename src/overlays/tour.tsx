@@ -5,7 +5,7 @@ import { X } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
-import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 import { Checkbox } from "../primitives/checkbox"
@@ -175,7 +175,7 @@ function Tour({
   ref,
   contentProps,
 }: TourProps) {
-  const l: TourLabels = { ...defaultTourLabels, ...useLibraryLabels("tour"), ...labels }
+  const l: TourLabels = mergeLabels(defaultTourLabels, useLibraryLabels("tour"), labels)
   const [internalStep, setInternalStep] = React.useState(defaultStep)
   const total = steps.length
   const rawIndex = step ?? internalStep

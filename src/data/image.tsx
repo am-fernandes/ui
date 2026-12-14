@@ -7,7 +7,7 @@ import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
-import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { type AspectRatio, aspectRatioValue } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Skeleton } from "../primitives/skeleton"
@@ -130,7 +130,7 @@ function Image({
   ...rawProps
 }: ImageProps) {
   const props = omitStyleProps(rawProps)
-  const labels = { ...defaultImageLabels, ...useLibraryLabels("image"), ...labelsProp }
+  const labels = mergeLabels(defaultImageLabels, useLibraryLabels("image"), labelsProp)
   const source = src?.trim() ? src : ""
   const allowed = allowedProtocols ?? DEFAULT_ALLOWED_RESOURCE_PROTOCOLS
   const refused = source !== "" && !isAllowedUrl(source, allowed)

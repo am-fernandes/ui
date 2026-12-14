@@ -29,7 +29,7 @@ import type { BreadcrumbLabels } from "../navigation/breadcrumb"
 import type { CommandPaletteLabels } from "../navigation/command-palette"
 import type { PaginationLabels } from "../navigation/pagination"
 import type { StepperLabels } from "../navigation/stepper"
-import { LibraryLabelsContext } from "../primitives/_internal/library-labels"
+import { LibraryLabelsContext, mergeLabels } from "../primitives/_internal/library-labels"
 import {
   type ValidationLabels,
   defaultValidationLabels,
@@ -177,19 +177,6 @@ function UIProvider(props: UIProviderProps) {
 
 /** What only the outermost provider sets up. */
 const ROOT_ONLY = ["theme", "themeStorageKey", "toaster", "titleTooltips"] as const
-
-function mergeLabels<T extends object>(outer: T, inner: object): T {
-  const merged = { ...outer } as Record<string, unknown>
-  for (const [key, value] of Object.entries(inner)) {
-    if (value === undefined) continue
-    const base = merged[key]
-    merged[key] =
-      base && value && typeof base === "object" && typeof value === "object"
-        ? mergeLabels(base, value)
-        : value
-  }
-  return merged as T
-}
 
 function NestedUIProvider({ children, renderLink, labels, ...props }: UIProviderProps) {
   const ignored = ROOT_ONLY.filter((key) => props[key] !== undefined)

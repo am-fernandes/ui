@@ -7,7 +7,7 @@ import * as React from "react"
 
 import { DEFAULT_TIME_ZONE } from "@/lib/date"
 import { cn } from "@/lib/utils"
-import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import type { Density, HeadingLevel, ScrollHeight } from "../primitives/_internal/scale"
 import { scrollHeightValue } from "../primitives/_internal/scroll-height"
 import { TYPE_SCALE } from "../primitives/_internal/type-scale"
@@ -194,21 +194,6 @@ export interface ScheduleProps {
   labels?: Partial<ScheduleLabels>
 }
 
-/** Defaults, then the app's texts from `UIProvider`, then the prop; one level deep. */
-function mergeLabels(
-  app?: Partial<ScheduleLabels>,
-  labels?: Partial<ScheduleLabels>,
-): ScheduleLabels {
-  return {
-    ...defaultScheduleLabels,
-    ...app,
-    ...labels,
-    previous: { ...defaultScheduleLabels.previous, ...app?.previous, ...labels?.previous },
-    next: { ...defaultScheduleLabels.next, ...app?.next, ...labels?.next },
-    views: { ...defaultScheduleLabels.views, ...app?.views, ...labels?.views },
-  }
-}
-
 /**
  * Calendar of events with month, week, day and list views. Data-driven: pass
  * `events` (`Date`s, shown in `timeZone`) and the schedule lays them out —
@@ -244,7 +229,7 @@ function Schedule({
   headingLevel = 2,
   labels,
 }: ScheduleProps) {
-  const l = mergeLabels(useLibraryLabels("schedule"), labels)
+  const l: ScheduleLabels = mergeLabels(defaultScheduleLabels, useLibraryLabels("schedule"), labels)
   const titleId = React.useId()
 
   // Every date inside is a TZDate of `timeZone`: date-fns does its sums in

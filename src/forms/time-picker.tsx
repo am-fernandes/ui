@@ -9,7 +9,7 @@ import {
   controlPaddingX,
 } from "../primitives/_internal/control-size"
 import { FieldShell, type LabelPosition } from "../primitives/_internal/field-shell"
-import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { RequiredProxy } from "../primitives/_internal/required-proxy"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
 import { useNativeError } from "../primitives/_internal/use-native-error"
@@ -253,11 +253,11 @@ function TimePicker({
   onBlur,
   ref,
 }: TimePickerProps) {
-  const l: TimePickerLabels = {
-    ...defaultTimePickerLabels,
-    ...useLibraryLabels("timePicker"),
-    ...labels,
-  }
+  const l: TimePickerLabels = mergeLabels(
+    defaultTimePickerLabels,
+    useLibraryLabels("timePicker"),
+    labels,
+  )
   const ids = useFieldIds(id)
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const [ownError, setOwnError] = React.useState<string | null>(null)

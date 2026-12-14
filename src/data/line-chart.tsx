@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
-import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import {
   ChartFrame,
   type ChartHeight,
@@ -99,7 +99,7 @@ function LineChart<T extends Record<string, unknown>>({
 }: LineChartProps<T>) {
   const height = chartHeightPx[heightProp]
   checkSeriesCount(series.length, "LineChart")
-  const labels = { ...defaultChartLabels, ...useLibraryLabels("chart"), ...labelsProp }
+  const labels = mergeLabels(defaultChartLabels, useLibraryLabels("chart"), labelsProp)
   const autoId = React.useId()
   const baseId = id ?? autoId
   const titleId = `${baseId}-title`

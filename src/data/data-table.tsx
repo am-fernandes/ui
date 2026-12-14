@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils"
 import { Pagination, type PaginationLabels } from "../navigation/pagination"
 import { DropdownMenu } from "../overlays/dropdown-menu"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
-import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import type { Density, ScrollHeight } from "../primitives/_internal/scale"
 import { scrollHeightValue } from "../primitives/_internal/scroll-height"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
@@ -993,11 +993,7 @@ function DataTable<TData>({
 
   const appLabels = useLibraryLabels("dataTable")
   const appPaginationLabels = useLibraryLabels("pagination")
-  const mergedLabels: DataTableLabels = {
-    ...defaultDataTableLabels,
-    ...appLabels,
-    ...labels,
-  }
+  const mergedLabels: DataTableLabels = mergeLabels(defaultDataTableLabels, appLabels, labels)
   // The footer's Pagination, from the most general to the most specific:
   // the table's own words, the app's `labels.pagination` (UIProvider), then
   // the app's `labels.dataTable` and this table's `labels`, each with its

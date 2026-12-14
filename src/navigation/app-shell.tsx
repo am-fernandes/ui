@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 import { motionSheet, overlayBase } from "../overlays/_internal/animations"
 import { useLayerTheme } from "../overlays/_internal/layer-theme"
 import { Tooltip } from "../overlays/tooltip"
-import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { TruncatedText } from "../primitives/_internal/truncated-text"
 import { Avatar } from "../primitives/avatar"
 import { IconButton } from "../primitives/icon-button"
@@ -521,7 +521,7 @@ function AppShell({
   const themeOwnedElsewhere = useThemeOwnedElsewhere()
   const theme = themeProp ?? providedTheme
   const themeToggle = themeToggleProp ?? (themeProp != null || !themeOwnedElsewhere)
-  const l: AppShellLabels = { ...defaultAppShellLabels, ...useLibraryLabels("appShell"), ...labels }
+  const l: AppShellLabels = mergeLabels(defaultAppShellLabels, useLibraryLabels("appShell"), labels)
   const isMobile = useIsMobile()
   // The saved choice comes through an external store: the server and the
   // hydrating render both see "nothing saved", so they agree; the saved value
