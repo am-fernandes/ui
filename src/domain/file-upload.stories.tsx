@@ -224,7 +224,11 @@ export const ReadOnly: Story = {
 
 export const WithDownload: Story = {
   render: () => {
-    const [files] = useState(() => [new File(["x"], "foto.png", { type: "image/png" })])
+    const [files] = useState(() => {
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="100%" height="100%" fill="gray"/></svg>'
+      return [new File([svg], "foto.svg", { type: "image/svg+xml" })]
+    })
     return (
       <>
         <FileUpload downloadable accept="image/*" value={files} label="Evidências" />

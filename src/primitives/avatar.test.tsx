@@ -169,6 +169,11 @@ describe("Avatar", () => {
     })
   })
 
+  it("keeps the app's attributes while loading", () => {
+    render(<Avatar alt="Ana" fallback="A" loading data-testid="foto" />)
+    expect(screen.getByTestId("foto")).toHaveAttribute("data-slot", "avatar")
+  })
+
   it("sizes an icon fallback to half the avatar, with no class from the app", () => {
     const { container } = render(<Avatar alt="Anônimo" fallback={<UserIcon />} />)
     const fallback = container.querySelector('[data-slot="avatar-fallback"]')

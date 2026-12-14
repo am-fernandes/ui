@@ -133,6 +133,7 @@ export interface FileUploadLabels {
    * always written the Brazilian way: `1,5 MB`.
    */
   sizeUnits?: FileSizeUnits
+  acceptCategories?: Record<string, string>
 }
 
 /** Unit texts of the sizes `FileUpload` shows. */
@@ -181,6 +182,7 @@ export const defaultFileUploadLabels: ResolvedFileUploadLabels = {
   noFiles: "Nenhum arquivo.",
   maxSizeHint: (limit) => `até ${limit}`,
   sizeUnits: { bytes: "B", kilobytes: "KB", megabytes: "MB", gigabytes: "GB" },
+  acceptCategories: { image: "Imagens", video: "Vídeos", audio: "Áudios", text: "Textos" },
 }
 
 export interface FileUploadProps {
@@ -317,13 +319,6 @@ function fileKey(file: File) {
   return `${file.name}\u0000${file.size}\u0000${file.lastModified}\u0000${file.type}`
 }
 
-const ACCEPT_CATEGORY_NAMES: Record<string, string> = {
-  image: "Imagens",
-  video: "Vídeos",
-  audio: "Áudios",
-  text: "Textos",
-}
-
 const ACCEPT_MIME_NAMES: Record<string, string> = {
   "application/pdf": "PDF",
   "application/zip": "ZIP",
@@ -331,7 +326,7 @@ const ACCEPT_MIME_NAMES: Record<string, string> = {
   "text/plain": "TXT",
 }
 
-function describeAcceptPattern(pattern: string): string {
+function describeAcceptPattern(pattern: string, categories: Record<string, string>): string {
   const normalized = pattern.trim()
   if (normalized === "") return ""
   if (normalized.startsWith(".")) return normalized.slice(1).toUpperCase()
@@ -339,7 +334,7 @@ function describeAcceptPattern(pattern: string): string {
   if (mimeName != null) return mimeName
   const [type, subtype] = normalized.split("/")
   if (subtype == null) return normalized
-  if (subtype === "*") return ACCEPT_CATEGORY_NAMES[type ?? ""] ?? normalized
+  if (subtype === "*") return categories[type ?? ""] ?? normalized
   return subtype.toUpperCase()
 }
 
@@ -351,7 +346,7 @@ function defaultDescription(
   const parts: string[] = []
   if (accept != null) {
     const patterns = (Array.isArray(accept) ? accept : accept.split(","))
-      .map(describeAcceptPattern)
+      .map((pattern) => describeAcceptPattern(pattern, labels.acceptCategories))
       .filter((pattern) => pattern !== "")
     if (patterns.length > 0) parts.push(patterns.join(", "))
   }

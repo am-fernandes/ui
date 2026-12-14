@@ -324,7 +324,7 @@ function CheckboxGroup({
           {l.required}
         </span>
       ) : null}
-      {required && !disabled && value.length === 0 ? (
+      {required && !disabled && !options.some((option) => checked.has(option.value)) ? (
         <RequiredProxy kind="check-group" form={form} />
       ) : null}
       {hasError ? (

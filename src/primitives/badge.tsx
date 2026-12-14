@@ -112,25 +112,6 @@ function Badge({
     hrefIsSafe && "cursor-pointer state-layer",
   )
 
-  if (loading) {
-    return (
-      <span
-        ref={ref as React.Ref<HTMLSpanElement>}
-        aria-hidden="true"
-        data-slot="badge"
-        data-loading=""
-        className={cn(
-          badgeVariants({ variant: "outline" }),
-          !dot && shape === "counter" && counterBase,
-          "border-transparent",
-          skeletonFill,
-        )}
-      >
-        <span className="invisible">{children ?? "Pendente"}</span>
-      </span>
-    )
-  }
-
   const content =
     Icon && !dot && shape !== "counter" ? (
       <>
@@ -140,6 +121,27 @@ function Badge({
     ) : (
       children
     )
+
+  if (loading) {
+    return (
+      <span
+        ref={ref as React.Ref<HTMLSpanElement>}
+        {...props}
+        aria-hidden="true"
+        data-slot="badge"
+        data-loading=""
+        className={cn(
+          badgeVariants({ variant: "outline" }),
+          !dot && shape === "counter" && counterBase,
+          dot && dotBase,
+          "border-transparent",
+          skeletonFill,
+        )}
+      >
+        <span className="invisible">{children == null ? "Pendente" : content}</span>
+      </span>
+    )
+  }
 
   if (hrefIsSafe) {
     const linkProps: RenderLinkProps & Record<string, unknown> = {

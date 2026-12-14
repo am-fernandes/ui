@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { useHoverOrKeyboardTooltip } from "../../overlays/_internal/tooltip-open"
+import { useTruncationTooltip } from "../../overlays/_internal/tooltip-open"
 import { Tooltip } from "../../overlays/tooltip"
 import { composeRefs } from "./compose-refs"
 
@@ -31,21 +31,9 @@ export function TruncatedText({
   ...props
 }: TruncatedTextProps) {
   const textRef = React.useRef<HTMLElement | null>(null)
-  const [truncated, setTruncated] = React.useState(false)
-  const [tipOpen, onTipOpenChange] = useHoverOrKeyboardTooltip(textRef)
-  const measure = () => {
-    const el = textRef.current
-    if (el) setTruncated(el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight + 1)
-  }
+  const { open, measure, onOpenChange } = useTruncationTooltip(textRef)
   return (
-    <Tooltip
-      content={children}
-      open={truncated && tipOpen}
-      onOpenChange={(next) => {
-        if (next) measure()
-        onTipOpenChange(next)
-      }}
-    >
+    <Tooltip content={children} open={open} onOpenChange={onOpenChange}>
       <Element
         {...props}
         ref={composeRefs(ref, textRef)}

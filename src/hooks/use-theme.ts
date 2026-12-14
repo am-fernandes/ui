@@ -3,7 +3,6 @@
 import * as React from "react"
 
 import { DEFAULT_THEME_STORAGE_KEY } from "@/lib/theme-init-script"
-import { themeInstalls } from "./_internal/theme-installs"
 
 export { DEFAULT_THEME_STORAGE_KEY }
 
@@ -109,7 +108,6 @@ export function createTheme({ storageKey }: ThemeOptions): Theme {
       return React.useSyncExternalStore(subscribe, isDarkApplied, () => false)
     },
   }
-  themeInstalls.set(theme, () => installs > 0)
   return theme
 }
 

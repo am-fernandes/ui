@@ -1,8 +1,7 @@
-import { spawnSync } from "node:child_process"
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { readFileSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
+import { runBiomeLint } from "./run-biome"
 
 /**
  * The app lint plugins (`lint/amf-ui.grit` for code, `lint/amf-ui-css.grit`
@@ -10,9 +9,6 @@ import { describe, expect, it } from "vitest"
  * lints with Biome 1.9). Every line of a fixture marked `erro` or `aviso` is
  * reported with that severity, and no other line is.
  */
-// Biome 2, pinned in the lockfile as the `biome-2` devDependency: no
-// download at test time.
-const BIOME = path.join(__dirname, "..", "node_modules", "biome-2", "bin", "biome")
 const jsPlugin = path.join(__dirname, "amf-ui.grit")
 const cssPlugin = path.join(__dirname, "amf-ui-css.grit")
 const fixtures = path.join(__dirname, "__fixtures__")
@@ -26,22 +22,15 @@ function expected(file: string, marker: string): number[] {
 }
 
 function lint(file: string) {
-  const configDir = mkdtempSync(path.join(tmpdir(), "amf-ui-lint-"))
-  writeFileSync(
-    path.join(configDir, "biome.json"),
-    JSON.stringify({
+  const { output } = runBiomeLint(
+    {
       plugins: [jsPlugin, cssPlugin],
       linter: { enabled: true, rules: { recommended: false } },
       formatter: { enabled: false },
       css: { parser: { tailwindDirectives: true } },
-    }),
+    },
+    ["--max-diagnostics=100", file],
   )
-  const run = spawnSync(
-    process.execPath,
-    [BIOME, "lint", `--config-path=${configDir}`, "--max-diagnostics=100", file],
-    { encoding: "utf8", timeout: 120_000 },
-  )
-  const output = `${run.stdout}${run.stderr}`
   const name = path.basename(file).replace(".", "\\.")
   const found = { error: [] as number[], warn: [] as number[] }
   // One block per diagnostic (plugin or parse), so a warning never takes
@@ -85,7 +74,10 @@ describe("app lint plugins (lint/amf-ui.grit, lint/amf-ui-css.grit)", () => {
     const rule = readFileSync(cssPlugin, "utf8").match(/r"(--\(\?:[^"]+)"/)?.[1]
     expect(rule).toBeTruthy()
     const pattern = new RegExp(`^${(rule as string).replace("[\\s\\S]*", "")}`)
-    const tokens = readFileSync(path.join(__dirname, "..", "src/styles/tokens.css"), "utf8")
+    const tokens = readFileSync(
+      path.join(__dirname, "..", "src/styles/tokens.css"),
+      "utf8",
+    ).replace(/\[data-slot[^{}]*\{[^{}]*\}/g, "")
     const names = [...new Set([...tokens.matchAll(/^\s+(--[a-z0-9-]+)\s*:/gm)].map((m) => m[1]))]
     expect(names.length).toBeGreaterThan(100)
     expect(names.filter((name) => !pattern.test(name as string))).toEqual([])

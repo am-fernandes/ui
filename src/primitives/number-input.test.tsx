@@ -60,6 +60,15 @@ describe("NumberInput", () => {
     expect(input).toHaveValue("12,5")
   })
 
+  it("keeps a keypad dot as the decimal when the field has three decimals", async () => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Massa" decimals={3} onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Massa" })
+    await userEvent.type(input, "12345.678")
+    expect(input).toHaveValue("12345,678")
+    expect(onValueChange).toHaveBeenLastCalledWith(12345.678)
+  })
+
   it("whole numbers keep the typed decimal until leaving, then round once", async () => {
     const onValueChange = vi.fn()
     render(<NumberInput label="Andar" onValueChange={onValueChange} />)

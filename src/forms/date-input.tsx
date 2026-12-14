@@ -62,7 +62,9 @@ const calendarButtonClasses: Record<ControlSize, { button: string; input: string
 
 function withFullYear(digits: string): string {
   if (!/^\d{6}$/.test(digits)) return digits
-  return `${digits.slice(0, 4)}20${digits.slice(4)}`
+  const shortYear = Number(digits.slice(4))
+  const century = shortYear > (new Date().getFullYear() % 100) + 20 ? "19" : "20"
+  return `${digits.slice(0, 4)}${century}${digits.slice(4)}`
 }
 
 const dateSpec: MaskSpec = {

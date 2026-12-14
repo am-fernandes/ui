@@ -398,7 +398,7 @@ const cases: FieldCase[] = [
       await user.click(textbox("Taxa"))
       await user.keyboard("{End}{Backspace}")
     },
-    sent: { initial: "campo=12.5", edited: "campo=1.25" },
+    sent: { initial: "campo=12.5", edited: "campo=12" },
     showsInitial: () => expect(textbox("Taxa")).toHaveValue("12,50"),
   },
   {

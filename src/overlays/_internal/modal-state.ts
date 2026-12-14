@@ -2,6 +2,13 @@
 
 import * as React from "react"
 
+import {
+  type ActionSpec,
+  Actions,
+  type PrimaryActionSpec,
+  useBothWarning,
+} from "../../primitives/_internal/actions"
+
 /**
  * Open state of a modal, controlled (`open`) or not (`defaultOpen`).
  *
@@ -41,6 +48,31 @@ export interface ModalFooterHelpers {
 /** Renders a `ModalFooter`. `null` when there is nothing to render. */
 export function renderModalFooter(footer: ModalFooter, close: () => void): React.ReactNode {
   return typeof footer === "function" ? footer({ close }) : footer
+}
+
+export interface ModalFooterProps {
+  footer?: ModalFooter
+  primaryAction?: PrimaryActionSpec
+  secondaryAction?: ActionSpec
+}
+
+export function useModalFooter(
+  component: string,
+  { footer, primaryAction, secondaryAction }: ModalFooterProps,
+  close: () => void,
+  onBusyChange: (busy: boolean) => void,
+): React.ReactNode {
+  const hasActions = primaryAction != null || secondaryAction != null
+  useBothWarning(component, "footer", hasActions && footer != null)
+  return hasActions
+    ? React.createElement(Actions, {
+        primary: primaryAction,
+        secondary: secondaryAction,
+        align: "end",
+        onClose: close,
+        onBusyChange,
+      })
+    : renderModalFooter(footer, close)
 }
 
 /**

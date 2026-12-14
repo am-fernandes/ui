@@ -290,6 +290,15 @@ describe("CheckboxGroup", () => {
       expect(onSubmit).toHaveBeenCalledTimes(1)
     })
 
+    it("required: a value no option has does not count as checked", () => {
+      render(
+        <form data-testid="form">
+          <CheckboxGroup label="Interesses" options={OPTIONS} defaultValue={["antigo"]} required />
+        </form>,
+      )
+      expect((screen.getByTestId("form") as HTMLFormElement).checkValidity()).toBe(false)
+    })
+
     it("says required in the app's words, from labels or from UIProvider", () => {
       const { rerender } = render(
         <CheckboxGroup

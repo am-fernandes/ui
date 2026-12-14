@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react"
+import { Check } from "lucide-react"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 
@@ -6,6 +7,24 @@ import { LinkProvider } from "@/lib/render-link"
 import { Badge } from "./badge"
 
 describe("Badge", () => {
+  it("loading keeps the app's attributes and the shape of the dot badge", () => {
+    render(
+      <Badge loading dot data-testid="status">
+        Ativo
+      </Badge>,
+    )
+    expect(screen.getByTestId("status")).toHaveClass("px-0")
+  })
+
+  it("loading reserves the width of the icon", () => {
+    const { container } = render(
+      <Badge loading icon={Check}>
+        Ativo
+      </Badge>,
+    )
+    expect(container.querySelector("svg")).toBeInTheDocument()
+  })
+
   it("renders default variant", () => {
     render(<Badge>Default</Badge>)
     const badge = screen.getByText("Default")

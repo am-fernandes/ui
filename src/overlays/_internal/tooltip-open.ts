@@ -42,3 +42,20 @@ export function useHoverOrKeyboardTooltip(
   }
   return [open, onOpenChange] as const
 }
+
+export function useTruncationTooltip(
+  textRef: React.RefObject<HTMLElement | null>,
+  hoverRef: React.RefObject<Element | null> = textRef,
+) {
+  const [truncated, setTruncated] = React.useState(false)
+  const [tipOpen, onTipOpenChange] = useHoverOrKeyboardTooltip(hoverRef)
+  const measure = React.useCallback(() => {
+    const el = textRef.current
+    if (el) setTruncated(el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight + 1)
+  }, [textRef])
+  const onOpenChange = (next: boolean) => {
+    if (next) measure()
+    onTipOpenChange(next)
+  }
+  return { truncated, open: truncated && tipOpen, measure, onOpenChange }
+}

@@ -4,12 +4,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
-import {
-  type ActionSpec,
-  Actions,
-  type PrimaryActionSpec,
-  useBothWarning,
-} from "../primitives/_internal/actions"
+import type { ActionSpec, PrimaryActionSpec } from "../primitives/_internal/actions"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { TYPE_SCALE } from "../primitives/_internal/type-scale"
@@ -21,7 +16,7 @@ import { keepFocusRingInView, modalBodyClass } from "./_internal/modal-body"
 import { ModalCloseButton, titleBesideClose, useCloseLabel } from "./_internal/modal-close"
 import {
   type ModalFooter,
-  renderModalFooter,
+  useModalFooter,
   useModalOpen,
   useReturnFocus,
 } from "./_internal/modal-state"
@@ -166,18 +161,11 @@ function Dialog({
   // Opened from a dark part of the page, the modal and its backdrop are dark too.
   const theme = useLayerTheme()
   const composedContentRef = useComposedRefs(contentRef, theme.contentRef, ref)
-  const hasActions = primaryAction != null || secondaryAction != null
-  useBothWarning("Dialog", "footer", hasActions && footer != null)
-  const footerContent = hasActions ? (
-    <Actions
-      primary={primaryAction}
-      secondary={secondaryAction}
-      align="end"
-      onClose={() => setOpen(false)}
-      onBusyChange={setBusy}
-    />
-  ) : (
-    renderModalFooter(footer, () => setOpen(false))
+  const footerContent = useModalFooter(
+    "Dialog",
+    { footer, primaryAction, secondaryAction },
+    () => setOpen(false),
+    setBusy,
   )
   const painted = readLibraryClass(libraryProps)
 

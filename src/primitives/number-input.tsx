@@ -369,7 +369,7 @@ function NumberInput({
           const unsigned = raw.replace(/^\s*[-−]/, "")
           const negativePrefix = allowNegative && raw !== unsigned ? "-" : ""
           let text: string
-          if (places > 0 && dotDecimal.current && /^[1-9]\d*,\d{3}$/.test(unsigned)) {
+          if (places > 0 && places < 3 && dotDecimal.current && /^[1-9]\d*,\d{3}$/.test(unsigned)) {
             text = `${negativePrefix}${unsigned.replace(",", "")}`
             dotDecimal.current = false
           } else {

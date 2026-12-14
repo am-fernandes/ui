@@ -4,7 +4,7 @@ import { Check, ChevronLeft, ChevronRight, CircleAlert, TriangleAlert } from "lu
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
-import { useHoverOrKeyboardTooltip } from "../overlays/_internal/tooltip-open"
+import { useTruncationTooltip } from "../overlays/_internal/tooltip-open"
 import { Tooltip } from "../overlays/tooltip"
 import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { IconButton } from "../primitives/icon-button"
@@ -181,28 +181,22 @@ function StepperLabel({
   inButton?: boolean
 }) {
   const ref = React.useRef<HTMLSpanElement | null>(null)
-  const [truncated, setTruncated] = React.useState(false)
-  const [tipOpen, handleTipOpenChange] = useHoverOrKeyboardTooltip(ref)
-  const measure = () => {
-    const el = ref.current
-    if (el) setTruncated(el.scrollWidth > el.clientWidth)
-  }
+  const { truncated, open, measure, onOpenChange } = useTruncationTooltip(ref)
 
   // Measure on mount and when the label box changes: the keyboard has to
   // reach the full text too, not only the pointer.
   React.useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    const update = () => setTruncated(el.scrollWidth > el.clientWidth)
-    update()
+    measure()
     if (typeof ResizeObserver === "undefined") return
-    const observer = new ResizeObserver(update)
+    const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()
-  }, [])
+  }, [measure])
 
-  const latestOpenChange = React.useRef(handleTipOpenChange)
-  latestOpenChange.current = handleTipOpenChange
+  const latestOpenChange = React.useRef(onOpenChange)
+  latestOpenChange.current = onOpenChange
   React.useEffect(() => {
     const button = inButton ? ref.current?.closest("button") : null
     if (!button) return
@@ -221,14 +215,7 @@ function StepperLabel({
   // A label cut by the ellipsis shows its full text in the library's Tooltip,
   // never in the browser's native `title`.
   return (
-    <Tooltip
-      content={step.label}
-      open={truncated && tipOpen}
-      onOpenChange={(next) => {
-        if (next) measure()
-        handleTipOpenChange(next)
-      }}
-    >
+    <Tooltip content={step.label} open={open} onOpenChange={onOpenChange}>
       <span
         ref={ref}
         data-slot="stepper-label"

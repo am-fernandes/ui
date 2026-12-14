@@ -1254,7 +1254,7 @@ test.describe("FileUpload: reset do formulário", () => {
 test.describe("FileUpload: hover na miniatura", () => {
   const cases = [
     { id: "domain-fileupload--read-only", tile: "Abrir contrato.pdf em nova aba" },
-    { id: "domain-fileupload--with-download", tile: "Ampliar foto.png" },
+    { id: "domain-fileupload--with-download", tile: "Ampliar foto.svg" },
   ]
   for (const item of cases) {
     test(`${item.tile}: o hover pinta uma camada por cima, sem apagar a miniatura`, async ({

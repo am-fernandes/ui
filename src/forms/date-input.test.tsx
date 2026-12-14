@@ -101,6 +101,12 @@ describe("DateInput", () => {
     expect(screen.queryByRole("alert")).toBeNull()
   })
 
+  it("reads a two-digit year past the pivot (20 years ahead) as the 1900s", async () => {
+    render(<Controlled onChangeSpy={vi.fn()} />)
+    await userEvent.type(input(), "15/03/85{Enter}")
+    expect(input()).toHaveValue("15/03/1985")
+  })
+
   it("Tab to the calendar button completes the two-digit year without an error", async () => {
     const spy = vi.fn()
     render(<Controlled onChangeSpy={spy} />)

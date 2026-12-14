@@ -197,7 +197,7 @@ test.describe("Breadcrumb", () => {
     ])
     await expect(menu.getByRole("menuitem", { name: "Equipes" })).toHaveAttribute(
       "href",
-      "/empresa/departamentos/engenharia/equipes",
+      "#/empresa/departamentos/engenharia/equipes",
     )
     await page.keyboard.press("Escape")
     await expect(menu).toHaveCount(0)

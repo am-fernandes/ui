@@ -491,7 +491,10 @@ function MultiInput(props: MultiInputProps) {
           // A read-only field shows what it has, not an invitation to type.
           placeholder={tokens.length === 0 && !readOnly ? placeholder : undefined}
           value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
+          onChange={(e) => {
+            setInputValue(e.target.value)
+            setOwnError(null)
+          }}
           onKeyDown={handleKeyDown}
           onPaste={handlePaste}
           onBlur={handleBlur}

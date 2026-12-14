@@ -7,7 +7,7 @@ import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
 import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
-import { useHoverOrKeyboardTooltip } from "../overlays/_internal/tooltip-open"
+import { useTruncationTooltip } from "../overlays/_internal/tooltip-open"
 import { Tooltip } from "../overlays/tooltip"
 import type { ClosedDomProps } from "./_internal/dom-props"
 import { useLibraryLabels } from "./_internal/library-labels"
@@ -159,13 +159,8 @@ function Token({
 
   // A label cut by the ellipsis shows the whole text in the library's Tooltip,
   // never the browser's native `title`.
-  const [truncated, setTruncated] = React.useState(false)
   const labelRef = React.useRef<HTMLElement | null>(null)
-  const [tipOpen, handleTipOpenChange] = useHoverOrKeyboardTooltip(labelRef)
-  const measureTruncation = () => {
-    const el = labelRef.current
-    if (el) setTruncated(el.scrollWidth > el.clientWidth)
-  }
+  const truncation = useTruncationTooltip(labelRef)
 
   // Stretched hit area + focus ring drawn over the whole chip.
   const actionClass = cn(
@@ -237,11 +232,11 @@ function Token({
       data-size={size}
       data-disabled={disabled ? "" : undefined}
       onPointerEnter={(event) => {
-        measureTruncation()
+        truncation.measure()
         onPointerEnter?.(event)
       }}
       onFocus={(event) => {
-        measureTruncation()
+        truncation.measure()
         onFocus?.(event)
       }}
       className={cn(
@@ -255,14 +250,7 @@ function Token({
       {disabled ? (
         content
       ) : (
-        <Tooltip
-          content={label}
-          open={truncated && tipOpen}
-          onOpenChange={(next) => {
-            if (next) measureTruncation()
-            handleTipOpenChange(next)
-          }}
-        >
+        <Tooltip content={label} open={truncation.open} onOpenChange={truncation.onOpenChange}>
           {content}
         </Tooltip>
       )}

@@ -112,6 +112,16 @@ describe("MultiInput", () => {
     expect(screen.queryByRole("alert")).toBeNull()
   })
 
+  it("clears the invalid-number message as soon as the text changes", () => {
+    render(<MultiInput type="number" defaultValue={[]} />)
+    const input = screen.getByRole("textbox") as HTMLInputElement
+    fireEvent.change(input, { target: { value: "abc" } })
+    fireEvent.keyDown(input, { key: "Enter" })
+    expect(screen.getByRole("alert")).toHaveTextContent("números inteiros positivos")
+    fireEvent.change(input, { target: { value: "" } })
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
   it("maxItems caps the total number of tokens and fires onReject with 'max-items'", () => {
     const onValueChange = vi.fn()
     const onReject = vi.fn()

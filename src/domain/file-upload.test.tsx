@@ -28,6 +28,18 @@ describe("FileUpload", () => {
     expect(screen.queryByText(/image\/\*/)).not.toBeInTheDocument()
   })
 
+  it("takes the accept category names from labels", () => {
+    render(
+      <FileUpload
+        accept={["image/*", "application/pdf"]}
+        labels={{
+          acceptCategories: { image: "Fotos", video: "Vídeos", audio: "Áudios", text: "Textos" },
+        }}
+      />,
+    )
+    expect(screen.getByText("Fotos, PDF")).toBeInTheDocument()
+  })
+
   it("replaces a broken image thumbnail with the image fallback icon", () => {
     render(<FileUpload accept="image/*" />)
     const input = document.querySelector("input[type=file]") as HTMLInputElement

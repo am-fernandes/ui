@@ -88,6 +88,7 @@ function Avatar({
     return (
       <span
         ref={ref}
+        {...props}
         aria-hidden="true"
         data-slot="avatar"
         data-size={size}
