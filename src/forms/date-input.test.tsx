@@ -92,6 +92,17 @@ describe("DateInput", () => {
     expect(screen.queryByRole("alert")).toBeNull()
   })
 
+  it("Tab to the calendar button completes the two-digit year without an error", async () => {
+    const spy = vi.fn()
+    render(<Controlled onChangeSpy={spy} />)
+    await userEvent.type(input(), "1/1/26")
+    await userEvent.tab()
+    expect(screen.getByRole("button", { name: "Abrir calendário" })).toHaveFocus()
+    expect(input()).toHaveValue("01/01/2026")
+    expect(spy).toHaveBeenLastCalledWith("2026-01-01")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
   it("typing the separators with a four-digit year fills the date", async () => {
     const spy = vi.fn()
     render(<Controlled onChangeSpy={spy} />)

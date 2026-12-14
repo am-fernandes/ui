@@ -327,22 +327,25 @@ function DateInput({
     forceRender()
   }
 
+  const completeShortYear = () => {
+    const full = withFullYear(digits)
+    if (full === digits || digitsToIso(full) == null) return false
+    setDigits(full)
+    const iso = digitsToIso(full) as string
+    const problem = problemWith(iso)
+    if (problem == null) {
+      setOwnError(null)
+      report(iso)
+    } else {
+      setOwnError(problem)
+      report("")
+    }
+    return true
+  }
+
   /** The focus left the field: the text box, its button and the calendar. */
   const leaveField = () => {
-    const full = withFullYear(digits)
-    if (full !== digits && digitsToIso(full) != null) {
-      setDigits(full)
-      const iso = digitsToIso(full) as string
-      const problem = problemWith(iso)
-      if (problem == null) {
-        setOwnError(null)
-        report(iso)
-      } else {
-        setOwnError(problem)
-        report("")
-      }
-      return
-    }
+    if (completeShortYear()) return
     const problem = problemOf(digits)
     if (problem == null) return
     setOwnError(problem)
@@ -394,7 +397,14 @@ function DateInput({
         data-slot="date-input"
         // React brings the focus events of the calendar's portal here too.
         onBlur={(e) => {
-          if (isInsideField(e.relatedTarget as Node | null)) return
+          if (isInsideField(e.relatedTarget as Node | null)) {
+            completeShortYear()
+            return
+          }
+          if (completeShortYear()) {
+            onBlur?.(e)
+            return
+          }
           leaveField()
           onBlur?.(e)
         }}
