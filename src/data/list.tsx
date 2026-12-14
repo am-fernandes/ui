@@ -62,9 +62,9 @@ function List({ items, density = "default", ref, ...rawProps }: ListProps) {
   const renderLink = useRenderLink()
   const compact = density === "compact"
 
-  const blocked = items.filter(
-    (item) => item.href != null && !isAllowedUrl(item.href, DEFAULT_ALLOWED_LINK_PROTOCOLS),
-  )
+  const hrefIsSafe = (item: ListItemData) =>
+    item.href != null && isAllowedUrl(item.href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
+  const blocked = items.filter((item) => item.href != null && !hrefIsSafe(item))
   const blockedKey = blocked.map((item) => item.href).join(" ")
   React.useEffect(() => {
     if (process.env.NODE_ENV === "production" || blockedKey === "") return
@@ -85,10 +85,7 @@ function List({ items, density = "default", ref, ...rawProps }: ListProps) {
       )}
     >
       {items.map((item) => {
-        const safeHref =
-          item.href != null && isAllowedUrl(item.href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
-            ? item.href
-            : undefined
+        const safeHref = hrefIsSafe(item) ? item.href : undefined
         const interactive = safeHref != null || item.onSelect != null
         const content = (
           <>
