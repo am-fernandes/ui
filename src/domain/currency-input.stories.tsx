@@ -94,6 +94,7 @@ export const Playground: Story = {
   args: {
     value: 0,
     onValueChange: () => {},
+    label: "Valor do contrato (R$)",
     disabled: false,
     placeholder: "",
   },
@@ -109,7 +110,6 @@ export const Playground: Story = {
         <CurrencyInput
           {...args}
           id="contract-value"
-          label="Valor do contrato (R$)"
           value={value}
           onValueChange={(next) => {
             setValue(next)

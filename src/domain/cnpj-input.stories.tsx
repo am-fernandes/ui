@@ -84,10 +84,10 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
-  args: { value: "", onValueChange: () => {} },
-  render: () => {
+  args: { value: "", label: "CNPJ", onValueChange: () => {} },
+  render: (args) => {
     const [value, setValue] = React.useState("")
-    return <CNPJInput id="cnpj" label="CNPJ" value={value} onValueChange={setValue} />
+    return <CNPJInput {...args} id="cnpj" value={value} onValueChange={setValue} />
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)

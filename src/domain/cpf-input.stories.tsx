@@ -83,10 +83,10 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
-  args: { value: "", onValueChange: () => {} },
-  render: () => {
+  args: { value: "", label: "CPF", onValueChange: () => {} },
+  render: (args) => {
     const [value, setValue] = React.useState("")
-    return <CPFInput id="cpf" label="CPF" value={value} onValueChange={setValue} />
+    return <CPFInput {...args} id="cpf" value={value} onValueChange={setValue} />
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
