@@ -38,7 +38,11 @@ export async function a11yDarkPass({ parameters, viewMode }: AfterEachContext): 
   root.classList.add("dark")
   try {
     // The addon's pass runs on the same global axe, which refuses to run twice at once.
+    const deadline = Date.now() + 10_000
     while ((axe as unknown as { _running?: boolean })._running) {
+      if (Date.now() > deadline) {
+        throw new Error("The dark theme pass could not start: axe was still running after 10s")
+      }
       await new Promise((resolve) => setTimeout(resolve, 20))
     }
     axe.reset()
