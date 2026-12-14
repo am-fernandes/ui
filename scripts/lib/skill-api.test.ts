@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { beforeAll, describe, expect, it } from "vitest"
 
+import { readPackage } from "./read-package"
 import { type ApiEntry, createProgram, generateApi, subpathsBySource } from "./skill-api"
 
 const root = join(__dirname, "..", "..")
@@ -11,7 +12,7 @@ let files: Map<string, string>
 let entries: ApiEntry[]
 
 beforeAll(() => {
-  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
+  const pkg = readPackage(root)
   ;({ files, entries } = generateApi(createProgram(root), root, subpathsBySource(pkg.exports)))
 }, 120_000)
 

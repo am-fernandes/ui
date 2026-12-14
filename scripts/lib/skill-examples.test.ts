@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join, relative } from "node:path"
 import { describe, expect, it } from "vitest"
 
+import { readPackage } from "./read-package"
 import { checkBlocks, extractBlocks, lintRefuses } from "./skill-examples"
 
 const root = join(__dirname, "..", "..")
@@ -86,7 +87,7 @@ describe("skill examples", () => {
   })
 
   it("compile against the library (a wrong example is a wrong instruction)", () => {
-    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
+    const pkg = readPackage(root)
     const blocks = guides(skillDir).flatMap((file) =>
       extractBlocks(readFileSync(file, "utf8"), relative(root, file)),
     )
