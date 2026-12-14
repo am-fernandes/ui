@@ -849,7 +849,6 @@ export const English: Story = {
       searchableColumns={["numero", "cliente"]}
       sortableColumns={["numero", "cliente", "vencimento", "valor"]}
       pagination={{ pageSize: 5 }}
-      showRowCount
       downloadable
       labels={{
         search: "Search...",
