@@ -806,6 +806,10 @@ select:autofill {
 
 /* Sonner paints the description #3f3f3f, for its own light theme: 1.5:1 on
    the dark surface. With `richColors` it inherits the text of the fill. */
+[data-sonner-toaster][data-sonner-theme] {
+  font-family: var(--font-sans);
+}
+
 [data-sonner-toaster]
   [data-sonner-toast][data-styled="true"]:not([data-rich-colors="true"])
   [data-description] {

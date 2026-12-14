@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -54,6 +55,13 @@ describe("Toaster", () => {
     const text = await screen.findByText("info-msg")
     const toastEl = text.closest("[data-sonner-toast]")
     expect(toastEl).toHaveAttribute("data-type", "info")
+  })
+
+  it("uses the system font on the toaster", () => {
+    const css = readFileSync("src/styles/tokens.css", "utf8")
+    expect(css).toMatch(
+      /\[data-sonner-toaster\]\[data-sonner-theme\]\s*\{\s*font-family:\s*var\(--font-sans\);/,
+    )
   })
 
   it("fixes the toaster position to bottom-right", async () => {
