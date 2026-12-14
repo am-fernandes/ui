@@ -84,8 +84,8 @@ type Story = StoryObj<typeof Breadcrumb>
 export const Default: Story = {
   args: {
     items: [
-      { label: "Home", href: "/" },
-      { label: "Contratos", href: "/contratos" },
+      { label: "Home", href: "#home" },
+      { label: "Contratos", href: "#contratos" },
       { label: "C-2026-001" },
     ],
   },
@@ -97,12 +97,12 @@ export const Default: Story = {
 }
 
 const longTrail = [
-  { label: "Home", href: "/" },
-  { label: "Empresa", href: "/empresa" },
-  { label: "Departamentos", href: "/empresa/departamentos" },
-  { label: "Engenharia", href: "/empresa/departamentos/engenharia" },
-  { label: "Equipes", href: "/empresa/departamentos/engenharia/equipes" },
-  { label: "Frontend", href: "/empresa/departamentos/engenharia/equipes/frontend" },
+  { label: "Home", href: "#" },
+  { label: "Empresa", href: "#empresa" },
+  { label: "Departamentos", href: "#empresa-departamentos" },
+  { label: "Engenharia", href: "#empresa-departamentos-engenharia" },
+  { label: "Equipes", href: "#empresa-departamentos-engenharia-equipes" },
+  { label: "Frontend", href: "#empresa-departamentos-engenharia-equipes-frontend" },
   { label: "Membros" },
 ]
 
@@ -127,8 +127,8 @@ export const WithRouterLink: Story = {
   name: "With Router Link",
   args: {
     items: [
-      { label: "Início", href: "/" },
-      { label: "Contratos", href: "/contratos" },
+      { label: "Início", href: "#" },
+      { label: "Contratos", href: "#contratos" },
       { label: "C-2026-001" },
     ],
   },
@@ -156,8 +156,8 @@ export const CustomLabel: Story = {
   args: {
     labels: { navigation: "Caminho até o documento" },
     items: [
-      { label: "Início", href: "/" },
-      { label: "Documentos", href: "/docs" },
+      { label: "Início", href: "#" },
+      { label: "Documentos", href: "#docs" },
       { label: "Política de privacidade" },
     ],
   },
