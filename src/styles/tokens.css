@@ -860,7 +860,7 @@ select:autofill {
 @media (max-height: 900px) {
   [data-slot="date-range-picker-calendar"] [data-slot="calendar"] {
     --cell-size: 1.5rem;
-    --day-size: 1.625rem;
+    --day-size: 1.5rem;
     padding: 0.25rem;
   }
   [data-slot="date-range-picker-calendar"] .rdp-month {
