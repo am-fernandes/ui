@@ -128,7 +128,7 @@ function AccordionItemView({
               id={keepMounted ? triggerId : undefined}
               aria-controls={keepMounted ? regionId : undefined}
               className={cn(
-                "flex flex-1 cursor-pointer items-center justify-between py-4 text-left text-sm font-medium transition-colors enabled:hover:underline disabled:cursor-default [&[data-state=open]>svg]:rotate-180",
+                "flex flex-1 cursor-pointer items-center justify-between rounded-inner py-4 text-left text-sm font-medium transition-colors focus-visible:focus-outline-inset enabled:hover:underline disabled:cursor-default [&[data-state=open]>svg]:rotate-180",
               )}
             >
               {item.title}
