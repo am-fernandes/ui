@@ -731,7 +731,7 @@ const defaultMultiInputLabels: MultiInputLabels = {
   list: "Lista de itens",
   numberList: "Lista de números",
   remove: (item) => `Remover ${item}`,
-  invalidNumber: "Use apenas números inteiros positivos.",
+  invalidNumber: "Número inválido. Use apenas números inteiros positivos.",
 }
 ```
 
