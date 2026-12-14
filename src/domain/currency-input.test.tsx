@@ -478,7 +478,7 @@ describe("CurrencyInput", () => {
       render(<Negative />)
       const input = screen.getByRole("textbox") as HTMLInputElement
       await user.click(input)
-      await user.keyboard("{Home}-50")
+      await user.keyboard("{End}-50")
       expect(input).toHaveValue("-0,50")
       expect(screen.getByTestId("value")).toHaveTextContent("-0.5")
     })
@@ -489,7 +489,7 @@ describe("CurrencyInput", () => {
       render(<CurrencyInput allowNegative value={0} onValueChange={onValueChange} />)
       const input = screen.getByRole("textbox") as HTMLInputElement
       await user.click(input)
-      await user.keyboard("{Home}-")
+      await user.keyboard("{End}-")
       expect(input).toHaveValue("-0,00")
       expect(onValueChange).not.toHaveBeenCalled()
     })
@@ -499,7 +499,7 @@ describe("CurrencyInput", () => {
       render(<Negative />)
       const input = screen.getByRole("textbox") as HTMLInputElement
       await user.click(input)
-      await user.keyboard("{Home}-")
+      await user.keyboard("{End}-")
       expect(input).toHaveValue("-0,00")
       await user.tab()
       expect(input).toHaveValue("0,00")
@@ -516,14 +516,16 @@ describe("CurrencyInput", () => {
       expect(screen.getByTestId("value")).toHaveTextContent("-500.01")
     })
 
-    it("um sinal digitado depois dos números é ignorado; + antes do número volta a positivo", async () => {
+    it("digitar o sinal de novo volta a positivo, e + também", async () => {
       const user = userEvent.setup()
       render(<Negative initial={-12.34} />)
       const input = screen.getByRole("textbox") as HTMLInputElement
       await user.click(input)
       await user.keyboard("{End}-")
+      expect(input).toHaveValue("12,34")
+      await user.keyboard("-")
       expect(input).toHaveValue("-12,34")
-      await user.keyboard("{Home}+")
+      await user.keyboard("+")
       expect(input).toHaveValue("12,34")
     })
 

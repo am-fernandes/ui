@@ -542,7 +542,6 @@ test.describe("CurrencyInput: valores negativos", () => {
     await input.press("ControlOrMeta+A")
     await input.press("Delete")
     await expect(input).toHaveValue("0,00")
-    await input.press("Home")
     await page.keyboard.type("-50")
     await expect(input).toHaveValue("-0,50")
     await expect(page.getByText("Valor interno: -0.5", { exact: true })).toBeVisible()
@@ -554,10 +553,8 @@ test.describe("CurrencyInput: valores negativos", () => {
     await input.press("End")
     await page.keyboard.type("5")
     await expect(input).toHaveValue("-1.500,05")
+    // O sinal de novo volta a positivo.
     await page.keyboard.type("-")
-    await expect(input).toHaveValue("-1.500,05")
-    await input.press("Home")
-    await page.keyboard.type("+")
     await expect(input).toHaveValue("1.500,05")
   })
 

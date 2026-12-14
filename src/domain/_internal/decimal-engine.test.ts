@@ -348,7 +348,7 @@ describe("applyNumberEdit", () => {
     })
 
     it("o sinal digitado em zero fica de rascunho até vir um dígito", () => {
-      const sign = edit({ ...negative, edited: "-0,00", caret: 1, inputType: "insertText" })
+      const sign = edit({ ...negative, edited: "0,00-", caret: 5, inputType: "insertText" })
       expect(sign).toMatchObject({ units: 0, negativeDraft: true })
       expect(Object.is(sign.units, -0)).toBe(false)
       expect(
@@ -376,7 +376,7 @@ describe("applyNumberEdit", () => {
       ).toMatchObject({ units: null, negativeDraft: true })
     })
 
-    it("um sinal digitado depois dos números é ignorado; + antes do número volta a positivo", () => {
+    it("digitar o sinal de novo volta a positivo, e + também", () => {
       expect(
         edit({
           ...negative,
@@ -386,14 +386,14 @@ describe("applyNumberEdit", () => {
           caret: 6,
           inputType: "insertText",
         }).units,
-      ).toBe(-500)
+      ).toBe(500)
       expect(
         edit({
           ...negative,
           previous: -500,
           previousText: "-5,00",
-          edited: "+-5,00",
-          caret: 1,
+          edited: "-5,00+",
+          caret: 6,
           inputType: "insertText",
         }).units,
       ).toBe(500)
