@@ -6,10 +6,10 @@ import * as React from "react"
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
 import { cn } from "@/lib/utils"
-import { isSafeLink } from "@/primitives/_internal/safe-link"
 import { Select } from "../forms/select"
 import { buttonVariants } from "../primitives/_internal/button-with-class"
 import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
+import { isBlockedLink, isSafeLink } from "../primitives/_internal/safe-link"
 import { IconButton } from "../primitives/icon-button"
 import { isModifiedClick } from "./_internal/link-click"
 import { totalPageCount } from "./_internal/page-count"
@@ -219,7 +219,7 @@ function Pagination({
     if (!getPageHref) return undefined
     const href = getPageHref(target)
     if (isSafeLink(href)) return href
-    if (process.env.NODE_ENV !== "production") {
+    if (process.env.NODE_ENV !== "production" && isBlockedLink(href)) {
       console.warn(
         `[Pagination] href "${href}" was blocked because its protocol is not on the allowlist. Rendering a button instead.`,
       )

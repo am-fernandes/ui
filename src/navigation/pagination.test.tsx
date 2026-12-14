@@ -417,6 +417,14 @@ describe("Pagination", () => {
   describe("links", () => {
     const href = (page: number) => `/leads?page=${page}`
 
+    it("an empty href is a button, with no blocked-link warning", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      render(<Pagination page={1} totalPages={3} getPageHref={() => ""} onPageChange={() => {}} />)
+      expect(screen.queryAllByRole("link")).toHaveLength(0)
+      expect(screen.getByRole("button", { name: "Página 2" })).toBeInTheDocument()
+      expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("was blocked"))
+    })
+
     it("renders pages and steps as real links and still reports the page", async () => {
       const onPageChange = vi.fn()
       render(

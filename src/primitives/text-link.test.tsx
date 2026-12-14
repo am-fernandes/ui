@@ -89,6 +89,14 @@ describe("TextLink", () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("[TextLink]"))
   })
 
+  it("an empty href is no link and no warning: it was never blocked", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    render(<TextLink href="">clique</TextLink>)
+    expect(screen.queryByRole("link")).toBeNull()
+    expect(screen.getByText("clique")).toBeInTheDocument()
+    expect(warn).not.toHaveBeenCalled()
+  })
+
   it("the note comes from UIProvider labels, and the prop wins", () => {
     render(
       <UIProvider

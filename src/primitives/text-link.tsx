@@ -5,9 +5,9 @@ import * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
-import { isSafeLink } from "@/primitives/_internal/safe-link"
 import type { ClosedDomProps } from "./_internal/dom-props"
 import { useLibraryLabels } from "./_internal/library-labels"
+import { isBlockedLink, isSafeLink } from "./_internal/safe-link"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
 export interface TextLinkLabels {
@@ -74,11 +74,11 @@ function TextLink({
   const safe = isSafeLink(href)
 
   React.useEffect(() => {
-    if (process.env.NODE_ENV === "production" || safe) return
+    if (process.env.NODE_ENV === "production" || !isBlockedLink(href)) return
     console.warn(
       `[TextLink] href "${href}" was blocked because its protocol is not on the allowlist. Rendering the text without a link.`,
     )
-  }, [href, safe])
+  }, [href])
 
   if (!safe) {
     return (

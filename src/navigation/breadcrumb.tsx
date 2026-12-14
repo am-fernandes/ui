@@ -5,10 +5,10 @@ import type * as React from "react"
 
 import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
-import { isBlockedLink, isSafeLink } from "@/primitives/_internal/safe-link"
 import { DropdownMenu, type LinkRowWithClick } from "../overlays/dropdown-menu"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
+import { isBlockedLink, isSafeLink } from "../primitives/_internal/safe-link"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface BreadcrumbItemData {
