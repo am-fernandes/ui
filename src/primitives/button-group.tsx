@@ -1,8 +1,9 @@
 "use client"
 
-import type * as React from "react"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { ButtonGroupAlignContext } from "./_internal/button-group-align"
 import type { ClosedDomProps } from "./_internal/dom-props"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
@@ -24,7 +25,8 @@ export interface ButtonGroupProps
    * Where the buttons sit along the main axis. The group spans its container
    * (`w-full` / `h-full`), so `start` replaces a `justify-self-start` wrapper,
    * `end` replaces `ml-auto` / `justify-end`, and `between` spreads actions
-   * across the row.
+   * across the row. In the `footer` of a `Dialog` or a `Sheet`, a group with
+   * no `align` goes to the end.
    * @default "start"
    */
   align?: ButtonGroupAlign
@@ -64,7 +66,7 @@ export interface ButtonGroupProps
  */
 function ButtonGroup({
   children,
-  align = "start",
+  align: alignProp,
   orientation = "auto",
   width = "full",
   "aria-label": ariaLabel,
@@ -72,6 +74,8 @@ function ButtonGroup({
   ...rawProps
 }: ButtonGroupProps) {
   const props = omitStyleProps(rawProps)
+  const inheritedAlign = React.useContext(ButtonGroupAlignContext)
+  const align = alignProp ?? inheritedAlign
   const isVertical = orientation === "vertical"
   const isFull = width === "full"
 
@@ -94,7 +98,7 @@ function ButtonGroup({
         alignClass[align],
       )}
     >
-      {children}
+      <ButtonGroupAlignContext.Provider value="start">{children}</ButtonGroupAlignContext.Provider>
     </div>
   )
 }

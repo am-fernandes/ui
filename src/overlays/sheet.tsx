@@ -6,6 +6,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import type { ActionSpec, PrimaryActionSpec } from "../primitives/_internal/actions"
+import { ButtonGroupAlignContext } from "../primitives/_internal/button-group-align"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { TYPE_SCALE } from "../primitives/_internal/type-scale"
@@ -265,11 +266,10 @@ function Sheet({
             {footerContent ? (
               // `mt-auto`: with no body to fill the panel, the footer still
               // goes to the bottom.
-              <div
-                data-slot="sheet-footer"
-                className="mt-auto flex shrink-0 justify-end gap-2 [&>[data-slot=button-group]]:justify-end"
-              >
-                {footerContent}
+              <div data-slot="sheet-footer" className="mt-auto flex shrink-0 justify-end gap-2">
+                <ButtonGroupAlignContext.Provider value="end">
+                  {footerContent}
+                </ButtonGroupAlignContext.Provider>
               </div>
             ) : null}
             {dismissible && !hideCloseButton ? (

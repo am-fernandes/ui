@@ -241,20 +241,45 @@ describe("Sheet footer as a function", () => {
     expect(screen.getByText("rodapé")).toBeInTheDocument()
   })
 
-  it("aligns a footer ButtonGroup to the end", () => {
-    render(
+  it("aligns a footer ButtonGroup to the end, unless the app picks its align", () => {
+    const { rerender } = render(
       <Sheet
         open
         title="X"
         footer={
-          <ButtonGroup>
+          <ButtonGroup aria-label="Ações">
             <button type="button">Cancelar</button>
+            <ButtonGroup aria-label="Aninhado" width="fit">
+              <button type="button">Salvar</button>
+            </ButtonGroup>
           </ButtonGroup>
         }
       />,
     )
-    expect(document.querySelector('[data-slot="sheet-footer"]')).toHaveClass(
-      "[&>[data-slot=button-group]]:justify-end",
+    const group = screen.getByRole("group", { name: "Ações" })
+    expect(group).toHaveAttribute("data-align", "end")
+    expect(group).toHaveClass("justify-end")
+    // A group nested in the footer's group starts over from its own default.
+    expect(screen.getByRole("group", { name: "Aninhado" })).toHaveAttribute("data-align", "start")
+
+    rerender(
+      <Sheet
+        open
+        title="X"
+        footer={
+          <ButtonGroup aria-label="Ações" align="between">
+            <button type="button">Excluir</button>
+            <button type="button">Salvar</button>
+          </ButtonGroup>
+        }
+      />,
+    )
+    const between = screen.getByRole("group", { name: "Ações" })
+    expect(between).toHaveAttribute("data-align", "between")
+    expect(between).toHaveClass("justify-between")
+    expect(between).not.toHaveClass("justify-end")
+    expect(document.querySelector('[data-slot="sheet-footer"]')?.className).not.toContain(
+      "button-group",
     )
   })
 })
