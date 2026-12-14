@@ -128,9 +128,30 @@ export const Default: Story = {
   render: () => <Controlled />,
 }
 
+function PlaygroundDemo({
+  page: pageProp,
+  onPageChange,
+  ...props
+}: React.ComponentProps<typeof Pagination>) {
+  const [page, setPage] = React.useState(pageProp)
+  React.useEffect(() => {
+    setPage(pageProp)
+  }, [pageProp])
+  return (
+    <Pagination
+      {...props}
+      page={page}
+      onPageChange={(next) => {
+        setPage(next)
+        onPageChange?.(next)
+      }}
+    />
+  )
+}
+
 export const Playground: Story = {
   args: { page: 3, totalPages: 10 },
-  render: (args) => <Controlled {...args} initialPage={args.page} />,
+  render: (args) => <PlaygroundDemo {...args} />,
 }
 
 export const ManyPages: Story = {
