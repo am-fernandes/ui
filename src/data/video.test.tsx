@@ -90,7 +90,12 @@ describe("Video", () => {
     expect(container.querySelector("video")).toBeTruthy()
     rerender(<Video src="" aria-label="Demo" />)
     expect(container.querySelector("video")).toBeNull()
-    expect(screen.getByText(/Fonte de vídeo inválida/i)).toBeInTheDocument()
+    // No video is not a wrong video: the same words as Image's "Sem imagem".
+    expect(screen.getByText("Sem vídeo")).toBeInTheDocument()
+    expect(screen.queryByText(/Fonte de vídeo inválida/i)).not.toBeInTheDocument()
+    expect(container.querySelector('[data-slot="video"]')).toHaveAttribute("data-state", "empty")
+    rerender(<Video src="   " aria-label="Demo" labels={{ empty: "Imóvel sem vídeo" }} />)
+    expect(screen.getByText("Imóvel sem vídeo")).toBeInTheDocument()
   })
 
   it("rejects data: video sources unless explicitly allowed", () => {

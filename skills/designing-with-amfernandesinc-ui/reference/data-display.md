@@ -642,7 +642,7 @@ export function AgendaDeVisitas({
 ## Image e Video
 
 - `Image`: `alt` obrigatório (ou `decorative`); `src` vazio/`null` mostra "Sem imagem" como estado normal; `fallback` troca o que aparece sem foto ou em erro (iniciais, ícone); `aspectRatio` (`"1:1"`, `"4:3"`, `"3:2"`, `"16:9"`, `"3:4"`, `"9:16"`) reserva o espaço; `objectFit` (`cover` padrão, `contain`, `fill`, `none`, `scale-down`); `rounded` (`none`, `sm`, `md`, `lg`, `full`); `placeholder` (`skeleton`, `blur` com `blurDataURL`, `none`); `loading="lazy"` padrão; `srcSet`/`sizes`.
-- `Video`: `aria-label` obrigatório (ou `aria-labelledby`); `poster`; `captions` (`{ src, srcLang, label, default }`); `objectFit` `contain` padrão (mostra o quadro inteiro, inclusive vídeo vertical); `preload`. Mostra carregando e erro com "Tentar de novo".
+- `Video`: `aria-label` obrigatório (ou `aria-labelledby`); `poster`; `captions` (`{ src, srcLang, label, default }`); `objectFit` `contain` padrão (mostra o quadro inteiro, inclusive vídeo vertical); `preload`. Mostra carregando e erro com "Tentar de novo"; `src` vazio mostra "Sem vídeo", como o `Image`.
 - Os dois só aceitam `http:`, `https:` e caminhos relativos. `allowedProtocols` **substitui** essa lista; para acrescentar (um `blob:` de prévia), espalhe o padrão: `allowedProtocols={[...DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, "blob:"]}`.
 
 ```tsx

@@ -1960,6 +1960,7 @@ Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang
 
 ```ts
 const defaultVideoLabels: VideoLabels = {
+  empty: "Sem vídeo",
   error: "Não foi possível carregar o vídeo",
   invalid: "Fonte de vídeo inválida",
   retry: "Tentar de novo",
@@ -1987,6 +1988,8 @@ export interface VideoCaptionTrack {
 
 ```ts
 export interface VideoLabels {
+  /** Shown when `src` is empty (a record without a video), as `Image` does. */
+  empty: string
   /** Shown when the media fails to load (network, codec, missing file). */
   error: string
   /** Shown when `src` is refused by `allowedProtocols`. */

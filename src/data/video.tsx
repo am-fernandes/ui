@@ -30,6 +30,8 @@ export interface VideoCaptionTrack {
 }
 
 export interface VideoLabels {
+  /** Shown when `src` is empty (a record without a video), as `Image` does. */
+  empty: string
   /** Shown when the media fails to load (network, codec, missing file). */
   error: string
   /** Shown when `src` is refused by `allowedProtocols`. */
@@ -39,6 +41,7 @@ export interface VideoLabels {
 }
 
 export const defaultVideoLabels: VideoLabels = {
+  empty: "Sem vídeo",
   error: "Não foi possível carregar o vídeo",
   invalid: "Fonte de vídeo inválida",
   retry: "Tentar de novo",
@@ -211,7 +214,7 @@ function Video({
         className="relative overflow-hidden rounded-container bg-muted"
         style={{ aspectRatio: aspectRatioValue[aspectRatio] }}
         data-slot="video"
-        data-state="invalid"
+        data-state={source === "" ? "empty" : "invalid"}
       >
         <div
           data-slot="video-fallback"
@@ -222,7 +225,7 @@ function Video({
           className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-xs text-muted-foreground"
         >
           <VideoOff aria-hidden="true" className="size-5" />
-          {labels.invalid}
+          {source === "" ? labels.empty : labels.invalid}
         </div>
       </div>
     )
