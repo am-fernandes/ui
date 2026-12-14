@@ -43,7 +43,7 @@ function Separator({
         // to the height of the row it sits in (an `Inline`), so it needs no
         // container with a set height.
         "shrink-0 bg-border forced-colors:bg-[CanvasText]",
-        orientation === "horizontal" ? "h-px w-full" : "w-px self-stretch",
+        orientation === "horizontal" ? "h-px w-full" : "w-px min-h-4 self-stretch",
       )}
     />
   )

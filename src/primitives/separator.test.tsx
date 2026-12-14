@@ -28,4 +28,9 @@ describe("Separator", () => {
     expect(sep).toHaveClass("w-px")
     expect(sep).toHaveClass("self-stretch")
   })
+
+  it("vertical keeps a visible height outside a flex or grid row", () => {
+    const { container } = render(<Separator orientation="vertical" />)
+    expect(container.querySelector('[data-slot="separator"]')).toHaveClass("min-h-4")
+  })
 })
