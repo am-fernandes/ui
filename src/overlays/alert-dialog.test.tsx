@@ -191,6 +191,27 @@ describe("AlertDialog", () => {
     })
   })
 
+  it("keeps long button labels inside the dialog with ellipsis", () => {
+    render(
+      <AlertDialog
+        open
+        title="Excluir documento?"
+        onConfirm={() => {}}
+        confirmLabel="Excluir permanentemente o documento selecionado"
+        cancelLabel="Manter o documento como está"
+      />,
+    )
+    const confirm = screen.getByRole("button", {
+      name: "Excluir permanentemente o documento selecionado",
+    })
+    const cancel = screen.getByRole("button", { name: "Manter o documento como está" })
+    for (const button of [confirm, cancel]) {
+      expect(button).toHaveClass("max-w-full")
+      expect(button.querySelector('[data-slot="button-label"]')).toHaveClass("min-w-0", "truncate")
+    }
+    expect(document.querySelector('[data-slot="alert-dialog-footer"]')).toHaveClass("flex-wrap")
+  })
+
   it("renders title and description and confirm/cancel buttons", () => {
     render(
       <AlertDialog

@@ -246,12 +246,16 @@ function AlertDialog({
                 {children}
               </div>
             ) : null}
-            <div data-slot="alert-dialog-footer" className="flex shrink-0 justify-end gap-2">
+            <div
+              data-slot="alert-dialog-footer"
+              className="flex shrink-0 flex-wrap justify-end gap-2"
+            >
               {/* Pending: `aria-disabled`, not `disabled`, so the focus stays
                   on the button instead of falling to <body>. */}
               <AlertDialogPrimitive.Cancel asChild>
                 <ButtonWithClass
                   variant="outline"
+                  truncate
                   {...{ [libraryClass]: cn("min-w-24", pendingClass) }}
                   aria-disabled={pending || undefined}
                   onClick={whileOpen(onCancel)}
@@ -262,6 +266,7 @@ function AlertDialog({
               <AlertDialogPrimitive.Action asChild>
                 <ButtonWithClass
                   variant={tone === "destructive" ? "destructive" : "default"}
+                  truncate
                   {...{ [libraryClass]: cn("min-w-24", pendingClass) }}
                   aria-disabled={pending || undefined}
                   aria-busy={pending || undefined}
