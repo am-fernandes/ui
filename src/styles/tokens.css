@@ -861,16 +861,13 @@ select:autofill {
   [data-slot="filter-bar-fields"]:has(
       > [data-slot="field-shell"][data-label-position="up"] > [data-slot="label"]:not(.sr-only)
     )
-    > [data-slot="button"] {
-    margin-top: 1.5rem;
-  }
-  [data-slot="filter-bar-fields"]:has(
-      > [data-slot="field-shell"][data-label-position="up"] > [data-slot="label"]:not(.sr-only)
-    )
-    > [data-slot="field-shell"]:is(
-      [data-label-position="left"],
-      [data-label-position="hidden"],
-      :not(:has(> [data-slot="label"]:not(.sr-only)))
+    > :is(
+      [data-slot="button"],
+      [data-slot="field-shell"]:is(
+          [data-label-position="left"],
+          [data-label-position="hidden"],
+          :not(:has(> [data-slot="label"]:not(.sr-only)))
+        )
     ) {
     margin-top: 1.5rem;
   }
