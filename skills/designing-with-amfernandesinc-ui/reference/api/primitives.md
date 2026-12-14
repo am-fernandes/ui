@@ -1024,7 +1024,7 @@ export interface InputProps
 The text kinds of `<input>`. Every other `type` draws the browser's own UI (a date or colour picker, a range, a file chooser, number spinners), which the library replaces: `DateInput`, `TimePicker`, `Slider`, `FileUpload`, `NumberInput`, `Checkbox`.
 
 ```ts
-export type InputType = (typeof INPUT_TYPE_LIST)[number]
+export type InputType = "text" | "email" | "password" | "search" | "tel" | "url"
 ```
 
 ## `primitives/number-input` — `@amfernandesinc/ui/number-input`

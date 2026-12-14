@@ -18,17 +18,22 @@ const affixPadding: Record<ControlSize, { leading: string; trailing: string }> =
   lg: { leading: "pl-4", trailing: "pr-4" },
 }
 
-const INPUT_TYPE_LIST = ["text", "email", "password", "search", "tel", "url"] as const
-
 /**
  * The text kinds of `<input>`. Every other `type` draws the browser's own UI
  * (a date or colour picker, a range, a file chooser, number spinners), which
  * the library replaces: `DateInput`, `TimePicker`, `Slider`, `FileUpload`,
  * `NumberInput`, `Checkbox`.
  */
-export type InputType = (typeof INPUT_TYPE_LIST)[number]
+export type InputType = "text" | "email" | "password" | "search" | "tel" | "url"
 
-const INPUT_TYPES: ReadonlySet<string> = new Set<string>(INPUT_TYPE_LIST)
+const INPUT_TYPES: Readonly<Record<InputType, true>> = {
+  text: true,
+  email: true,
+  password: true,
+  search: true,
+  tel: true,
+  url: true,
+}
 
 export interface InputProps
   extends ClosedDomProps<React.InputHTMLAttributes<HTMLInputElement>, FieldDomProp> {
@@ -78,9 +83,10 @@ function Input({
 }: InputProps) {
   // `list` opens the browser's own suggestion box: `Combobox` is the one.
   const { list: _list, ...props } = omitStyleProps(rawProps) as typeof rawProps & { list?: string }
-  const safeType = type == null || INPUT_TYPES.has(type) ? type : "text"
+  const safeType = type == null || Object.hasOwn(INPUT_TYPES, type) ? type : "text"
   React.useEffect(() => {
-    if (process.env.NODE_ENV === "production" || type == null || INPUT_TYPES.has(type)) return
+    if (process.env.NODE_ENV === "production" || type == null || Object.hasOwn(INPUT_TYPES, type))
+      return
     console.warn(
       `[Input] type="${type}" draws the browser's own picker and is not supported: rendering a text field. Use DateInput, TimePicker, Slider, FileUpload or NumberInput.`,
     )
