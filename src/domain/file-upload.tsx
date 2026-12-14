@@ -317,6 +317,32 @@ function fileKey(file: File) {
   return `${file.name}\u0000${file.size}\u0000${file.lastModified}\u0000${file.type}`
 }
 
+const ACCEPT_CATEGORY_NAMES: Record<string, string> = {
+  image: "Imagens",
+  video: "Vídeos",
+  audio: "Áudios",
+  text: "Textos",
+}
+
+const ACCEPT_MIME_NAMES: Record<string, string> = {
+  "application/pdf": "PDF",
+  "application/zip": "ZIP",
+  "image/jpeg": "JPG",
+  "text/plain": "TXT",
+}
+
+function describeAcceptPattern(pattern: string): string {
+  const normalized = pattern.trim()
+  if (normalized === "") return ""
+  if (normalized.startsWith(".")) return normalized.slice(1).toUpperCase()
+  const mimeName = ACCEPT_MIME_NAMES[normalized]
+  if (mimeName != null) return mimeName
+  const [type, subtype] = normalized.split("/")
+  if (subtype == null) return normalized
+  if (subtype === "*") return ACCEPT_CATEGORY_NAMES[type ?? ""] ?? normalized
+  return subtype.toUpperCase()
+}
+
 function defaultDescription(
   labels: ResolvedFileUploadLabels,
   accept?: string | string[],
@@ -324,8 +350,10 @@ function defaultDescription(
 ) {
   const parts: string[] = []
   if (accept != null) {
-    const patterns = Array.isArray(accept) ? accept : accept.split(",").map((s) => s.trim())
-    parts.push(patterns.join(", "))
+    const patterns = (Array.isArray(accept) ? accept : accept.split(","))
+      .map(describeAcceptPattern)
+      .filter((pattern) => pattern !== "")
+    if (patterns.length > 0) parts.push(patterns.join(", "))
   }
   if (maxSize != null) parts.push(labels.maxSizeHint(formatBytes(maxSize, labels.sizeUnits)))
   return parts.length > 0 ? parts.join(" · ") : null
@@ -787,11 +815,13 @@ function FileRow({
   const isImage = file.type.startsWith("image/")
   const isPdf = file.type === "application/pdf"
   const [thumb, setThumb] = React.useState<string | null>(null)
+  const [thumbFailed, setThumbFailed] = React.useState(false)
 
   React.useEffect(() => {
     if (!isImage) return
     const url = URL.createObjectURL(file)
     setThumb(url)
+    setThumbFailed(false)
     return () => URL.revokeObjectURL(url)
   }, [file, isImage])
 
@@ -809,17 +839,23 @@ function FileRow({
     downloadWithAnchor(file, resolveDownloadName(file, labels.fileFallbackName))
   }
 
-  const action = isImage
-    ? { run: onOpenImage, label: labels.zoomImage(file.name) }
-    : isPdf
-      ? { run: openPdfInNewTab, label: labels.openFile(file.name) }
-      : { run: download, label: labels.downloadFile(file.name) }
+  const action =
+    isImage && !thumbFailed
+      ? { run: onOpenImage, label: labels.zoomImage(file.name) }
+      : isPdf
+        ? { run: openPdfInNewTab, label: labels.openFile(file.name) }
+        : { run: download, label: labels.downloadFile(file.name) }
 
   return (
     <li className="flex items-center gap-3 rounded-element border bg-card px-2 py-1.5 text-sm">
       <TileButton label={action.label} onClick={action.run} disabled={disabled}>
-        {thumb ? (
-          <img src={thumb} alt={file.name} className="size-full object-cover" />
+        {thumb && !thumbFailed ? (
+          <img
+            src={thumb}
+            alt={file.name}
+            className="size-full object-cover"
+            onError={() => setThumbFailed(true)}
+          />
         ) : isImage ? (
           <ImageIcon className="size-4" />
         ) : isPdf ? (
@@ -952,16 +988,23 @@ function ItemRow({
       : undefined
   const isImage = url != null && IMAGE_EXTENSION.test(item.name)
   const isPdf = /\.pdf$/i.test(item.name)
+  const [failedUrl, setFailedUrl] = React.useState<string | null>(null)
 
   let tile: React.ReactNode
-  if (isImage && url != null) {
+  if (isImage && url != null && failedUrl !== url) {
     tile = (
       <TileButton
         label={labels.zoomImage(item.name)}
         onClick={() => onOpenImage(url)}
         disabled={disabled}
       >
-        <img src={url} alt={item.name} loading="lazy" className="size-full object-cover" />
+        <img
+          src={url}
+          alt={item.name}
+          loading="lazy"
+          className="size-full object-cover"
+          onError={() => setFailedUrl(url)}
+        />
       </TileButton>
     )
   } else if (url != null && !disabled) {

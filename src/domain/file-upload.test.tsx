@@ -18,8 +18,25 @@ describe("FileUpload", () => {
   it("renders default label and description from accept + maxSize", () => {
     render(<FileUpload accept="image/png" maxSize={1024} />)
     expect(screen.getByText(/Arraste um arquivo/)).toBeInTheDocument()
-    expect(screen.getByText(/image\/png/)).toBeInTheDocument()
+    expect(screen.getByText(/PNG/)).toBeInTheDocument()
     expect(screen.getByText(/até 1,0 KB/)).toBeInTheDocument()
+  })
+
+  it("describes accept patterns in user-friendly names", () => {
+    render(<FileUpload accept={["image/*", "application/pdf"]} />)
+    expect(screen.getByText("Imagens, PDF")).toBeInTheDocument()
+    expect(screen.queryByText(/image\/\*/)).not.toBeInTheDocument()
+  })
+
+  it("replaces a broken image thumbnail with the image fallback icon", () => {
+    render(<FileUpload accept="image/*" />)
+    const input = document.querySelector("input[type=file]") as HTMLInputElement
+    const corrupt = makeFile("corrompida.png", "image/png", 100)
+    fireEvent.change(input, { target: { files: [corrupt] } })
+    const img = document.querySelector("img[alt='corrompida.png']") as HTMLImageElement
+    fireEvent.error(img)
+    expect(document.querySelector("img[alt='corrompida.png']")).toBeNull()
+    expect(screen.getByRole("button", { name: /Baixar corrompida\.png/ })).toBeInTheDocument()
   })
 
   it("accepts a matching file and emits onValueChange", () => {
@@ -895,7 +912,7 @@ describe("FileUpload", () => {
       render(<FileUpload label="Anexar contrato" accept="application/pdf" maxSize={1024} />)
       const dropzone = screen.getByRole("button", { name: "Anexar contrato" })
       expect(dropzone).not.toHaveAttribute("aria-label")
-      expect(dropzone).toHaveAccessibleDescription(/application\/pdf/)
+      expect(dropzone).toHaveAccessibleDescription(/PDF/)
       expect(dropzone).toHaveAccessibleDescription(/até 1/)
     })
 
@@ -904,7 +921,7 @@ describe("FileUpload", () => {
         <FileUpload label="Anexar contrato" accept="application/pdf" error="Anexe o contrato." />,
       )
       const dropzone = screen.getByRole("button", { name: "Anexar contrato" })
-      expect(dropzone).toHaveAccessibleDescription(/application\/pdf/)
+      expect(dropzone).toHaveAccessibleDescription(/PDF/)
       expect(dropzone).toHaveAccessibleDescription(/Anexe o contrato\./)
     })
 
