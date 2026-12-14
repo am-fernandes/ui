@@ -9,6 +9,15 @@ const meta: Meta<typeof Breadcrumb> = {
   title: "Navigation/Breadcrumb",
   component: Breadcrumb,
   tags: ["autodocs"],
+  decorators: [
+    (Story) => (
+      <LinkProvider
+        renderLink={({ href, ...props }) => <Link {...props} href={`#${href}`} />}
+      >
+        <Story />
+      </LinkProvider>
+    ),
+  ],
   parameters: {
     layout: "padded",
     docs: {
