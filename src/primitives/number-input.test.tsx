@@ -60,21 +60,35 @@ describe("NumberInput", () => {
     expect(input).toHaveValue("12,5")
   })
 
-  it("whole numbers by default: a typed decimal rounds instead of joining digits", async () => {
+  it("whole numbers keep the typed decimal until leaving, then round once", async () => {
     const onValueChange = vi.fn()
     render(<NumberInput label="Andar" onValueChange={onValueChange} />)
     const input = screen.getByRole("spinbutton", { name: "Andar" })
-    await userEvent.type(input, "2,7")
-    expect(input).toHaveValue("3")
+    await userEvent.type(input, "2,75")
+    expect(input).toHaveValue("2,75")
     expect(onValueChange).toHaveBeenLastCalledWith(3)
-  })
-
-  it("takes a keypad dot as the decimal comma in whole numbers too", async () => {
-    render(<NumberInput label="Andar" />)
-    const input = screen.getByRole("spinbutton", { name: "Andar" })
-    await userEvent.type(input, "2.7")
     await userEvent.tab()
     expect(input).toHaveValue("3")
+  })
+
+  it("rounds 10,99 to 11 without joining the next digit", async () => {
+    render(<NumberInput label="Andar" />)
+    const input = screen.getByRole("spinbutton", { name: "Andar" })
+    await userEvent.type(input, "10,99")
+    expect(input).toHaveValue("10,99")
+    await userEvent.tab()
+    expect(input).toHaveValue("11")
+  })
+
+  it("keeps the thousands dot out of whole-number editing", async () => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Andar" onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Andar" })
+    await userEvent.type(input, "1.500")
+    expect(input).toHaveValue("1500")
+    await userEvent.tab()
+    expect(input).toHaveValue("1.500")
+    expect(onValueChange).toHaveBeenLastCalledWith(1500)
   })
 
   it("takes a minus sign only when min is negative", async () => {

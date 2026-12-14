@@ -109,7 +109,7 @@ function format(value: number, decimals: number, grouping: boolean): string {
 function sanitize(raw: string, decimals: number, allowNegative: boolean): string {
   const negative = allowNegative && /^\s*[-−]/.test(raw)
   let text = raw
-  if (!text.includes(",") && (text.match(/\./g) ?? []).length === 1) {
+  if (decimals > 0 && !text.includes(",") && (text.match(/\./g) ?? []).length === 1) {
     text = text.replace(".", ",")
   }
   text = text.replace(/[^\d,]/g, "")
@@ -224,7 +224,12 @@ function NumberInput({
   // computed field) replaces the typed text.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only an outside value change matters here.
   React.useEffect(() => {
-    setEditing((text) => (text == null || parseText(text) === value ? text : plain(value)))
+    setEditing((text) => {
+      if (text == null) return text
+      const parsed = parseText(text)
+      const rounded = parsed == null ? null : roundTo(parsed, places)
+      return rounded === value ? text : plain(value)
+    })
   }, [value])
 
   // The number on screen, also between renders: a held stepper steps from
