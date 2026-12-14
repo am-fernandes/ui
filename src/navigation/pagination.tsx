@@ -12,6 +12,7 @@ import { buttonVariants } from "../primitives/_internal/button-with-class"
 import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { IconButton } from "../primitives/icon-button"
 import { isModifiedClick } from "./_internal/link-click"
+import { totalPageCount } from "./_internal/page-count"
 
 const numberFormatter = new Intl.NumberFormat("pt-BR")
 const fmt = (n: number) => numberFormatter.format(n)
@@ -141,16 +142,6 @@ const ROOM = [
 function roomFor(controls: number, controlPx: number) {
   const need = controls * (controlPx + 4) - 4
   return ROOM.find((room) => room.min >= need) ?? ROOM[ROOM.length - 1]!
-}
-
-function totalPageCount(totalItems?: number, totalPages?: number, pageSize = 10) {
-  if (totalItems != null && Number.isFinite(totalItems)) {
-    return Math.max(1, Math.ceil(Math.max(0, totalItems) / pageSize))
-  }
-  if (totalPages != null && Number.isFinite(totalPages)) {
-    return Math.max(1, Math.floor(totalPages))
-  }
-  return undefined
 }
 
 /**

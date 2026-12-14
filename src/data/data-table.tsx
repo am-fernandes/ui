@@ -23,6 +23,7 @@ import * as React from "react"
 
 import { compareText, matchesSearch } from "@/lib/text"
 import { cn } from "@/lib/utils"
+import { totalPageCount } from "../navigation/_internal/page-count"
 import { Pagination, type PaginationLabels } from "../navigation/pagination"
 import { DropdownMenu } from "../overlays/dropdown-menu"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
@@ -1026,7 +1027,7 @@ function DataTable<TData>({
   const rowCountVisible = showRowCount && counts !== null
   const paginationPageSize = paginationState.pageSize > 0 ? paginationState.pageSize : 10
   const totalPagesFromItems = (items: number) =>
-    Math.max(1, Math.ceil(Math.max(0, items) / paginationPageSize))
+    totalPageCount(items, undefined, paginationPageSize)
 
   // What the pager knows about the total: the rows (client side, or
   // `rowCount`), the pages (`pageCount`), or nothing (cursor-like: next stays
