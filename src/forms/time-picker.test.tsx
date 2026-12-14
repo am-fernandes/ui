@@ -155,7 +155,7 @@ describe("TimePicker", () => {
   it("clicking the box outside the digits focuses the hour", () => {
     render(<TimePicker value="" label="Horário" />)
     const group = screen.getByRole("group", { name: "Horário" })
-    fireEvent.mouseDown(group)
+    fireEvent.click(group)
     expect(screen.getByLabelText("Horas")).toHaveFocus()
   })
 
