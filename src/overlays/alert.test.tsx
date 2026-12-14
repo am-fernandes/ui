@@ -8,7 +8,7 @@ describe("Alert", () => {
     render(<Alert title="Aviso" description="Conteúdo" />)
     const title = screen.getByText("Aviso")
     expect(title).toBeInTheDocument()
-    expect(title).toHaveClass("leading-snug")
+    expect(title).toHaveClass("leading-normal")
     expect(title).not.toHaveClass("leading-none")
     expect(screen.getByText("Conteúdo")).toBeInTheDocument()
   })
