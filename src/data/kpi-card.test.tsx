@@ -22,6 +22,22 @@ describe("KpiCard", () => {
     expect(screen.getByText("+12% sobre março")).toBeInTheDocument()
   })
 
+  it("keeps the value and the trend on the same row, letting the sparkline shrink", () => {
+    const { container } = render(
+      <KpiCard
+        label="Vendas do mês"
+        value="R$ 1,2 mi"
+        trend={{ data: [8, 9, 11, 12], label: "Vendas: 8, 9, 11, 12" }}
+      />,
+    )
+    const row = container.querySelector('[data-slot="kpi-card-value"]')?.parentElement
+    expect(row).not.toHaveClass("flex-wrap")
+    const trend = container.querySelector('[data-slot="kpi-card-trend"]')
+    expect(trend).toHaveClass("min-w-0", "flex-1", "justify-end")
+    const spark = screen.getByRole("img", { name: "Vendas: 8, 9, 11, 12" })
+    expect(spark).toHaveClass("min-w-0", "max-w-full", "h-auto")
+  })
+
   it("loading shows the card's skeleton in place of the number", () => {
     const { container } = render(<KpiCard label="Leads" value="320" loading />)
     expect(container.querySelector('[data-slot="card"]')).toHaveAttribute("aria-busy", "true")

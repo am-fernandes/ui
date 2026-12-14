@@ -64,11 +64,15 @@ function KpiCard({
       loading={loading}
     >
       <div data-slot="kpi-card-body" className="flex min-w-0 flex-col gap-1">
-        <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-4 gap-y-2">
-          <p data-slot="kpi-card-value" className={`${TYPE_SCALE.title} tabular-nums`}>
+        <div className="flex min-w-0 items-end justify-between gap-x-3">
+          <p data-slot="kpi-card-value" className={`${TYPE_SCALE.title} min-w-0 tabular-nums`}>
             {value}
           </p>
-          {trend ? <Sparkline data={trend.data} label={trend.label} /> : null}
+          {trend ? (
+            <div data-slot="kpi-card-trend" className="flex min-w-0 flex-1 justify-end">
+              <Sparkline data={trend.data} label={trend.label} />
+            </div>
+          ) : null}
         </div>
         {description != null ? (
           <p data-slot="kpi-card-description" className="text-sm text-muted-foreground">

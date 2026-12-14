@@ -67,7 +67,7 @@ function Sparkline({ data, label, size = "md", ...props }: SparklineProps) {
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       {...omitStyleProps(props)}
-      className="inline-block shrink-0 overflow-visible align-middle"
+      className="inline-block h-auto min-w-0 max-w-full overflow-visible align-middle"
     >
       {lineRuns(points).map((run) =>
         run.length > 1 ? (
