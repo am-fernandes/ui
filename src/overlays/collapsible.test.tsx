@@ -47,17 +47,17 @@ describe("Collapsible", () => {
     )
   })
 
-  it("triggerSide=left applies flex-row-reverse on the default trigger", () => {
-    render(
+  it("triggerSide=left puts the chevron first, and the title takes the rest of the row", () => {
+    const { container } = render(
       <Collapsible defaultOpen title="Toggle" triggerSide="left">
         <p>body</p>
       </Collapsible>,
     )
-    expect(screen.getByRole("button", { name: "Toggle" })).toHaveClass(
-      "flex-row-reverse",
-      "justify-end",
-      "gap-2",
-      "text-start",
+    const trigger = screen.getByRole("button", { name: "Toggle" })
+    expect(trigger).toHaveClass("gap-2", "text-start")
+    expect(trigger.querySelector("svg")).toHaveClass("order-first")
+    expect(container.querySelector('[data-slot="collapsible-trigger"] > span')).toHaveClass(
+      "flex-1",
     )
   })
 

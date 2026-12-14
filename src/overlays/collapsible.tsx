@@ -102,8 +102,7 @@ function Collapsible({
         <CollapsiblePrimitive.Trigger
           data-slot="collapsible-trigger"
           className={cn(
-            "flex w-full items-center rounded-element py-2 text-start text-sm font-medium",
-            triggerSide === "left" ? "flex-row-reverse justify-end gap-2" : "justify-between",
+            "flex w-full items-center gap-2 rounded-element py-2 text-start text-sm font-medium",
             "cursor-pointer state-layer focus-visible:focus-outline",
             "disabled:cursor-default disabled:opacity-50",
           )}
@@ -111,11 +110,16 @@ function Collapsible({
         >
           {/* A title with an avatar or an icon before the text lines up as a row. */}
           {title ? (
-            <span className="flex min-w-0 items-center gap-2">{title}</span>
+            <span className="flex min-w-0 flex-1 items-center gap-2">{title}</span>
           ) : (
             <span className="sr-only">{triggerLabel}</span>
           )}
-          <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
+          <ChevronsUpDown
+            className={cn(
+              "size-4 shrink-0 opacity-50",
+              triggerSide === "left" ? "order-first" : "order-last",
+            )}
+          />
         </CollapsiblePrimitive.Trigger>
       )}
       <CollapsiblePrimitive.Content
