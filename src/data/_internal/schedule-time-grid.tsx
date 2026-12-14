@@ -293,7 +293,7 @@ function ColumnMore({
           type="button"
           data-slot="schedule-more"
           aria-label={`${label}, ${dayLabel}`}
-          className="absolute z-[1] h-6 cursor-pointer truncate rounded-inner border border-border-strong bg-card px-1 text-left text-xs font-medium text-muted-foreground state-layer hover:text-foreground focus-visible:focus-outline-inset"
+          className="absolute z-[1] flex min-h-6 cursor-pointer items-center rounded-inner border border-border-strong bg-card px-1 py-0.5 text-left text-xs font-medium leading-tight break-words text-muted-foreground state-layer hover:text-foreground focus-visible:focus-outline-inset"
           style={{
             top: overflow.top + 1,
             left: `calc(${(overflow.column / overflow.columns) * 100}% + 2px)`,

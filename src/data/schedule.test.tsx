@@ -347,6 +347,9 @@ describe("Schedule", () => {
       expect(blocks).toHaveLength(2)
       expect((blocks[0] as HTMLElement).style.width).toMatch(/^calc\(33\.333\d*% - 4px\)$/)
       const more = within(column).getByRole("button", { name: /^\+3 mais/ })
+      expect(more).toHaveTextContent("+3 mais")
+      expect(more).not.toHaveClass("truncate")
+      expect(more).toHaveClass("min-h-6", "break-words")
       await userEvent.click(more)
       // 2 blocks in the column ("Visita…, 10:00 – 11:00, …") and 3 chips in the list ("10:00 Visita…").
       expect(await screen.findAllByRole("button", { name: /Visita/ })).toHaveLength(5)
