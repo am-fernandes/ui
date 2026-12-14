@@ -140,7 +140,7 @@ export const WithFooter: Story = {
       </form>
     ),
     footer: ({ close }) => (
-      <ButtonGroup aria-label="Ações do formulário">
+      <ButtonGroup align="end" aria-label="Ações do formulário">
         <Button variant="outline" onClick={close}>
           Cancelar
         </Button>
