@@ -84,7 +84,7 @@ describe("List", () => {
 })
 
 describe("FilterBar", () => {
-  it("is a named panel with the filters side by side, at the lib's width, boxes at the bottom", () => {
+  it("is a named panel with the filters side by side, at the lib's width, boxes aligned", () => {
     render(
       <FilterBar aria-label="Filtros">
         <Input label="Buscar" size="sm" />
@@ -99,8 +99,9 @@ describe("FilterBar", () => {
     expect(fields).toHaveClass(
       "flex-col",
       "@lg:flex-row",
-      "@lg:items-end",
+      "@lg:items-start",
       "@lg:[&>*]:w-56",
+      "@lg:[&>[data-slot=button]]:mt-6",
       "@lg:[&>[data-slot=button]]:w-auto",
     )
     expect(screen.getByRole("textbox", { name: "Buscar" })).toBeInTheDocument()
