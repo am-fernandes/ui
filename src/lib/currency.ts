@@ -138,3 +138,7 @@ export function parseBRNumber(text: string): number | null {
   if (!Number.isFinite(value)) return null
   return negative && value !== 0 ? -value : value
 }
+
+export function startsNegative(text: string): boolean {
+  return /^\s*0*[-−]/.test(text)
+}

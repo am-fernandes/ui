@@ -4,7 +4,7 @@ import { Minus, Plus } from "lucide-react"
 import * as React from "react"
 import { flushSync } from "react-dom"
 
-import { parseBRNumber } from "@/lib/currency"
+import { parseBRNumber, startsNegative } from "@/lib/currency"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { mergeLabels, useLibraryLabels } from "./_internal/library-labels"
@@ -107,7 +107,7 @@ function format(value: number, decimals: number, grouping: boolean): string {
  * separator of a numeric keypad, so it becomes the comma.
  */
 function sanitize(raw: string, decimals: number, allowNegative: boolean): string {
-  const negative = allowNegative && /^\s*0*[-−]/.test(raw)
+  const negative = allowNegative && startsNegative(raw)
   let text = raw
   if (decimals > 0 && !text.includes(",") && (text.match(/\./g) ?? []).length === 1) {
     text = text.replace(".", ",")

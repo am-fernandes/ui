@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { parseBRNumber } from "@/lib/currency"
+import { parseBRNumber, startsNegative } from "@/lib/currency"
 import { useLimitError } from "../../primitives/_internal/use-limit-error"
 import { isSubmitInProgress } from "../../primitives/_internal/use-native-error"
 import {
@@ -52,7 +52,7 @@ function plainUnits(units: number | null, decimals: Decimals, negativeDraft: boo
 }
 
 function sanitizeDirect(raw: string, decimals: Decimals, allowNegative: boolean): string {
-  const negative = allowNegative && /^\s*0*[-−]/.test(raw)
+  const negative = allowNegative && startsNegative(raw)
   let text = raw.replace(/[-−]/g, "")
   if (!text.includes(",") && (text.match(/\./g) ?? []).length === 1) {
     text = text.replace(".", ",")
