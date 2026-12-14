@@ -81,6 +81,25 @@ describe("DateInput", () => {
     expect(spy).toHaveBeenLastCalledWith("1990-03-15")
   })
 
+  it("typing the separators and a short year fills the date", async () => {
+    const spy = vi.fn()
+    render(<Controlled onChangeSpy={spy} />)
+    await userEvent.type(input(), "1/1/26")
+    expect(input()).toHaveValue("01/01/26")
+    await userEvent.click(screen.getByRole("button", { name: "Fora" }))
+    expect(input()).toHaveValue("01/01/2026")
+    expect(spy).toHaveBeenLastCalledWith("2026-01-01")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("typing the separators with a four-digit year fills the date", async () => {
+    const spy = vi.fn()
+    render(<Controlled onChangeSpy={spy} />)
+    await userEvent.type(input(), "1/1/2026")
+    expect(input()).toHaveValue("01/01/2026")
+    expect(spy).toHaveBeenLastCalledWith("2026-01-01")
+  })
+
   it("the accessible name comes from the label and the value is read from the field", () => {
     render(
       <DateInput

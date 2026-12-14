@@ -60,6 +60,11 @@ const calendarButtonClasses: Record<ControlSize, { button: string; input: string
   lg: { button: "size-9", input: "pr-12" },
 }
 
+function withFullYear(digits: string): string {
+  if (!/^\d{6}$/.test(digits)) return digits
+  return `${digits.slice(0, 4)}20${digits.slice(4)}`
+}
+
 const dateSpec: MaskSpec = {
   maxLength: 8,
   filter: (text) => text.replace(/\D/g, ""),
@@ -324,6 +329,20 @@ function DateInput({
 
   /** The focus left the field: the text box, its button and the calendar. */
   const leaveField = () => {
+    const full = withFullYear(digits)
+    if (full !== digits && digitsToIso(full) != null) {
+      setDigits(full)
+      const iso = digitsToIso(full) as string
+      const problem = problemWith(iso)
+      if (problem == null) {
+        setOwnError(null)
+        report(iso)
+      } else {
+        setOwnError(problem)
+        report("")
+      }
+      return
+    }
     const problem = problemOf(digits)
     if (problem == null) return
     setOwnError(problem)
@@ -400,15 +419,27 @@ function DateInput({
           value={display}
           onChange={(e) => {
             const el = e.target
-            commit(
-              applyEdit(
-                dateSpec,
-                digits,
-                el.value,
-                el.selectionStart ?? el.value.length,
-                (e.nativeEvent as InputEvent).inputType,
-              ),
-            )
+            const inputType = (e.nativeEvent as InputEvent).inputType
+            const data = (e.nativeEvent as InputEvent).data
+            const caret = el.selectionStart ?? el.value.length
+            if (
+              (inputType === "insertText" || inputType === "insertCompositionText") &&
+              data != null &&
+              /^[/.-]$/.test(data) &&
+              caret === el.value.length
+            ) {
+              const before = el.value.slice(0, caret - data.length).replace(/\D/g, "")
+              if (before.length === 1 && digits.length === 1) {
+                commit({ raw: `0${digits}`, caret: 2 })
+                return
+              }
+              if (before.length === 3 && digits.length === 3) {
+                const raw = `${digits.slice(0, 2)}0${digits.slice(2)}`
+                commit({ raw, caret: maskDateDigits(raw).length })
+                return
+              }
+            }
+            commit(applyEdit(dateSpec, digits, el.value, caret, inputType))
           }}
           onPaste={(e) => {
             // A read-only field takes no paste; the browser already ignores it.
