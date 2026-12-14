@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
+import { ButtonGroup } from "../primitives/button-group"
 import { Dialog } from "./dialog"
 import { DropdownMenu } from "./dropdown-menu"
 import { Popover } from "./popover"
@@ -351,6 +352,23 @@ describe("Dialog footer as a function", () => {
   it("still takes a plain node", () => {
     render(<Dialog open title="X" footer={<span>rodapé</span>} />)
     expect(screen.getByText("rodapé")).toBeInTheDocument()
+  })
+
+  it("aligns a footer ButtonGroup to the end", () => {
+    render(
+      <Dialog
+        open
+        title="X"
+        footer={
+          <ButtonGroup>
+            <button type="button">Cancelar</button>
+          </ButtonGroup>
+        }
+      />,
+    )
+    expect(document.querySelector('[data-slot="dialog-footer"]')).toHaveClass(
+      "[&>[data-slot=button-group]]:justify-end",
+    )
   })
 })
 

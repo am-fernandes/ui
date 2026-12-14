@@ -252,7 +252,10 @@ function Dialog({
               </div>
             ) : null}
             {footerContent ? (
-              <div data-slot="dialog-footer" className="flex shrink-0 justify-end gap-2">
+              <div
+                data-slot="dialog-footer"
+                className="flex shrink-0 justify-end gap-2 [&>[data-slot=button-group]]:justify-end"
+              >
                 {footerContent}
               </div>
             ) : null}

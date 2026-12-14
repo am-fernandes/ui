@@ -277,7 +277,10 @@ function Sheet({
             {footerContent ? (
               // `mt-auto`: with no body to fill the panel, the footer still
               // goes to the bottom.
-              <div data-slot="sheet-footer" className="mt-auto flex shrink-0 justify-end gap-2">
+              <div
+                data-slot="sheet-footer"
+                className="mt-auto flex shrink-0 justify-end gap-2 [&>[data-slot=button-group]]:justify-end"
+              >
                 {footerContent}
               </div>
             ) : null}

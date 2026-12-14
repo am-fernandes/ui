@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
+import { ButtonGroup } from "../primitives/button-group"
 import { Sheet } from "./sheet"
 
 describe("Sheet", () => {
@@ -238,6 +239,23 @@ describe("Sheet footer as a function", () => {
   it("still takes a plain node", () => {
     render(<Sheet open title="X" footer={<span>rodapé</span>} />)
     expect(screen.getByText("rodapé")).toBeInTheDocument()
+  })
+
+  it("aligns a footer ButtonGroup to the end", () => {
+    render(
+      <Sheet
+        open
+        title="X"
+        footer={
+          <ButtonGroup>
+            <button type="button">Cancelar</button>
+          </ButtonGroup>
+        }
+      />,
+    )
+    expect(document.querySelector('[data-slot="sheet-footer"]')).toHaveClass(
+      "[&>[data-slot=button-group]]:justify-end",
+    )
   })
 })
 
