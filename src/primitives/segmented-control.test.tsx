@@ -290,6 +290,18 @@ describe("SegmentedControl", () => {
     for (const radio of screen.getAllByRole("radio")) expect(radio).toHaveClass("flex-1")
   })
 
+  it("hugs its options when the label or description is drawn, unless fill", () => {
+    const { rerender } = render(
+      <SegmentedControl label="Período" labelPosition="up" options={options} />,
+    )
+    expect(screen.getByRole("radiogroup")).toHaveClass("inline-flex", "self-start")
+    rerender(<SegmentedControl label="Período" labelPosition="left" options={options} />)
+    expect(screen.getByRole("radiogroup")).toHaveClass("inline-flex", "self-start")
+    rerender(<SegmentedControl label="Período" labelPosition="up" options={options} fill />)
+    expect(screen.getByRole("radiogroup")).toHaveClass("flex", "w-full")
+    expect(screen.getByRole("radiogroup")).not.toHaveClass("self-start")
+  })
+
   // The measured heights (32, 40 and 44px for the whole track) are asserted in
   // a real browser by tests/e2e/control-size.spec.ts.
   it("has the three shared control sizes, md by default", () => {

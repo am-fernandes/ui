@@ -206,6 +206,7 @@ function SegmentedControl({
         "[print-color-adjust:exact] forced-colors:border forced-colors:border-[ButtonText]",
         controlHeight[size],
         fill ? "flex w-full" : "inline-flex max-w-full",
+        drawsSomething && !fill && "self-start",
         // Disabled dims once: here when the control is alone, on the field
         // when it has a label or messages.
         disabled && !drawsSomething && "opacity-50",
