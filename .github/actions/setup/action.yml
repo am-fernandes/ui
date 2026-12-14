@@ -1,0 +1,14 @@
+name: Setup
+description: "Bun 1.4.5 e Node 24 (Vitest 5 e Storybook 11 pedem Node 22.12 ou mais novo), com as dependências instaladas pelo bun.lock congelado. Rode depois do checkout."
+
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: 1.4.5
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+    - run: bun install --frozen-lockfile
+      shell: bash
