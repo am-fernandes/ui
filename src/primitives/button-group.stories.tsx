@@ -487,7 +487,7 @@ export const PhilosophyPolaris: Story = {
       <Frame label="Padrão fechado (ações)">
         <ButtonGroup align="between">
           <Button variant="ghost">Voltar</Button>
-          <ButtonGroup>
+          <ButtonGroup width="fit">
             <Button variant="outline">Salvar rascunho</Button>
             <Button>Publicar</Button>
           </ButtonGroup>
