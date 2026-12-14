@@ -28,6 +28,23 @@ describe("FileUpload", () => {
     expect(screen.queryByText(/image\/\*/)).not.toBeInTheDocument()
   })
 
+  it("names office and other common types, and says each type once", () => {
+    render(
+      <FileUpload
+        accept={[
+          ".jpg",
+          ".jpeg",
+          "image/jpeg",
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "application/msword",
+          "image/svg+xml",
+          "image/webp",
+        ]}
+      />,
+    )
+    expect(screen.getByText("JPG, XLSX, DOC, SVG, WEBP")).toBeInTheDocument()
+  })
+
   it("takes the accept category names from labels", () => {
     render(
       <FileUpload

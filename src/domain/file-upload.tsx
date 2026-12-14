@@ -319,23 +319,54 @@ function fileKey(file: File) {
   return `${file.name}\u0000${file.size}\u0000${file.lastModified}\u0000${file.type}`
 }
 
+/** The name a person knows a file type by, for the MIME types an app accepts most. */
 const ACCEPT_MIME_NAMES: Record<string, string> = {
   "application/pdf": "PDF",
   "application/zip": "ZIP",
+  "application/x-zip-compressed": "ZIP",
+  "application/json": "JSON",
+  "application/msword": "DOC",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "DOCX",
+  "application/vnd.ms-excel": "XLS",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "XLSX",
+  "application/vnd.ms-powerpoint": "PPT",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": "PPTX",
+  "application/vnd.oasis.opendocument.text": "ODT",
+  "application/vnd.oasis.opendocument.spreadsheet": "ODS",
   "image/jpeg": "JPG",
+  "image/svg+xml": "SVG",
   "text/plain": "TXT",
+  "text/csv": "CSV",
+  "audio/mpeg": "MP3",
 }
 
+/** Extensions written two ways: one name in the hint. */
+const EXTENSION_NAMES: Record<string, string> = { jpeg: "JPG", htm: "HTML", tif: "TIFF" }
+
+/**
+ * One entry of `accept` in words: ".pdf" and "application/pdf" are "PDF",
+ * "image/*" is the category ("Imagens"). A MIME type the list above does not
+ * name shows its subtype without the vendor and suffix parts
+ * ("image/webp" is "WEBP", "application/vnd.foo+xml" is "FOO").
+ */
 function describeAcceptPattern(pattern: string, categories: Record<string, string>): string {
-  const normalized = pattern.trim()
+  const normalized = pattern.trim().toLowerCase()
   if (normalized === "") return ""
-  if (normalized.startsWith(".")) return normalized.slice(1).toUpperCase()
+  if (normalized.startsWith(".")) {
+    const extension = normalized.slice(1)
+    return EXTENSION_NAMES[extension] ?? extension.toUpperCase()
+  }
   const mimeName = ACCEPT_MIME_NAMES[normalized]
   if (mimeName != null) return mimeName
   const [type, subtype] = normalized.split("/")
-  if (subtype == null) return normalized
-  if (subtype === "*") return categories[type ?? ""] ?? normalized
-  return subtype.toUpperCase()
+  if (subtype == null || subtype === "") return pattern.trim()
+  if (subtype === "*") return categories[type ?? ""] ?? pattern.trim()
+  const name = subtype
+    .replace(/^(?:x-|vnd\.)/, "")
+    .replace(/\+.*$/, "")
+    .split(".")
+    .at(-1)
+  return (name === undefined || name === "" ? subtype : name).toUpperCase()
 }
 
 function defaultDescription(
@@ -345,10 +376,13 @@ function defaultDescription(
 ) {
   const parts: string[] = []
   if (accept != null) {
-    const patterns = (Array.isArray(accept) ? accept : accept.split(","))
-      .map((pattern) => describeAcceptPattern(pattern, labels.acceptCategories))
-      .filter((pattern) => pattern !== "")
-    if (patterns.length > 0) parts.push(patterns.join(", "))
+    // ".jpg,.jpeg,image/jpeg" is one type: "JPG", once.
+    const patterns = new Set(
+      (Array.isArray(accept) ? accept : accept.split(","))
+        .map((pattern) => describeAcceptPattern(pattern, labels.acceptCategories))
+        .filter((pattern) => pattern !== ""),
+    )
+    if (patterns.size > 0) parts.push([...patterns].join(", "))
   }
   if (maxSize != null) parts.push(labels.maxSizeHint(formatBytes(maxSize, labels.sizeUnits)))
   return parts.length > 0 ? parts.join(" · ") : null
