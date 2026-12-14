@@ -36,6 +36,7 @@ describe("KpiCard", () => {
     expect(trend).toHaveClass("min-w-0", "flex-1", "justify-end")
     const spark = screen.getByRole("img", { name: "Vendas: 8, 9, 11, 12" })
     expect(spark).toHaveClass("min-w-0", "max-w-full", "h-auto")
+    expect(spark).not.toHaveClass("shrink-0")
   })
 
   it("loading shows the card's skeleton in place of the number", () => {

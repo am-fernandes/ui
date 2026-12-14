@@ -2,6 +2,8 @@
 
 import type * as React from "react"
 
+import { cn } from "@/lib/utils"
+import { readLibraryClass } from "../overlays/_internal/library-class"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { type Point, linePath, lineRuns, linearScale } from "./_internal/chart-scale"
@@ -67,7 +69,9 @@ function Sparkline({ data, label, size = "md", ...props }: SparklineProps) {
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       {...omitStyleProps(props)}
-      className="inline-block h-auto min-w-0 max-w-full overflow-visible align-middle"
+      // Its own size wherever it goes: a row of text gives way, not the line.
+      // A component that lets it shrink (the KpiCard) says so.
+      className={cn("inline-block shrink-0 overflow-visible align-middle", readLibraryClass(props))}
     >
       {lineRuns(points).map((run) =>
         run.length > 1 ? (

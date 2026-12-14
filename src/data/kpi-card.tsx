@@ -2,6 +2,7 @@
 
 import type * as React from "react"
 
+import { libraryClass } from "../overlays/_internal/library-class"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import type { HeadingLevel } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
@@ -70,7 +71,12 @@ function KpiCard({
           </p>
           {trend ? (
             <div data-slot="kpi-card-trend" className="flex min-w-0 flex-1 justify-end">
-              <Sparkline data={trend.data} label={trend.label} />
+              {/* A long value takes the room: the line scales down beside it. */}
+              <Sparkline
+                data={trend.data}
+                label={trend.label}
+                {...{ [libraryClass]: "h-auto min-w-0 max-w-full shrink" }}
+              />
             </div>
           ) : null}
         </div>

@@ -46,4 +46,11 @@ describe("Sparkline", () => {
     expect(container.querySelector("text")).toBeNull()
     expect(container.querySelector("[tabindex]")).toBeNull()
   })
+
+  it("keeps its size in a row: only a component that allows it lets it shrink", () => {
+    render(<Sparkline data={[1, 2, 3]} label="Tendência" />)
+    const svg = screen.getByRole("img", { name: "Tendência" })
+    expect(svg).toHaveClass("shrink-0")
+    expect(svg).not.toHaveClass("min-w-0")
+  })
 })
