@@ -116,12 +116,15 @@ export const Circle: Story = {
 }
 
 export const TextBlock: Story = {
+  decorators: [frame({ width: 320 })],
   render: () => (
     <SkeletonGroup>
-      <Skeleton height="5" width="32" />
-      <Skeleton height="4" width="full" />
-      <Skeleton height="4" width="full" />
-      <Skeleton height="4" width="2/3" />
+      <Stack gap="sm">
+        <Skeleton height="5" width="32" />
+        <Skeleton height="4" width="full" />
+        <Skeleton height="4" width="full" />
+        <Skeleton height="4" width="2/3" />
+      </Stack>
     </SkeletonGroup>
   ),
   parameters: {
@@ -160,11 +163,13 @@ export const Text: Story = {
 export const AvatarRow: Story = {
   render: () => (
     <SkeletonGroup>
-      <Skeleton variant="avatar" />
-      <Stack gap="sm">
-        <Skeleton height="4" width="48" />
-        <Skeleton height="4" width="32" />
-      </Stack>
+      <Inline gap="md">
+        <Skeleton variant="avatar" />
+        <Stack gap="sm">
+          <Skeleton height="4" width="48" />
+          <Skeleton height="4" width="32" />
+        </Stack>
+      </Inline>
     </SkeletonGroup>
   ),
   parameters: {
