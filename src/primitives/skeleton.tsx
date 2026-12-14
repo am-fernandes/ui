@@ -127,7 +127,7 @@ function Skeleton({ variant, lines = 1, width, height, shape, ref, ...rawProps }
         data-variant="text"
         data-lines={lines}
         {...props}
-        className="flex w-full flex-col gap-2"
+        className={cn("flex flex-col gap-2", width ? skeletonWidth[width] : "w-full")}
       >
         {Array.from({ length: lines }, (_, index) => (
           <div

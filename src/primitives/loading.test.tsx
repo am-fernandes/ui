@@ -36,6 +36,12 @@ describe("Skeleton variant", () => {
     expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true")
   })
 
+  it("text with lines keeps the width given to it", () => {
+    const { container } = render(<Skeleton variant="text" lines={3} width="40" />)
+    expect(container.firstElementChild).toHaveClass("w-40")
+    expect(container.firstElementChild).not.toHaveClass("w-full")
+  })
+
   it("width and height still override the variant", () => {
     const { container } = render(<Skeleton variant="button" width="40" />)
     expect(container.firstElementChild).toHaveClass("w-40", "h-control-md")
