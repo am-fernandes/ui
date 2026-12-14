@@ -117,7 +117,7 @@ describe("Combobox", () => {
     const badges = container.querySelector('[data-slot="combobox-badges"]')
     expect(badges).not.toBeNull()
     expect(
-      control?.compareDocumentPosition(badges as Node) & Node.DOCUMENT_POSITION_FOLLOWING,
+      (control as Node).compareDocumentPosition(badges as Node) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
   })
 
