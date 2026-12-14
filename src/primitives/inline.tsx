@@ -64,7 +64,7 @@ function Inline({
   return (
     <SpaceBox
       {...rawProps}
-      slot="inline"
+      dataSlot="inline"
       layout={`flex min-w-0 flex-wrap ${alignClass[align]} ${alignYClass[alignY]}`}
       gap={gap}
       as={as}

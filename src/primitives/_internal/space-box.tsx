@@ -6,7 +6,8 @@ import { spaceGap } from "./space"
 import { omitStyleProps } from "./strip-style-props"
 
 interface SpaceBoxProps extends React.HTMLAttributes<HTMLDivElement> {
-  slot: "stack" | "inline"
+  /** `data-slot` of the box. Not `slot`, which is an HTML attribute of its own. */
+  dataSlot: "stack" | "inline"
   layout: string
   gap: Space
   as: "div" | "section"
@@ -14,7 +15,7 @@ interface SpaceBoxProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export function SpaceBox({
-  slot,
+  dataSlot,
   layout,
   gap,
   as: Element,
@@ -27,7 +28,7 @@ export function SpaceBox({
     <Element
       ref={ref}
       {...props}
-      data-slot={slot}
+      data-slot={dataSlot}
       data-gap={gap}
       className={cn(layout, spaceGap[gap])}
     >

@@ -52,7 +52,7 @@ function Stack({
   return (
     <SpaceBox
       {...rawProps}
-      slot="stack"
+      dataSlot="stack"
       layout={`flex min-w-0 flex-col ${alignClass[align]}`}
       gap={gap}
       as={as}
