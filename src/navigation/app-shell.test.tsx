@@ -482,15 +482,15 @@ describe("AppShell", () => {
       expect(await screen.findByRole("tooltip")).toHaveTextContent(long)
     })
 
-    it("outside UIProvider, with a theme nobody installed, warns in development", async () => {
+    it("outside UIProvider, the theme control works with no warning", async () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      const theme = createTheme({ storageKey: "nao-instalado" })
       try {
-        shell({ account, theme: createTheme({ storageKey: "nao-instalado" }) })
-        await waitFor(() =>
-          expect(warn).toHaveBeenCalledWith(
-            expect.stringContaining("[AppShell] is outside <UIProvider>"),
-          ),
-        )
+        const { aside } = shell({ account, theme })
+        await userEvent.click(within(aside).getByRole("button", { name: "Usar tema escuro" }))
+        expect(document.documentElement.classList.contains("dark")).toBe(true)
+        await new Promise((resolve) => setTimeout(resolve, 10))
+        expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("[AppShell]"))
       } finally {
         warn.mockRestore()
       }
