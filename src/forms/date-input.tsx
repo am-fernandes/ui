@@ -468,6 +468,9 @@ function DateInput({
             if (typedProblem != null && isSubmitInProgress()) setOwnError(typedProblem)
           }}
           onKeyDown={(e) => {
+            if (e.key === "Enter" && !readOnly) {
+              if (!completeShortYear()) leaveField()
+            }
             // Alt + ↓ opens the calendar, as in a native date field.
             if (e.altKey && e.key === "ArrowDown" && !disabled && !readOnly) {
               e.preventDefault()
