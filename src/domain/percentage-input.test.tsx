@@ -59,6 +59,22 @@ describe("PercentageInput", () => {
     expect(input).toHaveValue("12,50")
   })
 
+  // The same reading as NumberInput's: a lone dot is the keypad's comma, and
+  // a dot with three digits after it is a thousands separator.
+  it("reads a typed dot as NumberInput does", async () => {
+    const user = userEvent.setup()
+    render(<ControlledPercentageInput max={Number.POSITIVE_INFINITY} />)
+    const input = screen.getByRole("textbox") as HTMLInputElement
+    await user.clear(input)
+    await user.type(input, "12.5")
+    await user.tab()
+    expect(input).toHaveValue("12,50")
+    await user.clear(input)
+    await user.type(input, "1.250,5")
+    await user.tab()
+    expect(input).toHaveValue("1.250,50")
+  })
+
   it("clamps digit input to 15 chars to avoid integer overflow", () => {
     const onValueChange = vi.fn()
     render(

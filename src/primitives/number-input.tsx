@@ -8,7 +8,7 @@ import { parseBRNumber } from "@/lib/currency"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { mergeLabels, useLibraryLabels } from "./_internal/library-labels"
-import { startsNegative } from "./_internal/minus-sign"
+import { parseTypedNumber, readTypedNumber } from "./_internal/typed-number"
 import { useLimitError } from "./_internal/use-limit-error"
 import { isSubmitInProgress } from "./_internal/use-native-error"
 import { Input, type InputProps } from "./input"
@@ -101,37 +101,6 @@ function format(value: number, decimals: number, grouping: boolean): string {
   return f.format(value)
 }
 
-/**
- * What the field keeps of a typed text: digits, one comma (only when
- * decimals are allowed, with at most `decimals` digits after it) and a
- * leading minus (only when negatives are allowed). A lone dot is the decimal
- * separator of a numeric keypad, so it becomes the comma.
- */
-function sanitize(raw: string, decimals: number, allowNegative: boolean): string {
-  const negative = allowNegative && startsNegative(raw)
-  let text = raw
-  if (decimals > 0 && !text.includes(",") && (text.match(/\./g) ?? []).length === 1) {
-    text = text.replace(".", ",")
-  }
-  text = text.replace(/[^\d,]/g, "")
-  const comma = text.indexOf(",")
-  if (comma !== -1) {
-    const fractionDigits = decimals > 0 ? decimals : 2
-    text = `${text.slice(0, comma + 1)}${text
-      .slice(comma + 1)
-      .replace(/,/g, "")
-      .slice(0, fractionDigits)}`
-  }
-  return `${negative ? "-" : ""}${text}`
-}
-
-/** The number in a field's text, or `null` when it has no digit. */
-function parseText(text: string): number | null {
-  if (!/\d/.test(text)) return null
-  const value = Number(text.replace(",", "."))
-  return Number.isFinite(value) ? value : null
-}
-
 function NumberInput({
   value: valueProp,
   defaultValue = null,
@@ -195,7 +164,7 @@ function NumberInput({
   }
 
   const settle = () => {
-    const typed = editing != null ? parseText(editing) : value
+    const typed = editing != null ? parseTypedNumber(editing) : value
     const next = typed == null ? null : roundTo(typed, places)
     if (next !== value) commit(next)
     return next
@@ -229,7 +198,7 @@ function NumberInput({
   React.useEffect(() => {
     setEditing((text) => {
       if (text == null) return text
-      const parsed = parseText(text)
+      const parsed = parseTypedNumber(text)
       const rounded = parsed == null ? null : roundTo(parsed, places)
       return rounded === value ? text : plain(value)
     })
@@ -238,7 +207,7 @@ function NumberInput({
   // The number on screen, also between renders: a held stepper steps from
   // the last step, not from the value of the render it started in.
   const live = React.useRef<number | null>(value)
-  live.current = editing != null ? parseText(editing) : value
+  live.current = editing != null ? parseTypedNumber(editing) : value
 
   const stepBy = (steps: number) => {
     if (!editable) return
@@ -367,20 +336,9 @@ function NumberInput({
         onChange={(event) => {
           const input = event.target
           const raw = input.value
-          const unsigned = raw.replace(/^\s*[-−]/, "")
-          const negativePrefix = allowNegative && raw !== unsigned ? "-" : ""
-          let text: string
-          if (places > 0 && places < 3 && dotDecimal.current && /^[1-9]\d*,\d{3}$/.test(unsigned)) {
-            text = `${negativePrefix}${unsigned.replace(",", "")}`
-            dotDecimal.current = false
-          } else {
-            text = sanitize(raw, places, allowNegative)
-            if (places > 0 && !raw.includes(",") && (raw.match(/\./g) ?? []).length === 1) {
-              dotDecimal.current = true
-            } else if (!text.includes(",") && !raw.includes(".")) {
-              dotDecimal.current = false
-            }
-          }
+          const read = readTypedNumber(raw, places, allowNegative, dotDecimal.current)
+          dotDecimal.current = read.dotDecimal
+          const text = read.text
           if (text !== raw) {
             // Write the clean text now and keep the caret where it was, less
             // what was dropped; a re-render alone would put it at the end.
@@ -390,7 +348,7 @@ function NumberInput({
             input.setSelectionRange(caret, caret)
           }
           setEditing(text)
-          const parsed = parseText(text)
+          const parsed = parseTypedNumber(text)
           commit(parsed == null ? null : roundTo(parsed, places))
         }}
         onPaste={(event) => {

@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { parseBRNumber } from "@/lib/currency"
-import { startsNegative } from "../../primitives/_internal/minus-sign"
+import { parseTypedNumber, readTypedNumber } from "../../primitives/_internal/typed-number"
 import { useLimitError } from "../../primitives/_internal/use-limit-error"
 import { isSubmitInProgress } from "../../primitives/_internal/use-native-error"
 import {
@@ -52,38 +52,24 @@ function plainUnits(units: number | null, decimals: Decimals, negativeDraft: boo
   return `${sign}${String(Math.abs(value)).replace(".", ",")}`
 }
 
-function sanitizeDirect(raw: string, decimals: Decimals, allowNegative: boolean): string {
-  const negative = allowNegative && startsNegative(raw)
-  let text = raw.replace(/[-−]/g, "")
-  if (!text.includes(",") && (text.match(/\./g) ?? []).length === 1) {
-    text = text.replace(".", ",")
-  }
-  text = text.replace(/[^\d,]/g, "")
-  const comma = text.indexOf(",")
+/**
+ * Direct entry keeps the text as `NumberInput` does (`readTypedNumber`), with
+ * no zeros before the number ("007" is 7, ",5" is 0,5) and at most the fifteen
+ * digits a value holds (`MAX_UNITS`).
+ */
+function tidyDirect(text: string, decimals: Decimals): string {
+  const sign = text.startsWith("-") ? "-" : ""
+  let body = text.slice(sign.length)
+  const comma = body.indexOf(",")
   const fractionDigits = decimals > 0 ? decimals : 2
-  if (comma !== -1) {
-    const intRaw = text.slice(0, comma)
-    const fracRaw = text.slice(comma + 1).replace(/,/g, "")
-    const intPart = intRaw.replace(/^0+(?=\d)/, "")
-    const integer = intPart === "" && intRaw === "" ? "0" : intPart
-    text = `${integer},${fracRaw.slice(0, fractionDigits)}`
-  } else {
-    text = text.replace(/^0+(?=\d)/, "")
-  }
-  const digits = text.replace(/\D/g, "")
-  if (digits.length > 15) {
-    const commaAt = text.indexOf(",")
-    if (commaAt !== -1) {
-      const intPart = text.slice(0, commaAt).slice(0, 15 - fractionDigits)
-      const fracPart = text.slice(commaAt + 1).slice(0, fractionDigits)
-      text = `${intPart},${fracPart}`
-    } else {
-      text = text.slice(0, 15)
-    }
-  }
-  const prefix = negative ? "-" : ""
-  if (text === "" || text === "-") return negative ? "-" : ""
-  return `${prefix}${text}`
+  let integer = comma === -1 ? body : body.slice(0, comma)
+  const fraction = comma === -1 ? null : body.slice(comma + 1)
+  integer = integer.replace(/^0+(?=\d)/, "")
+  if (fraction != null && integer === "") integer = "0"
+  const room = fraction == null ? 15 : 15 - fractionDigits
+  if (integer.length + (fraction?.length ?? 0) > 15) integer = integer.slice(0, room)
+  body = fraction == null ? integer : `${integer},${fraction}`
+  return `${sign}${body}`
 }
 
 function parseDirect(
@@ -92,11 +78,9 @@ function parseDirect(
   allowEmpty: boolean,
   allowNegative: boolean,
 ): { units: number | null; negativeDraft: boolean } {
-  const hasDigits = /\d/.test(text)
   const negative = allowNegative && text.startsWith("-")
-  if (!hasDigits) return { units: allowEmpty ? null : 0, negativeDraft: negative }
-  const parsed = Number(text.replace(",", "."))
-  if (!Number.isFinite(parsed)) return { units: allowEmpty ? null : 0, negativeDraft: negative }
+  const parsed = parseTypedNumber(text)
+  if (parsed == null) return { units: allowEmpty ? null : 0, negativeDraft: negative }
   let units = toUnits(parsed, decimals) ?? 0
   if (Math.abs(units) > MAX_UNITS) units = Math.sign(units) * MAX_UNITS
   if (Object.is(units, -0)) units = 0
@@ -152,6 +136,8 @@ function DecimalInput({
   // A minus sign typed before any digit: shown, not part of the value yet.
   const [negativeDraft, setNegativeDraft] = React.useState(false)
   const [draft, setDraft] = React.useState<string | null>(null)
+  // The comma of the draft came from a lone dot (see `readTypedNumber`).
+  const dotDecimal = React.useRef(false)
   const display = directEntry && draft != null ? draft : formatUnits(units, decimals, negativeDraft)
 
   const minUnits = toUnits(min, decimals) ?? undefined
@@ -208,6 +194,7 @@ function DecimalInput({
   onReset.current = () => {
     if (isControlled) return
     setNegativeDraft(false)
+    dotDecimal.current = false
     setDraft(null)
     change(initial)
     setLimitShown(false)
@@ -223,7 +210,10 @@ function DecimalInput({
   const commit = (next: number | null, draft: boolean, caret: (text: string) => number) => {
     const text = formatUnits(next, decimals, draft)
     pendingCaret.current = { text, caret: caret(text) }
-    if (directEntry) setDraft(null)
+    if (directEntry) {
+      dotDecimal.current = false
+      setDraft(null)
+    }
     setNegativeDraft(draft)
     editedSinceFocus.current = true
     change(next)
@@ -237,7 +227,9 @@ function DecimalInput({
     if (directEntry) {
       const raw = el.value
       const caret = el.selectionStart ?? raw.length
-      const text = sanitizeDirect(raw, decimals, allowNegative)
+      const read = readTypedNumber(raw, decimals, allowNegative, dotDecimal.current)
+      dotDecimal.current = read.dotDecimal
+      const text = tidyDirect(read.text, decimals)
       const nextCaret = Math.max(0, text.length - (raw.length - caret))
       if (el.value !== text) {
         el.value = text
@@ -276,7 +268,10 @@ function DecimalInput({
     e.preventDefault()
     const pasted = parseBRNumber(e.clipboardData?.getData("text") ?? "")
     if (pasted == null) {
-      if (directEntry) setDraft(null)
+      if (directEntry) {
+        dotDecimal.current = false
+        setDraft(null)
+      }
       return
     }
     const next = toUnits(allowNegative ? pasted : Math.abs(pasted), decimals)
@@ -288,6 +283,7 @@ function DecimalInput({
     onBlur?.(e)
     if (directEntry) {
       pendingCaret.current = null
+      dotDecimal.current = false
       setDraft(null)
     }
     setNegativeDraft(false)
@@ -333,6 +329,7 @@ function DecimalInput({
       onFocus={(e) => {
         if (directEntry && !props.readOnly) {
           pendingCaret.current = null
+          dotDecimal.current = false
           setDraft(plainUnits(units, decimals, negativeDraft))
         }
         onFocus?.(e)
