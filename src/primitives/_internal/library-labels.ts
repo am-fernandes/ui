@@ -17,8 +17,10 @@ export function useLibraryLabels<K extends keyof UIProviderLabels>(key: K): UIPr
   return React.useContext(LibraryLabelsContext)[key]
 }
 
+type Opaque = ((...args: never[]) => unknown) | React.ReactElement | readonly unknown[]
+
 type LabelLayer<T> = {
-  [K in keyof T]?: NonNullable<T[K]> extends (...args: never[]) => unknown
+  [K in keyof T]?: NonNullable<T[K]> extends Opaque
     ? T[K]
     : NonNullable<T[K]> extends object
       ? LabelLayer<NonNullable<T[K]>>
