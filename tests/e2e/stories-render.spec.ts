@@ -56,7 +56,9 @@ for (let shard = 0; shard < SHARDS; shard++) {
       page.on("pageerror", onError)
       const state = await render(page, id)
       page.off("pageerror", onError)
-      if (state !== "ok") broken.push(`${id}: ${state} ${errors.join(" | ")}`.trim())
+      if (state !== "ok" || errors.length > 0) {
+        broken.push(`${id}: ${state} ${errors.join(" | ")}`.trim())
+      }
       // A blocked page answers nothing more: go on in a fresh one.
       if (state === "blocked") {
         await page.close().catch(() => {})
