@@ -220,7 +220,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `defaultValue` | `string[]` | — | Initial values of an uncontrolled field. |
 | `onValueChange` | `(value: string[]) => void` | — | — |
 | `maxBadges` | `number` | — | — |
-| `showBadges` | `boolean` | — | Hide the chip row that sits above the trigger. With many selections the chips wrap and push surrounding rows around — set `false` for a compact filter row where only the count in the trigger matters. Defaults to `true` to preserve existing behaviour. |
+| `showBadges` | `boolean` | — | Hide the chip row that sits below the trigger. With many selections the chips wrap and push surrounding rows around — set `false` for a compact filter row where only the count in the trigger matters. Defaults to `true` to preserve existing behaviour. |
 | `selectedCountLabel` | `(count: number) => string` | — | Override the trigger label when the user has selected at least one option. Receives the current count; return the full string. Defaults to `labels.selectedCount` ("N selecionado" / "N selecionados"). Useful for noun agreement (e.g. `n => n === 1 ? "1 jornada selecionada" : ${n} jornadas selecionadas`). |
 | `options` | `ComboboxOption[]` | **obrigatória** | — |
 | `placeholder` | `string` | — | — |
@@ -907,6 +907,7 @@ const defaultTimePickerLabels: TimePickerLabels = {
   minutes: "Minutos",
   group: "Horário",
   required: "obrigatório",
+  invalidTime: "Horário inválido. Use o formato HH:MM.",
 }
 ```
 
@@ -927,6 +928,8 @@ export interface TimePickerLabels {
    * itself, so the label does.
    */
   required: string
+  /** Shown when the field is left with an hour or minute out of range. */
+  invalidTime: string
 }
 ```
 

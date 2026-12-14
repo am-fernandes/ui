@@ -731,6 +731,7 @@ const defaultMultiInputLabels: MultiInputLabels = {
   list: "Lista de itens",
   numberList: "Lista de números",
   remove: (item) => `Remover ${item}`,
+  invalidNumber: "Use apenas números inteiros positivos.",
 }
 ```
 
@@ -750,6 +751,8 @@ export interface MultiInputLabels {
   numberList: string
   /** Accessible name of an item's remove button; `item` has `prefix` and `suffix`. */
   remove: (item: string) => string
+  /** Shown when a numeric token is not a positive integer. */
+  invalidNumber: string
 }
 ```
 
@@ -780,7 +783,7 @@ As props são uma união: cada forma abaixo é um jeito de usar o componente.
 | `labels` | `Partial<PercentageInputLabels>` | — | — |
 | `max` | `number` | `100` | Largest percentage. A larger value is kept as typed: the field shows `labels.aboveMax` when it is left, on Enter or on submit, and is invalid for the browser, so a native submit stops on it. |
 | `min` | `number` | — | Smallest percentage, as `max`, with `labels.belowMin`. A negative `min` lets the field take negative percentages, with the minus key. |
-| `decimals` | `0 \| 1 \| 2` | `2` | Decimal places shown and kept: `2` (12,50), `1` (12,5) or `0` (12). Typed digits fill the last place first, and a value with more places is rounded. |
+| `decimals` | `0 \| 1 \| 2` | `2` | Decimal places shown and kept: `2` (12,50), `1` (12,5) or `0` (12). A value with more places is rounded. |
 | `required` | `boolean` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 | `label` | `React.ReactNode` | — | — |
@@ -804,7 +807,7 @@ Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang
 | `labels` | `Partial<PercentageInputLabels>` | — | — |
 | `max` | `number` | `100` | Largest percentage. A larger value is kept as typed: the field shows `labels.aboveMax` when it is left, on Enter or on submit, and is invalid for the browser, so a native submit stops on it. |
 | `min` | `number` | — | Smallest percentage, as `max`, with `labels.belowMin`. A negative `min` lets the field take negative percentages, with the minus key. |
-| `decimals` | `0 \| 1 \| 2` | `2` | Decimal places shown and kept: `2` (12,50), `1` (12,5) or `0` (12). Typed digits fill the last place first, and a value with more places is rounded. |
+| `decimals` | `0 \| 1 \| 2` | `2` | Decimal places shown and kept: `2` (12,50), `1` (12,5) or `0` (12). A value with more places is rounded. |
 | `required` | `boolean` | — | — |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 | `label` | `React.ReactNode` | — | — |
