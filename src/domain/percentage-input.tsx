@@ -30,8 +30,7 @@ interface PercentageInputBaseProps extends DecimalFieldProps {
   min?: number
   /**
    * Decimal places shown and kept: `2` (12,50), `1` (12,5) or `0` (12).
-   * Typed digits fill the last place first, and a value with more places is
-   * rounded.
+   * A value with more places is rounded.
    * @default 2
    */
   decimals?: 0 | 1 | 2
@@ -102,6 +101,7 @@ function PercentageInput({
       }}
       writeLimit={(text) => `${text}%`}
       allowNegative={min != null && min < 0}
+      directEntry
       min={min}
       max={max}
     />

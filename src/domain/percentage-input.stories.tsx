@@ -17,7 +17,7 @@ const meta = {
         component: [
           "Input para **percentuais**. Display em pt-BR com sufixo `%` (ex.: `33,33`) enquanto o valor é um **número decimal** (0–100 tipicamente), ex.: `33.33`.",
           "",
-          "**Digitação e colagem.** Os dígitos digitados preenchem os centésimos primeiro (`1`, `2`, `5`, `0` mostra `0,01`, `0,12`, `1,25`, `12,50`). Um texto colado é lido como um número escrito por um brasileiro e substitui o valor: `12,5`, `12.5` e `12,50%` são 12,50.",
+          "**Digitação e colagem.** Digitar um número escreve o percentual diretamente (`50` vira `50,00` e `12,5` vira `12,50`; o ponto do teclado numérico vale como vírgula). Um texto colado é lido como um número escrito por um brasileiro e substitui o valor: `12,5`, `12.5` e `12,50%` são 12,50.",
           "",
           "**Props principais:**",
           "- `value` — percentual (float), controlado. Internamente é convertido para centésimos inteiros para evitar erros de ponto flutuante.",
@@ -306,7 +306,7 @@ export const Decimals: Story = {
     docs: {
       description: {
         story:
-          "`decimals` define quantas casas o campo mostra e guarda. Os dígitos digitados preenchem a última casa primeiro: com uma casa, `1`, `2`, `5` mostra `0,1`, `1,2`, `12,5`.",
+          "`decimals` define quantas casas o campo mostra e guarda; um valor com mais casas é arredondado.",
       },
     },
   },

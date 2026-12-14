@@ -37,10 +37,69 @@ interface DecimalInputProps extends DecimalFieldProps {
   /** An empty field is `null` (and shows the placeholder) instead of zero. */
   allowEmpty: boolean
   allowNegative: boolean
+  directEntry?: boolean
   min?: number
   max?: number
   limitLabels: { belowMin: (min: string) => string; aboveMax: (max: string) => string }
   writeLimit: (text: string) => string
+}
+
+function plainUnits(units: number | null, decimals: Decimals, negativeDraft: boolean): string {
+  if (units == null) return negativeDraft ? "-" : ""
+  const value = fromUnits(units, decimals)
+  const sign = value < 0 || (units === 0 && negativeDraft) ? "-" : ""
+  return `${sign}${String(Math.abs(value)).replace(".", ",")}`
+}
+
+function sanitizeDirect(raw: string, decimals: Decimals, allowNegative: boolean): string {
+  const negative = allowNegative && /[-−]/.test(raw)
+  let text = raw.replace(/[-−]/g, "")
+  if (!text.includes(",") && (text.match(/\./g) ?? []).length === 1) {
+    text = text.replace(".", ",")
+  }
+  text = text.replace(/[^\d,]/g, "")
+  const comma = text.indexOf(",")
+  const fractionDigits = decimals > 0 ? decimals : 2
+  if (comma !== -1) {
+    const intRaw = text.slice(0, comma)
+    const fracRaw = text.slice(comma + 1).replace(/,/g, "")
+    const intPart = intRaw.replace(/^0+(?=\d)/, "")
+    const integer = intPart === "" && intRaw === "" ? "0" : intPart
+    text = `${integer},${fracRaw.slice(0, fractionDigits)}`
+  } else {
+    text = text.replace(/^0+(?=\d)/, "")
+  }
+  const digits = text.replace(/\D/g, "")
+  if (digits.length > 15) {
+    const commaAt = text.indexOf(",")
+    if (commaAt !== -1) {
+      const intPart = text.slice(0, commaAt).slice(0, 15 - fractionDigits)
+      const fracPart = text.slice(commaAt + 1).slice(0, fractionDigits)
+      text = `${intPart},${fracPart}`
+    } else {
+      text = text.slice(0, 15)
+    }
+  }
+  const prefix = negative ? "-" : ""
+  if (text === "" || text === "-") return negative ? "-" : ""
+  return `${prefix}${text}`
+}
+
+function parseDirect(
+  text: string,
+  decimals: Decimals,
+  allowEmpty: boolean,
+  allowNegative: boolean,
+): { units: number | null; negativeDraft: boolean } {
+  const hasDigits = /\d/.test(text)
+  const negative = allowNegative && text.startsWith("-")
+  if (!hasDigits) return { units: allowEmpty ? null : 0, negativeDraft: negative }
+  const parsed = Number(text.replace(",", "."))
+  if (!Number.isFinite(parsed)) return { units: allowEmpty ? null : 0, negativeDraft: negative }
+  let units = toUnits(parsed, decimals) ?? 0
+  if (Math.abs(units) > MAX_UNITS) units = Math.sign(units) * MAX_UNITS
+  if (Object.is(units, -0)) units = 0
+  return { units, negativeDraft: false }
 }
 
 function assignRef<T>(ref: React.Ref<T> | undefined, node: T | null) {
@@ -65,11 +124,13 @@ function DecimalInput({
   onValueChange,
   allowEmpty,
   allowNegative,
+  directEntry = false,
   min,
   max,
   limitLabels,
   writeLimit,
   ref,
+  onFocus,
   onPaste,
   onBlur,
   onKeyDown,
@@ -89,7 +150,9 @@ function DecimalInput({
 
   // A minus sign typed before any digit: shown, not part of the value yet.
   const [negativeDraft, setNegativeDraft] = React.useState(false)
-  const display = formatUnits(units, decimals, negativeDraft)
+  const [draft, setDraft] = React.useState<string | null>(null)
+  const display =
+    directEntry && draft != null ? draft : formatUnits(units, decimals, negativeDraft)
 
   const minUnits = toUnits(min, decimals) ?? undefined
   const maxUnits = toUnits(max, decimals) ?? undefined
@@ -145,6 +208,7 @@ function DecimalInput({
   onReset.current = () => {
     if (isControlled) return
     setNegativeDraft(false)
+    setDraft(null)
     change(initial)
     setLimitShown(false)
   }
@@ -159,6 +223,7 @@ function DecimalInput({
   const commit = (next: number | null, draft: boolean, caret: (text: string) => number) => {
     const text = formatUnits(next, decimals, draft)
     pendingCaret.current = { text, caret: caret(text) }
+    if (directEntry) setDraft(null)
     setNegativeDraft(draft)
     editedSinceFocus.current = true
     change(next)
@@ -169,6 +234,24 @@ function DecimalInput({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const el = e.target
+    if (directEntry) {
+      const raw = el.value
+      const caret = el.selectionStart ?? raw.length
+      const text = sanitizeDirect(raw, decimals, allowNegative)
+      const nextCaret = Math.max(0, text.length - (raw.length - caret))
+      if (el.value !== text) {
+        el.value = text
+        el.setSelectionRange(nextCaret, nextCaret)
+      }
+      pendingCaret.current = { text, caret: nextCaret }
+      setDraft(text)
+      const parsed = parseDirect(text, decimals, allowEmpty, allowNegative)
+      setNegativeDraft(parsed.negativeDraft)
+      editedSinceFocus.current = true
+      change(parsed.units)
+      forceRender()
+      return
+    }
     const edit = applyNumberEdit({
       previous: units,
       previousText: display,
@@ -192,7 +275,10 @@ function DecimalInput({
     if (e.defaultPrevented || props.readOnly) return
     e.preventDefault()
     const pasted = parseBRNumber(e.clipboardData?.getData("text") ?? "")
-    if (pasted == null) return
+    if (pasted == null) {
+      if (directEntry) setDraft(null)
+      return
+    }
     const next = toUnits(allowNegative ? pasted : Math.abs(pasted), decimals)
     if (next == null || Math.abs(next) > MAX_UNITS) return
     commit(next, false, (text) => text.length)
@@ -200,12 +286,25 @@ function DecimalInput({
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     onBlur?.(e)
+    if (directEntry) {
+      pendingCaret.current = null
+      setDraft(null)
+    }
     setNegativeDraft(false)
     // While typing the value passes below `min` on its way up, so the message
     // waits until the user is done.
     if (editedSinceFocus.current) setLimitShown(true)
     editedSinceFocus.current = false
   }
+
+  React.useEffect(() => {
+    if (!directEntry) return
+    setDraft((text) => {
+      if (text == null) return text
+      const parsed = parseDirect(text, decimals, allowEmpty, allowNegative)
+      return parsed.units === units ? text : plainUnits(units, decimals, negativeDraft)
+    })
+  }, [units, decimals, allowEmpty, allowNegative, directEntry, negativeDraft])
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(e)
@@ -222,7 +321,7 @@ function DecimalInput({
   return (
     <FieldInput
       // iOS has no minus key on its numeric keypad.
-      inputMode={allowNegative ? "text" : "numeric"}
+      inputMode={allowNegative ? "text" : directEntry && decimals > 0 ? "decimal" : "numeric"}
       {...props}
       ref={setRefs}
       slot={slot}
@@ -231,6 +330,13 @@ function DecimalInput({
       display={display}
       // The form receives the number itself ("1234.56"), not "1.234,56".
       formValue={units == null ? "" : String(fromUnits(units, decimals))}
+      onFocus={(e) => {
+        if (directEntry && !props.readOnly) {
+          pendingCaret.current = null
+          setDraft(plainUnits(units, decimals, negativeDraft))
+        }
+        onFocus?.(e)
+      }}
       onChange={handleChange}
       onPaste={handlePaste}
       onBlur={handleBlur}
