@@ -651,6 +651,41 @@ test.describe("DateRangePicker: tamanhos", () => {
   })
 })
 
+async function dateRangeDaySize(page: Page) {
+  await page.getByRole("button", { name: /Período/ }).click()
+  const day = page.locator('[data-slot="date-range-picker-calendar"] button[data-day]').first()
+  await expect(day).toBeVisible()
+  // The layout size: the popover opens with a scale animation, which a
+  // bounding box would catch midway.
+  const size = await day.evaluate((el) => (el as HTMLElement).offsetHeight)
+  await page.keyboard.press("Escape")
+  await expect(day).toBeHidden()
+  return size
+}
+
+test.describe("DateRangePicker: pouca altura", () => {
+  // The compact calendar is for a mouse on a short screen; with room, or
+  // under a finger, a day keeps 40px.
+  test("com mouse, os dias têm 40 px numa tela alta e 28 px numa baixa", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1400 })
+    await gotoStory(page, "forms-daterangepicker--playground", "Selecione um período")
+    expect(await dateRangeDaySize(page)).toBeCloseTo(40, 0)
+    await page.setViewportSize({ width: 1280, height: 650 })
+    expect(await dateRangeDaySize(page)).toBeCloseTo(28, 0)
+  })
+
+  test.describe("com toque", () => {
+    test.use({ hasTouch: true, isMobile: true })
+    test("os dias não encolhem numa tela baixa: o calendário rola", async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 650 })
+      await gotoStory(page, "forms-daterangepicker--playground", "Selecione um período")
+      expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true)
+      // 40px, less the scrollbar the calendar now has.
+      expect(await dateRangeDaySize(page)).toBeGreaterThanOrEqual(38)
+    })
+  })
+})
+
 test.describe("TimePicker: digitar", () => {
   test("clicar numa hora com 09 seleciona os dígitos, e digitar 3 substitui o 09", async ({
     page,

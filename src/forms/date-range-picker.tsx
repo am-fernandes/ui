@@ -351,7 +351,20 @@ function DateRangePicker({
             <div ref={popoverBodyRef} className="flex min-h-0 flex-col">
               <div
                 data-slot="date-range-picker-calendar"
-                className="min-h-0 overflow-y-auto overscroll-contain"
+                className={cn(
+                  "min-h-0 overflow-y-auto overscroll-contain",
+                  // With a mouse on a short screen, the days go from 40px to
+                  // 28px, the caption row from 28px to 24px (the smallest
+                  // target, WCAG 2.5.8) and the gaps close up, so both months
+                  // and the actions fit the popover without hiding weeks.
+                  // Under 28px the month name no longer fits between the
+                  // arrows. A finger keeps 40px and scrolls the calendar.
+                  "pointer-fine:[@media(max-height:900px)]:[&_[data-slot=calendar]]:[--day-size:--spacing(7)]",
+                  "pointer-fine:[@media(max-height:900px)]:[&_[data-slot=calendar]]:[--cell-size:--spacing(6)]",
+                  "pointer-fine:[@media(max-height:900px)]:[&_[data-slot=calendar]]:[--week-gap:--spacing(0.5)]",
+                  "pointer-fine:[@media(max-height:900px)]:[&_[data-slot=calendar]]:[--month-gap:--spacing(1)]",
+                  "pointer-fine:[@media(max-height:900px)]:[&_[data-slot=calendar]]:p-1",
+                )}
               >
                 <Calendar
                   mode="range"
@@ -372,7 +385,7 @@ function DateRangePicker({
               </div>
               <div
                 data-slot="date-range-picker-actions"
-                className="flex shrink-0 justify-end gap-2 border-t p-3"
+                className="flex shrink-0 justify-end gap-2 border-t p-3 pointer-fine:[@media(max-height:900px)]:px-2 pointer-fine:[@media(max-height:900px)]:py-1.5"
               >
                 <Button variant="ghost" onClick={handleClear}>
                   {l.clear}

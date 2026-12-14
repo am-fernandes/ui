@@ -117,7 +117,7 @@ const GHOST_NAV_CLASS = buttonVariants({ variant: "ghost" })
 const STATIC_CLASS_NAMES = {
   root: `w-fit ${RDP_DEFAULTS.root}`,
   months: `relative flex flex-col gap-4 md:flex-row ${RDP_DEFAULTS.months}`,
-  month: `flex w-full flex-col gap-4 ${RDP_DEFAULTS.month}`,
+  month: `flex w-full flex-col gap-(--month-gap) ${RDP_DEFAULTS.month}`,
   // The nav is absolutely positioned full-width over the caption row. Its empty
   // middle would otherwise swallow clicks meant for the (now interactive)
   // caption beneath it, so let clicks pass through the container and re-enable
@@ -130,7 +130,7 @@ const STATIC_CLASS_NAMES = {
   table: "w-full border-collapse",
   weekdays: `flex ${RDP_DEFAULTS.weekdays}`,
   weekday: `flex-1 rounded-(--cell-radius) text-xs font-normal text-muted-foreground select-none ${RDP_DEFAULTS.weekday}`,
-  week: `mt-2 flex w-full ${RDP_DEFAULTS.week}`,
+  week: `mt-(--week-gap) flex w-full ${RDP_DEFAULTS.week}`,
   day: `group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius) [&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius) ${RDP_DEFAULTS.day}`,
   range_start: `relative isolate z-0 rounded-l-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:right-0 after:w-4 after:bg-muted ${RDP_DEFAULTS.range_start}`,
   range_middle: `rounded-none ${RDP_DEFAULTS.range_middle}`,

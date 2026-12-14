@@ -857,25 +857,6 @@ select:autofill {
   height: 24px;
 }
 
-@media (max-height: 900px) {
-  [data-slot="date-range-picker-calendar"] [data-slot="calendar"] {
-    --cell-size: 1.5rem;
-    --day-size: 1.5rem;
-    padding: 0.25rem;
-  }
-  [data-slot="date-range-picker-calendar"] .rdp-month {
-    flex: 0 0 auto;
-    width: calc(var(--day-size) * 7);
-    gap: 0.5rem;
-  }
-  [data-slot="date-range-picker-calendar"] .rdp-week {
-    margin-top: 0.125rem;
-  }
-  [data-slot="date-range-picker-actions"] {
-    padding: 0.5rem;
-  }
-}
-
 /* ---- Progress ----------------------------------------------------------------
    Indeterminate bar (`value` null or undefined): a third of the track that
    crosses it, from just outside the left edge to just outside the right. */

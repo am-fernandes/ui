@@ -74,10 +74,7 @@ describe("app lint plugins (lint/amf-ui.grit, lint/amf-ui-css.grit)", () => {
     const rule = readFileSync(cssPlugin, "utf8").match(/r"(--\(\?:[^"]+)"/)?.[1]
     expect(rule).toBeTruthy()
     const pattern = new RegExp(`^${(rule as string).replace("[\\s\\S]*", "")}`)
-    const tokens = readFileSync(
-      path.join(__dirname, "..", "src/styles/tokens.css"),
-      "utf8",
-    ).replace(/\[data-slot[^{}]*\{[^{}]*\}/g, "")
+    const tokens = readFileSync(path.join(__dirname, "..", "src/styles/tokens.css"), "utf8")
     const names = [...new Set([...tokens.matchAll(/^\s+(--[a-z0-9-]+)\s*:/gm)].map((m) => m[1]))]
     expect(names.length).toBeGreaterThan(100)
     expect(names.filter((name) => !pattern.test(name as string))).toEqual([])
