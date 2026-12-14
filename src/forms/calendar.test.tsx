@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 
+import { UIProvider } from "../overlays/ui-provider"
 import { Calendar } from "./calendar"
 
 // Stable visible month used across tests. June 2025 contains:
@@ -15,6 +16,19 @@ const FIXED_MONTH = new Date(2025, 5, 15) // June 2025
 function dayButton(iso: string): HTMLButtonElement | null {
   return document.querySelector<HTMLButtonElement>(`button[data-day="${iso}"]`)
 }
+
+describe("Calendar labels", () => {
+  it("an undefined label keeps the text the app gave in UIProvider", async () => {
+    const user = userEvent.setup({ delay: null })
+    render(
+      <UIProvider labels={{ calendar: { chooseYear: "Ano do app" } }}>
+        <Calendar mode="single" defaultMonth={FIXED_MONTH} labels={{ chooseYear: undefined }} />
+      </UIProvider>,
+    )
+    await user.click(screen.getByRole("button", { name: /junho 2025/i }))
+    expect(screen.getByRole("group", { name: "Ano do app" })).toBeInTheDocument()
+  })
+})
 
 describe("Calendar", () => {
   it("renders with ptBR locale by default", () => {

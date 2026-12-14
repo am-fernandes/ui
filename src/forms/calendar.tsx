@@ -12,7 +12,7 @@ import { ptBR } from "react-day-picker/locale"
 import { cn } from "@/lib/utils"
 import { libraryClass } from "../overlays/_internal/library-class"
 import { ButtonWithClass, buttonVariants } from "../primitives/_internal/button-with-class"
-import { useLibraryLabels } from "../primitives/_internal/library-labels"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { CALENDAR_ROOT_CLASS } from "./_internal/calendar-root"
 import { todayIn } from "./_internal/date-only"
 import { type DisabledDays, resolveDisabledDays } from "./_internal/disabled-days"
@@ -178,13 +178,13 @@ function Calendar({
   // `today` still overrides it.
   const [zoneToday] = React.useState(() => todayIn())
   const today = todayProp ?? zoneToday
-  const appLabels = useLibraryLabels("calendar")
-  const { chooseYear, chooseMonth, backToYears, ...dayPickerLabels } = { ...appLabels, ...labels }
-  const quickNavLabels: CalendarLabels = {
-    chooseYear: chooseYear ?? defaultCalendarLabels.chooseYear,
-    chooseMonth: chooseMonth ?? defaultCalendarLabels.chooseMonth,
-    backToYears: backToYears ?? defaultCalendarLabels.backToYears,
-  }
+  const mergedLabels = mergeLabels<Partial<Labels> & CalendarLabels>(
+    defaultCalendarLabels,
+    useLibraryLabels("calendar"),
+    labels,
+  )
+  const { chooseYear, chooseMonth, backToYears, ...dayPickerLabels } = mergedLabels
+  const quickNavLabels: CalendarLabels = { chooseYear, chooseMonth, backToYears }
   const disabledFn = resolveDisabledDays(disabledDays, today)
   const resolvedDisabled = disabledFn ?? disabled
 
