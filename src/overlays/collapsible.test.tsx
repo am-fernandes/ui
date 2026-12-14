@@ -53,7 +53,12 @@ describe("Collapsible", () => {
         <p>body</p>
       </Collapsible>,
     )
-    expect(screen.getByRole("button", { name: "Toggle" })).toHaveClass("flex-row-reverse")
+    expect(screen.getByRole("button", { name: "Toggle" })).toHaveClass(
+      "flex-row-reverse",
+      "justify-end",
+      "gap-2",
+      "text-start",
+    )
   })
 
   it("renders a sr-only triggerLabel and aria-label when title is omitted", () => {

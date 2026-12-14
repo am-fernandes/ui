@@ -102,10 +102,10 @@ function Collapsible({
         <CollapsiblePrimitive.Trigger
           data-slot="collapsible-trigger"
           className={cn(
-            "flex w-full items-center justify-between rounded-element py-2 text-sm font-medium",
+            "flex w-full items-center rounded-element py-2 text-start text-sm font-medium",
+            triggerSide === "left" ? "flex-row-reverse justify-end gap-2" : "justify-between",
             "cursor-pointer state-layer focus-visible:focus-outline",
             "disabled:cursor-default disabled:opacity-50",
-            triggerSide === "left" && "flex-row-reverse",
           )}
           aria-label={title ? undefined : triggerLabel}
         >
