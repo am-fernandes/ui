@@ -243,6 +243,7 @@ function Video({
       aria-busy={status === "loading" || undefined}
     >
       <video
+        key={source}
         ref={composedRef}
         src={inView ? source : undefined}
         poster={poster}
