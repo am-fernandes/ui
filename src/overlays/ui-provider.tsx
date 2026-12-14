@@ -178,6 +178,19 @@ function UIProvider(props: UIProviderProps) {
 /** What only the outermost provider sets up. */
 const ROOT_ONLY = ["theme", "themeStorageKey", "toaster", "titleTooltips"] as const
 
+function mergeLabels<T extends object>(outer: T, inner: object): T {
+  const merged = { ...outer } as Record<string, unknown>
+  for (const [key, value] of Object.entries(inner)) {
+    if (value === undefined) continue
+    const base = merged[key]
+    merged[key] =
+      base && value && typeof base === "object" && typeof value === "object"
+        ? mergeLabels(base, value)
+        : value
+  }
+  return merged as T
+}
+
 function NestedUIProvider({ children, renderLink, labels, ...props }: UIProviderProps) {
   const ignored = ROOT_ONLY.filter((key) => props[key] !== undefined)
   const ignoredKey = ignored.join(",")
@@ -195,21 +208,13 @@ function NestedUIProvider({ children, renderLink, labels, ...props }: UIProvider
 
   const outerLabels = React.useContext(LibraryLabelsContext)
   const outerValidation = React.useContext(ValidationLabelsContext)
-  const libraryLabels = React.useMemo(() => {
-    if (!labels) return outerLabels
-    const merged: Record<string, unknown> = { ...outerLabels }
-    for (const [key, value] of Object.entries(labels)) {
-      const outer = merged[key]
-      merged[key] =
-        value && typeof value === "object" && outer && typeof outer === "object"
-          ? { ...outer, ...value }
-          : value
-    }
-    return merged as UIProviderLabels
-  }, [outerLabels, labels])
+  const libraryLabels = React.useMemo(
+    () => (labels ? mergeLabels(outerLabels, labels) : outerLabels),
+    [outerLabels, labels],
+  )
   const validation = labels?.validation
   const validationLabels = React.useMemo(
-    () => (validation ? { ...outerValidation, ...validation } : outerValidation),
+    () => (validation ? mergeLabels(outerValidation, validation) : outerValidation),
     [outerValidation, validation],
   )
 

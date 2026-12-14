@@ -9,6 +9,7 @@ import { DateRangePicker } from "../forms/date-range-picker"
 import { AppShell } from "../navigation/app-shell"
 import { Breadcrumb } from "../navigation/breadcrumb"
 import { Pagination } from "../navigation/pagination"
+import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { Badge } from "../primitives/badge"
 import { Button } from "../primitives/button"
 import { AlertDialog } from "./alert-dialog"
@@ -153,6 +154,37 @@ describe("UIProvider", () => {
     // Only texts and links: nothing ignored, nothing to warn about.
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
+  })
+
+  it("a nested UIProvider merges labels in depth and keeps the outer text over undefined", () => {
+    function Probe({ name }: { name: "dataTable" | "pagination" }) {
+      return <output aria-label={name}>{JSON.stringify(useLibraryLabels(name))}</output>
+    }
+    render(
+      <UIProvider
+        labels={{
+          dataTable: { search: "Procurar", pagination: { previous: "Voltar" } },
+          pagination: { previous: "Anterior" },
+        }}
+      >
+        <UIProvider
+          labels={{
+            dataTable: { search: undefined, pagination: { next: "Avançar" } },
+            pagination: undefined,
+          }}
+        >
+          <Probe name="dataTable" />
+          <Probe name="pagination" />
+        </UIProvider>
+      </UIProvider>,
+    )
+    const read = (name: string) =>
+      JSON.parse(screen.getByRole("status", { name }).textContent ?? "")
+    expect(read("dataTable")).toEqual({
+      search: "Procurar",
+      pagination: { previous: "Voltar", next: "Avançar" },
+    })
+    expect(read("pagination")).toEqual({ previous: "Anterior" })
   })
 
   it("renderLink reaches every link of the library, given once at the root", () => {
