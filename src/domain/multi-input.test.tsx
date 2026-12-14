@@ -793,7 +793,7 @@ describe("MultiInput", () => {
       expect(screen.queryByRole("button", { name: /Remover/ })).toBeNull()
       expect(container.querySelector('[data-slot="multi-input"]')).toHaveAttribute("data-readonly")
       const item = container.querySelector('[data-slot="multi-input-item"]')
-      expect(item).toHaveClass("text-foreground")
+      expect(item).toHaveClass("text-foreground", "border-input")
       expect(item).not.toHaveClass("bg-secondary")
     })
 

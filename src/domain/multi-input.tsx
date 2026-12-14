@@ -427,6 +427,7 @@ function MultiInput(props: MultiInputProps) {
             data-slot="multi-input-item"
             className={cn(
               badgeVariants({ variant: readOnly ? "outline" : "secondary" }),
+              readOnly && "border-input",
               "gap-1 pr-1",
             )}
           >
