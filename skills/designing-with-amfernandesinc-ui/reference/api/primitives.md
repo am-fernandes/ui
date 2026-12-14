@@ -148,7 +148,7 @@ const defaultValidationLabels: ValidationLabels = {
   valueMissingChoice: "Escolha uma opção.",
   valueMissingCheck: "Marque esta opção para continuar.",
   valueMissingCheckGroup: "Marque pelo menos uma opção.",
-  valueMissingFile: "Escolha um arquivo.",
+  valueMissingFile: "Selecione um arquivo.",
   typeMismatchEmail: "Digite um e-mail válido, como nome@empresa.com.br.",
   typeMismatchUrl: "Digite um endereço completo, começando com https://.",
   patternMismatch: (hint) => (hint ? `Use o formato pedido: ${hint}.` : "Use o formato pedido."),
