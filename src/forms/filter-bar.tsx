@@ -43,6 +43,7 @@ function FilterBar({ children, ref, ...rawProps }: FilterBarProps) {
           // The period picker sits in its field: one size up, so
           // "dd/mm/aaaa — dd/mm/aaaa" is never cut.
           "@lg:[&>:has([data-slot=date-range-picker])]:w-64",
+          "@lg:[&:has(>[data-slot=field-shell][data-label-position=up]>[data-slot=label]:not(.sr-only))>:is([data-slot=button],[data-slot=field-shell]:is([data-label-position=left],[data-label-position=hidden],:not(:has(>[data-slot=label]:not(.sr-only)))))]:mt-6",
         )}
       >
         {children}
