@@ -92,7 +92,7 @@ function Alert({
     >
       <span className="mt-0.5 flex">{renderedIcon}</span>
       <div className="flex flex-col gap-1">
-        {title ? <div className="font-medium leading-none">{title}</div> : null}
+        {title ? <div className="font-medium leading-snug">{title}</div> : null}
         {description ? <div className="text-sm opacity-90">{description}</div> : null}
         {children ? <div className="text-sm">{children}</div> : null}
       </div>

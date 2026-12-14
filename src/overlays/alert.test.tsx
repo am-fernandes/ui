@@ -6,7 +6,10 @@ import { Alert } from "./alert"
 describe("Alert", () => {
   it("renders title and description", () => {
     render(<Alert title="Aviso" description="Conteúdo" />)
-    expect(screen.getByText("Aviso")).toBeInTheDocument()
+    const title = screen.getByText("Aviso")
+    expect(title).toBeInTheDocument()
+    expect(title).toHaveClass("leading-snug")
+    expect(title).not.toHaveClass("leading-none")
     expect(screen.getByText("Conteúdo")).toBeInTheDocument()
   })
 
