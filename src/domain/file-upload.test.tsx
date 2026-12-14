@@ -186,6 +186,8 @@ describe("FileUpload", () => {
     fireEvent.click(screen.getByRole("button", { name: /Ampliar photo\.png/ }))
     expect(screen.queryByRole("button", { name: "Baixar imagem" })).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Fechar" })).toBeInTheDocument()
+    const dialogImage = document.querySelector('[role="dialog"] img') as HTMLImageElement
+    expect(dialogImage).not.toHaveClass("rounded-container")
   })
 
   it("downloadable shows the lightbox download button alongside close", () => {

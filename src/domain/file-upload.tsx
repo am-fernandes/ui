@@ -1265,7 +1265,7 @@ function ImageLightbox({
         <img
           src={url}
           alt={image?.name ?? ""}
-          className="h-auto max-h-[85vh] w-full rounded-container object-contain"
+          className="h-auto max-h-[85vh] w-full object-contain"
         />
       ) : null}
     </Dialog>
