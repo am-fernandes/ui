@@ -999,6 +999,23 @@ describe("DataTable", () => {
       expect(pager()).toEqual({ current: "1", last: "3" })
     })
 
+    it("aligns the pager to the end when it has no range summary", () => {
+      render(
+        <DataTable
+          columns={columns}
+          data={data}
+          manualPagination
+          pageCount={2}
+          pagination={{ pageSize: 5 }}
+        />,
+      )
+      const nav = screen.getByRole("navigation", { name: "Paginação" })
+      expect(nav.parentElement).toHaveClass(
+        "flex-1",
+        "[&>[data-slot=pagination]]:justify-end",
+      )
+    })
+
     it("goes straight to a page", async () => {
       render(<DataTable columns={columns} data={many} pagination={{ pageSize: 5 }} />)
       await userEvent.click(screen.getByRole("button", { name: "Página 3" }))

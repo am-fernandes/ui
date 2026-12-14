@@ -1749,29 +1749,35 @@ function DataTable<TData>({
                 {rowCountFn(counts.filtered, counts.total)}
               </span>
             )
-          ) : (
-            <span />
-          )}
+          ) : null}
           {paginationEnabled ? (
-            <Pagination
-              page={shownPage}
-              onPageChange={(page) =>
-                handlePaginationChange((prev) => ({ ...prev, pageIndex: page - 1 }))
-              }
-              {...pageTotals}
-              pageSize={paginationState.pageSize}
-              pageSizeOptions={pagination?.pageSizeOptions}
-              onPageSizeChange={(size) => {
-                if (!Number.isFinite(size) || size <= 0) return
-                // One change, page and size together, so a server consumer
-                // never fetches page N of the new size. Pagination's own
-                // "back to page 1" that follows is then a no-op.
-                handlePaginationChange({ pageIndex: 0, pageSize: size })
-              }}
-              disabled={loading}
-              size={compact ? "sm" : "md"}
-              labels={footerPaginationLabels}
-            />
+            <div
+              className={cn(
+                "min-w-0 flex-1",
+                !(pageTotals.totalItems != null && Number.isFinite(pageTotals.totalItems)) &&
+                  "[&>[data-slot=pagination]]:justify-end",
+              )}
+            >
+              <Pagination
+                page={shownPage}
+                onPageChange={(page) =>
+                  handlePaginationChange((prev) => ({ ...prev, pageIndex: page - 1 }))
+                }
+                {...pageTotals}
+                pageSize={paginationState.pageSize}
+                pageSizeOptions={pagination?.pageSizeOptions}
+                onPageSizeChange={(size) => {
+                  if (!Number.isFinite(size) || size <= 0) return
+                  // One change, page and size together, so a server consumer
+                  // never fetches page N of the new size. Pagination's own
+                  // "back to page 1" that follows is then a no-op.
+                  handlePaginationChange({ pageIndex: 0, pageSize: size })
+                }}
+                disabled={loading}
+                size={compact ? "sm" : "md"}
+                labels={footerPaginationLabels}
+              />
+            </div>
           ) : null}
         </div>
       ) : null}
