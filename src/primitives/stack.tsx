@@ -1,10 +1,8 @@
 import type * as React from "react"
 
-import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "./_internal/dom-props"
 import type { Space } from "./_internal/scale"
-import { spaceGap } from "./_internal/space"
-import { omitStyleProps } from "./_internal/strip-style-props"
+import { SpaceBox } from "./_internal/space-box"
 
 export type StackAlign = "stretch" | "start" | "center" | "end"
 
@@ -47,21 +45,21 @@ function Stack({
   children,
   gap = "md",
   align = "stretch",
-  as: Element = "div",
+  as = "div",
   ref,
   ...rawProps
 }: StackProps) {
-  const props = omitStyleProps(rawProps)
   return (
-    <Element
+    <SpaceBox
+      {...rawProps}
+      slot="stack"
+      layout={`flex min-w-0 flex-col ${alignClass[align]}`}
+      gap={gap}
+      as={as}
       ref={ref}
-      {...props}
-      data-slot="stack"
-      data-gap={gap}
-      className={cn("flex min-w-0 flex-col", spaceGap[gap], alignClass[align])}
     >
       {children}
-    </Element>
+    </SpaceBox>
   )
 }
 
