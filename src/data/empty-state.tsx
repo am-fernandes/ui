@@ -72,9 +72,8 @@ function EmptyState({
   density = "default",
   announce = false,
   ref,
-  ...rawProps
+  ...props
 }: EmptyStateProps) {
-  const props = rawProps
   const compact = density === "compact"
   const hasActionData = primaryAction != null || secondaryAction != null
   useBothWarning("EmptyState", "actions", hasActionData && actionsProp != null)
