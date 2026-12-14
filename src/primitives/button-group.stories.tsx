@@ -276,7 +276,7 @@ export const ReplacesMlAuto: Story = {
     <Frame label='align="between" — Voltar | ações' maxWidth={512}>
       <ButtonGroup align="between" aria-label="Barra da página">
         <Button variant="outline">Voltar</Button>
-        <ButtonGroup aria-label="Ações">
+        <ButtonGroup width="fit" aria-label="Ações">
           <IconButton icon={<SearchIcon />} label="Buscar" />
           <IconButton icon={<BellIcon />} label="Notificações" />
           <Button icon={<PlusIcon />}>Novo</Button>
@@ -300,7 +300,7 @@ export const ReplacesMlAuto: Story = {
           "// ✅ agora",
           '<ButtonGroup align="between">',
           '  <Button variant="outline">Voltar</Button>',
-          "  <ButtonGroup>…</ButtonGroup>",
+          '  <ButtonGroup width="fit">…</ButtonGroup>',
           "</ButtonGroup>",
           "```",
           "",
