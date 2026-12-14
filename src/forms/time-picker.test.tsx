@@ -135,7 +135,7 @@ describe("TimePicker", () => {
     expect(hour).toHaveValue("")
   })
 
-  it("an invalid hour is cleared on blur without erasing the minutes", async () => {
+  it("an invalid hour is cleared on blur with a warning, without erasing the minutes", async () => {
     const spy = vi.fn()
     render(<Controlled initial="14:30" onChangeSpy={spy} />)
     const hour = screen.getByLabelText("Horas") as HTMLInputElement
@@ -145,9 +145,18 @@ describe("TimePicker", () => {
     expect(hour).toHaveValue("")
     expect(minute).toHaveValue("30")
     expect(spy).toHaveBeenLastCalledWith("")
-    // Typing a valid hour completes the time again.
+    expect(screen.getByRole("alert")).toHaveTextContent("Horário inválido")
+    // Typing a valid hour completes the time again and clears the warning.
     setInputValue(hour, "15")
     expect(spy).toHaveBeenLastCalledWith("15:30")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("clicking the box outside the digits focuses the hour", () => {
+    render(<TimePicker value="" label="Horário" />)
+    const group = screen.getByRole("group", { name: "Horário" })
+    fireEvent.click(group)
+    expect(screen.getByLabelText("Horas")).toHaveFocus()
   })
 
   it("an invalid minute is cleared on blur without erasing the hour", () => {

@@ -41,6 +41,8 @@ export interface TimePickerLabels {
    * itself, so the label does.
    */
   required: string
+  /** Shown when the field is left with an hour or minute out of range. */
+  invalidTime: string
 }
 
 export const defaultTimePickerLabels: TimePickerLabels = {
@@ -48,6 +50,7 @@ export const defaultTimePickerLabels: TimePickerLabels = {
   minutes: "Minutos",
   group: "Horário",
   required: "obrigatório",
+  invalidTime: "Horário inválido. Use o formato HH:MM.",
 }
 
 export interface TimePickerProps {
@@ -257,6 +260,7 @@ function TimePicker({
   }
   const ids = useFieldIds(id)
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
+  const [ownError, setOwnError] = React.useState<string | null>(null)
   const minuteRef = React.useRef<HTMLInputElement>(null)
   const hourRef = React.useRef<HTMLInputElement | null>(null)
   const setHourRef = React.useCallback(
@@ -268,7 +272,8 @@ function TimePicker({
   )
   const skipHourBlurRef = React.useRef(false)
   const hasLabel = label != null && label !== ""
-  const hasError = error != null && error !== ""
+  const shownError = error != null && error !== "" ? error : (ownError ?? undefined)
+  const hasError = shownError != null
   const hasDescription = description != null && description !== ""
   const describedBy = ids.describedBy({ description: hasDescription, error: hasError })
 
@@ -332,6 +337,7 @@ function TimePicker({
 
   const handleHourChange = (raw: string) => {
     setHour(raw)
+    if (timeOf(raw, minute) !== "") setOwnError(null)
     emit(raw, minute)
     if (raw.length !== 2) return
     const hNum = Number.parseInt(raw, 10)
@@ -341,6 +347,7 @@ function TimePicker({
 
   const handleMinuteChange = (raw: string) => {
     setMinute(raw)
+    if (timeOf(hour, raw) !== "") setOwnError(null)
     emit(hour, raw)
   }
 
@@ -352,6 +359,8 @@ function TimePicker({
     }
     const nextHour = normalizeSegment(hour, MIN_HOUR, MAX_HOUR)
     setHour(nextHour)
+    if (hour !== "" && nextHour === "") setOwnError(l.invalidTime)
+    else if (timeOf(nextHour, minute) !== "") setOwnError(null)
     emit(nextHour, minute)
   }
 
@@ -359,6 +368,8 @@ function TimePicker({
     if (readOnly) return
     const nextMinute = normalizeSegment(minute, MIN_MINUTE, MAX_MINUTE)
     setMinute(nextMinute)
+    if (minute !== "" && nextMinute === "") setOwnError(l.invalidTime)
+    else if (timeOf(hour, nextMinute) !== "") setOwnError(null)
     emit(hour, nextMinute)
   }
 
@@ -443,7 +454,7 @@ function TimePicker({
       errorId={ids.errorId}
       label={label}
       description={description}
-      error={error}
+      error={shownError}
       labelPosition={labelPosition}
       required={required}
       requiredLabel={l.required}
@@ -463,6 +474,23 @@ function TimePicker({
           const next = e.relatedTarget as Node | null
           if (next && e.currentTarget.contains(next)) return
           onBlur?.(e)
+        }}
+        onClick={(e) => {
+          if (disabled) return
+          const target = e.target as Node
+          if (target === hourRef.current || target === minuteRef.current) return
+          const hourInput = hourRef.current
+          const minuteInput = minuteRef.current
+          if (!hourInput || !minuteInput) return
+          const hourRect = hourInput.getBoundingClientRect()
+          const minuteRect = minuteInput.getBoundingClientRect()
+          if (hourRect.width === 0 && minuteRect.width === 0) {
+            hourInput.focus()
+            return
+          }
+          const middle = (hourRect.right + minuteRect.left) / 2
+          const field = e.clientX < middle ? hourInput : minuteInput
+          field.focus()
         }}
         data-disabled={disabled ? "true" : undefined}
         className={cn(
