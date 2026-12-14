@@ -76,6 +76,14 @@ describe("Video", () => {
     expect(screen.getByText(/Fonte de vídeo inválida/i)).toBeInTheDocument()
   })
 
+  it("clears the video when src becomes empty", () => {
+    const { container, rerender } = render(<Video src="https://cdn.example.com/a.mp4" aria-label="Demo" />)
+    expect(container.querySelector("video")).toBeTruthy()
+    rerender(<Video src="" aria-label="Demo" />)
+    expect(container.querySelector("video")).toBeNull()
+    expect(screen.getByText(/Fonte de vídeo inválida/i)).toBeInTheDocument()
+  })
+
   it("rejects data: video sources unless explicitly allowed", () => {
     render(<Video src="data:video/mp4;base64,AAAA" aria-label="Demo" />)
     expect(screen.getByText(/Fonte de vídeo inválida/i)).toBeInTheDocument()

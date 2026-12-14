@@ -130,15 +130,16 @@ function Video({
   const [inView, setInView] = React.useState(false)
 
   const allowed = allowedProtocols ?? DEFAULT_ALLOWED_RESOURCE_PROTOCOLS
-  const srcIsValid = isAllowedUrl(src, allowed)
+  const source = src.trim()
+  const srcIsValid = source !== "" && isAllowedUrl(source, allowed)
 
   // The status belongs to one address: a new `src` starts over.
   const [state, setState] = React.useState<{ src: string; status: Status }>({
-    src,
+    src: source,
     status: "idle",
   })
-  const status: Status = state.src === src ? state.status : "idle"
-  const setStatus = (next: Status) => setState({ src, status: next })
+  const status: Status = state.src === source ? state.status : "idle"
+  const setStatus = (next: Status) => setState({ src: source, status: next })
 
   // Observes the wrapper, which is always there: a `src` that starts refused
   // (a `blob:` preview not yet allowed) and becomes valid still lazy-loads.
@@ -243,7 +244,7 @@ function Video({
     >
       <video
         ref={composedRef}
-        src={inView ? src : undefined}
+        src={inView ? source : undefined}
         poster={poster}
         controls={controls}
         autoPlay={autoPlay}
