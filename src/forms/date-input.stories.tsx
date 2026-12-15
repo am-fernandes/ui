@@ -22,7 +22,7 @@ const meta = {
         component: [
           "Campo de data **digitável** (`dd/mm/aaaa`, as barras entram sozinhas) com um botão de calendário no fim. Exibição em **pt-BR** e valor sempre como string **ISO** (`YYYY-MM-DD`) — fácil de serializar e enviar para API.",
           "",
-          "Uma data inteira e válida reporta o ISO. Enquanto o texto está incompleto ou não é uma data aceita (`31/02/2026`, fora de `min`/`max`), o campo reporta `''` e o texto fica na tela para ser corrigido; o erro aparece ao sair do campo. Num `<form>` nativo, um texto que não é data deixa o campo inválido para o navegador: Enter não envia a data anterior. Colar `15/03/1990` ou `1990-03-15` preenche o campo.",
+          "Uma data inteira e válida reporta o ISO. Enquanto o texto está incompleto ou não é uma data aceita (`31/02/2026`, fora de `min`/`max`), o campo reporta `''` e o texto fica na tela para ser corrigido; o erro aparece ao sair do campo. Num `<form>` nativo, um texto que não é data deixa o campo inválido para o navegador: Enter não envia a data anterior. Colar `15/03/1990`, `5/3/2024` ou `1990-03-15` preenche o campo.",
           "",
           "**Props principais:**",
           "- `value` — string ISO (`YYYY-MM-DD`) ou vazio.",

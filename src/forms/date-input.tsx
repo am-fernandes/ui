@@ -72,12 +72,17 @@ const dateSpec: MaskSpec = {
   maxLength: 8,
   filter: (text) => text.replace(/\D/g, ""),
   mask: maskDateDigits,
-  // A whole date in a pasted text, written dd/mm/aaaa or as ISO (aaaa-mm-dd).
+  // A whole date in a pasted text, written as ISO (aaaa-mm-dd) or dd/mm/aaaa,
+  // with or without leading zeros and with a four- or two-digit year, as
+  // typed: "5/3/2024" is 05/03/2024, and "1/1/26" is 01/01/26, completed
+  // when the field is left.
   extract: (text) => {
     const iso = /(?:^|\D)(\d{4})-(\d{2})-(\d{2})(?!\d)/.exec(text)
     if (iso) return `${iso[3]}${iso[2]}${iso[1]}`
-    const br = /(?:^|\D)(\d{2})[/.-](\d{2})[/.-](\d{4})(?!\d)/.exec(text)
-    return br ? `${br[1]}${br[2]}${br[3]}` : null
+    const br = /(?:^|\D)(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})(?!\d)/.exec(text)
+    if (!br) return null
+    const [, day = "", month = "", year = ""] = br
+    return `${day.padStart(2, "0")}${month.padStart(2, "0")}${year}`
   },
 }
 

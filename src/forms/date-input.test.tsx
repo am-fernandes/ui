@@ -229,6 +229,23 @@ describe("DateInput", () => {
     expect(spy).toHaveBeenLastCalledWith("2001-02-14")
   })
 
+  it("pasting a date without leading zeros fills it as typing does", async () => {
+    const spy = vi.fn()
+    render(<Controlled onChangeSpy={spy} />)
+    const field = input()
+    field.focus()
+    fireEvent.paste(field, { clipboardData: { getData: () => "Vencimento: 5/3/2024" } })
+    expect(field).toHaveValue("05/03/2024")
+    expect(spy).toHaveBeenLastCalledWith("2024-03-05")
+    // A two-digit year is completed when the field is left, as when typed.
+    fireEvent.paste(field, { clipboardData: { getData: () => "1/1/26" } })
+    expect(field).toHaveValue("01/01/26")
+    await userEvent.click(screen.getByRole("button", { name: "Fora" }))
+    expect(field).toHaveValue("01/01/2026")
+    expect(spy).toHaveBeenLastCalledWith("2026-01-01")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
   it("the calendar button opens a dialog named after the label", async () => {
     render(<DateInput label="Data de entrega" value="" />)
     await userEvent.click(screen.getByRole("button", { name: "Abrir calendário" }))

@@ -7,7 +7,7 @@
 - **`Dialog` e `Sheet`:** um `ButtonGroup` sem `align` no `footer` vai para a direita, como as ações do modal. Um `align` escolhido (`"between"`, `"start"`) continua valendo.
 - **`DataTable`:** com `showRowCount`, o rodapé mostra a contagem uma vez só ("15 registros"), sem repetir "1–5 de 15" na paginação. Sem esse resumo, a paginação fica à direita.
 - **`Combobox` múltiplo:** as etiquetas escolhidas ficam abaixo do campo. O campo não sobe e desce ao limpar ou escolher.
-- **`DateInput`:** "1/1/26" vira 01/01/2026. Um ano de dois dígitos é completado ao sair do campo, com Enter ou com Tab para o botão do calendário: até 20 anos à frente do ano atual fica neste século; acima disso, no anterior.
+- **`DateInput`:** "1/1/26", digitado ou colado, vira 01/01/2026. Um ano de dois dígitos é completado ao sair do campo, com Enter ou com Tab para o botão do calendário: até 20 anos à frente do ano atual fica neste século; acima disso, no anterior.
 - **`DateRangePicker`:** com mouse, numa tela de até 900px de altura, os dias passam de 40px para 28px e os dois meses cabem no popover sem esconder semanas. No toque, os dias mantêm 40px e o calendário rola.
 - **`NumberInput` inteiro:** aceita a vírgula enquanto se digita ("2,7") e arredonda o valor (3), em vez de juntar os dígitos ("27").
 - **`MultiInput` numérico:** um texto que não é número fica no campo com uma mensagem de erro, em vez de sumir. No modo somente leitura, as etiquetas ganham contorno; numa etiqueta longa, o botão de remover não encolhe.
