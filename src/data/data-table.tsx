@@ -1056,11 +1056,13 @@ function DataTable<TData>({
 
   // When the data shrinks under the current page, the table moves to the
   // last one in an effect; until then, show the last page instead of handing
-  // Pagination a page it would warn about.
+  // Pagination a page it would warn about. With no rows yet there are no
+  // pages: show page 1, and keep the page itself (from the URL) for when the
+  // rows arrive. An unknown count (-1, a cursor) is not clamped.
   const knownPageCount = table.getPageCount()
   const shownPage =
-    knownPageCount > 0
-      ? Math.min(paginationState.pageIndex + 1, knownPageCount)
+    knownPageCount >= 0
+      ? Math.min(paginationState.pageIndex + 1, Math.max(1, knownPageCount))
       : paginationState.pageIndex + 1
 
   // As many skeleton rows as the page the user is about to see.

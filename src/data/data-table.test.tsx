@@ -2451,6 +2451,33 @@ describe("DataTable: a controlled page and rows still on their way", () => {
     rerender(<FromUrl data={rows.slice(0, 12)} />)
     expect(pager()).toEqual({ current: "3", last: "3" })
   })
+
+  // No pages yet: the footer showed page 1 already, but handed Pagination the
+  // kept page, which warned on every render.
+  it("does not warn while there are no rows to page", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    try {
+      const { rerender } = render(<FromUrl data={[]} />)
+      rerender(<FromUrl data={rows} />)
+      expect(pager().current).toBe("4")
+      render(
+        <DataTable
+          columns={columns}
+          data={[]}
+          pagination={{ pageSize: 5 }}
+          manualPagination
+          rowCount={0}
+          pageIndex={2}
+        />,
+      )
+      const paginationWarnings = warn.mock.calls.filter((call) =>
+        String(call[0]).startsWith("[Pagination]"),
+      )
+      expect(paginationWarnings).toEqual([])
+    } finally {
+      warn.mockRestore()
+    }
+  })
 })
 
 // While a file was being made, the export menu opened again and a second
