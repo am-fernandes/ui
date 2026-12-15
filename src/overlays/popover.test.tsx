@@ -273,6 +273,91 @@ describe("Popover anchor", () => {
     expect(screen.getByRole("dialog", { name: "Detalhes" })).toBeInTheDocument()
   })
 
+  // A modal popover makes the page inert: a click outside lands on nothing
+  // that takes focus, so focus goes back to the trigger (or the opener), as
+  // on Escape. It used to fall to <body>, the top of the page.
+  it("modal: an outside click returns focus to the trigger", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    render(
+      <div>
+        <p>Lista de leads</p>
+        <Popover modal trigger={<button type="button">Filtros</button>}>
+          conteúdo
+        </Popover>
+      </div>,
+    )
+    const trigger = screen.getByRole("button", { name: "Filtros" })
+    trigger.focus()
+    await user.keyboard("{Enter}")
+    expect(screen.getByRole("dialog", { name: "Filtros" })).toBeInTheDocument()
+    await user.click(screen.getByText("Lista de leads"))
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    expect(trigger).toHaveFocus()
+  })
+
+  it("modal: an outside click returns focus to the opener of an anchored popover", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    function Page() {
+      const [open, setOpen] = React.useState(false)
+      return (
+        <div>
+          <p>Lista de unidades</p>
+          <Popover
+            modal
+            open={open}
+            onOpenChange={setOpen}
+            anchor={<span>Unidade 101</span>}
+            aria-label="Detalhes"
+          >
+            conteúdo
+          </Popover>
+          <button type="button" onClick={() => setOpen(true)}>
+            Ver detalhes
+          </button>
+        </div>
+      )
+    }
+    render(<Page />)
+    const opener = screen.getByRole("button", { name: "Ver detalhes" })
+    opener.focus()
+    await user.keyboard("{Enter}")
+    expect(screen.getByRole("dialog", { name: "Detalhes" })).toBeInTheDocument()
+    await user.click(screen.getByText("Lista de unidades"))
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    await waitFor(() => expect(opener).toHaveFocus())
+  })
+
+  it("not modal: focus stays where the outside click put it", async () => {
+    const user = userEvent.setup()
+    function Page() {
+      const [open, setOpen] = React.useState(false)
+      return (
+        <div>
+          <Popover
+            open={open}
+            onOpenChange={setOpen}
+            anchor={<span>Unidade 101</span>}
+            aria-label="Detalhes"
+          >
+            conteúdo
+          </Popover>
+          <button type="button" onClick={() => setOpen(true)}>
+            Ver detalhes
+          </button>
+          <button type="button">Exportar</button>
+        </div>
+      )
+    }
+    render(<Page />)
+    screen.getByRole("button", { name: "Ver detalhes" }).focus()
+    await user.keyboard("{Enter}")
+    expect(screen.getByRole("dialog", { name: "Detalhes" })).toBeInTheDocument()
+    const other = screen.getByRole("button", { name: "Exportar" })
+    await user.click(other)
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    expect(other).toHaveFocus()
+  })
+
   it("warns in development when there is neither trigger nor anchor", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     render(

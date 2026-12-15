@@ -193,7 +193,10 @@ function Popover({
             aria-labelledby={labelledBy}
             onInteractOutside={(event) => {
               onInteractOutside?.(event)
-              if (!event.defaultPrevented) interactedOutsideRef.current = true
+              // Not modal, focus stays where the click put it, as in Radix.
+              // Modal, the click lands on the inert page and moves no focus:
+              // it goes back to the trigger or the opener, as on Escape.
+              if (!modal && !event.defaultPrevented) interactedOutsideRef.current = true
             }}
             onPointerDownOutside={onPointerDownOutside}
             onFocusOutside={onFocusOutside}
