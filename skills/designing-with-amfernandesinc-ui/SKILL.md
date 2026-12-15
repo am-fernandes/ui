@@ -1,6 +1,6 @@
 ---
 name: designing-with-amfernandesinc-ui
-description: Use ao construir, modificar, estilizar, testar ou revisar qualquer UI React num projeto que depende de @amfernandesinc/ui (o design system da AM Fernandes, "AMF UI", "nossa lib de UI"). Cobre setup do Tailwind v4 (inclusive o @source que o app precisa, sem o qual os overlays saem sem estilo), o lint do app (Biome 2), tema claro e escuro, telas montadas só com os mais de 80 componentes (layout por Stack/Grid/PageLayout, sem className), formulários com react-hook-form, dinheiro em BRL, percentuais, datas sem bug de fuso, inputs brasileiros (CPF/CNPJ/CEP/telefone), tabelas (DataTable), gráficos (BarChart/LineChart/Sparkline), overlays, navegação (AppShell), textos trocáveis (labels/i18n), acessibilidade e as regras visuais do sistema (flat, raio por papel, densidade). Dispara em qualquer import de @amfernandesinc/ui (ou do legado @am-fernandes/ui).
+description: Use ao construir, modificar, estilizar, testar ou revisar qualquer UI React num projeto que depende de @amfernandesinc/ui (o design system da AM Fernandes, "AMF UI", "nossa lib de UI"). Cobre setup do Tailwind v4 (inclusive o @source que o app precisa, sem o qual os overlays saem sem estilo), o lint do app (Biome 2.3+), tema claro e escuro, telas montadas só com os mais de 80 componentes (layout por Stack/Grid/PageLayout, sem className), formulários com react-hook-form, dinheiro em BRL, percentuais, datas sem bug de fuso, inputs brasileiros (CPF/CNPJ/CEP/telefone), tabelas (DataTable), gráficos (BarChart/LineChart/Sparkline), overlays, navegação (AppShell), textos trocáveis (labels/i18n), acessibilidade e as regras visuais do sistema (flat, raio por papel, densidade). Dispara em qualquer import de @amfernandesinc/ui (ou do legado @am-fernandes/ui).
 ---
 
 # Construindo interfaces com @amfernandesinc/ui
@@ -55,7 +55,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 }
 ```
 
-## Lint do app (Biome 2)
+## Lint do app (Biome 2.3+)
 
 A lib publica dois plugins GritQL. No `biome.json` do app:
 
@@ -72,9 +72,9 @@ A lib publica dois plugins GritQL. No `biome.json` do app:
 - **Erro no código:** `className` e `style` em qualquer elemento; `<table>`, `<dl>`, `<h1>`–`<h6>`, `<a>`, `<button>`, `<input>` (fora `type="hidden"`), `<select>` e `<textarea>` escritos à mão; `clsx`, `tailwind-merge` e `class-variance-authority`; `sonner` direto; importar de `@amfernandesinc/ui/dist`, `/src` ou `_internal`; `{...register()}` em `Checkbox` ou `Switch`. Cada mensagem diz qual componente usar.
 - **Erro no CSS:** redefinir um token da lib ou criar um no mesmo espaço de nomes (`:root { --primary }`, `@theme { --color-marca }`), e reestilizar a lib por seletor (`[data-slot]`, as classes e utilitários da lib).
 - **Aviso:** importar direto o que a lib embrulha (`@radix-ui/react-*`, `react-day-picker`, `cmdk`, `input-otp`).
-- **Fora da regra, com motivo:** uma área que a lib não cobre leva `// biome-ignore lint/plugin: <motivo>` na linha do atributo ou do elemento recusado (dentro da tag, logo antes do atributo, quando o elemento ocupa várias linhas); uma tela que ainda não migrou leva `// biome-ignore-all lint/plugin: <motivo>` na primeira linha do arquivo. Nunca para "ficar mais bonito".
+- **Fora da regra, com motivo:** uma área que a lib não cobre leva `// biome-ignore lint/plugin: <motivo>` na linha do atributo ou do elemento recusado (dentro da tag, logo antes do atributo, quando o elemento ocupa várias linhas); uma tela que ainda não migrou leva `// biome-ignore-all lint/plugin: <motivo>` na primeira linha do arquivo, antes do `"use client"` (abaixo dele, o Biome recusa a supressão). Nunca para "ficar mais bonito".
 
-Código que você escreve tem de passar no `biome lint` sem nenhum diagnóstico do plugin. Detalhes em [`reference/setup-and-theming.md`](reference/setup-and-theming.md#lint-do-app-biome-2).
+Código que você escreve tem de passar no `biome lint` sem nenhum diagnóstico do plugin. Detalhes em [`reference/setup-and-theming.md`](reference/setup-and-theming.md#lint-do-app-biome-23).
 
 ## Regras visuais do sistema
 
@@ -359,7 +359,7 @@ Receitas completas (cadastro, listagem com filtros, detalhe em Sheet, dashboard,
 | Arquivo | Quando abrir |
 |---|---|
 | [`reference/api/README.md`](reference/api/README.md) | Índice de **todo** export → arquivo. A pasta `api/` é gerada do código: props, tipos, padrões, `labels` padrão. Fonte da verdade para nomes e formatos. |
-| [`reference/setup-and-theming.md`](reference/setup-and-theming.md) | Instalação, CSS, `@source`, fontes, tema escuro, o que os tokens garantem, lint do app (Biome 2), Next.js e Vite |
+| [`reference/setup-and-theming.md`](reference/setup-and-theming.md) | Instalação, CSS, `@source`, fontes, tema escuro, o que os tokens garantem, lint do app (Biome 2.3+), Next.js e Vite |
 | [`reference/forms.md`](reference/forms.md) | Cada campo, valores, react-hook-form, `FormData`, reset, validação, `readOnly`, layouts de formulário |
 | [`reference/data-display.md`](reference/data-display.md) | `DataTable` a fundo (servidor, seleção, export), colunas, `Card`, `EmptyState`, `Tree`, `Timeline`, `Schedule`, `Image`, `Video` |
 | [`reference/charts.md`](reference/charts.md) | `BarChart`, `LineChart`, `Sparkline` e as regras de visualização |

@@ -1,4 +1,4 @@
-// Regras de CSS para apps que usam @amfernandesinc/ui (plugin GritQL do Biome 2).
+// Regras de CSS para apps que usam @amfernandesinc/ui (plugin GritQL do Biome 2.3 ou mais novo).
 //
 // biome.json do app, junto com o amf-ui.grit:
 //   { "plugins": [

@@ -1,4 +1,4 @@
-// Regras de lint para apps que usam @amfernandesinc/ui (plugin GritQL do Biome 2).
+// Regras de lint para apps que usam @amfernandesinc/ui (plugin GritQL do Biome 2.3 ou mais novo).
 //
 // biome.json do app:
 //   { "plugins": ["./node_modules/@amfernandesinc/ui/lint/amf-ui.grit"] }
@@ -17,8 +17,11 @@
 //     // biome-ignore lint/plugin: mapa de unidades, sem componente na lib
 //     className="h-64"
 //   />
-// Uma tela que ainda não migrou marca o arquivo inteiro, na primeira linha:
+// Uma tela que ainda não migrou marca o arquivo inteiro, na primeira linha,
+// antes do "use client" (só comentários vêm antes dele; abaixo, o Biome recusa
+// a supressão e acusa a tela):
 //   // biome-ignore-all lint/plugin: tela da 0.9, migra no PR das propostas
+//   "use client"
 // A exceção fica visível (procure `biome-ignore`) e é um pedido de
 // componente para a lib, ou uma migração por fazer.
 language js
@@ -40,7 +43,7 @@ or {
     not $attr <: or { r"className\s*=.*\[&.*", r"className\s*=.*\*:.*", r"className\s*=.*data-slot.*" },
     register_diagnostic(
       span=$attr,
-      message="Layout e visual vêm da lib: `Stack`, `Inline`, `Grid`, `PageLayout`, `FormLayout`, `FilterBar` para a posição; `Typography` para o texto; `Card`, `List`, `Table`, `DescriptionList`, `KpiCard` para os blocos. Área sem componente na lib: `biome-ignore lint/plugin: <motivo>`; tela que ainda não migrou: `biome-ignore-all lint/plugin: <motivo>` no topo do arquivo.",
+      message="Layout e visual vêm da lib: `Stack`, `Inline`, `Grid`, `PageLayout`, `FormLayout`, `FilterBar` para a posição; `Typography` para o texto; `Card`, `List`, `Table`, `DescriptionList`, `KpiCard` para os blocos. Área sem componente na lib: `biome-ignore lint/plugin: <motivo>`; tela que ainda não migrou: `biome-ignore-all lint/plugin: <motivo>` na primeira linha do arquivo, antes do `use client`.",
       severity="error"
     )
   },

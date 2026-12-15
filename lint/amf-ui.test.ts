@@ -1,13 +1,15 @@
-import { readFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { runBiomeLint } from "./run-biome"
 
 /**
  * The app lint plugins (`lint/amf-ui.grit` for code, `lint/amf-ui-css.grit`
- * for CSS) on Biome 2, the version that runs GritQL plugins (the repo itself
- * lints with Biome 1.9). Every line of a fixture marked `erro` or `aviso` is
- * reported with that severity, and no other line is.
+ * for CSS) on the `biome-2` devDependency (2.6). An app needs Biome 2.3 or
+ * newer: 2.2 does not compile them (the repo itself lints with Biome 1.9).
+ * Every line of a fixture marked `erro` or `aviso` is reported with that
+ * severity, and no other line is.
  */
 const jsPlugin = path.join(__dirname, "amf-ui.grit")
 const cssPlugin = path.join(__dirname, "amf-ui-css.grit")
@@ -60,6 +62,34 @@ describe("app lint plugins (lint/amf-ui.grit, lint/amf-ui-css.grit)", () => {
     const { output, found } = lint(fixture)
     expect(output, output).toContain("Checked 1 file")
     expect(found).toEqual({ error: [], warn: [] })
+  }, 150_000)
+
+  // A Next.js client screen starts with "use client", and only comments may
+  // come before it. Biome takes a file-wide suppression only at the start of
+  // the file: the comment goes on line 1, above "use client".
+  it('a client screen takes biome-ignore-all on line 1, above "use client"', () => {
+    const fixture = path.join(fixtures, "legado-cliente.tsx")
+    const { output, found } = lint(fixture)
+    expect(output, output).toContain("Checked 1 file")
+    expect(output).not.toContain("suppressions/incorrect")
+    expect(found).toEqual({ error: [], warn: [] })
+  }, 150_000)
+
+  it('below "use client", biome-ignore-all is refused and the screen is reported', () => {
+    const [comment, directive, ...rest] = readFileSync(
+      path.join(fixtures, "legado-cliente.tsx"),
+      "utf8",
+    ).split("\n")
+    const dir = mkdtempSync(path.join(tmpdir(), "amf-ui-lint-fixture-"))
+    try {
+      const file = path.join(dir, "abaixo.tsx")
+      writeFileSync(file, [directive, comment, ...rest].join("\n"))
+      const { output, found } = lint(file)
+      expect(output, output).toContain("suppressions/incorrect")
+      expect(found.error.length).toBeGreaterThan(0)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   }, 150_000)
 
   it("reports each marked line of the CSS fixture, and nothing else", () => {

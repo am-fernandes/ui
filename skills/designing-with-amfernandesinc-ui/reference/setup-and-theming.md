@@ -257,11 +257,11 @@ export function LinkComoBotao({ href, children }: { href: string; children: Butt
 Uma área que a lib ainda não cobre (um mapa, um editor de texto rico, um tipo de gráfico que não existe) é um pedido para a lib. Enquanto ele não chega, o app desenha só essa área, e o lint aponta cada linha dela. Marque a linha com o motivo, para a exceção ficar visível e ser encontrada depois:
 
 - `{/* biome-ignore lint/plugin: mapa de unidades, sem componente na lib */}` antes do elemento.
-- Uma tela inteira que ainda não migrou (da 0.9, na migração): `// biome-ignore-all lint/plugin: tela da 0.9, migra depois` na primeira linha do arquivo. Tire quando a tela migrar; nunca numa tela nova.
+- Uma tela inteira que ainda não migrou (da 0.9, na migração): `// biome-ignore-all lint/plugin: tela da 0.9, migra depois` na primeira linha do arquivo, antes do `"use client"` (só comentários vêm antes dele; abaixo, o Biome recusa a supressão e acusa a tela). Ele só cala o lint: o `tsc` continua recusando `className`, `style` e `asChild` nos componentes da lib. Tire quando a tela migrar; nunca numa tela nova.
 - Só os tokens da lib, nunca uma cor do Tailwind (`text-gray-500`) ou um valor solto (`#1a73e8`, `13px`). Pares de cor: `bg-background`/`text-foreground` (página), `bg-card`/`text-card-foreground` com `border-border-strong` (painel), `text-muted-foreground` (apoio), `bg-primary`/`text-primary-foreground`, `bg-destructive`/`text-destructive-foreground`, `success`/`warning`/`info` com `-foreground`, `border-border` (divisória). Raio: `rounded-inner` 4px (peça dentro de um controle), `rounded-element` 6px (controle), `rounded-container` 10px (painel). Altura de controle: `h-control-sm`/`md`/`lg`. Clicável: `state-layer` e `focus-visible:focus-outline`. Camadas: abaixo de `z-(--z-overlay)` (40). Movimento: `duration-(--duration-fast) ease-(--ease-standard)`, com `motion-safe:`.
 - Nunca redefina um token (`--primary`, `--radius-*`, `@theme { --color-* }`): o plugin de CSS recusa, e, fora de produção, o `UIProvider` avisa no console com o nome de cada token que o app mudou em `:root`, `.dark` ou `body`.
 
-### Lint do app (Biome 2)
+### Lint do app (Biome 2.3+)
 
 Os tipos já recusam `className`, `style` e `asChild` nos componentes. O que eles não veem, dois plugins pegam: `amf-ui.grit` no código e `amf-ui-css.grit` no CSS.
 
@@ -290,4 +290,4 @@ Uma linha marcada com `biome-ignore lint/plugin: <motivo>`, ou um arquivo com `b
 />
 ``` Um app que passa no lint é um app que só monta componentes da lib.
 
-Precisa do Biome 2 (plugins GritQL). Com ESLint, as mesmas regras viram revisão: procure essas strings no app.
+Precisa do Biome 2.3 ou mais novo: antes dele, o Biome não compila estes plugins GritQL nem aceita o `tailwindDirectives` do CSS. Com ESLint, as mesmas regras viram revisão: procure essas strings no app.
