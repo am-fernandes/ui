@@ -338,4 +338,59 @@ describe("actions as data in Card and EmptyState", () => {
     expect(group()).toHaveAttribute("data-orientation", "vertical")
     expect(screen.getByRole("button", { name: "Novo lead" })).toHaveClass("h-control-sm")
   })
+
+  // Dev warnings: an action that silently does nothing.
+  describe("an action that does nothing warns in development", () => {
+    const actionWarnings = (warn: { mock: { calls: unknown[][] } }) =>
+      warn.mock.calls
+        .map(([message]) => String(message))
+        .filter((message) => /^\[(primaryAction|secondaryAction)\]/.test(message))
+
+    it("a Cancelar outside a modal: no onClick, href or form, and nothing to close", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      render(
+        <Card
+          title="Leads"
+          primaryAction={{ label: "Ver todos", onClick: () => {} }}
+          secondaryAction={{ label: "Cancelar" }}
+        />,
+      )
+      expect(actionWarnings(warn)).toEqual([
+        expect.stringMatching(/^\[secondaryAction\] "Cancelar" has no `onClick`, `href` or `form`/),
+      ])
+    })
+
+    it("form with onClick: the button submits the form and onClick is never called", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      render(
+        <EmptyState
+          title="Nenhum lead"
+          primaryAction={{ label: "Salvar", form: "f", onClick: () => {} }}
+        />,
+      )
+      expect(actionWarnings(warn)).toEqual([
+        expect.stringMatching(/^\[primaryAction\] "Salvar" has both `form` and `onClick`/),
+      ])
+    })
+
+    it("not for a Cancelar in a modal, which closes it, nor for actions with work to do", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      render(
+        <>
+          <Dialog
+            defaultOpen
+            title="Editar lead"
+            primaryAction={{ label: "Salvar", form: "f" }}
+            secondaryAction={{ label: "Cancelar" }}
+          />
+          <Card
+            title="Leads"
+            primaryAction={{ label: "Ver todos", href: "#leads" }}
+            secondaryAction={{ label: "Atualizar", onClick: () => {} }}
+          />
+        </>,
+      )
+      expect(actionWarnings(warn)).toEqual([])
+    })
+  })
 })

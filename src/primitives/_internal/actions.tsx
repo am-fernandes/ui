@@ -64,7 +64,33 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   )
 }
 
+type ActionProp = "primaryAction" | "secondaryAction"
+
+/**
+ * Dev warning: an action whose click silently does nothing, or skips its
+ * `onClick`. `ActionSpec` is one shape, so the type lets both through.
+ */
+function useActionWarning(prop: ActionProp, action: ActionSpec, canClose: boolean) {
+  const label = action.label
+  // A "Cancelar" in a Card or an EmptyState: no modal to close.
+  const inert = action.onClick == null && action.href == null && action.form == null && !canClose
+  const clickIgnored = action.form != null && action.onClick != null
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === "production") return
+    if (inert) {
+      console.warn(
+        `[${prop}] "${label}" has no \`onClick\`, \`href\` or \`form\`, and there is no modal here to close: the click does nothing.`,
+      )
+    } else if (clickIgnored) {
+      console.warn(
+        `[${prop}] "${label}" has both \`form\` and \`onClick\`: the button submits the form and \`onClick\` is never called. Do the work in the form's \`onSubmit\`.`,
+      )
+    }
+  }, [prop, label, inert, clickIgnored])
+}
+
 function ActionButton({
+  prop,
   action,
   variant,
   size,
@@ -72,6 +98,8 @@ function ActionButton({
   onEmpty,
   onPendingChange,
 }: {
+  /** The prop it came from, for the dev warnings. */
+  prop: ActionProp
   action: ActionSpec
   variant: "default" | "destructive" | "outline"
   size: "sm" | "md"
@@ -82,6 +110,7 @@ function ActionButton({
   /** While the Promise of `onClick` runs. */
   onPendingChange?: (pending: boolean) => void
 }) {
+  useActionWarning(prop, action, onEmpty != null)
   const [pending, setPending] = React.useState(false)
   // A double click lands before React renders `pending`.
   const pendingRef = React.useRef(false)
@@ -202,6 +231,7 @@ export function Actions({
     <ButtonGroup align={align} orientation={orientation}>
       {secondary != null ? (
         <ActionButton
+          prop="secondaryAction"
           action={busy ? { ...secondary, disabled: true } : secondary}
           variant="outline"
           size={size}
@@ -210,6 +240,7 @@ export function Actions({
       ) : null}
       {primary != null ? (
         <ActionButton
+          prop="primaryAction"
           action={primary}
           variant={primary.tone === "destructive" ? "destructive" : "default"}
           size={size}
