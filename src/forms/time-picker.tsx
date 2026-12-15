@@ -512,6 +512,16 @@ function TimePicker({
           if (next && e.currentTarget.contains(next)) return
           onBlur?.(e)
         }}
+        // A press on the box outside the digits (the ":", the padding) keeps
+        // the focus where it is: the browser would drop it on the page before
+        // the click below brings it back, and the app's onBlur would run in
+        // the middle of the edit. The digits keep their own press.
+        onMouseDown={(e) => {
+          if (disabled) return
+          const target = e.target as Node
+          if (target === hourRef.current || target === minuteRef.current) return
+          e.preventDefault()
+        }}
         onClickCapture={(e) => {
           if (disabled) return
           const target = e.target as Node

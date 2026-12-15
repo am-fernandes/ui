@@ -479,6 +479,23 @@ describe("TimePicker", () => {
     expect(calls).toEqual(["value:09:03", "blur"])
   })
 
+  // The press on the ":" or the padding dropped the focus on the page before
+  // the click brought it back: the app's onBlur (react-hook-form with
+  // mode "onBlur") ran in the middle of the edit.
+  it('clicking the ":" in the middle of an edit does not call onBlur', async () => {
+    const user = userEvent.setup()
+    const onBlur = vi.fn()
+    render(<TimePicker label="Início" defaultValue="" onBlur={onBlur} />)
+    const hour = screen.getByLabelText("Horas")
+    await user.type(hour, "1")
+    await user.click(screen.getByText(":"))
+    expect(onBlur).not.toHaveBeenCalled()
+    expect(screen.getByRole("group", { name: "Início" })).toContainElement(
+      document.activeElement as HTMLElement,
+    )
+    expect(hour).toHaveValue("1")
+  })
+
   it("the group is named by its label, also a non-text one, with the required mark", () => {
     render(
       <TimePicker
