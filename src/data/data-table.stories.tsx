@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { MoreHorizontal } from "lucide-react"
 import { useState } from "react"
+import { expect, within } from "storybook/test"
 import type { ColumnDef, PaginationState } from "./data-table"
 
 import { frame } from "../../.storybook/frame"
@@ -1182,6 +1183,60 @@ export const ClickableAndColored: Story = {
           '`onRowClick` e `rowTone` se combinam: a linha selecionada usa `"accent"`, e as vencidas `"muted"`.',
       },
     },
+  },
+}
+
+// An archived row is `muted`, the colour of a `secondary` badge.
+const archivedColumns: ColumnDef<Contrato>[] = [
+  { accessorKey: "numero", header: "Número" },
+  { accessorKey: "cliente", header: "Cliente" },
+  {
+    id: "situacao",
+    header: "Situação",
+    cell: ({ row }) =>
+      row.original.status === "vencido" ? (
+        <Badge variant="secondary">Arquivado</Badge>
+      ) : (
+        <Badge variant="success">Ativo</Badge>
+      ),
+  },
+]
+
+export const MutedRowWithBadge: Story = {
+  decorators: [frame({ padding: 24 })],
+  render: () => (
+    <DataTable
+      columns={archivedColumns}
+      data={contratos.slice(0, 6)}
+      rowTone={(row) => (row.status === "vencido" ? "muted" : undefined)}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Numa linha `"muted"`, um `Badge variant="secondary"` teria a cor da própria linha: ele ganha o fundo do cartão e continua com cara de selo.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const badge = within(canvasElement).getAllByText("Arquivado")[0] as HTMLElement
+    const row = badge.closest("tr") as HTMLElement
+    const root = document.documentElement
+    const still = document.createElement("style")
+    still.textContent = "*,*::before,*::after{transition:none!important}"
+    document.head.append(still)
+    try {
+      for (const dark of [false, true]) {
+        root.classList.toggle("dark", dark)
+        await expect(getComputedStyle(badge).backgroundColor).not.toBe(
+          getComputedStyle(row).backgroundColor,
+        )
+      }
+    } finally {
+      root.classList.remove("dark")
+      still.remove()
+    }
   },
 }
 

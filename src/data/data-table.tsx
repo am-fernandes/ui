@@ -226,7 +226,9 @@ export type DataTableRowTone = "default" | "muted" | "accent"
 
 const rowToneClass: Record<DataTableRowTone, string | undefined> = {
   default: undefined,
-  muted: "bg-muted",
+  // A `secondary` badge is the colour of a muted row: there it takes the
+  // card's fill, so it still reads as a pill (as on an inactive tab).
+  muted: "bg-muted [&_[data-slot=badge][data-variant=secondary]:not([data-dot])]:bg-card",
   // Not the selected row's fill (`bg-accent`): a softer tint and a bar on the
   // start edge, so a highlighted row and a selected one read apart, and a
   // row that is both shows both.
