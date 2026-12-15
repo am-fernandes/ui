@@ -36,7 +36,9 @@ export function parseTypedNumber(text: string): number | null {
  * `NumberInput` and `PercentageInput`. `dotDecimal` says the comma on screen
  * came from a lone dot. With one or two decimals, a third digit after it
  * means the dot was a thousands separator: "1.250" is 1250, as a Brazilian
- * writes it, not 1,25.
+ * writes it, not 1,25. With one decimal, the field keeps two digits after
+ * that comma until the third arrives; left at two ("1,25"), the value is
+ * rounded, as a value with more places always is.
  */
 export function readTypedNumber(
   raw: string,
@@ -49,10 +51,12 @@ export function readTypedNumber(
     const sign = allowNegative && raw !== unsigned ? "-" : ""
     return { text: `${sign}${unsigned.replace(",", "")}`, dotDecimal: false }
   }
-  const text = sanitizeTypedNumber(raw, decimals, allowNegative)
-  if (decimals > 0 && !raw.includes(",") && (raw.match(/\./g) ?? []).length === 1) {
-    return { text, dotDecimal: true }
-  }
+  const fromDot = decimals > 0 && !raw.includes(",") && (raw.match(/\./g) ?? []).length === 1
+  // A second digit after a dot does not settle it with one decimal: the
+  // third makes the dot a thousands separator, so both stay on screen.
+  const pending = (fromDot || dotDecimal) && decimals === 1 && /^[1-9]\d*[.,]/.test(unsigned)
+  const text = sanitizeTypedNumber(raw, pending ? 2 : decimals, allowNegative)
+  if (fromDot) return { text, dotDecimal: true }
   if (!text.includes(",") && !raw.includes(".")) return { text, dotDecimal: false }
   return { text, dotDecimal }
 }

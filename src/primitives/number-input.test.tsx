@@ -122,6 +122,17 @@ describe("NumberInput", () => {
     expect(input).toHaveValue("1.250,5")
   })
 
+  it("reads a typed thousands dot also with one decimal place", async () => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Área" decimals={1} onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Área" })
+    await userEvent.type(input, "1.250")
+    expect(input).toHaveValue("1250")
+    expect(onValueChange).toHaveBeenLastCalledWith(1250)
+    await userEvent.tab()
+    expect(input).toHaveValue("1.250")
+  })
+
   it("reads every typed thousands dot, not only the first", async () => {
     const onValueChange = vi.fn()
     render(<NumberInput label="Área" decimals={2} onValueChange={onValueChange} />)

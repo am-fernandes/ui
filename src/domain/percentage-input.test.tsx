@@ -798,6 +798,21 @@ describe("PercentageInput", () => {
       expect(screen.getByTestId("value")).toHaveTextContent("12.5")
     })
 
+    it("com uma casa, um ponto seguido de três dígitos é o separador de milhar", async () => {
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      render(
+        <PercentageInput label="Taxa" decimals={1} max={10000} onValueChange={onValueChange} />,
+      )
+      const input = screen.getByRole("textbox")
+      await user.clear(input)
+      await user.type(input, "1.250")
+      expect(input).toHaveValue("1250")
+      expect(onValueChange).toHaveBeenLastCalledWith(1250)
+      await user.tab()
+      expect(input).toHaveValue("1.250,0")
+    })
+
     it("sem casas, os dígitos são o percentual inteiro", async () => {
       const user = userEvent.setup()
       render(<Rate decimals={0} />)

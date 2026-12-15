@@ -45,6 +45,22 @@ describe("readTypedNumber", () => {
     expect(typeInto("-1.5", 2, true)).toBe("-1,5")
   })
 
+  // With one decimal, the second digit after the dot used to be cut at once,
+  // so the third never came: "1.250" ended as 1,2.
+  it("with one decimal, a dot followed by three digits is also a thousands separator", () => {
+    expect(typeInto("1.250", 1)).toBe("1250")
+    expect(typeInto("12.500", 1)).toBe("12500")
+    expect(typeInto("1.250,5", 1)).toBe("1250,5")
+    expect(typeInto("-1.250", 1, true)).toBe("-1250")
+    expect(typeInto("1.234.567", 1)).toBe("1234567")
+  })
+
+  it("with one decimal, a dot with one digit after it stays the decimal comma", () => {
+    expect(typeInto("1.5", 1)).toBe("1,5")
+    expect(typeInto("0.25", 1)).toBe("0,2")
+    expect(typeInto("1,25", 1)).toBe("1,2")
+  })
+
   it("with three decimals, the dot is always the decimal comma", () => {
     expect(typeInto("1.250", 3)).toBe("1,250")
   })
