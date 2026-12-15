@@ -19,7 +19,7 @@ Toda a documentação aqui é a regra prática — se algo diverge do que está 
 
 ## 2. Setup local
 
-Pré-requisitos: **Bun ≥ 1.1** e **Node ≥ 20** (apenas para alguns binários que precisam de `node`).
+Pré-requisitos: **Bun 1.3 ou mais novo** (o CI usa o 1.4.5; versões anteriores não leem o `bun.lock`) e **Node 22.12 ou mais novo**, numa versão que o Vitest 5 aceita: 22, 24 ou 26 em diante, não 23 nem 25 (o CI usa o 24). O Vitest e o Storybook rodam no Node. No Node 26, rode os testes com `NODE_OPTIONS=--no-experimental-webstorage`: o `localStorage` do próprio Node esconde o do jsdom.
 
 ```bash
 bun install
