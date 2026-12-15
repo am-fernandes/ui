@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 
+import { submitForm } from "../lib/form"
 import { MultiInput, defaultMultiInputLabels } from "./multi-input"
 
 describe("MultiInput", () => {
@@ -820,6 +821,49 @@ describe("MultiInput", () => {
       expect(onSubmit).not.toHaveBeenCalled()
       expect(screen.getByRole("alert")).toHaveTextContent(defaultMultiInputLabels.invalidNumber)
     })
+  })
+
+  // Um atalho com submitForm() e o foco no campo enviava a lista sem o texto
+  // digitado, e um campo obrigatório passava vazio.
+  it("submitForm com texto digitado envia o item", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(
+      <form
+        data-testid="form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          onSubmit(new FormData(e.currentTarget).get("tags"))
+        }}
+      >
+        <MultiInput label="Tags" name="tags" required />
+      </form>,
+    )
+    const field = screen.getByRole("textbox", { name: /Tags/ })
+    await user.type(field, "urgente")
+    expect(field).toHaveFocus()
+    act(() => submitForm(screen.getByTestId("form") as HTMLFormElement))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(onSubmit).toHaveBeenCalledWith("urgente")
+    expect(screen.getByRole("button", { name: "Remover urgente" })).toBeInTheDocument()
+    expect(field).toHaveValue("")
+  })
+
+  it("submitForm com um número inválido digitado guarda os válidos e não envia", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(
+      <form data-testid="form" onSubmit={onSubmit}>
+        <MultiInput label="Dias" name="dias" type="number" />
+      </form>,
+    )
+    const field = screen.getByRole("textbox", { name: "Dias" })
+    await user.type(field, "10 abc")
+    act(() => submitForm(screen.getByTestId("form") as HTMLFormElement))
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByRole("button", { name: "Remover 10" })).toBeInTheDocument()
+    expect(field).toHaveValue("abc")
+    expect(screen.getByRole("alert")).toHaveTextContent(defaultMultiInputLabels.invalidNumber)
   })
 
   // Controlado, o reset deixava o texto digitado e "Número inválido" na tela.

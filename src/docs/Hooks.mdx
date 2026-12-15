@@ -289,7 +289,7 @@ Em Next.js, renderize com `dangerouslySetInnerHTML` dentro de `<head>` e marque 
 
 Disparam `requestSubmit`/`reportValidity` marcando o documento como “submit em andamento”, para as mensagens nativas virarem o erro do campo da lib em vez do balão do navegador.
 
-Um campo no meio da edição (o ano com dois dígitos do `DateInput`) é concluído antes da validação, como ao sair dele: um atalho com o foco em `15/03/90` envia `1990-03-15`.
+Um campo no meio da edição (o ano com dois dígitos do `DateInput`, o texto digitado no `MultiInput`) é concluído antes da validação, como ao sair dele: um atalho com o foco em `15/03/90` envia `1990-03-15`.
 
 ```ts
 import { reportFormValidity, submitForm } from "@amfernandesinc/ui"

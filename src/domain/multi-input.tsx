@@ -28,7 +28,7 @@ import {
 } from "../primitives/_internal/field-shell"
 import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
-import { useNativeError } from "../primitives/_internal/use-native-error"
+import { useFinishBeforeSubmit, useNativeError } from "../primitives/_internal/use-native-error"
 
 export interface MultiInputLabels {
   /** Placeholder of an empty string list (the `placeholder` prop wins). */
@@ -323,6 +323,17 @@ function MultiInput(props: MultiInputProps) {
     const leftover = commitFromRaw(inputValue)
     setInputValue(leftover ?? "")
   }
+
+  // `submitForm()` from a shortcut, with the focus still in the text, takes
+  // what was typed, as leaving the field would. A number that is not valid
+  // stays in the text and stops the submit.
+  useFinishBeforeSubmit(inputRef, {
+    due: () =>
+      editable &&
+      inputValue.trim() !== "" &&
+      inputRef.current?.ownerDocument.activeElement === inputRef.current,
+    finish: commitInput,
+  })
 
   const removeToken = (token: string | number) => {
     emit(current.filter((v) => v !== token))
