@@ -1,9 +1,32 @@
+import { readFileSync } from "node:fs"
 import { render, screen } from "@testing-library/react"
+import { MoreHorizontal } from "lucide-react"
+import type * as React from "react"
 import { describe, expect, it } from "vitest"
 
+import { Dialog } from "../overlays/dialog"
+import { DropdownMenu } from "../overlays/dropdown-menu"
+import { Popover } from "../overlays/popover"
+import { Tooltip } from "../overlays/tooltip"
 import { Button } from "./button"
 import { ButtonGroup } from "./button-group"
 import { IconButton } from "./icon-button"
+
+/**
+ * What the rule in tokens.css counts to turn an `auto` group into a column on
+ * a phone: its `:has(…)`. jsdom cannot read the `:not(…)` after it (a group in
+ * the AppShell's bar stays a row); the e2e checks the whole rule.
+ */
+const stacksOnPhone = (() => {
+  const css = readFileSync("src/styles/tokens.css", "utf8")
+  const selector = css.match(
+    /(\[data-slot="button-group"\]\[data-orientation="auto"\]:has\([^{]*?\))\s*:not/,
+  )?.[1]
+  if (selector == null) throw new Error("no ButtonGroup phone rule in tokens.css")
+  return selector.replace(/\s+/g, " ")
+})()
+
+const menuItems = [{ label: "Duplicar", onSelect: () => {} }]
 
 describe("ButtonGroup", () => {
   it("is a named group that lays buttons in a row by default", () => {
@@ -111,5 +134,94 @@ describe("ButtonGroup", () => {
     expect(group).toHaveAttribute("role", "group")
     expect(group).toHaveAttribute("data-slot", "button-group")
     expect(screen.getByRole("group", { name: "Ações" })).toBe(group)
+  })
+
+  // A Button that opens an overlay takes the overlay's `data-slot`
+  // (`dialog-trigger`, `dropdown-menu-trigger`…): it is still a text action.
+  describe("on a phone, an auto group of text actions becomes a column", () => {
+    const stacks = (children: React.ReactNode) => {
+      render(<ButtonGroup aria-label="Ações">{children}</ButtonGroup>)
+      return screen.getByRole("group", { name: "Ações" }).matches(stacksOnPhone)
+    }
+
+    it.each<[string, React.ReactNode]>([
+      ["two Buttons", [<Button key="a">Cancelar</Button>, <Button key="b">Salvar</Button>]],
+      [
+        "a Button and a Dialog's trigger",
+        [
+          <Button key="a">Exportar</Button>,
+          <Dialog key="b" title="Novo lead" trigger={<Button>Novo lead</Button>} />,
+        ],
+      ],
+      [
+        "a Button and a text trigger",
+        [
+          <Button key="a">Exportar</Button>,
+          <Dialog key="b" title="Novo lead" trigger="Novo lead" />,
+        ],
+      ],
+      [
+        "a Button and a Popover's trigger",
+        [
+          <Button key="a">Exportar</Button>,
+          <Popover key="b" trigger={<Button>Mais filtros</Button>}>
+            Filtros
+          </Popover>,
+        ],
+      ],
+      [
+        "a Button and a menu's trigger",
+        [
+          <Button key="a">Exportar</Button>,
+          <DropdownMenu key="b" trigger={<Button>Mais ações</Button>} items={menuItems} />,
+        ],
+      ],
+      [
+        "a Button and a Button with a Tooltip",
+        [
+          <Button key="a">Exportar</Button>,
+          <Tooltip key="b" content="Envia por e-mail">
+            <Button>Enviar</Button>
+          </Tooltip>,
+        ],
+      ],
+    ])("%s", (_, children) => {
+      expect(stacks(children)).toBe(true)
+    })
+
+    it.each<[string, React.ReactNode]>([
+      ["one Button", <Button key="a">Salvar</Button>],
+      [
+        "a row of IconButtons",
+        [
+          <IconButton key="a" icon={<MoreHorizontal />} label="Editar" />,
+          <IconButton key="b" icon={<MoreHorizontal />} label="Excluir" />,
+        ],
+      ],
+      [
+        "a Button and an IconButton that opens a menu",
+        [
+          <Button key="a">Salvar</Button>,
+          <DropdownMenu
+            key="b"
+            trigger={<IconButton icon={<MoreHorizontal />} label="Mais ações" />}
+            items={menuItems}
+          />,
+        ],
+      ],
+    ])("but not %s", (_, children) => {
+      expect(stacks(children)).toBe(false)
+    })
+
+    it("a Button keeps the trigger's data-slot", () => {
+      render(
+        <ButtonGroup>
+          <DropdownMenu trigger={<Button>Mais ações</Button>} items={menuItems} />
+        </ButtonGroup>,
+      )
+      const button = screen.getByRole("button", { name: "Mais ações" })
+      expect(button).toHaveAttribute("data-slot", "dropdown-menu-trigger")
+      expect(button).toHaveAttribute("data-text-action", "")
+    })
   })
 })

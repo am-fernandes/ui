@@ -227,6 +227,14 @@ test.describe("ButtonGroup (mobile)", () => {
     expect(next.y).toBeGreaterThan(draft.y + draft.height - 1)
     expect(Math.abs(next.width - wizard.width)).toBeLessThan(1)
 
+    // A Button that opens a menu is a text action too: under Exportar, at
+    // full width.
+    const list = await groupBox("Ações da lista")
+    const exportar = await boxOf("Exportar")
+    const more = await boxOf("Mais ações")
+    expect(more.y).toBeGreaterThan(exportar.y + exportar.height - 1)
+    expect(Math.abs(more.width - list.width)).toBeLessThan(1)
+
     // A row of icons stays a row.
     const search = await boxOf("Buscar")
     const remove = await boxOf("Excluir")

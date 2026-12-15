@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { Popover } from "../overlays/popover"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
 import { Combobox } from "./combobox"
@@ -80,4 +81,41 @@ export const Leads: Story = {
       </Button>
     </FilterBar>
   ),
+}
+
+export const MoreFilters: Story = {
+  args: { "aria-label": "Filtros" },
+  render: (args) => (
+    <FilterBar {...args}>
+      <Input label="Buscar" size="sm" />
+      <Select
+        label="Status"
+        size="sm"
+        options={[
+          { value: "novo", label: "Novo" },
+          { value: "visita", label: "Visita marcada" },
+        ]}
+      />
+      <Popover
+        trigger={
+          <Button size="sm" variant="outline">
+            Mais filtros
+          </Button>
+        }
+      >
+        <Input label="Corretor" size="sm" />
+      </Popover>
+      <Button size="sm" variant="ghost">
+        Limpar
+      </Button>
+    </FilterBar>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Os filtros menos usados num `Popover`. O botão que o abre fica com a sua largura e na altura das caixas, como "Limpar".',
+      },
+    },
+  },
 }

@@ -80,6 +80,20 @@ test.describe("FilterBar", () => {
     await expectNoA11yViolations(page, "#storybook-root")
   })
 
+  test("a Button that opens a Popover keeps its own width and lines up like Limpar", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await gotoStory(page, "forms-filterbar--more-filters")
+    const bar = page.getByRole("region", { name: "Filtros" })
+    const more = await bar.getByRole("button", { name: "Mais filtros" }).boundingBox()
+    const limpar = await bar.getByRole("button", { name: "Limpar" }).boundingBox()
+    if (!more || !limpar) throw new Error("no boxes")
+    expect(more.width).toBeLessThan(120)
+    expect(Math.abs(more.y - limpar.y)).toBeLessThan(1)
+    await expectNoA11yViolations(page, "#storybook-root")
+  })
+
   test("on a phone each field takes the whole width", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await gotoStory(page, "forms-filterbar--leads")

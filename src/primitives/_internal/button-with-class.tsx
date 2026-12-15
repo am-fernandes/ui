@@ -325,6 +325,7 @@ function ButtonWithClass({
         role="link"
         tabIndex={props.tabIndex ?? 0}
         data-slot="button"
+        data-text-action=""
         data-loading={loading ? "" : undefined}
         data-disabled=""
         className={classes}
@@ -346,6 +347,7 @@ function ButtonWithClass({
       ...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>),
       ref: composedRef as React.Ref<HTMLAnchorElement>,
       "data-slot": "button",
+      "data-text-action": "",
       href: href as string,
       target,
       rel: rel ?? (target === "_blank" ? "noopener noreferrer" : undefined),
@@ -365,6 +367,9 @@ function ButtonWithClass({
         // (`dialog-trigger`, `dropdown-menu-trigger`).
         data-slot="button"
         {...props}
+        // After the props, so no trigger renames it: what ButtonGroup and
+        // FilterBar count as a text action (the links have it too).
+        data-text-action=""
         // After the props: a menu's trigger passes its own `data-disabled`
         // (empty) through them, and the button's state wins.
         data-loading={loading ? "" : undefined}

@@ -5,6 +5,7 @@ import type { ReactNode } from "react"
 import { type FrameSize, StoryFrame, frame } from "../../.storybook/frame"
 import { Card } from "../data/card"
 import { FormLayout } from "../forms/form-layout"
+import { DropdownMenu } from "../overlays/dropdown-menu"
 import { Button } from "./button"
 import { ButtonGroup } from "./button-group"
 import { IconButton } from "./icon-button"
@@ -542,6 +543,18 @@ export const StacksOnPhone: Story = {
           </ButtonGroup>
         </ButtonGroup>
       </Frame>
+      <Frame label="Ação + botão que abre um menu: coluna no celular">
+        <ButtonGroup align="end" aria-label="Ações da lista">
+          <Button variant="outline">Exportar</Button>
+          <DropdownMenu
+            trigger={<Button>Mais ações</Button>}
+            items={[
+              { label: "Duplicar", onSelect: () => {} },
+              { label: "Arquivar", onSelect: () => {} },
+            ]}
+          />
+        </ButtonGroup>
+      </Frame>
       <Frame label="Só ícones: linha em qualquer tela">
         <ButtonGroup aria-label="Ferramentas">
           <IconButton label="Buscar" icon={<SearchIcon />} />
@@ -565,7 +578,7 @@ export const StacksOnPhone: Story = {
     docs: {
       description: {
         story:
-          'Abaixo de 640px, um grupo `auto` com duas ou mais ações de texto vira coluna, cada ação na largura toda e na ordem de leitura. Ícones e `orientation="horizontal"` continuam em linha. Reduza a janela para ver.',
+          'Abaixo de 640px, um grupo `auto` com duas ou mais ações de texto vira coluna, cada ação na largura toda e na ordem de leitura. Um `Button` que abre um menu, um `Popover` ou um `Dialog` também conta. Ícones e `orientation="horizontal"` continuam em linha. Reduza a janela para ver.',
       },
     },
   },

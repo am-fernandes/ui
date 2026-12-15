@@ -41,7 +41,9 @@ function FilterBar({ children, ref, ...rawProps }: FilterBarProps) {
           "flex min-w-0 flex-col gap-3",
           "@lg:flex-row @lg:flex-wrap @lg:items-start",
           "@lg:[&>*]:w-56",
-          "@lg:[&>[data-slot=button]]:w-auto",
+          // A Button keeps its own width, also as the trigger of a Popover
+          // or a menu, which gives it the overlay's `data-slot`.
+          "@lg:[&>[data-text-action]]:w-auto",
           // The period picker sits in its field: one size up, so
           // "dd/mm/aaaa — dd/mm/aaaa" is never cut.
           "@lg:[&>:has([data-slot=date-range-picker])]:w-64",
@@ -50,7 +52,7 @@ function FilterBar({ children, ref, ...rawProps }: FilterBarProps) {
           // above it, then goes down by the height of a label: its line
           // (`leading-5` in Label) and the gap under it (`gap-1` in
           // FieldShell), 1.5rem.
-          "@lg:[&:has(>[data-slot=field-shell][data-label-position=up]>[data-slot=label]:not(.sr-only))>:is([data-slot=button],[data-slot=field-shell]:is([data-label-position=left],[data-label-position=hidden],:not(:has(>[data-slot=label]:not(.sr-only)))))]:mt-6",
+          "@lg:[&:has(>[data-slot=field-shell][data-label-position=up]>[data-slot=label]:not(.sr-only))>:is([data-text-action],[data-slot=field-shell]:is([data-label-position=left],[data-label-position=hidden],:not(:has(>[data-slot=label]:not(.sr-only)))))]:mt-6",
         )}
       >
         {children}
