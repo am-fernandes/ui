@@ -492,7 +492,7 @@ export function LeadsDoMes({ total }: { total?: number }) {
 ## Badge, Token e Avatar
 
 - `Badge`: status curto, `variant` `default`, `info`, `success`, `warning`, `destructive`, `secondary`, `outline`; `dot` para um ponto antes do texto; `icon` recebe o componente (`icon={CheckCircle2}`, a lib dá 12px). Contagens: `shape="counter"` com `formatCount(n)` ("9999+"), no `badge` de um item do `AppShell` ou de uma aba, nunca posicionado sobre um ícone.
-- `Token`: etiqueta de categoria (`color` da paleta: `gray`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`), removível (`onRemove`) ou link (`href`; o roteador vem do `renderLink` do `UIProvider`). `icon` recebe o componente.
+- `Token`: etiqueta de categoria (`color` da paleta: `gray`, `red`, `orange`, `yellow`, `green`, `teal`, `blue`, `purple`, `pink`), removível (`onRemove`) ou link (`href`; o roteador vem do `renderLink` do `UIProvider`). `icon` recebe o componente; num Server Component, monte o `Token` com `icon` num componente seu com `"use client"` (o `Badge` não precisa).
 - `Avatar`: `alt` (quem é) e `fallback` (iniciais ou um ícone, que a lib dimensiona) obrigatórios; `src` opcional. Presença (online, ausente) vai em texto ao lado do nome, com `Badge dot`, não como um ponto sobre a foto.
 
 ```tsx

@@ -79,6 +79,8 @@ Com roteador, o `<Link>` dele entra aqui, uma vez, para todos os links da lib: `
 
 Os componentes da lib já trazem `"use client"`, então dá para importá-los de Server Components. Eventos e estado ficam num componente seu marcado com `"use client"`.
 
+Prop que é função também fica do lado do cliente: o `renderLink` e o ícone passado como componente (`icon: Tag`). `Token`, `DropdownMenu`, `AppShell`, `Tree`, `CommandPalette`, `RadioGroup` e `SegmentedControl` com ícone vão num componente seu com `"use client"`. `Badge` e `Timeline` são de servidor e recebem `icon` direto de um Server Component.
+
 ```tsx
 // fora da verificação: depende de next e next-themes
 // app/layout.tsx
