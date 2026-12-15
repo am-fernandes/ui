@@ -100,13 +100,28 @@ describe("app lint plugins (lint/amf-ui.grit, lint/amf-ui-css.grit)", () => {
     expect(found.warn.sort((a, b) => a - b)).toEqual(expected(fixture, "aviso"))
   }, 150_000)
 
+  // The plugin matches its regex against the whole declaration (GritQL
+  // regexes are anchored), so the check here does the same: a name that only
+  // starts like a token (`--sidebar-width`) is not one.
+  const tokenRule = readFileSync(cssPlugin, "utf8").match(/r"(--\(\?:[^"]+)"/)?.[1]
+  const redefines = (name: string) => new RegExp(`^(?:${tokenRule})$`).test(`${name}: 0`)
+
+  it("the token check reads the rule as the plugin does", () => {
+    expect(tokenRule).toBeTruthy()
+    const css = readFileSync(path.join(fixtures, "app.css"), "utf8")
+    const root = css.slice(css.indexOf(":root {"), css.indexOf("}", css.indexOf(":root {")))
+    const declarations = [...root.matchAll(/^\s+(--[\w-]+):.*$/gm)]
+    const refused = declarations.filter(([line]) => line.includes("/* erro */")).map((m) => m[1])
+    const free = declarations.filter(([line]) => !line.includes("/* erro */")).map((m) => m[1])
+    expect(free.length).toBeGreaterThan(5)
+    expect(refused.filter((name) => !redefines(name as string))).toEqual([])
+    expect(free.filter((name) => redefines(name as string))).toEqual([])
+  })
+
   it("covers every token the library defines: none can be redefined by the app", () => {
-    const rule = readFileSync(cssPlugin, "utf8").match(/r"(--\(\?:[^"]+)"/)?.[1]
-    expect(rule).toBeTruthy()
-    const pattern = new RegExp(`^${(rule as string).replace("[\\s\\S]*", "")}`)
     const tokens = readFileSync(path.join(__dirname, "..", "src/styles/tokens.css"), "utf8")
     const names = [...new Set([...tokens.matchAll(/^\s+(--[a-z0-9-]+)\s*:/gm)].map((m) => m[1]))]
     expect(names.length).toBeGreaterThan(100)
-    expect(names.filter((name) => !pattern.test(name as string))).toEqual([])
+    expect(names.filter((name) => !redefines(name as string))).toEqual([])
   })
 })
