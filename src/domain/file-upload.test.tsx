@@ -343,10 +343,21 @@ describe("FileUpload", () => {
 
     it("o MIME escrito como a Microsoft (macroEnabled) aceita o tipo do arquivo", () => {
       const xlsm = "application/vnd.ms-excel.sheet.macroEnabled.12"
-      // O File API guarda o tipo em minúsculas.
+      // new File() guarda o tipo em minúsculas.
       const file = makeFile("planilha.xlsm", xlsm)
       expect(file.type).toBe(xlsm.toLowerCase())
       const { onValueChange, onReject } = pick(xlsm, file)
+      expect(onValueChange).toHaveBeenCalledWith([file])
+      expect(onReject).not.toHaveBeenCalled()
+    })
+
+    it("um accept em minúsculas aceita o tipo macroEnabled que o sistema informa", () => {
+      const xlsm = "application/vnd.ms-excel.sheet.macroEnabled.12"
+      // Um arquivo escolhido no seletor traz o tipo como a tabela do sistema
+      // escreve (o Chromium no Linux informa macroEnabled).
+      const file = makeFile("planilha.xlsm", xlsm)
+      Object.defineProperty(file, "type", { value: xlsm })
+      const { onValueChange, onReject } = pick(xlsm.toLowerCase(), file)
       expect(onValueChange).toHaveBeenCalledWith([file])
       expect(onReject).not.toHaveBeenCalled()
     })

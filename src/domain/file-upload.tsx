@@ -328,8 +328,10 @@ function normalizeAccept(accept?: string | string[]): string | undefined {
 function fileMatchesAccept(file: File, accept?: string | string[]): boolean {
   const patterns = acceptPatterns(accept)
   if (patterns == null) return true
-  // Case does not matter, as in the native accept: the File API lowercases
-  // the type, and Microsoft writes "…sheet.macroEnabled.12".
+  // Case does not matter, as in the native accept. A picked file's type
+  // comes from the system's table, which may write "…sheet.macroEnabled.12"
+  // or "…sheet.macroenabled.12" (and `new File()` lowercases it), whatever
+  // spelling the app wrote.
   const name = file.name.toLowerCase()
   const type = file.type.toLowerCase()
   return patterns.some((written) => {
