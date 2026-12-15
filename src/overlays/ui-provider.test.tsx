@@ -1,5 +1,6 @@
 import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import type * as React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { createTheme } from "@/hooks/use-theme"
@@ -12,6 +13,7 @@ import { Pagination } from "../navigation/pagination"
 import { useLibraryLabels } from "../primitives/_internal/library-labels"
 import { Badge } from "../primitives/badge"
 import { Button } from "../primitives/button"
+import { Input } from "../primitives/input"
 import { AlertDialog } from "./alert-dialog"
 import { Collapsible } from "./collapsible"
 import { Dialog } from "./dialog"
@@ -185,6 +187,58 @@ describe("UIProvider", () => {
       pagination: { previous: "Voltar", next: "Avançar" },
     })
     expect(read("pagination")).toEqual({ previous: "Anterior" })
+  })
+
+  // The root spread the app's validation texts over the library's, undefined
+  // included: a missing key of an i18n map put `undefined` where a function
+  // was, and the invalid field threw "labels.patternMismatch is not a function".
+  describe("validation texts the app leaves undefined, at the root", () => {
+    function Form({
+      validation,
+      children,
+    }: {
+      validation: Partial<Record<"patternMismatch" | "valueMissing", undefined>>
+      children: React.ReactNode
+    }) {
+      return (
+        <UIProvider toaster={false} titleTooltips={false} theme={false} labels={{ validation }}>
+          <form onSubmit={(event) => event.preventDefault()}>
+            {children}
+            <button type="submit">Enviar</button>
+          </form>
+        </UIProvider>
+      )
+    }
+    const field = (name: string) => screen.getByRole("textbox", { name: new RegExp(`^${name}`) })
+
+    it("keep the library's texts on submit", async () => {
+      const user = userEvent.setup()
+      render(
+        <Form validation={{ patternMismatch: undefined, valueMissing: undefined }}>
+          <Input label="CEP" pattern="\d{5}" defaultValue="abc" />
+          <Input label="Nome" required />
+        </Form>,
+      )
+      await user.click(screen.getByRole("button", { name: "Enviar" }))
+      expect(field("CEP")).toHaveAccessibleDescription("Use o formato pedido.")
+      expect(field("Nome")).toHaveAccessibleDescription("Preencha este campo.")
+    })
+
+    // The field rechecks itself when left, while rendering: the throw took
+    // the whole app down, a blank screen.
+    it("keep them when a field is fixed and left", async () => {
+      const user = userEvent.setup()
+      render(
+        <Form validation={{ patternMismatch: undefined }}>
+          <Input label="Código" pattern="\d{3}" required />
+        </Form>,
+      )
+      await user.click(screen.getByRole("button", { name: "Enviar" }))
+      expect(field("Código")).toHaveAccessibleDescription("Preencha este campo.")
+      await user.type(field("Código"), "abc")
+      await user.tab()
+      expect(field("Código")).toHaveAccessibleDescription("Use o formato pedido.")
+    })
   })
 
   it("renderLink reaches every link of the library, given once at the root", () => {

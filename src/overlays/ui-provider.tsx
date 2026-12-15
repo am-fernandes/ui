@@ -252,7 +252,7 @@ function RootUIProvider({
 
   const validation = labels?.validation
   const validationLabels = React.useMemo(
-    () => (validation ? { ...defaultValidationLabels, ...validation } : defaultValidationLabels),
+    () => (validation ? mergeLabels(defaultValidationLabels, validation) : defaultValidationLabels),
     [validation],
   )
   const libraryLabels = React.useMemo(() => labels ?? {}, [labels])
