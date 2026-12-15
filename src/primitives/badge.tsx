@@ -144,6 +144,7 @@ function Badge({
       ...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>),
       ref: ref as React.Ref<HTMLAnchorElement>,
       "data-slot": "badge",
+      "data-variant": variant ?? "default",
       "data-dot": dot ? "true" : undefined,
       "data-shape": !dot && shape === "counter" ? "counter" : undefined,
       href: href as string,
@@ -160,6 +161,7 @@ function Badge({
     <span
       ref={ref as React.Ref<HTMLSpanElement>}
       data-slot="badge"
+      data-variant={variant ?? "default"}
       data-dot={dot ? "true" : undefined}
       data-shape={!dot && shape === "counter" ? "counter" : undefined}
       {...props}

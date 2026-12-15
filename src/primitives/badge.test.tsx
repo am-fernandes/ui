@@ -78,6 +78,18 @@ describe("Badge", () => {
     expect(badge).not.toHaveClass("text-success-foreground")
   })
 
+  // A surface the colour of `secondary` (the Tabs track) finds it by this.
+  it("says its variant in data-variant, as a span and as a link", () => {
+    render(
+      <>
+        <Badge variant="secondary">Rascunho</Badge>
+        <Badge href="/tag">Tag</Badge>
+      </>,
+    )
+    expect(screen.getByText("Rascunho")).toHaveAttribute("data-variant", "secondary")
+    expect(screen.getByRole("link", { name: "Tag" })).toHaveAttribute("data-variant", "default")
+  })
+
   it("dot: the default variant uses the primary", () => {
     render(<Badge dot>Ativo</Badge>)
     expect(screen.getByText("Ativo")).toHaveClass("before:bg-primary")

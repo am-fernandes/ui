@@ -145,6 +145,9 @@ function Tabs({
               // The active tab is a lighter fill; forced colours drop fills,
               // so it gets a system-coloured border there.
               "forced-colors:border forced-colors:border-transparent forced-colors:data-[state=active]:border-[Highlight]",
+              // A `secondary` badge is the colour of the track: on an inactive
+              // tab it takes the active tab's fill, so it still reads as a pill.
+              "data-[state=inactive]:[&_[data-slot=badge][data-variant=secondary]:not([data-dot])]:bg-card",
             )}
           >
             {item.label}

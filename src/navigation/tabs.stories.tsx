@@ -194,7 +194,7 @@ export const WithBadge: Story = {
         value: "snoozed",
         label: "Adiados",
         badge: (
-          <Badge variant="outline" shape="counter">
+          <Badge variant="secondary" shape="counter">
             3
           </Badge>
         ),
@@ -208,6 +208,28 @@ export const WithBadge: Story = {
     ],
   },
   decorators: [frame({ width: 520 })],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const list = canvas.getByRole("tablist")
+    // `secondary` is the colour of the track: on an inactive tab the count
+    // must still read as a pill, in both themes.
+    const count = within(canvas.getByRole("tab", { name: /Adiados/ })).getByText("3")
+    const root = document.documentElement
+    const still = document.createElement("style")
+    still.textContent = "*,*::before,*::after{transition:none!important}"
+    document.head.append(still)
+    try {
+      for (const dark of [false, true]) {
+        root.classList.toggle("dark", dark)
+        await expect(getComputedStyle(count).backgroundColor).not.toBe(
+          getComputedStyle(list).backgroundColor,
+        )
+      }
+    } finally {
+      root.classList.remove("dark")
+      still.remove()
+    }
+  },
 }
 
 export const Vertical: Story = {
