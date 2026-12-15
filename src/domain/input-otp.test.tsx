@@ -286,6 +286,59 @@ describe("InputOTP", () => {
       pasteInto(screen.getByRole("textbox"), "AB-12 34")
       expect(onValueChange).toHaveBeenLastCalledWith("AB1234")
     })
+
+    function Controlled({ initial, onValueChange }: { initial: string; onValueChange: Reported }) {
+      const [v, setV] = React.useState(initial)
+      return (
+        <InputOTP
+          length={6}
+          value={v}
+          onValueChange={(next) => {
+            setV(next)
+            onValueChange(next)
+          }}
+        />
+      )
+    }
+    type Reported = (value: string) => void
+
+    // Regressão: cada dígito aceito do texto entrava, e o input-otp cortava
+    // em seis. O número do texto ia junto e o código saía errado.
+    it.each([
+      "Código de 6 dígitos: 482913",
+      "2FA: 482913",
+      "Em 15/12, use 482913",
+      // Com o espaço que não quebra de um código formatado.
+      "Em 15/12: 482\u00a0913",
+    ])("pega o código inteiro de %s, sem os números em volta", (paste) => {
+      const onValueChange = vi.fn()
+      render(<Controlled initial="" onValueChange={onValueChange} />)
+      const input = screen.getByRole("textbox") as HTMLInputElement
+      pasteInto(input, paste)
+      expect(onValueChange).toHaveBeenLastCalledWith("482913")
+      expect(input.value).toBe("482913")
+    })
+
+    // Regressão: o foco seleciona a última casa, e o código colado entrava
+    // no lugar dela: "123456" com "987654" colado virava "123459".
+    it("um código inteiro colado num campo cheio substitui o campo", () => {
+      const onValueChange = vi.fn()
+      render(<Controlled initial="123456" onValueChange={onValueChange} />)
+      const input = screen.getByRole("textbox") as HTMLInputElement
+      fireEvent.focus(input)
+      pasteInto(input, "987654")
+      expect(onValueChange).toHaveBeenLastCalledWith("987654")
+      expect(input.value).toBe("987654")
+    })
+
+    it("um pedaço do código entra onde está o cursor", () => {
+      const onValueChange = vi.fn()
+      render(<Controlled initial="123" onValueChange={onValueChange} />)
+      const input = screen.getByRole("textbox") as HTMLInputElement
+      fireEvent.focus(input)
+      pasteInto(input, "45")
+      expect(onValueChange).toHaveBeenLastCalledWith("12345")
+    })
   })
 
   it("onBlur é chamado quando o foco sai do código", () => {

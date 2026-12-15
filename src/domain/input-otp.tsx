@@ -91,15 +91,48 @@ function acceptsLetters(pattern: string) {
   }
 }
 
-function pastedCode(pattern: string, pasted: string): string {
+/**
+ * The code in a pasted text. A text with other numbers in it ("2FA:
+ * 482913", "Em 15/12, use 482913") gives the one block of `length`
+ * characters. Failing that, blocks split by one space, dot or hyphen are
+ * joined ("123 456", "123-456"). Otherwise, every character the pattern
+ * takes, so a piece of the code still goes in.
+ */
+function pastedCode(pattern: string, pasted: string, length: number): string {
+  let re: RegExp
   try {
-    const re = new RegExp(pattern)
-    return Array.from(pasted)
-      .filter((char) => re.test(char))
-      .join("")
+    re = new RegExp(pattern)
   } catch {
     return pasted
   }
+  const chars = Array.from(pasted)
+  const accepted = chars.map((char) => re.test(char))
+  const runs: string[] = []
+  const groups: string[] = []
+  let run = ""
+  let group = ""
+  for (const [i, char] of chars.entries()) {
+    if (accepted[i]) {
+      run += char
+      group += char
+      continue
+    }
+    if (run !== "") runs.push(run)
+    run = ""
+    // One separator between two accepted characters keeps the group going.
+    const joins = group !== "" && /^[ .\u00a0-]$/.test(char) && accepted[i + 1] === true
+    if (!joins && group !== "") {
+      groups.push(group)
+      group = ""
+    }
+  }
+  if (run !== "") runs.push(run)
+  if (group !== "") groups.push(group)
+  for (const candidates of [runs, groups]) {
+    const whole = candidates.filter((candidate) => candidate.length === length)
+    if (whole.length === 1) return whole[0] as string
+  }
+  return chars.filter((_, i) => accepted[i]).join("")
 }
 
 function InputOTP({
@@ -194,7 +227,19 @@ function InputOTP({
         aria-required={required ? true : undefined}
         onComplete={onComplete}
         pattern={pattern}
-        pasteTransformer={readOnly ? undefined : (pasted) => pastedCode(pattern, pasted)}
+        pasteTransformer={readOnly ? undefined : (pasted) => pastedCode(pattern, pasted, length)}
+        // input-otp puts the pasted text in place of the selection, and the
+        // focus selects the last box: a whole code pasted in a full field
+        // kept five old characters. A whole code replaces the field. The
+        // capture phase runs before input-otp's own paste handler.
+        onPasteCapture={(event) => {
+          if (readOnly || disabled) return
+          const pasted = event.clipboardData?.getData("text/plain") ?? ""
+          const code = pastedCode(pattern, pasted, length)
+          if (code.length < length) return
+          const input = event.currentTarget
+          input.setSelectionRange(0, input.value.length)
+        }}
         inputMode={inputMode ?? (acceptsLetters(pattern) ? "text" : "numeric")}
         disabled={disabled}
         aria-invalid={hasError ? true : undefined}

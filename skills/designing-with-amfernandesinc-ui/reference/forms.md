@@ -515,7 +515,7 @@ export function FaixaDePreco() {
 ### MultiInput e InputOTP
 
 - `MultiInput`: Enter adiciona o que foi digitado; colar texto separado por vírgula, ponto e vírgula ou quebra de linha adiciona vários. `type="number"` só aceita inteiros positivos (separados também por espaço ou barra; `3,5` é recusado, não vira 3 e 5) e ordena; num `<form>` nativo, um número inválido que ficou no campo barra o envio. `maxItems` e `onReject("max-items" | "invalid")`.
-- `InputOTP`: `length` obrigatório; `pattern` padrão só dígitos (`REGEXP_ONLY_DIGITS`); `onComplete` ao preencher; aceita colar o código inteiro.
+- `InputOTP`: `length` obrigatório; `pattern` padrão só dígitos (`REGEXP_ONLY_DIGITS`); `onComplete` ao preencher. Colar pega o código no meio do texto ("Seu código é 482913", "123-456"), e um código inteiro colado substitui o que estava no campo.
 
 ### FileUpload
 
