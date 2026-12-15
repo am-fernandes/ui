@@ -90,7 +90,8 @@ export interface SkeletonProps extends ClosedDomProps<React.HTMLAttributes<HTMLD
   variant?: SkeletonVariant
   /**
    * With `variant="text"`, how many lines: the last one shorter, as a
-   * paragraph ends.
+   * paragraph ends. `height` and `shape` apply to each line, `width` to the
+   * whole paragraph.
    * @default 1
    */
   lines?: number
@@ -136,7 +137,8 @@ function Skeleton({ variant, lines = 1, width, height, shape, ref, ...rawProps }
             data-slot="skeleton-line"
             className={cn(
               skeletonBaseClass,
-              "h-4 rounded-inner",
+              height ? skeletonHeight[height] : "h-4",
+              resolvedShape === "circle" ? "rounded-full" : "rounded-inner",
               index === lines - 1 ? "w-2/3" : "w-full",
             )}
           />

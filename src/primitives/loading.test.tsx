@@ -43,6 +43,17 @@ describe("Skeleton variant", () => {
     expect(container.firstElementChild).not.toHaveClass("w-full")
   })
 
+  it("text with lines gives height and shape to each line", () => {
+    const { container } = render(<Skeleton variant="text" lines={3} height="3" shape="circle" />)
+    const lines = container.querySelectorAll('[data-slot="skeleton-line"]')
+    expect(lines).toHaveLength(3)
+    for (const line of lines) {
+      expect(line).toHaveClass("h-3", "rounded-full")
+      expect(line).not.toHaveClass("h-4")
+      expect(line).not.toHaveClass("rounded-inner")
+    }
+  })
+
   it("width and height still override the variant", () => {
     const { container } = render(<Skeleton variant="button" width="40" />)
     expect(container.firstElementChild).toHaveClass("w-40", "h-control-md")
