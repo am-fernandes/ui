@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { reportFormValidity } from "../lib/form"
 import { toast } from "../overlays/sonner"
+import { UIProvider } from "../overlays/ui-provider"
 import { FileUpload, type FileUploadItem } from "./file-upload"
 
 vi.mock("../overlays/sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
@@ -1275,6 +1276,42 @@ describe("FileUpload", () => {
       })
       expect(screen.getByRole("button", { name: "Attach (required)" })).toBeInTheDocument()
       expect(screen.getByRole("alert")).toHaveTextContent("Choose a file.")
+    })
+
+    // Regressão: validation.valueMissingFile era documentada como a mensagem
+    // do campo de arquivo obrigatório, mas nenhum campo a mostrava.
+    it("sem requiredError próprio, o aviso vem de validation.valueMissingFile do UIProvider", () => {
+      render(
+        <UIProvider toaster={false} labels={{ validation: { valueMissingFile: "Choose a file." } }}>
+          <form>
+            <FileUpload label="Anexar" required />
+          </form>
+        </UIProvider>,
+      )
+      act(() => {
+        reportFormValidity(document.querySelector("form") as HTMLFormElement)
+      })
+      expect(screen.getByRole("alert")).toHaveTextContent("Choose a file.")
+    })
+
+    it("fileUpload.requiredError do UIProvider ganha de validation.valueMissingFile", () => {
+      render(
+        <UIProvider
+          toaster={false}
+          labels={{
+            validation: { valueMissingFile: "Choose a file." },
+            fileUpload: { requiredError: "Attach the contract." },
+          }}
+        >
+          <form>
+            <FileUpload label="Anexar" required />
+          </form>
+        </UIProvider>,
+      )
+      act(() => {
+        reportFormValidity(document.querySelector("form") as HTMLFormElement)
+      })
+      expect(screen.getByRole("alert")).toHaveTextContent("Attach the contract.")
     })
   })
 

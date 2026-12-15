@@ -180,7 +180,10 @@ export interface ValidationLabels {
   valueMissingCheck: string
   /** A required `CheckboxGroup` with no option checked. */
   valueMissingCheckGroup: string
-  /** A required file field with no file. */
+  /**
+   * A required `FileUpload` with no file. Its own `labels.requiredError`
+   * (or `fileUpload.requiredError` in `UIProvider`) wins.
+   */
   valueMissingFile: string
   /** `type="email"` with something that is not an e-mail. */
   typeMismatchEmail: string

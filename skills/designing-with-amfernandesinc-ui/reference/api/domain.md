@@ -440,7 +440,10 @@ export interface FileUploadLabels {
   uploadProgress?: (fileName: string) => string
   /** Added to the dropzone's accessible name when `required` (after a visible `*`). */
   required?: string
-  /** Shown, and announced, when a form is sent with a `required` field still empty. */
+  /**
+   * Shown, and announced, when a form is sent with a `required` field still
+   * empty. Defaults to `validation.valueMissingFile` of `UIProvider` labels.
+   */
   requiredError?: string
   /** Shown in a `readOnly` field with no files. */
   noFiles?: string

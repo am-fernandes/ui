@@ -29,6 +29,7 @@ import {
   isSubmitInProgress,
   useSubmitState,
 } from "../primitives/_internal/use-native-error"
+import { ValidationLabelsContext } from "../primitives/_internal/validation-labels-context"
 import { Button } from "../primitives/button"
 
 export type FileUploadRejectionReason = "type" | "size" | "max-files"
@@ -122,7 +123,10 @@ export interface FileUploadLabels {
   uploadProgress?: (fileName: string) => string
   /** Added to the dropzone's accessible name when `required` (after a visible `*`). */
   required?: string
-  /** Shown, and announced, when a form is sent with a `required` field still empty. */
+  /**
+   * Shown, and announced, when a form is sent with a `required` field still
+   * empty. Defaults to `validation.valueMissingFile` of `UIProvider` labels.
+   */
   requiredError?: string
   /** Shown in a `readOnly` field with no files. */
   noFiles?: string
@@ -467,8 +471,11 @@ function FileUpload({
   onBlur,
 }: FileUploadProps) {
   useSubmitState()
+  // The required message: the field's own, else the app's
+  // `fileUpload.requiredError`, else its `validation.valueMissingFile`.
+  const validation = React.useContext(ValidationLabelsContext)
   const mergedLabels: ResolvedFileUploadLabels = mergeLabels(
-    defaultFileUploadLabels,
+    { ...defaultFileUploadLabels, requiredError: validation.valueMissingFile },
     useLibraryLabels("fileUpload"),
     labels,
   )

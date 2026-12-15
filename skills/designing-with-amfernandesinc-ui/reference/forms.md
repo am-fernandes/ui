@@ -297,7 +297,7 @@ Todos os campos funcionam não controlados com `name` e `defaultValue`. O `FormD
 - Some quando o valor fica válido; se o campo é deixado ainda inválido, a mensagem é atualizada. O `error` do app tem prioridade, e `<button type="reset">` limpa.
 - O texto é da lib, em pt-BR e igual em todo navegador: "Preencha este campo.", "Escolha uma opção." (`Select`, `Combobox`, `RadioGroup`, `SegmentedControl`), "Marque esta opção para continuar." (`Checkbox`, `Switch`), "Marque pelo menos uma opção." (`CheckboxGroup`), e-mail, endereço, `pattern` (com o `title` do campo como dica), tamanho, faixa. Troque na raiz com `<UIProvider labels={{ validation: { … } }}>` (`defaultValidationLabels` tem todos); para um campo só, `setCustomValidity("…")`, que aparece como está.
 - Só num envio do usuário (botão ou Enter): um `checkValidity()` do app continua sem mostrar nada. Para enviar ou validar por código (atalho de teclado, botão fora do `<form>`), use `submitForm(form)` e `reportFormValidity(form)`; `form.requestSubmit()` e `form.reportValidity()` direto abrem o balão do navegador.
-- Vale para todos os campos, inclusive os que não são nativos por dentro (`Select`, `Combobox`, `TimePicker`, `DateInput`, `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`); o `FileUpload` mostra o próprio `labels.requiredError`.
+- Vale para todos os campos, inclusive os que não são nativos por dentro (`Select`, `Combobox`, `TimePicker`, `DateInput`, `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`); o `FileUpload` mostra o próprio `labels.requiredError`, que por padrão é o `validation.valueMissingFile` ("Selecione um arquivo.").
 
 ```tsx
 import * as React from "react"
