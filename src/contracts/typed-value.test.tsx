@@ -185,6 +185,8 @@ const cases: TypedCase[] = [
     ),
     edit: (user) => eraseLast(user, "Código"),
     before: "1234",
+    // A code cut short stops the submit, like a native minLength.
+    blocks: true,
   },
 ]
 

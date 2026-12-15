@@ -1,7 +1,8 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import * as React from "react"
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest"
 
+import { reportFormValidity } from "../lib/form"
 import { InputOTP, REGEXP_ONLY_DIGITS } from "./input-otp"
 
 afterEach(() => {
@@ -227,6 +228,38 @@ describe("InputOTP", () => {
       const input = screen.getByRole("textbox", { name: /Código/ })
       expect(input).toHaveAttribute("aria-required", "true")
       expect((screen.getByTestId("form") as HTMLFormElement).checkValidity()).toBe(false)
+    })
+
+    // Regressão: o input só tinha maxLength, e o pattern ^\d+$ aceita "123":
+    // um envio nativo mandava três dígitos num campo de seis.
+    it("um código incompleto barra o envio nativo, com a mensagem de tamanho", () => {
+      render(
+        <form data-testid="form">
+          <InputOTP length={6} label="Código" required defaultValue="123" />
+        </form>,
+      )
+      const form = screen.getByTestId("form") as HTMLFormElement
+      const input = screen.getByRole("textbox", { name: /Código/ }) as HTMLInputElement
+      expect(input.validity.valid).toBe(false)
+      expect(input.validationMessage).toBe("Use pelo menos 6 caracteres (agora são 3).")
+      act(() => {
+        reportFormValidity(form)
+      })
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Use pelo menos 6 caracteres (agora são 3).",
+      )
+      fireEvent.change(input, { target: { value: "123456" } })
+      expect(input.validity.valid).toBe(true)
+      expect(form.checkValidity()).toBe(true)
+    })
+
+    it("vazio e sem required, o campo não barra o envio", () => {
+      render(
+        <form data-testid="form">
+          <InputOTP length={6} label="Código" />
+        </form>,
+      )
+      expect((screen.getByTestId("form") as HTMLFormElement).checkValidity()).toBe(true)
     })
 
     it("sem value, guarda o que foi digitado a partir de defaultValue", () => {

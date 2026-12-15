@@ -279,17 +279,13 @@ export const FormExample: Story = {
   decorators: [frame({ width: 360 })],
   render: () => {
     const [code, setCode] = useState<string>("")
-    const [error, setError] = useState<string | undefined>(undefined)
     const [submitted, setSubmitted] = useState<string | null>(null)
     return (
+      // Vazio ou incompleto, o próprio campo barra o envio: o onSubmit só
+      // recebe um código com os 6 dígitos.
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (code.length < 6) {
-            setError("Preencha os 6 dígitos enviados por SMS.")
-            return
-          }
-          setError(undefined)
           setSubmitted(code)
         }}
       >
@@ -299,13 +295,8 @@ export const FormExample: Story = {
             required
             label="Código SMS"
             description="Enviamos um código de 6 dígitos para (11) 99999-9999."
-            error={error}
             value={code}
-            onValueChange={(v) => {
-              setCode(v)
-              if (error) setError(undefined)
-            }}
-            onComplete={() => setError(undefined)}
+            onValueChange={setCode}
           />
           <ButtonGroup>
             <Button type="submit">Verificar</Button>
@@ -326,7 +317,7 @@ export const FormExample: Story = {
     docs: {
       description: {
         story:
-          "Form realista de verificação SMS: label + description, validação no submit e botão de reenvio.",
+          "Form realista de verificação SMS: label + description e botão de reenvio. Vazio ou incompleto, o campo barra o envio nativo e mostra a mensagem da lib embaixo dele.",
       },
     },
   },

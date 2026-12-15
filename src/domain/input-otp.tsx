@@ -8,6 +8,7 @@ import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { FieldShell, type LabelPosition } from "../primitives/_internal/field-shell"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
 import { useNativeError } from "../primitives/_internal/use-native-error"
+import { ValidationLabelsContext } from "../primitives/_internal/validation-labels-context"
 
 export interface InputOTPProps {
   length: number
@@ -191,6 +192,16 @@ function InputOTP({
     form.addEventListener("reset", reset)
     return () => form.removeEventListener("reset", reset)
   }, [])
+  // A code cut short is not a code. The input only has maxLength, and the
+  // pattern takes "123", so a native submit sent three digits of six. Like
+  // a native minLength, it stops the submit now, with the library's message
+  // under the field. An empty field is up to `required`.
+  const validation = React.useContext(ValidationLabelsContext)
+  const incomplete =
+    current.length > 0 && current.length < length ? validation.tooShort(length, current.length) : ""
+  React.useLayoutEffect(() => {
+    inputRef.current?.setCustomValidity(incomplete)
+  }, [incomplete])
   const hasError = error != null && error !== ""
   const hasDescription = description != null && description !== ""
 
