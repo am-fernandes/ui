@@ -176,7 +176,7 @@ Para apps internas que já usam cópias shadcn locais:
 
 ## FAQ
 
-**Posso usar com Vite ou Next.js?** Sim. O package é ESM puro; qualquer bundler com React 19 + Tailwind v4 funciona.
+**Posso usar com Vite ou Next.js?** Sim. O package é ESM puro; qualquer bundler com React 19 + Tailwind v4 funciona. No App Router, os componentes já trazem `"use client"` e podem ser renderizados de um Server Component, só com props que o servidor serializa: texto, números, objetos simples e elementos (`icon={<Plus />}`). Função e componente não atravessam: eventos, `renderLink`, `columns` da `DataTable`, `formatValue` e o ícone passado como componente (`icon: Plus`) em `AppShell` (`items`), `CommandPalette`, `DropdownMenu`, `RadioGroup`, `SegmentedControl`, `Token` e `Tree`. Monte essa parte num componente seu com `"use client"` (o shell em `app/shell.tsx`, por exemplo) e use-o no layout.
 
 **Posso adicionar variantes a um componente existente?** Não. Os componentes não aceitam `className`, `style` nem `asChild`: use as props semânticas (`tone`, `width`, `size`, `truncate`, `padding`…). O que faltar (uma variante, um tamanho, um bloco) é uma mudança na lib: abra uma issue.
 

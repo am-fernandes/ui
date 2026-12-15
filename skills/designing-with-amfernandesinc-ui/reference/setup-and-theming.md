@@ -77,7 +77,33 @@ Com roteador, o `<Link>` dele entra aqui, uma vez, para todos os links da lib: `
 
 ## Next.js (App Router)
 
-Os componentes da lib já trazem `"use client"`, então dá para importá-los de Server Components. Eventos e estado ficam num componente seu marcado com `"use client"`.
+Os componentes da lib já trazem `"use client"`, então dá para renderizá-los de um Server Component, desde que as props sejam o que o servidor serializa: texto, números, objetos simples e elementos (`icon={<Plus />}`). Função e componente não atravessam a fronteira ("Functions cannot be passed directly to Client Components"): eventos, o `renderLink`, as `columns` da `DataTable`, `formatValue` e o ícone passado como componente (`icon: Plus`) em `AppShell` (`items`), `CommandPalette`, `DropdownMenu`, `RadioGroup`, `SegmentedControl`, `Token` e `Tree`. Essa parte, e o estado, ficam num componente seu marcado com `"use client"`, usado no layout:
+
+```tsx
+// fora da verificação: depende de next
+// app/shell.tsx
+"use client"
+
+import { LayoutDashboard, Users } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { AppShell, type AppShellItem } from "@amfernandesinc/ui"
+
+const items: AppShellItem[] = [
+  { id: "painel", label: "Painel", icon: LayoutDashboard, href: "/" },
+  { id: "leads", label: "Leads", icon: Users, href: "/leads" },
+]
+
+export function Shell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  return (
+    <AppShell items={items} isActive={(item) => item.href === pathname}>
+      {children}
+    </AppShell>
+  )
+}
+```
+
+No `app/layout.tsx` (Server Component), `<Shell>{children}</Shell>` dentro do `UIProvider`.
 
 Prop que é função também fica do lado do cliente: o `renderLink` e o ícone passado como componente (`icon: Tag`). `Token`, `DropdownMenu`, `AppShell`, `Tree`, `CommandPalette`, `RadioGroup` e `SegmentedControl` com ícone vão num componente seu com `"use client"`. `Badge` e `Timeline` são de servidor e recebem `icon` direto de um Server Component.
 
