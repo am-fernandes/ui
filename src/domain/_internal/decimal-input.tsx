@@ -3,7 +3,11 @@
 import * as React from "react"
 
 import { parseBRNumber } from "@/lib/currency"
-import { parseTypedNumber, readTypedNumber } from "../../primitives/_internal/typed-number"
+import {
+  parseTypedNumber,
+  readTypedNumber,
+  roundTypedNumber,
+} from "../../primitives/_internal/typed-number"
 import { useLimitError } from "../../primitives/_internal/use-limit-error"
 import { isSubmitInProgress } from "../../primitives/_internal/use-native-error"
 import {
@@ -81,7 +85,7 @@ function parseDirect(
   const negative = allowNegative && text.startsWith("-")
   const parsed = parseTypedNumber(text)
   if (parsed == null) return { units: allowEmpty ? null : 0, negativeDraft: negative }
-  let units = toUnits(parsed, decimals) ?? 0
+  let units = toUnits(roundTypedNumber(parsed, decimals), decimals) ?? 0
   if (Math.abs(units) > MAX_UNITS) units = Math.sign(units) * MAX_UNITS
   if (Object.is(units, -0)) units = 0
   return { units, negativeDraft: false }
@@ -274,7 +278,10 @@ function DecimalInput({
       }
       return
     }
-    const next = toUnits(allowNegative ? pasted : Math.abs(pasted), decimals)
+    const next = toUnits(
+      roundTypedNumber(allowNegative ? pasted : Math.abs(pasted), decimals),
+      decimals,
+    )
     if (next == null || Math.abs(next) > MAX_UNITS) return
     commit(next, false, (text) => text.length)
   }

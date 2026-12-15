@@ -111,6 +111,30 @@ describe("NumberInput", () => {
     expect(input).toHaveValue("-5")
   })
 
+  // `Object.is`, because `toHaveBeenLastCalledWith` may take -0 for 0.
+  it.each(["-0", "-0,4"])("never reports or shows -0 (typed %s)", async (typed) => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Saldo" min={-10} onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Saldo" })
+    await userEvent.type(input, typed)
+    expect(Object.is(onValueChange.mock.lastCall?.[0], 0)).toBe(true)
+    await userEvent.tab()
+    expect(input).toHaveValue("0")
+  })
+
+  it.each([
+    ["2,5", 3],
+    ["-2,5", -3],
+  ])("rounds a half away from zero, the same for negatives (%s is %d)", async (typed, rounded) => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Saldo" min={-10} onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Saldo" })
+    await userEvent.type(input, typed)
+    expect(onValueChange).toHaveBeenLastCalledWith(rounded)
+    await userEvent.tab()
+    expect(input).toHaveValue(String(rounded))
+  })
+
   it("reads a typed Brazilian thousands dot before the decimal comma", async () => {
     const onValueChange = vi.fn()
     render(<NumberInput label="Área" decimals={2} onValueChange={onValueChange} />)

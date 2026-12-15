@@ -744,6 +744,23 @@ describe("PercentageInput", () => {
       expect(input).toHaveValue("12,00")
     })
 
+    it("um negativo no meio arredonda para longe do zero, como um positivo", async () => {
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      render(
+        <PercentageInput decimals={0} min={-100} defaultValue={0} onValueChange={onValueChange} />,
+      )
+      const input = screen.getByRole("textbox")
+      await user.clear(input)
+      await user.type(input, "-2,5")
+      expect(onValueChange).toHaveBeenLastCalledWith(-3)
+      await user.tab()
+      expect(input).toHaveValue("-3")
+      await user.clear(input)
+      await user.paste("-2,5")
+      expect(onValueChange).toHaveBeenLastCalledWith(-3)
+    })
+
     it("sem min negativo o sinal é ignorado", async () => {
       const user = userEvent.setup()
       render(<Limited />)
