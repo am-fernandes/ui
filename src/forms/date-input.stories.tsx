@@ -260,7 +260,7 @@ export const Typing: Story = {
     docs: {
       description: {
         story:
-          "Digitar `15031990` mostra `15/03/1990` e reporta `1990-03-15`. Ao sair com uma data que não existe, o campo diz que ela é inválida e reporta `''`.",
+          'Digitar `15031990` mostra `15/03/1990` e reporta `1990-03-15`. Ao sair com uma data que não existe, o campo diz que ela é inválida e reporta `\'\'`. Um ano de dois dígitos é completado ao sair do campo: até 20 anos à frente fica neste século, acima disso no anterior. Se esse ano fica fora de `min`, `max`, `"past"` ou `"future"` e o do outro século não, vale o outro: com `disabledDays="future"`, `15/03/40` é 1940.',
       },
     },
   },

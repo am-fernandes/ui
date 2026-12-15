@@ -113,6 +113,45 @@ describe("DateInput", () => {
     }
   })
 
+  // A birth date (no future days) took "15/03/40" as 2040 and refused it.
+  describe("a two-digit year the range rules out takes the other century", () => {
+    async function typeOn(props: Partial<React.ComponentProps<typeof DateInput>>, text: string) {
+      vi.useFakeTimers({ toFake: ["Date"] })
+      vi.setSystemTime(new Date("2026-06-15T12:00:00-03:00"))
+      try {
+        render(<Controlled onChangeSpy={vi.fn()} {...props} />)
+        await userEvent.type(input(), `${text}{Enter}`)
+      } finally {
+        vi.useRealTimers()
+      }
+    }
+
+    it('no future days: "15/03/40" is 1940', async () => {
+      await typeOn({ disabledDays: "future" }, "15/03/40")
+      expect(input()).toHaveValue("15/03/1940")
+      expect(screen.getByTestId("iso")).toHaveTextContent("1940-03-15")
+      expect(screen.queryByRole("alert")).toBeNull()
+    })
+
+    it('max in this year: "15/03/30" is 1930', async () => {
+      await typeOn({ max: "2026-12-31" }, "15/03/30")
+      expect(input()).toHaveValue("15/03/1930")
+      expect(screen.queryByRole("alert")).toBeNull()
+    })
+
+    it("a weekday rule does not move the year: a Sunday in 2030 stays, with the error", async () => {
+      await typeOn({ disabledDays: "weekends" }, "17/03/30")
+      expect(input()).toHaveValue("17/03/2030")
+      expect(screen.getByRole("alert")).toHaveTextContent("Esta data não está disponível.")
+    })
+
+    it("a day ahead in this year stays a typo, not 1926", async () => {
+      await typeOn({ disabledDays: "future" }, "16/07/26")
+      expect(input()).toHaveValue("16/07/2026")
+      expect(screen.getByRole("alert")).toHaveTextContent("Esta data não está disponível.")
+    })
+  })
+
   it("Tab to the calendar button completes the two-digit year without an error", async () => {
     const spy = vi.fn()
     render(<Controlled onChangeSpy={spy} />)

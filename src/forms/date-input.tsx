@@ -26,7 +26,11 @@ import {
   toIsoDate,
   todayIn,
 } from "./_internal/date-only"
-import { type DisabledDays, resolveDisabledDays } from "./_internal/disabled-days"
+import {
+  type DisabledDayPreset,
+  type DisabledDays,
+  resolveDisabledDays,
+} from "./_internal/disabled-days"
 import { Calendar } from "./calendar"
 
 export interface DateInputLabels {
@@ -61,11 +65,32 @@ const calendarButtonClasses: Record<ControlSize, { button: string; input: string
   lg: { button: "size-9", input: "pr-12" },
 }
 
-function withFullYear(digits: string): string {
+/** The years a field takes, `[lowest, highest]` as "yyyy"; "" is open. */
+type YearRange = [string, string]
+
+/**
+ * The digits with a two-digit year completed: up to 20 years ahead of this
+ * year stays in this century, beyond that in the previous one. When that
+ * year is outside the years the field takes and the other century's is
+ * inside, the other one: "15/03/40" in a birth date (no future days) is 1940.
+ */
+function withFullYear(digits: string, [lowest, highest]: YearRange): string {
   if (!/^\d{6}$/.test(digits)) return digits
-  const shortYear = Number(digits.slice(4))
-  const century = shortYear > (todayIn().getFullYear() % 100) + 20 ? "19" : "20"
-  return `${digits.slice(0, 4)}${century}${digits.slice(4)}`
+  const shortYear = digits.slice(4)
+  const pivot = Number(shortYear) > (todayIn().getFullYear() % 100) + 20 ? "19" : "20"
+  const other = pivot === "19" ? "20" : "19"
+  const takes = (century: string) => {
+    const year = `${century}${shortYear}`
+    return (lowest === "" || year >= lowest) && (highest === "" || year <= highest)
+  }
+  const century = !takes(pivot) && takes(other) ? other : pivot
+  return `${digits.slice(0, 4)}${century}${shortYear}`
+}
+
+/** Whether `days` rules out `preset`, alone or in a list. */
+function hasPreset(days: DisabledDays | undefined, preset: DisabledDayPreset): boolean {
+  if (days === preset) return true
+  return Array.isArray(days) && (days as Array<Date | DisabledDayPreset>).includes(preset)
 }
 
 const dateSpec: MaskSpec = {
@@ -237,6 +262,15 @@ function DateInput({
     if (date && isDayOff?.(date)) return l.unavailableDate
     return null
   }
+  // The years a two-digit year can land in. Only the range counts (min, max,
+  // "past", "future"): a weekday rule would swap a Sunday in 2030 for a
+  // Monday in 1930, and a day ahead in this year is a typo, not 1926.
+  const thisYear = String(todayIn().getFullYear())
+  const years = (...list: string[]) => list.filter((year) => year !== "").sort()
+  const yearRange: YearRange = [
+    years(minIso.slice(0, 4), hasPreset(disabledDays, "past") ? thisYear : "").at(-1) ?? "",
+    years(maxIso.slice(0, 4), hasPreset(disabledDays, "future") ? thisYear : "")[0] ?? "",
+  ]
   const minDate = isoToDate(minIso)
   const maxDate = isoToDate(maxIso)
   const calendarDisabled =
@@ -346,7 +380,7 @@ function DateInput({
   }
 
   const completeShortYear = () => {
-    const full = withFullYear(digits)
+    const full = withFullYear(digits, yearRange)
     const iso = digitsToIso(full)
     if (full === digits || iso == null) return false
     setDigits(full)
