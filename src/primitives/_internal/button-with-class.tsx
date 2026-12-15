@@ -361,10 +361,14 @@ function ButtonWithClass({
       <button
         ref={composedRef as React.Ref<HTMLButtonElement>}
         type={type ?? "button"}
+        // Before the props: an overlay's trigger renames it on purpose
+        // (`dialog-trigger`, `dropdown-menu-trigger`).
         data-slot="button"
+        {...props}
+        // After the props: a menu's trigger passes its own `data-disabled`
+        // (empty) through them, and the button's state wins.
         data-loading={loading ? "" : undefined}
         data-disabled={nativeDisabled ? "" : undefined}
-        {...props}
         className={classes}
         disabled={nativeDisabled || undefined}
         aria-disabled={softDisabled ? true : props["aria-disabled"]}

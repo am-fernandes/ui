@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { LinkProvider } from "@/lib/render-link"
 import { libraryClass } from "../overlays/_internal/library-class"
+import { DropdownMenu } from "../overlays/dropdown-menu"
 import { ButtonWithClass, buttonVariants } from "./_internal/button-with-class"
 import { Button, defaultButtonLabels } from "./button"
 
@@ -400,6 +401,21 @@ describe("Button", () => {
       </Button>,
     )
     expect(captured).toBeInstanceOf(HTMLButtonElement)
+  })
+
+  // The menu's trigger passes its own `data-disabled` (empty) down to the
+  // button: the button's state wins.
+  it("keeps data-disabled as the trigger of a DropdownMenu", () => {
+    render(
+      <DropdownMenu
+        trigger={<Button disabled>Mais ações</Button>}
+        items={[{ label: "Editar", onSelect: () => {} }]}
+      />,
+    )
+    const button = screen.getByRole("button", { name: "Mais ações" })
+    expect(button).toHaveAttribute("data-slot", "dropdown-menu-trigger")
+    expect(button).toBeDisabled()
+    expect(button).toHaveAttribute("data-disabled", "")
   })
 
   describe("text label and icon prop", () => {

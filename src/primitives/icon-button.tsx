@@ -104,9 +104,11 @@ function IconButton({
       // Never the native `disabled`: it would hide the tooltip, the only
       // text this button has, and take the button out of the tab order.
       aria-disabled={unavailable || undefined}
+      {...omitStyleProps(props)}
+      // After the props: a menu's trigger passes its own `data-disabled`
+      // (empty) through them, and the dimmed look hangs on this one.
       data-disabled={disabled ? "" : undefined}
       data-loading={loading ? "" : undefined}
-      {...omitStyleProps(props)}
       className={cn(
         buttonVariants({ variant, size }),
         // A square never gives way in a tight row: the text beside it does.

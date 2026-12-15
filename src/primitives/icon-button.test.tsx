@@ -1,9 +1,10 @@
 import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { Bell, Trash2 } from "lucide-react"
+import { Bell, MoreHorizontal, Trash2 } from "lucide-react"
 import * as React from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { DropdownMenu } from "../overlays/dropdown-menu"
 import { IconButton } from "./icon-button"
 
 describe("IconButton", () => {
@@ -121,6 +122,21 @@ describe("IconButton", () => {
       await userEvent.tab()
       expect(screen.getByRole("button", { name: "Excluir proposta" })).toHaveFocus()
       expect(await screen.findByRole("tooltip")).toHaveTextContent("Excluir proposta")
+    })
+
+    // The menu's trigger passes its own `data-disabled` (empty) down to the
+    // button: the button's state wins, so it is still dimmed.
+    it("stays dimmed as the trigger of a DropdownMenu", () => {
+      render(
+        <DropdownMenu
+          trigger={<IconButton icon={<MoreHorizontal />} label="Ações" disabled />}
+          items={[{ label: "Editar", onSelect: () => {} }]}
+        />,
+      )
+      const button = screen.getByRole("button", { name: "Ações" })
+      expect(button).toHaveAttribute("data-slot", "dropdown-menu-trigger")
+      expect(button).toHaveAttribute("aria-disabled", "true")
+      expect(button).toHaveAttribute("data-disabled", "")
     })
 
     it("is not marked in any way when enabled", () => {
