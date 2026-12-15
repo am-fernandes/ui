@@ -8,9 +8,13 @@ on:
 permissions:
   contents: read
 
+# Num PR, um push novo cancela o run anterior. Na main, cada commit tem o seu
+# grupo e roda até o fim: o Release (release.yml) só sai de um run da CI que
+# terminou com sucesso, e um merge logo depois do PR de versão não pode
+# cancelar a CI dele.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   typecheck:

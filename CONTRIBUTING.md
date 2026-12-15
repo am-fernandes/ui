@@ -283,8 +283,8 @@ A versionagem e o `CHANGELOG.md` são gerenciados via [changesets](https://githu
 1. **Em cada PR funcional**, rode `bun run changeset`. O CLI faz três perguntas: qual pacote mudou (só temos `@amfernandesinc/ui`), qual o tipo de bump (`patch` para correções, `minor` para novidades, `major` para o que quebra um app) e uma frase descrevendo a mudança do ponto de vista do consumidor.
    - **Uma mudança que quebra** diz o que o app faz, com **Quebra:** e **Como migrar:** no texto. O contrato `src/contracts/migration-docs.test.ts` exige, para cada changeset assim, uma linha na página de migração da versão (`src/docs/Migration1.mdx`, que cita o nome do changeset) e uma linha na tabela de migração da skill (`skills/…/reference/anti-patterns.md`, com o termo registrado em `SKILL_TERMS`). Sem as três, o teste falha.
 2. O arquivo gerado em `.changeset/*.md` **vai commitado junto com o PR**. Ele substitui a necessidade de editar `CHANGELOG.md` manualmente. Se o PR não tem impacto visível pra consumidor (refactor interno, ajuste de teste, doc), pule esta etapa.
-3. **Quando seu PR é merged**: o workflow `Release` (`.github/workflows/release.yml`) detecta os changesets pendentes e abre — ou atualiza — um PR chamado **"chore(release): version packages"**. Esse PR consolida todas as entradas em `CHANGELOG.md`, bumpa a versão em `package.json` e remove os arquivos `.changeset/*.md` consumidos.
-4. **Para publicar**: revise e merge o PR "version packages". No próximo run do workflow, ele detecta que não há changesets pendentes e roda `bun run changeset:publish`, empurrando para o registro.
+3. **Quando seu PR é merged**: a CI roda na `main`. Quando ela termina com sucesso (os dez jobs), o workflow `Release` (`.github/workflows/release.yml`) roda no commit que ela testou, detecta os changesets pendentes e abre — ou atualiza — um PR chamado **"chore(release): version packages"**. Esse PR consolida todas as entradas em `CHANGELOG.md`, bumpa a versão em `package.json` e remove os arquivos `.changeset/*.md` consumidos.
+4. **Para publicar**: revise e merge o PR "version packages". Ele não roda a CI própria (é aberto com o `GITHUB_TOKEN`, que não dispara workflows), então os checks obrigatórios ficam pendentes e o merge é de um admin. O merge dispara a CI na `main`; quando ela passa, o `Release` encontra o commit sem changesets pendentes e roda `bun run changeset:publish`, que publica no npm e cria a tag da versão nesse commit.
 
 `bun x changeset status` mostra a qualquer momento quais changesets estão pendentes para o próximo release. Para acompanhar o fluxo no GitHub, veja a aba **Actions** → workflow **Release**.
 
@@ -293,29 +293,36 @@ A versionagem e o `CHANGELOG.md` são gerenciados via [changesets](https://githu
 A CI roda no GitHub Actions. Três workflows:
 
 ### `.github/workflows/ci.yml` — em todo PR e merge para `main`
-Oito jobs em paralelo:
+Dez jobs em paralelo, com o nome que o GitHub mostra:
 
-| Job | Comando | Falha bloqueia merge? |
+| Job | Comando | Obrigatório para o merge hoje |
 |---|---|---|
 | **Typecheck** | `bun run typecheck` | sim |
 | **Lint** | `bun run lint` (biome) + `bun run audit:contrast` (contraste dos tokens e visão de cor) | sim |
 | **Unit tests + coverage gate (95%)** | `bun run test:coverage` + `bun scripts/coverage-gate.ts` | sim |
-| **Build** | `bun run build` | sim |
+| **Build library (tsup)** | `bun run build` + `bun run test:server-import` (cada entrada do `dist` importada como num Server Component) | sim |
 | **Build Storybook** | `bun run build-storybook` | sim |
-| **Visual regression** | `bunx playwright install chromium && bun run test:visual` | sim |
-| **E2E (Playwright)** | `bun run build-storybook` + `bun run test:e2e:ci` (os specs de `tests/e2e/` contra o Storybook estático, desktop + mobile + tablet, menos o visual) | sim |
-| **E2E WebKit (Safari)** | `bunx playwright install webkit` + `bun run build-storybook` + `bun run test:e2e:ci:webkit` (os specs de formulários, overlays, primitivos e UI nativa, e os de iPhone e iPad, no motor do Safari) | sim |
-| **Storybook tests (interaction + a11y)** | `bunx playwright install chromium` + `bun run test:storybook:ci` (as stories rodam pelo Vitest no Chromium, sem o build estático) | sim |
+| **Visual regression (Playwright)** | `bunx playwright install --with-deps chromium` + `bun run test:visual` + `bun run test:e2e:dev-only` (a guarda de tokens, que só existe fora de produção, no dev server) | sim |
+| **E2E (Playwright, desktop + mobile + tablet)** | `bun run build-storybook` + `bun run test:e2e:ci` (os specs de `tests/e2e/` contra o Storybook estático, desktop + mobile + tablet, menos o visual) | não |
+| **E2E WebKit (Safari, desktop + iPhone + iPad)** | `bunx playwright install --with-deps webkit` + `bun run build-storybook` + `bun run test:e2e:ci:webkit` (os specs de formulários, overlays, primitivos e UI nativa, e os de iPhone e iPad, no motor do Safari) | não |
+| **Consumer apps (Vite + Next.js, pacote instalado)** | `bunx playwright install --with-deps chromium` + `bun run test:consumer` (o pacote do `npm pack` instalado num app Vite e num Next.js: build, lint do app e a página no Chromium; ver `tests/consumer/README.md`) | não |
+| **Storybook tests (interaction + a11y)** | `bunx playwright install --with-deps chromium` + `bun run test:storybook:ci` (as stories rodam pelo Vitest no Chromium, sem o build estático) | não |
+
+"Obrigatório" é o que a proteção da `main` exige hoje (Settings → Branches): sem esses seis verdes, o PR não entra. Os outros quatro rodam em todo PR e aparecem nele, mas um vermelho não trava o botão de merge: confira antes de mergear. O release espera pelos dez: ele só roda quando a CI da `main` termina com sucesso.
 
 Local equivalente: `bun run ci:local` roda o lint, o contraste, o typecheck, os testes com o gate de cobertura, os dois builds e as stories. O visual e o e2e ficam de fora: rode `bun run test:visual` e `bun run test:e2e:ci` à parte.
 
 O **coverage gate** falha se `lines`, `statements` ou `functions` ficarem abaixo de 95%. `branches` é reportado mas não bloqueia (métrica volátil). Atualmente estamos em ~97% / ~95% / ~92% — bem acima da margem.
 
-### `.github/workflows/release.yml` — em todo merge para `main`
-Roda `changesets/action@v1`. Comportamento:
+### `.github/workflows/release.yml` — depois da CI de cada merge para `main`
+Roda quando a CI de um push na `main` termina (`workflow_run`), só se ela terminou com sucesso, e no commit que ela testou, não na ponta da `main`. Usa `changesets/action` (v1.9.0). Comportamento:
 
 - Se há changesets pendentes: abre/atualiza o PR **"chore(release): version packages"** (passo 3 acima).
-- Se não há changesets pendentes (você acabou de mergear esse PR): roda `bun run changeset:publish`.
+- Se não há changesets pendentes (você acabou de mergear esse PR): roda `bun run changeset:publish`, que publica no npm e cria a tag da versão no commit testado.
+
+Uma CI vermelha ou cancelada não dispara o release. Se um job falhou por instabilidade (um E2E, por exemplo), use **Re-run failed jobs** no run da CI: quando ele termina verde, o release roda.
+
+O `workflows: [CI]` do `release.yml` é o `name:` do `ci.yml`. Mudou um, mude o outro: com um nome que não existe, o release para de rodar sem erro nenhum. As ações de terceiros (`changesets/action`, `oven-sh/setup-bun`) ficam fixadas num commit, com a versão num comentário ao lado; ao atualizar, troque os dois juntos.
 
 Secrets requeridos no repo:
 
@@ -334,7 +341,7 @@ A URL pública fica em `https://am-fernandes.github.io/ui` (mesmo com repo priva
 
 ### Cancelamento de runs duplicados
 
-Os workflows usam `concurrency: cancel-in-progress: true` na CI e no deploy do Storybook. Pushes consecutivos para a mesma PR cancelam runs anteriores automaticamente, economizando minutos.
+Num PR, um push novo cancela o run anterior da CI, economizando minutos. Na `main`, cada commit roda a CI até o fim, porque o release depende dela. O deploy do Storybook cancela o run anterior também na `main`.
 
 ### Como debugar uma falha de CI
 

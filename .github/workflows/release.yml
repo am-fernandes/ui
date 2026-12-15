@@ -1,8 +1,16 @@
 name: Release
 
+# Roda depois da CI de um push na main, no commit que ela testou: o PR de
+# versão e a publicação no npm só saem de um commit com os jobs da CI verdes.
 on:
-  push:
+  workflow_run:
+    # O `name:` de .github/workflows/ci.yml. Se ele mudar, mude aqui: um nome
+    # que não existe desliga o release sem erro nenhum.
+    workflows: [CI]
+    types: [completed]
     branches: [main]
+
+permissions: {}
 
 concurrency:
   group: release
@@ -11,16 +19,18 @@ concurrency:
 jobs:
   release:
     name: Version PR or publish
+    # Só a CI de um push que terminou verde. Uma que falhou, foi cancelada ou
+    # veio de um PR não abre PR de versão nem publica.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      pull-requests: write
-      id-token: write
-      packages: write
+      contents: write # a tag e o GitHub Release da versão publicada
+      pull-requests: write # o PR "version packages"
     steps:
-      - name: Checkout (full history for changesets)
+      - name: Checkout (o commit que a CI testou, com o histórico todo)
         uses: actions/checkout@v7
         with:
+          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
 
       - uses: ./.github/actions/setup
@@ -29,7 +39,13 @@ jobs:
 
       - name: Create Release PR or publish
         id: changesets
-        uses: changesets/action@v1
+        # Fixa num commit: este job tem o NPM_TOKEN e escreve no repo. Ao
+        # atualizar, troque o SHA e a versão do comentário juntos.
+        # Não ligue `commitMode: github-api`: nesse modo a tag da versão é
+        # criada em github.sha (a ponta da main quando a CI terminou), não no
+        # commit testado. No modo padrão (git-cli), `changeset publish` cria a
+        # tag no HEAD deste checkout e a action a envia com `git push`.
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
         with:
           version: bun run changeset:version
           publish: bun run changeset:publish
@@ -37,9 +53,8 @@ jobs:
           title: "chore(release): version packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # NPM_TOKEN must be added to repo secrets before the first
-          # publish — required because publishConfig.registry is the
-          # public npm registry. If you switch publishConfig to GitHub
-          # Packages (https://npm.pkg.github.com), the GITHUB_TOKEN above
-          # is enough and this NPM_TOKEN line can be removed.
+          # O NPM_TOKEN (Settings → Secrets and variables → Actions) publica
+          # no npm público, o registro de publishConfig. Para o GitHub
+          # Packages (https://npm.pkg.github.com), o GITHUB_TOKEN basta, com a
+          # permissão `packages` (escrita) no job.
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
