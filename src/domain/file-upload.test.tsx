@@ -50,12 +50,21 @@ describe("FileUpload", () => {
       <FileUpload
         accept={[
           "application/vnd.ms-excel.sheet.macroEnabled.12",
+          "application/vnd.ms-excel.sheet.binary.macroEnabled.12",
+          "application/vnd.ms-excel.template.macroEnabled.12",
+          "application/vnd.ms-excel.addin.macroEnabled.12",
           "application/vnd.ms-word.document.macroEnabled.12",
+          "application/vnd.ms-word.template.macroEnabled.12",
           "application/vnd.ms-powerpoint.presentation.macroEnabled.12",
+          "application/vnd.ms-powerpoint.template.macroEnabled.12",
+          "application/vnd.ms-powerpoint.slideshow.macroEnabled.12",
+          "application/vnd.ms-powerpoint.addin.macroEnabled.12",
         ]}
       />,
     )
-    expect(screen.getByText("XLSM, DOCM, PPTM")).toBeInTheDocument()
+    expect(
+      screen.getByText("XLSM, XLSB, XLTM, XLAM, DOCM, DOTM, PPTM, POTM, PPSM, PPAM"),
+    ).toBeInTheDocument()
   })
 
   it("takes the accept category names from labels", () => {
