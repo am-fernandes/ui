@@ -652,6 +652,24 @@ describe("TimePicker: the field's own warning goes with the time it was about", 
     expect(screen.queryByRole("alert")).toBeNull()
   })
 
+  it("emptying both fields clears the warning: an empty time is not an invalid one", async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <TimePicker label="Início" defaultValue="" />
+        <button type="button">Fora</button>
+      </>,
+    )
+    await user.type(minuteBox(), "30")
+    await warnAboutTheHour(user)
+    await user.clear(minuteBox())
+    await user.click(screen.getByRole("button", { name: "Fora" }))
+    expect(hourBox()).toHaveValue("")
+    expect(minuteBox()).toHaveValue("")
+    expect(screen.queryByRole("alert")).toBeNull()
+    expect(hourBox()).not.toHaveAttribute("aria-invalid")
+  })
+
   it("a controlled field's reset drops the digits that never became its value", async () => {
     const user = userEvent.setup()
     function Host() {

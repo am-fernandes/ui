@@ -346,9 +346,11 @@ function TimePicker({
     minuteRef.current?.select()
   }
 
+  // The warning goes with a whole valid time, or with both fields empty: an
+  // empty time is not an invalid one.
   const handleHourChange = (raw: string) => {
     setHour(raw)
-    if (timeOf(raw, minute) !== "") setOwnError(null)
+    if (timeOf(raw, minute) !== "" || (raw === "" && minute === "")) setOwnError(null)
     emit(raw, minute)
     if (raw.length !== 2) return
     const hNum = Number.parseInt(raw, 10)
@@ -358,7 +360,7 @@ function TimePicker({
 
   const handleMinuteChange = (raw: string) => {
     setMinute(raw)
-    if (timeOf(hour, raw) !== "") setOwnError(null)
+    if (timeOf(hour, raw) !== "" || (hour === "" && raw === "")) setOwnError(null)
     emit(hour, raw)
   }
 
