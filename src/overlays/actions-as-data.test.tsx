@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -73,7 +73,46 @@ describe("actions as data in Dialog and Sheet", () => {
       expect(onOpenChange).toHaveBeenCalledWith(false)
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     })
+
+    it(`${Modal.displayName}: Ctrl, ⌘, Shift or Alt on a link action opens it elsewhere and keeps the modal`, () => {
+      const onOpenChange = vi.fn()
+      const onClick = vi.fn()
+      render(
+        <Modal
+          defaultOpen
+          onOpenChange={onOpenChange}
+          title="Lead salvo"
+          primaryAction={{ label: "Ver lead", href: "#lead-42" }}
+          secondaryAction={{ label: "Ver todos", href: "#leads", onClick }}
+        />,
+      )
+      for (const modifier of ["ctrlKey", "metaKey", "shiftKey", "altKey"]) {
+        for (const name of ["Ver lead", "Ver todos"]) {
+          fireEvent.click(screen.getByRole("link", { name }), { [modifier]: true })
+          expect(onOpenChange).not.toHaveBeenCalled()
+        }
+      }
+      // As in the AppShell: a link opened elsewhere leaves this page alone,
+      // its `onClick` included.
+      expect(onClick).not.toHaveBeenCalled()
+      expect(screen.getByRole("dialog")).toBeInTheDocument()
+    })
   }
+
+  it("a blocked href is drawn as a button: a click with Ctrl on it still closes", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    const onOpenChange = vi.fn()
+    render(
+      <Dialog
+        defaultOpen
+        onOpenChange={onOpenChange}
+        title="Lead salvo"
+        secondaryAction={{ label: "Voltar", href: "javascript:alert(1)" }}
+      />,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }), { ctrlKey: true })
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
 
   it("an async primary spins, then closes when it resolves", async () => {
     const work = deferred()

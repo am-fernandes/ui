@@ -2,8 +2,10 @@
 
 import * as React from "react"
 
+import { isModifiedClick } from "../../navigation/_internal/link-click"
 import { Button } from "../button"
 import { ButtonGroup, type ButtonGroupAlign, type ButtonGroupOrientation } from "../button-group"
+import { isSafeLink } from "./safe-link"
 
 /**
  * An action described as data: the library draws the button, picks its
@@ -26,7 +28,9 @@ export interface ActionSpec {
   onClick?: () => void | Promise<unknown>
   /**
    * Makes it a link (through the `UIProvider`'s `renderLink`). In a `Dialog`
-   * or `Sheet`, a click on it also closes the modal.
+   * or `Sheet`, a click on it also closes the modal. A click with Ctrl, ⌘,
+   * Shift or Alt opens the link elsewhere and leaves the page as it is: the
+   * modal stays open and `onClick` is not called.
    */
   href?: string
   /**
@@ -99,8 +103,10 @@ function ActionButton({
     }
   }, [])
 
-  const handleClick = () => {
+  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     if (pendingRef.current) return
+    // A new tab or window (Ctrl, ⌘, Shift, Alt): the modal stays as it is.
+    if (isSafeLink(action.href) && isModifiedClick(event)) return
     // A submit button: the form's own `onSubmit` does the work.
     if (action.form != null) return
     if (action.onClick == null) {

@@ -28,7 +28,9 @@ export interface ActionSpec {
   onClick?: () => void | Promise<unknown>
   /**
    * Makes it a link (through the `UIProvider`'s `renderLink`). In a `Dialog`
-   * or `Sheet`, a click on it also closes the modal.
+   * or `Sheet`, a click on it also closes the modal. A click with Ctrl, ⌘,
+   * Shift or Alt opens the link elsewhere and leaves the page as it is: the
+   * modal stays open and `onClick` is not called.
    */
   href?: string
   /**
