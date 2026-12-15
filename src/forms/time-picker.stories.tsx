@@ -20,7 +20,7 @@ const meta = {
           "- Digitar 2 dígitos válidos em horas (00–23) avança o foco para minutos.",
           "- `ArrowUp` / `ArrowDown` incrementa/decrementa o campo focado e dá a volta nos extremos (depois de 23 vem 00).",
           "- `:` em horas completa a hora e pula para minutos: `9:` vira `09`.",
-          "- Um valor fora do intervalo (hora 25, minuto 75) é apagado ao sair do campo, e o campo reporta `''`.",
+          "- Um valor fora do intervalo (hora 25, minuto 75) é apagado ao sair do campo, com o aviso \"Horário inválido\", e o campo reporta `''`. Num `<form>` nativo, o envio para no campo enquanto o valor ou o aviso está na tela.",
           "",
           "**Props principais:**",
           "- `value` — string `HH:MM` (24h) ou `''` para vazio.",

@@ -12,7 +12,7 @@ import { FieldShell, type LabelPosition } from "../primitives/_internal/field-sh
 import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { RequiredProxy } from "../primitives/_internal/required-proxy"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
-import { useNativeError } from "../primitives/_internal/use-native-error"
+import { isSubmitInProgress, useNativeError } from "../primitives/_internal/use-native-error"
 import { assignRef } from "./_internal/assign-ref"
 
 const MIN_HOUR = 0
@@ -94,6 +94,8 @@ export interface TimePickerProps {
   /**
    * Name of the field in a native form. A hidden input sends `"HH:MM"`, or
    * `""` while the time is incomplete; the two visible fields have no name.
+   * An hour or minute out of range makes the picker invalid for the browser,
+   * so a native submit (Enter included) stops on it with the field's message.
    */
   name?: string
   /** Id of a `<form>` elsewhere in the page that the value belongs to. */
@@ -172,6 +174,7 @@ interface TimeFieldProps {
   onBlur: () => void
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void
   onPaste: (e: React.ClipboardEvent<HTMLInputElement>) => void
+  onInvalid?: () => void
   disabled?: boolean
   readOnly?: boolean
   ref?: React.Ref<HTMLInputElement>
@@ -189,6 +192,7 @@ function TimeField({
   onBlur,
   onKeyDown,
   onPaste,
+  onInvalid,
   disabled,
   readOnly,
   ref,
@@ -217,6 +221,7 @@ function TimeField({
       onBlur={onBlur}
       onKeyDown={onKeyDown}
       onPaste={onPaste}
+      onInvalid={onInvalid}
       onMouseDown={(e) => {
         focusedByPress.current = e.currentTarget.ownerDocument.activeElement !== e.currentTarget
       }}
@@ -339,6 +344,22 @@ function TimePicker({
     const next = timeOf(nextHour, nextMinute)
     if (next !== reported.current) report(next)
   }
+
+  // An hour or minute out of range, on screen or cleared with the warning,
+  // makes the picker invalid for the browser: a native submit (Enter
+  // included, which leaves no blur behind) stops here with the field's
+  // message, instead of sending "" for the time on screen. An incomplete
+  // time is not out of range: it is sent as "", and `required` checks it.
+  const outOfRange = (raw: string, min: number, max: number) =>
+    raw !== "" && normalizeSegment(raw, min, max) === ""
+  const typedProblem =
+    ownError ??
+    (outOfRange(hour, MIN_HOUR, MAX_HOUR) || outOfRange(minute, MIN_MINUTE, MAX_MINUTE)
+      ? l.invalidTime
+      : null)
+  React.useEffect(() => {
+    hourRef.current?.setCustomValidity(typedProblem ?? "")
+  }, [typedProblem])
 
   const focusMinute = () => {
     skipHourBlurRef.current = true
@@ -534,6 +555,12 @@ function TimePicker({
           onBlur={handleHourBlur}
           onKeyDown={handleHourKeyDown}
           onPaste={handlePaste}
+          // A native submit stopped on a time out of range: the field shows
+          // why, as it does when it is left. `checkValidity()` by the app
+          // shows nothing.
+          onInvalid={() => {
+            if (typedProblem != null && isSubmitInProgress()) setOwnError(typedProblem)
+          }}
           disabled={disabled}
           readOnly={readOnly}
         />
@@ -565,7 +592,13 @@ function TimePicker({
             disabled={disabled}
           />
         ) : null}
-        {required && !disabled && !readOnly && timeOf(hour, minute) === "" ? (
+        {/* Empty and required: the browser stops on the proxy. A time out of
+            range stops on the hour instead, with its own message. */}
+        {required &&
+        !disabled &&
+        !readOnly &&
+        timeOf(hour, minute) === "" &&
+        typedProblem == null ? (
           <RequiredProxy form={form} />
         ) : null}
       </div>

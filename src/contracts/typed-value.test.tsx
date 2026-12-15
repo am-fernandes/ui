@@ -121,6 +121,7 @@ const cases: TypedCase[] = [
       await user.keyboard("{Backspace}75")
     },
     before: "08:15",
+    blocks: true,
   },
   {
     name: "NumberInput, emptied",

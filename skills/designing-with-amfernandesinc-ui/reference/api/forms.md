@@ -892,7 +892,7 @@ export interface SelectProps {
 | `size` | `ControlSize` | `"md"` | Height of the box: `sm` 32px, `md` 40px, `lg` 44px, the same as a button or input of that size. |
 | `readOnly` | `boolean` | `false` | Shows the time without letting it be edited: the fields stay readable, take focus and are submitted with the form, but typing, the arrows and paste change nothing. For a view-only screen; `disabled` is for a field that does not apply. |
 | `onBlur` | `(event: React.FocusEvent<HTMLElement>) => void` | — | Called when the focus leaves the picker as a whole, after the field left was completed or cleared. Moving between the hour and the minutes does not count. |
-| `name` | `string` | — | Name of the field in a native form. A hidden input sends `"HH:MM"`, or `""` while the time is incomplete; the two visible fields have no name. |
+| `name` | `string` | — | Name of the field in a native form. A hidden input sends `"HH:MM"`, or `""` while the time is incomplete; the two visible fields have no name. An hour or minute out of range makes the picker invalid for the browser, so a native submit (Enter included) stops on it with the field's message. |
 | `form` | `string` | — | Id of a `<form>` elsewhere in the page that the value belongs to. |
 | `labels` | `Partial<TimePickerLabels>` | — | Texts of the picker. Defaults in `defaultTimePickerLabels`. |
 | `ref` | `React.Ref<HTMLInputElement>` | — | Forwarded to the hour input. |
@@ -979,6 +979,8 @@ export interface TimePickerProps {
   /**
    * Name of the field in a native form. A hidden input sends `"HH:MM"`, or
    * `""` while the time is incomplete; the two visible fields have no name.
+   * An hour or minute out of range makes the picker invalid for the browser,
+   * so a native submit (Enter included) stops on it with the field's message.
    */
   name?: string
   /** Id of a `<form>` elsewhere in the page that the value belongs to. */

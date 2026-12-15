@@ -691,3 +691,61 @@ describe("TimePicker: the field's own warning goes with the time it was about", 
     expect(screen.queryByRole("alert")).toBeNull()
   })
 })
+
+// A time out of range showed "Horário inválido" and still let a native submit
+// go, with "" for the time on screen; required said "Preencha este campo."
+describe("TimePicker: a time out of range stops a native submit", () => {
+  const hourBox = () => screen.getByLabelText("Horas") as HTMLInputElement
+  const minuteBox = () => screen.getByLabelText("Minutos") as HTMLInputElement
+  function NativeForm(props: { required?: boolean; onSubmit: (hora: string) => void }) {
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          props.onSubmit(String(new FormData(e.currentTarget).get("hora")))
+        }}
+      >
+        <TimePicker label="Início" name="hora" required={props.required} />
+        <button type="submit">Salvar</button>
+      </form>
+    )
+  }
+
+  it("Enter with an hour out of range does not send, and says why", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<NativeForm onSubmit={onSubmit} />)
+    await user.type(minuteBox(), "30")
+    await user.type(hourBox(), "25{Enter}")
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByRole("alert")).toHaveTextContent("Horário inválido. Use o formato HH:MM.")
+    expect(hourBox()).toHaveValue("25")
+    expect(hourBox()).toHaveFocus()
+  })
+
+  it("required: the message is the field's own, not 'Preencha este campo.'", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<NativeForm required onSubmit={onSubmit} />)
+    await user.type(minuteBox(), "30")
+    await user.type(hourBox(), "25{Enter}")
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByRole("alert")).toHaveTextContent("Horário inválido. Use o formato HH:MM.")
+  })
+
+  it("clicking Salvar after an hour out of range does not send, until the hour is fixed", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(<NativeForm onSubmit={onSubmit} />)
+    await user.type(minuteBox(), "30")
+    await user.type(hourBox(), "25")
+    await user.click(screen.getByRole("button", { name: "Salvar" }))
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByRole("alert")).toHaveTextContent("Horário inválido")
+    await user.type(hourBox(), "09")
+    expect(screen.queryByRole("alert")).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Salvar" }))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(onSubmit).toHaveBeenCalledWith("09:30")
+  })
+})
