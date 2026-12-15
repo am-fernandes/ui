@@ -270,28 +270,40 @@ export interface FileUploadProps {
   onBlur?: (event: React.FocusEvent<HTMLElement>) => void
 }
 
+/**
+ * The entries of `accept`, trimmed and spelled as the app wrote them, from a
+ * string or a list (whose items may hold commas too). `null` when there is
+ * none (`""`, `[]`, `[" "]`): any file goes, as with a native `accept=""`.
+ */
+function acceptPatterns(accept?: string | string[]): string[] | null {
+  if (accept == null) return null
+  const patterns = (Array.isArray(accept) ? accept.join(",") : accept)
+    .split(",")
+    .map((pattern) => pattern.trim())
+    .filter((pattern) => pattern !== "")
+  return patterns.length > 0 ? patterns : null
+}
+
+/** The native `accept`, spelled as the app wrote it: MIME lookups may care about case. */
 function normalizeAccept(accept?: string | string[]): string | undefined {
-  if (accept == null) return undefined
-  return Array.isArray(accept) ? accept.join(",") : accept
+  return acceptPatterns(accept)?.join(",")
 }
 
 function fileMatchesAccept(file: File, accept?: string | string[]): boolean {
-  if (accept == null) return true
-  const patterns = Array.isArray(accept) ? accept : accept.split(",").map((s) => s.trim())
-  if (patterns.length === 0) return true
-  return patterns.some((pattern) => {
-    if (!pattern) return false
+  const patterns = acceptPatterns(accept)
+  if (patterns == null) return true
+  // Case does not matter, as in the native accept: the File API lowercases
+  // the type, and Microsoft writes "…sheet.macroEnabled.12".
+  const name = file.name.toLowerCase()
+  const type = file.type.toLowerCase()
+  return patterns.some((written) => {
+    const pattern = written.toLowerCase()
     if (pattern.startsWith(".")) {
-      const name = file.name.toLowerCase()
-      const ext = pattern.toLowerCase()
       // Require a stem before the extension — files literally named ".pdf" should not match ".pdf".
-      return name.length > ext.length && name.endsWith(ext)
+      return name.length > pattern.length && name.endsWith(pattern)
     }
-    if (pattern.endsWith("/*")) {
-      const prefix = pattern.slice(0, -1)
-      return file.type.startsWith(prefix)
-    }
-    return file.type === pattern
+    if (pattern.endsWith("/*")) return type.startsWith(pattern.slice(0, -1))
+    return type === pattern
   })
 }
 
@@ -385,14 +397,13 @@ function defaultDescription(
   maxSize?: number,
 ) {
   const parts: string[] = []
-  if (accept != null) {
+  const patterns = acceptPatterns(accept)
+  if (patterns != null) {
     // ".jpg,.jpeg,image/jpeg" is one type: "JPG", once.
-    const patterns = new Set(
-      (Array.isArray(accept) ? accept : accept.split(","))
-        .map((pattern) => describeAcceptPattern(pattern, labels.acceptCategories))
-        .filter((pattern) => pattern !== ""),
+    const names = new Set(
+      patterns.map((pattern) => describeAcceptPattern(pattern, labels.acceptCategories)),
     )
-    if (patterns.size > 0) parts.push([...patterns].join(", "))
+    parts.push([...names].join(", "))
   }
   if (maxSize != null) parts.push(labels.maxSizeHint(formatBytes(maxSize, labels.sizeUnits)))
   return parts.length > 0 ? parts.join(" · ") : null

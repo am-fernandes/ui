@@ -327,6 +327,47 @@ describe("FileUpload", () => {
     expect(onValueChange).toHaveBeenCalledWith([png])
   })
 
+  // Regressão: a comparação do MIME diferenciava maiúsculas. O navegador
+  // aceita o arquivo no seletor (o accept nativo não diferencia) e o campo
+  // o recusava depois.
+  describe("accept sem diferenciar maiúsculas, espaços e entradas vazias", () => {
+    function pick(accept: string | string[], file: File) {
+      const onValueChange = vi.fn()
+      const onReject = vi.fn()
+      render(<FileUpload accept={accept} onValueChange={onValueChange} onReject={onReject} />)
+      const input = document.querySelector("input[type=file]") as HTMLInputElement
+      fireEvent.change(input, { target: { files: [file] } })
+      return { onValueChange, onReject }
+    }
+
+    it("o MIME escrito como a Microsoft (macroEnabled) aceita o tipo do arquivo", () => {
+      const xlsm = "application/vnd.ms-excel.sheet.macroEnabled.12"
+      // O File API guarda o tipo em minúsculas.
+      const file = makeFile("planilha.xlsm", xlsm)
+      expect(file.type).toBe(xlsm.toLowerCase())
+      const { onValueChange, onReject } = pick(xlsm, file)
+      expect(onValueChange).toHaveBeenCalledWith([file])
+      expect(onReject).not.toHaveBeenCalled()
+    })
+
+    it("'Image/*' aceita um PNG", () => {
+      const png = makeFile("foto.png", "image/png")
+      expect(pick("Image/*", png).onValueChange).toHaveBeenCalledWith([png])
+    })
+
+    it("uma entrada com espaço na lista vale como a sem espaço", () => {
+      const png = makeFile("foto.png", "image/png")
+      expect(pick([" image/png"], png).onValueChange).toHaveBeenCalledWith([png])
+    })
+
+    it("accept vazio aceita qualquer arquivo e não mostra dica, como accept={[]}", () => {
+      const pdf = makeFile("contrato.pdf", "application/pdf")
+      expect(pick("", pdf).onValueChange).toHaveBeenCalledWith([pdf])
+      expect(document.querySelector("input[type=file]")).not.toHaveAttribute("accept")
+      expect(screen.getByRole("button", { name: /Arraste/ })).not.toHaveAccessibleDescription()
+    })
+  })
+
   it("treats accept=undefined as accept-anything (matches any file)", () => {
     const onValueChange = vi.fn()
     render(<FileUpload onValueChange={onValueChange} />)
