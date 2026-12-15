@@ -166,18 +166,39 @@ function InputOTP({
   // transformer, or on iOS) writes the value without the input's say.
   const [inner, setInner] = React.useState(defaultValue ?? "")
   const current = value ?? inner
+  const inputRef = React.useRef<HTMLInputElement>(null)
+  const composedRef = useComposedRefs(inputRef, ref)
+  // A code cut short is not a code. The input only has maxLength, and the
+  // pattern takes "123", so a native submit sent three digits of six. Like
+  // a native minLength, it stops the submit now, with the library's message
+  // under the field. An empty field is up to `required`.
+  const validation = React.useContext(ValidationLabelsContext)
+  const shortBy = (code: string) =>
+    code.length > 0 && code.length < length ? validation.tooShort(length, code.length) : ""
+  // A controlled field renders again after every change, so the check
+  // below runs even when the app refuses the code.
+  const [, resync] = React.useReducer((n: number) => n + 1, 0)
   const change = (next: string) => {
     if (readOnly) return
+    // Before the app hears of it: an app that submits the form from
+    // onValueChange, on the last character, is checked against this code,
+    // not against the one before it.
+    inputRef.current?.setCustomValidity(shortBy(next))
     if (value === undefined) setInner(next)
+    else resync()
     onValueChange?.(next)
   }
+  // After every render, the code in the field decides: a reset, a value
+  // from the app, or a change the app refused.
+  const incomplete = shortBy(current)
+  React.useLayoutEffect(() => {
+    inputRef.current?.setCustomValidity(incomplete)
+  })
 
   // An uncontrolled field goes back to `defaultValue` when its form is reset,
   // like a native input. The code lives in state (input-otp is always
   // controlled here), so the browser's reset alone left the old code on
   // screen and in the form.
-  const inputRef = React.useRef<HTMLInputElement>(null)
-  const composedRef = useComposedRefs(inputRef, ref)
   const onFormReset = React.useRef(() => {})
   onFormReset.current = () => {
     if (value !== undefined) return
@@ -192,16 +213,6 @@ function InputOTP({
     form.addEventListener("reset", reset)
     return () => form.removeEventListener("reset", reset)
   }, [])
-  // A code cut short is not a code. The input only has maxLength, and the
-  // pattern takes "123", so a native submit sent three digits of six. Like
-  // a native minLength, it stops the submit now, with the library's message
-  // under the field. An empty field is up to `required`.
-  const validation = React.useContext(ValidationLabelsContext)
-  const incomplete =
-    current.length > 0 && current.length < length ? validation.tooShort(length, current.length) : ""
-  React.useLayoutEffect(() => {
-    inputRef.current?.setCustomValidity(incomplete)
-  }, [incomplete])
   const hasError = error != null && error !== ""
   const hasDescription = description != null && description !== ""
 

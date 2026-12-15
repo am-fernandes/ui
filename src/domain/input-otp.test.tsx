@@ -253,6 +253,60 @@ describe("InputOTP", () => {
       expect(form.checkValidity()).toBe(true)
     })
 
+    // Regressão: o aviso só mudava depois do re-render. Um app que envia o
+    // form em onValueChange, no último dígito, era barrado pelo aviso de
+    // "agora são 5" com o campo já cheio.
+    it.each(["onValueChange", "onComplete"] as const)(
+      "um envio automático no último dígito, em %s, não é barrado",
+      (from) => {
+        const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault())
+        function AutoSubmit() {
+          const [code, setCode] = React.useState("")
+          const formRef = React.useRef<HTMLFormElement>(null)
+          return (
+            <form ref={formRef} onSubmit={onSubmit}>
+              <InputOTP
+                length={6}
+                label="Código"
+                required
+                value={code}
+                onValueChange={(next) => {
+                  setCode(next)
+                  if (from === "onValueChange" && next.length === 6)
+                    formRef.current?.requestSubmit()
+                }}
+                onComplete={() => {
+                  if (from === "onComplete") formRef.current?.requestSubmit()
+                }}
+              />
+            </form>
+          )
+        }
+        render(<AutoSubmit />)
+        const input = screen.getByRole("textbox", { name: /Código/ }) as HTMLInputElement
+        fireEvent.change(input, { target: { value: "12345" } })
+        expect(input.validationMessage).toBe("Use pelo menos 6 caracteres (agora são 5).")
+        fireEvent.change(input, { target: { value: "123456" } })
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+        expect(input.validity.valid).toBe(true)
+      },
+    )
+
+    // O aviso vale para o código que fica no campo: um sexto dígito que o app
+    // não aceita não deixa passar os cinco que estão lá.
+    it("um código que o app recusa mantém o aviso do código que está no campo", () => {
+      render(
+        <form data-testid="form">
+          <InputOTP length={6} label="Código" value="12345" onValueChange={() => {}} />
+        </form>,
+      )
+      const input = screen.getByRole("textbox", { name: /Código/ }) as HTMLInputElement
+      fireEvent.change(input, { target: { value: "123456" } })
+      expect(input.value).toBe("12345")
+      expect(input.validationMessage).toBe("Use pelo menos 6 caracteres (agora são 5).")
+      expect((screen.getByTestId("form") as HTMLFormElement).checkValidity()).toBe(false)
+    })
+
     it("vazio e sem required, o campo não barra o envio", () => {
       render(
         <form data-testid="form">
