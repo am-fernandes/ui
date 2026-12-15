@@ -566,6 +566,18 @@ describe("TitleTooltips", () => {
       expect(term).toHaveAttribute("title", "Dica")
     })
 
+    it("leaves no timer behind when it unmounts with the tooltip open", () => {
+      const { unmount } = setup(<span title="Dica">Termo</span>)
+      hover(screen.getByText("Termo"))
+      wait(200)
+      expect(tooltip()).toHaveTextContent("Dica")
+      wait(0) // Radix's own timer, from when the content mounted.
+      expect(vi.getTimerCount()).toBe(0)
+      unmount()
+      // A timer left here would set state after the test's window is gone.
+      expect(vi.getTimerCount()).toBe(0)
+    })
+
     it("warns about a second instance and still shows one tooltip", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
       render(

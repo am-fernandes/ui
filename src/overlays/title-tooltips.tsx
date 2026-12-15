@@ -460,10 +460,12 @@ function TitleTooltips() {
       })
       watcherRef.current = watcher
       return () => {
-        window.clearTimeout(cleanupTimerRef.current)
-        cleanupTimerRef.current = undefined
+        // Destroy first: closing an open tip starts the cleanup timer, which
+        // must not outlive the component.
         watcher.destroy()
         watcherRef.current = null
+        window.clearTimeout(cleanupTimerRef.current)
+        cleanupTimerRef.current = undefined
       }
     }
     const instance: Instance = { start, stop: undefined }
