@@ -1392,7 +1392,10 @@ export interface SkeletonGroupProps extends ClosedDomProps<React.HTMLAttributes<
 
 ```ts
 export interface SkeletonLabels {
-  /** Read once when the group appears. */
+  /**
+   * Read once when the group appears. Also the name of a `Typography`
+   * heading in `loading`.
+   */
   loading: string
 }
 ```
@@ -2011,7 +2014,7 @@ export interface TokenProps
 | `tabular` | `boolean` | `false` | Align digits vertically (`tabular-nums`), for KPIs, prices and counts. |
 | `mono` | `boolean` | `false` | Geist Mono, for what is read character by character: an ID, a contract number, a hash, a code. |
 | `truncate` | `boolean` | `false` | Single-line ellipsis truncation (`min-w-0 truncate`). Cut text shows the whole of it in the library's tooltip on hover, as `Button truncate` does. |
-| `loading` | `boolean` | `false` | The text is still loading: the words in `children` (the real ones, or some of about their length) turn into a bar of skeleton, line by line, with the font and size of the variant. |
+| `loading` | `boolean` | `false` | The text is still loading: the words in `children` (the real ones, or some of about their length) turn into a bar of skeleton, line by line, with the font and size of the variant. The bar is hidden from screen readers; a heading (`h1`–`h6`) is named "Carregando…" meanwhile, the text of `labels.skeleton.loading` in the `UIProvider`. |
 | `ref` | `React.Ref<HTMLElement>` | — | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
@@ -2084,7 +2087,9 @@ export interface TypographyProps extends ClosedDomProps<React.HTMLAttributes<HTM
   /**
    * The text is still loading: the words in `children` (the real ones, or
    * some of about their length) turn into a bar of skeleton, line by line,
-   * with the font and size of the variant.
+   * with the font and size of the variant. The bar is hidden from screen
+   * readers; a heading (`h1`–`h6`) is named "Carregando…" meanwhile, the
+   * text of `labels.skeleton.loading` in the `UIProvider`.
    */
   loading?: boolean
   ref?: React.Ref<HTMLElement>

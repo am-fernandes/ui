@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import { Card } from "../data/card"
+import { UIProvider } from "../overlays/ui-provider"
 import { Avatar } from "./avatar"
 import { Badge } from "./badge"
 import { Skeleton, SkeletonGroup } from "./skeleton"
@@ -75,6 +76,32 @@ describe("loading on the components", () => {
     const bar = heading.querySelector('[data-slot="skeleton-text"]')
     expect(bar).toHaveAttribute("aria-hidden", "true")
     expect(bar).toHaveTextContent("Ana Souza")
+  })
+
+  // The bar is hidden: an empty heading would still be listed by a screen reader.
+  it("a heading in loading is named for screen readers, from labels.skeleton", () => {
+    const { unmount } = render(
+      <Typography variant="heading" as="h1" loading>
+        Ana Souza
+      </Typography>,
+    )
+    expect(screen.getByRole("heading", { level: 1, name: "Carregando…" })).toBeInTheDocument()
+    unmount()
+    render(
+      <UIProvider
+        theme={false}
+        toaster={false}
+        titleTooltips={false}
+        labels={{ skeleton: { loading: "Loading…" } }}
+      >
+        <Typography variant="title" loading>
+          Propostas
+        </Typography>
+        <Typography loading>Um parágrafo ainda carregando.</Typography>
+      </UIProvider>,
+    )
+    expect(screen.getByRole("heading", { level: 2, name: "Loading…" })).toBeInTheDocument()
+    expect(document.querySelector("p .sr-only")).toBeNull()
   })
 
   it("Avatar is a circle of skeleton of its size", () => {

@@ -34,7 +34,7 @@ const meta: Meta<typeof Typography> = {
           "- `tabular` — números monoespaçados (`tabular-nums`).",
           "- `mono` — Geist Mono, para o que se lê caractere por caractere: um ID, um número de contrato, um hash, um código.",
           "- `truncate` — uma linha com reticências.",
-          "- `loading` — o texto ainda carrega: as palavras dos `children` viram barras de skeleton, com a fonte e o tamanho da variante.",
+          '- `loading` — o texto ainda carrega: as palavras dos `children` viram barras de skeleton, com a fonte e o tamanho da variante. A barra fica escondida do leitor de tela; um título (`h1` a `h6`) se chama "Carregando…" enquanto isso (`labels.skeleton.loading` no `UIProvider`).',
           '- `htmlFor` — com `as="label"`, o `id` do controle que o texto nomeia.',
           "- Não há `className` / `style`.",
           "",

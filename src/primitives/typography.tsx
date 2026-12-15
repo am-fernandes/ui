@@ -5,10 +5,11 @@ import type * as React from "react"
 
 import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "./_internal/dom-props"
+import { useLibraryLabels } from "./_internal/library-labels"
 import { omitStyleProps } from "./_internal/strip-style-props"
 import { TruncatedText } from "./_internal/truncated-text"
 import { TYPE_SCALE } from "./_internal/type-scale"
-import { SkeletonText } from "./skeleton"
+import { SkeletonText, defaultSkeletonLabels } from "./skeleton"
 
 const typographyVariants = cva("", {
   variants: {
@@ -28,6 +29,8 @@ const defaultElementByVariant = {
   body: "p",
   caption: "span",
 } as const
+
+const HEADINGS: ReadonlySet<unknown> = new Set(["h1", "h2", "h3", "h4", "h5", "h6"])
 
 export type TypographyVariant = NonNullable<VariantProps<typeof typographyVariants>["variant"]>
 
@@ -102,7 +105,9 @@ export interface TypographyProps extends ClosedDomProps<React.HTMLAttributes<HTM
   /**
    * The text is still loading: the words in `children` (the real ones, or
    * some of about their length) turn into a bar of skeleton, line by line,
-   * with the font and size of the variant.
+   * with the font and size of the variant. The bar is hidden from screen
+   * readers; a heading (`h1`–`h6`) is named "Carregando…" meanwhile, the
+   * text of `labels.skeleton.loading` in the `UIProvider`.
    */
   loading?: boolean
   ref?: React.Ref<HTMLElement>
@@ -123,6 +128,7 @@ function Typography({
   ...rawProps
 }: TypographyProps) {
   const props = omitStyleProps(rawProps)
+  const loadingLabel = useLibraryLabels("skeleton")?.loading ?? defaultSkeletonLabels.loading
   const resolvedVariant: TypographyVariant = variant ?? "body"
   const Element = (as ?? defaultElementByVariant[resolvedVariant]) as React.ElementType
   // `text-overflow`/`text-align` do nothing on an inline element. Caption and
@@ -154,6 +160,10 @@ function Typography({
     return (
       <Element ref={ref} {...rest} aria-busy="true" className={className}>
         <SkeletonText>{children ?? "Carregando o texto"}</SkeletonText>
+        {/* The bar is hidden: a heading still needs a name in the list of
+            headings. A paragraph says nothing, or a group of them would say
+            "Carregando…" once per line. */}
+        {HEADINGS.has(Element) ? <span className="sr-only">{loadingLabel}</span> : null}
       </Element>
     )
   }

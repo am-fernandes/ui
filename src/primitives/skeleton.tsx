@@ -202,7 +202,10 @@ function SkeletonText({ children, ref, ...rawProps }: SkeletonTextProps) {
 SkeletonText.displayName = "SkeletonText"
 
 export interface SkeletonLabels {
-  /** Read once when the group appears. */
+  /**
+   * Read once when the group appears. Also the name of a `Typography`
+   * heading in `loading`.
+   */
   loading: string
 }
 
