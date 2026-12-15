@@ -99,6 +99,12 @@ interface Active {
   /** The name or description the title gave, kept on another attribute while it is blank. */
   stand: { name: string; value: string; previous: string | null } | null
   observer: MutationObserver
+  /**
+   * Watches the document while the title is active: the element taken out
+   * of it (its row deleted, its dialog closed) closes the tooltip. Chromium
+   * fires focusout then; Firefox and WebKit fire nothing.
+   */
+  removal: MutationObserver
 }
 
 interface TitleView {
@@ -195,6 +201,7 @@ function watchTitles(doc: Document, view: TitleView) {
 
   function release(entry: Active) {
     entry.observer.disconnect()
+    entry.removal.disconnect()
     if (entry.blanked && entry.element.getAttribute("title") === "") {
       entry.element.setAttribute("title", entry.text)
     }
@@ -241,8 +248,12 @@ function watchTitles(doc: Document, view: TitleView) {
       blanked: false,
       stand: null,
       observer: new MutationObserver(() => onTitleChange(entry)),
+      removal: new MutationObserver(() => {
+        if (active === entry && !element.isConnected) deactivate()
+      }),
     }
     entry.observer.observe(element, { attributes: true, attributeFilter: ["title"] })
+    entry.removal.observe(doc, { childList: true, subtree: true })
     active = entry
     if (via === "pointer") blankSoon(entry)
     if (via === "focus" || Date.now() - closedAt < SKIP_DELAY) show()

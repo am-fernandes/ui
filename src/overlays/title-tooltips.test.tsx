@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react"
-import type * as React from "react"
+import * as React from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { TitleTooltips } from "./title-tooltips"
@@ -427,6 +427,30 @@ describe("TitleTooltips", () => {
       expect(button).toHaveAttribute("title", "")
     })
 
+    // Chromium fires focusout when the focused element leaves the page;
+    // Firefox and WebKit fire nothing (jsdom neither). The tooltip stayed
+    // where the element had been, and a scroll threw it to the corner.
+    it("closes when the focused element leaves the page (Firefox and WebKit fire no focusout)", async () => {
+      let setRows: (rows: string[]) => void = () => {}
+      function Rows() {
+        const [rows, set] = React.useState(["1042"])
+        setRows = set
+        return rows.map((row) => (
+          <div key={row}>
+            <button type="button" title="Excluir linha">
+              <svg aria-hidden="true" />
+            </button>
+          </div>
+        ))
+      }
+      setup(<Rows />)
+      act(() => screen.getByRole("button", { name: "Excluir linha" }).focus())
+      expect(tooltip()).toHaveTextContent("Excluir linha")
+      act(() => setRows([]))
+      await flush()
+      expect(tooltip()).toBeNull()
+    })
+
     it("blanks the title when the pointer then rests on the focused element", () => {
       setup(
         <button type="button" title="Copiar">
@@ -441,6 +465,28 @@ describe("TitleTooltips", () => {
       // Blurring does not close what the pointer holds.
       act(() => button.blur())
       expect(tooltip()).not.toBeNull()
+    })
+  })
+
+  describe("an element that leaves the page", () => {
+    it("closes the tooltip under the pointer when a parent of the element is removed", async () => {
+      let setShown: (shown: boolean) => void = () => {}
+      function Row() {
+        const [shown, set] = React.useState(true)
+        setShown = set
+        return shown ? (
+          <div>
+            <span title="Contrato assinado em 12/03">Assinado</span>
+          </div>
+        ) : null
+      }
+      setup(<Row />)
+      hover(screen.getByText("Assinado"))
+      wait(200)
+      expect(tooltip()).toHaveTextContent("Contrato assinado em 12/03")
+      act(() => setShown(false))
+      await flush()
+      expect(tooltip()).toBeNull()
     })
   })
 
