@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { MoreHorizontal } from "lucide-react"
 import { useState } from "react"
-import { expect, within } from "storybook/test"
+import { expect, fn, userEvent, within } from "storybook/test"
 import type { ColumnDef, PaginationState } from "./data-table"
 
 import { frame } from "../../.storybook/frame"
@@ -452,6 +452,37 @@ export const PinnedColumnsWithRowTone: Story = {
       // A colour with alpha ("… / 0.5", "rgba(…)") lets the scrolled cells show through.
       await expect(getComputedStyle(cell).backgroundColor).not.toMatch(/\/\s*0?\.\d|rgba\(/)
     }
+  },
+}
+
+export const PinnedColumnsWithRowClick: Story = {
+  decorators: [frame({ maxWidth: 360, padding: 24 })],
+  render: () => (
+    <DataTable
+      aria-label="Contratos"
+      columns={columns}
+      data={contratos.slice(0, 4)}
+      pinnedColumns={{ left: ["numero"] }}
+      onRowClick={fn()}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `onRowClick`, o botão da linha fica na primeira coluna, aqui a fixa. Com o foco nele (Tab), a linha inteira ganha o destaque, inclusive a célula fixa, como no hover.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const button = canvasElement.querySelector<HTMLElement>("tbody [data-row-action]")
+    const cell = button?.closest("td")
+    if (!button || !cell) throw new Error("expected the row's button in a cell")
+    for (let i = 0; i < 5 && document.activeElement !== button; i++) await userEvent.tab()
+    await expect(button).toHaveFocus()
+    await expect(cell).toHaveAttribute("data-pinned", "left")
+    // The row's layer reaches the pinned cell, which paints its own fill.
+    await expect(getComputedStyle(cell).backgroundImage).not.toBe("none")
   },
 }
 

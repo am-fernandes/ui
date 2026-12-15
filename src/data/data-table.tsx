@@ -1171,10 +1171,12 @@ function DataTable<TData>({
         "sticky z-[1] whitespace-nowrap",
         // Opaque, or the scrolled cells would show through. A body cell takes
         // its row's colour (selected, `rowTone`), and every row colour is
-        // opaque; the row is `bg-card` underneath so there is always one. A
-        // skeleton row has no colour and no hover: its cells paint the card.
+        // opaque; the row is `bg-card` underneath so there is always one. It
+        // takes the row's layer too (the hover, the focus of the row's
+        // button), since its own fill covers the row's. A skeleton row has
+        // no colour and no hover: its cells paint the card.
         (surface === "head" || surface === "skeleton") && "bg-card",
-        surface === "body" && "bg-inherit [tr:hover>&]:state-hover",
+        surface === "body" && "bg-inherit [background-image:inherit]",
         surface === "foot" && "bg-card bg-linear-to-r from-muted/50 to-muted/50",
         // The edge of the pinned block: drawn by the cell, since a collapsed
         // border would stay behind while scrolling.
