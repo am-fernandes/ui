@@ -141,7 +141,7 @@ export interface ChartSeries {
 | `footer` | `React.ReactNode` | — | — |
 | `primaryAction` | `PrimaryActionSpec` | — | The card's main action, as data ("Ver todos", "Responder"): the filled button at the right of the footer, with a spinner while its Promise runs. Prefer this to `footer`. |
 | `secondaryAction` | `ActionSpec` | — | A second action, outlined, before the main one. |
-| `padding` | `"default" \| "compact" \| "none"` | `"default"` | Space around the content. `"compact"` for dense dashboards; `"none"` when the content brings its own edges (a DataTable, a list, a chart that should touch the border). Header and footer keep their padding. |
+| `padding` | `"default" \| "compact" \| "none"` | `"default"` | Space around the content. `"compact"` for dense dashboards; `"none"` when the content brings its own edges (a DataTable, a list, a chart that should touch the border). Header, footer and the `loading` skeleton keep their padding. |
 | `headingLevel` | `HeadingLevel` | `3` | Level of the title's heading, to fit the page outline. |
 | `loading` | `boolean` | `false` | The content is still loading: lines of skeleton take its place, and screen readers hear "Carregando…" once. Title and actions stay. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
@@ -170,7 +170,8 @@ export interface CardProps
   /**
    * Space around the content. `"compact"` for dense dashboards; `"none"`
    * when the content brings its own edges (a DataTable, a list, a chart that
-   * should touch the border). Header and footer keep their padding.
+   * should touch the border). Header, footer and the `loading` skeleton
+   * keep their padding.
    * @default "default"
    */
   padding?: "default" | "compact" | "none"

@@ -33,7 +33,8 @@ export interface CardProps
   /**
    * Space around the content. `"compact"` for dense dashboards; `"none"`
    * when the content brings its own edges (a DataTable, a list, a chart that
-   * should touch the border). Header and footer keep their padding.
+   * should touch the border). Header, footer and the `loading` skeleton
+   * keep their padding.
    * @default "default"
    */
   padding?: "default" | "compact" | "none"
@@ -52,6 +53,11 @@ const contentPadding = {
   compact: { alone: "p-4", afterHeader: "p-4 pt-3" },
   none: { alone: "", afterHeader: "" },
 } as const
+
+// The skeleton has no edges of its own: with `padding="none"` it keeps the
+// default room, lined up with the title (the header already leaves 16px
+// below it).
+const loadingWithoutPadding = { alone: "p-6", afterHeader: "px-6 pb-6" } as const
 
 function Card({
   title,
@@ -116,7 +122,11 @@ function Card({
       <div
         data-slot="card-content"
         data-padding={padding}
-        className={cn(contentPadding[padding][hasHeader ? "afterHeader" : "alone"])}
+        className={cn(
+          (loading && padding === "none" ? loadingWithoutPadding : contentPadding[padding])[
+            hasHeader ? "afterHeader" : "alone"
+          ],
+        )}
       >
         {loading ? (
           <SkeletonGroup>

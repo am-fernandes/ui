@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { ArrowUpRightIcon, BoxIcon, MoreHorizontalIcon } from "lucide-react"
-import { fn } from "storybook/test"
+import { expect, fn } from "storybook/test"
 
 import { frame } from "../../.storybook/frame"
 import { Avatar } from "../primitives/avatar"
@@ -221,6 +221,39 @@ export const WithTable: Story = {
           '`padding="none"` deixa a tabela encostar na borda do Card, sem margem dupla. `"compact"` reduz o respiro para painéis densos.',
       },
     },
+  },
+}
+
+export const LoadingWithoutPadding: Story = {
+  name: "Loading (padding none)",
+  decorators: [frame({ width: 480 })],
+  render: () => (
+    <Card title="Propostas em análise" padding="none" loading>
+      <Table
+        aria-label="Propostas em análise"
+        columns={[
+          { header: "Lead", cell: (proposta: Proposta) => proposta.lead },
+          { header: "Valor", cell: (proposta: Proposta) => proposta.valor, numeric: true },
+        ]}
+        rows={propostas}
+        getRowId={(proposta) => proposta.lead}
+      />
+    </Card>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Com `padding="none"`, o conteúdo encosta na borda, mas o skeleton do `loading` não: ele fica com o respiro padrão, alinhado ao título.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const box = (slot: string) =>
+      (canvasElement.querySelector(`[data-slot="${slot}"]`) as HTMLElement).getBoundingClientRect()
+    // The lines start where the title starts, and stop short of the edges.
+    await expect(box("skeleton-line").left).toBe(box("card-title").left)
+    await expect(box("card").bottom - box("skeleton-group").bottom).toBeGreaterThanOrEqual(24)
   },
 }
 

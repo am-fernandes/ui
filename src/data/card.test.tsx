@@ -115,6 +115,30 @@ describe("Card", () => {
     expect(content()).toHaveAttribute("data-padding", "none")
   })
 
+  // `padding="none"` is for content with its own edges (a table, a list): the
+  // skeleton lines have none, and touched the card's border.
+  it("keeps the default room around the loading skeleton with padding none", () => {
+    const { container, rerender } = render(
+      <Card title="Contratos" padding="none" loading>
+        conteúdo
+      </Card>,
+    )
+    const content = () => container.querySelector('[data-slot="card-content"]') as HTMLElement
+    expect(content()).toHaveClass("px-6", "pb-6")
+    rerender(
+      <Card padding="none" loading>
+        conteúdo
+      </Card>,
+    )
+    expect(content()).toHaveClass("p-6")
+    rerender(
+      <Card title="Contratos" padding="none">
+        conteúdo
+      </Card>,
+    )
+    expect(content().className).toBe("")
+  })
+
   it("titles with an h3 by default and with the heading level given", () => {
     const { rerender } = render(<Card title="Receita do mês">x</Card>)
     expect(screen.getByRole("heading", { level: 3, name: "Receita do mês" })).toBeInTheDocument()
