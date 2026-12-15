@@ -319,6 +319,98 @@ describe("NumberInput", () => {
     expect(screen.getByRole("spinbutton")).toBeDisabled()
   })
 
+  // Regressão: o foco trocava o texto pelo de edição ("1250,5") mesmo num
+  // campo que não se edita. PercentageInput e CurrencyInput já mantinham.
+  it("readOnly keeps the formatted text when focused", async () => {
+    render(<NumberInput label="Área" decimals={2} defaultValue={1250.5} readOnly />)
+    const input = screen.getByRole("spinbutton", { name: "Área" })
+    await userEvent.click(input)
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue("1.250,5")
+    await userEvent.tab()
+    expect(input).toHaveValue("1.250,5")
+  })
+
+  it("readOnly never reports a change when left, not even a rounded value", async () => {
+    const onValueChange = vi.fn()
+    render(
+      <NumberInput
+        label="Área"
+        decimals={2}
+        defaultValue={1.256}
+        readOnly
+        onValueChange={onValueChange}
+      />,
+    )
+    await userEvent.click(screen.getByRole("spinbutton", { name: "Área" }))
+    await userEvent.tab()
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  // Regressão: o texto de edição só abria no foco de um campo editável. Um
+  // campo liberado já com o foco seguia com "1.250", e o ponto de milhar
+  // virava a vírgula: Backspace dava 1,25.
+  it("readOnly lifted on focus: the edit starts from the plain text (Backspace on 1250 is 125)", async () => {
+    const onValueChange = vi.fn()
+    function Unlocked() {
+      const [readOnly, setReadOnly] = React.useState(true)
+      return (
+        <NumberInput
+          label="Área"
+          decimals={2}
+          defaultValue={1250}
+          readOnly={readOnly}
+          onFocus={() => setReadOnly(false)}
+          onValueChange={onValueChange}
+        />
+      )
+    }
+    render(<Unlocked />)
+    const input = screen.getByRole("spinbutton", { name: "Área" })
+    await userEvent.click(input)
+    expect(input).toHaveValue("1250")
+    await userEvent.keyboard("{Backspace}")
+    expect(input).toHaveValue("125")
+    expect(onValueChange).toHaveBeenLastCalledWith(125)
+  })
+
+  it("an Editar button that lifts readOnly and focuses the field also edits the plain text", async () => {
+    const onValueChange = vi.fn()
+    function Unlocked() {
+      const [readOnly, setReadOnly] = React.useState(true)
+      const ref = React.useRef<HTMLInputElement>(null)
+      return (
+        <>
+          <NumberInput
+            ref={ref}
+            label="Área"
+            decimals={2}
+            defaultValue={1250}
+            readOnly={readOnly}
+            onValueChange={onValueChange}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              setReadOnly(false)
+              ref.current?.focus()
+            }}
+          >
+            Editar
+          </button>
+        </>
+      )
+    }
+    render(<Unlocked />)
+    await userEvent.click(screen.getByRole("button", { name: "Editar" }))
+    const input = screen.getByRole("spinbutton", { name: "Área" })
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue("1250")
+    await userEvent.keyboard("{Backspace}")
+    expect(input).toHaveValue("125")
+    expect(onValueChange).toHaveBeenLastCalledWith(125)
+  })
+
   it("description and error are wired, and required is native", () => {
     render(
       <NumberInput

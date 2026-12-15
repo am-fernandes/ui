@@ -214,8 +214,11 @@ function NumberInput({
     dotDecimal.current = false
   }
 
+  // A field that cannot change keeps its formatted text ("1.250,5"). The edit
+  // text is still kept, so a field made editable while focused edits "1250,5".
   const display =
-    editing ?? (value == null ? "" : format(roundTypedNumber(value, places), places, true))
+    (editable ? editing : null) ??
+    (value == null ? "" : format(roundTypedNumber(value, places), places, true))
   const valueText = value == null ? undefined : written(value)
 
   // Steppers repeat while held.
@@ -313,11 +316,15 @@ function NumberInput({
         onFocus={(event) => {
           editedSinceFocus.current = false
           dotDecimal.current = false
+          // Also when the field cannot change: it may be made editable while
+          // focused (readOnly lifted in onFocus, an "Editar" button), and the
+          // edit must start from "1250", where the dot is not the comma.
           setEditing(plain(value))
           onFocus?.(event)
         }}
         onBlur={(event) => {
-          settle()
+          // A read-only field reports nothing, not even its value rounded.
+          if (editable) settle()
           if (editedSinceFocus.current) setLimitShown(true)
           dotDecimal.current = false
           setEditing(null)
