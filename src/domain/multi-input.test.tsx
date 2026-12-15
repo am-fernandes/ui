@@ -759,11 +759,12 @@ describe("MultiInput", () => {
       expect(items.map((b) => b.getAttribute("aria-label"))).toEqual(["Remover 3", "Remover 20"])
     })
 
-    it("num form nativo, envia a lista e volta ao defaultValue no reset", async () => {
+    it("num form nativo, envia a lista e volta ao defaultValue no reset, avisando onValueChange", async () => {
       const user = userEvent.setup()
+      const onValueChange = vi.fn()
       render(
         <form data-testid="form">
-          <MultiInput label="Tags" name="tags" defaultValue={["a"]} />
+          <MultiInput label="Tags" name="tags" defaultValue={["a"]} onValueChange={onValueChange} />
         </form>,
       )
       const form = screen.getByTestId("form") as HTMLFormElement
@@ -772,6 +773,10 @@ describe("MultiInput", () => {
       act(() => form.reset())
       expect(new FormData(form).get("tags")).toBe("a")
       expect(screen.queryByRole("button", { name: "Remover b" })).not.toBeInTheDocument()
+      expect(onValueChange).toHaveBeenLastCalledWith(["a"])
+      // Já no padrão: um reset de novo não avisa outra vez.
+      act(() => form.reset())
+      expect(onValueChange).toHaveBeenCalledTimes(2)
     })
   })
 

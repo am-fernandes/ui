@@ -318,9 +318,9 @@ function DateInput({
       return
     }
     const initial = toIsoDate(defaultValue)
-    setInternal(initial)
-    setSynced(initial)
     setDigits(isoToDigits(initial))
+    // Told, like the other fields: the date it reports is the default again.
+    report(initial)
   }
   React.useEffect(() => {
     const form = inputRef.current?.form

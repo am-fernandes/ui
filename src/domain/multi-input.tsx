@@ -256,7 +256,9 @@ function MultiInput(props: MultiInputProps) {
     setInputValue("")
     setOwnError(null)
     if (isControlled) return
-    setInternal(initial())
+    const next = initial()
+    // Told, like the other fields: the list it reports is the default again.
+    if (next.length !== current.length || next.some((item, i) => item !== current[i])) emit(next)
   }
   useEffect(() => {
     const form = inputRef.current?.form

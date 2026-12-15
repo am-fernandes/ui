@@ -388,16 +388,20 @@ describe("DateInput", () => {
     expect(input()).toHaveValue("10/04/2025")
   })
 
-  it("an uncontrolled field goes back to defaultValue when its form is reset", async () => {
+  it("an uncontrolled field goes back to defaultValue when its form is reset, and says so", async () => {
+    const onValueChange = vi.fn()
     const { container } = render(
       <form>
-        <DateInput label="Data" defaultValue="2025-03-14" />
+        <DateInput label="Data" defaultValue="2025-03-14" onValueChange={onValueChange} />
       </form>,
     )
     await userEvent.clear(input())
-    await userEvent.type(input(), "15")
-    ;(container.querySelector("form") as HTMLFormElement).reset()
+    await userEvent.type(input(), "01042025")
+    expect(onValueChange).toHaveBeenLastCalledWith("2025-04-01")
+    act(() => (container.querySelector("form") as HTMLFormElement).reset())
     await waitFor(() => expect(input()).toHaveValue("14/03/2025"))
+    // Told, like the other fields: the date it reports is the default again.
+    expect(onValueChange).toHaveBeenLastCalledWith("2025-03-14")
   })
 
   it("name: a native form receives the ISO date, not the typed text", async () => {
