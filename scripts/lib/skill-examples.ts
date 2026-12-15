@@ -56,6 +56,38 @@ export function extractBlocks(markdown: string, file: string): ExampleBlock[] {
   return blocks
 }
 
+/**
+ * Code fences that do not close, in CommonMark terms: a fence opens with
+ * three or more backticks or tildes (and an info string), and closes only on
+ * a line of the same character, at least as long, with nothing after it. A
+ * line like "``` text" inside a block does not close it, and the block runs
+ * to the end of the file, hiding every example after it from the checks.
+ */
+export function unclosedFences(markdown: string, file: string): string[] {
+  const problems: string[] = []
+  let open: { line: number; fence: string } | null = null
+  markdown.split("\n").forEach((text, index) => {
+    const match = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(text)
+    if (!match) return
+    const [, fence = "", rest = ""] = match
+    if (!open) {
+      if (fence.startsWith("~") || !rest.includes("`")) open = { line: index + 1, fence }
+      return
+    }
+    if (fence[0] !== open.fence[0] || fence.length < open.fence.length) return
+    if (rest.trim() === "") {
+      open = null
+    } else {
+      problems.push(`${file}:${index + 1}: text after the fence does not close the block`)
+    }
+  })
+  if (open) {
+    const { line } = open as { line: number }
+    problems.push(`${file}:${line}: the block opened here never closes`)
+  }
+  return problems
+}
+
 /** `@amfernandesinc/ui/<subpath>` → its file in src/, from package.json `exports`. */
 function pathsFor(exportsMap: Record<string, unknown>): Record<string, string[]> {
   const paths: Record<string, string[]> = { "@/*": ["./src/*"] }

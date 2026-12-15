@@ -288,6 +288,8 @@ Uma linha marcada com `biome-ignore lint/plugin: <motivo>`, ou um arquivo com `b
   // biome-ignore lint/plugin: o mapa de terceiros pede a altura no próprio elemento
   style={{ height: 480 }}
 />
-``` Um app que passa no lint é um app que só monta componentes da lib.
+```
+
+Um app que passa no lint é um app que só monta componentes da lib.
 
 Precisa do Biome 2.3 ou mais novo: antes dele, o Biome não compila estes plugins GritQL nem aceita o `tailwindDirectives` do CSS. Com ESLint, as mesmas regras viram revisão: procure essas strings no app.

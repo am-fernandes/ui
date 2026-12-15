@@ -3,7 +3,7 @@ import { join, relative } from "node:path"
 import { describe, expect, it } from "vitest"
 
 import { readPackage } from "./read-package"
-import { checkBlocks, extractBlocks, lintRefuses } from "./skill-examples"
+import { checkBlocks, extractBlocks, lintRefuses, unclosedFences } from "./skill-examples"
 
 const root = join(__dirname, "..", "..")
 const skillDir = join(root, "skills/designing-with-amfernandesinc-ui")
@@ -47,6 +47,21 @@ describe("extractBlocks", () => {
   })
 })
 
+describe("unclosedFences", () => {
+  it("passes blocks that close, with backticks, tildes or a longer fence", () => {
+    const md = ["```tsx", "a", "```", "~~~", "b", "~~~", "````md", "```", "````"].join("\n")
+    expect(unclosedFences(md, "x.md")).toEqual([])
+  })
+
+  it("reports text after a closing fence, and a block that never closes", () => {
+    const md = ["```tsx", "a", "``` Texto depois.", "", "Mais texto."].join("\n")
+    expect(unclosedFences(md, "x.md")).toEqual([
+      "x.md:3: text after the fence does not close the block",
+      "x.md:1: the block opened here never closes",
+    ])
+  })
+})
+
 describe("lintRefuses", () => {
   it.each([
     '<div className="flex">',
@@ -72,6 +87,21 @@ describe("lintRefuses", () => {
 })
 
 describe("skill examples", () => {
+  it("every fenced block in the skill guides and the MDX pages closes", () => {
+    const docs = join(root, "src/docs")
+    const files = [
+      ...guides(skillDir),
+      ...readdirSync(docs)
+        .filter((name) => name.endsWith(".mdx"))
+        .map((name) => join(docs, name)),
+    ]
+    expect(files.length).toBeGreaterThan(20)
+    const problems = files.flatMap((file) =>
+      unclosedFences(readFileSync(file, "utf8"), relative(root, file)),
+    )
+    expect(problems).toEqual([])
+  })
+
   it("build screens with nothing the app lint refuses (a class, a style, a raw table, heading, link or control)", () => {
     const blocks = guides(skillDir).flatMap((file) =>
       extractBlocks(readFileSync(file, "utf8"), relative(root, file)),
