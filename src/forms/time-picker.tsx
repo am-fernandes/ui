@@ -281,10 +281,19 @@ function TimePicker({
   const [minute, setMinute] = React.useState(() => parseValue(value ?? defaultValue).minute)
 
   // An uncontrolled picker goes back to `defaultValue` when its form is
-  // reset. Read through a ref, so the listener is attached once.
+  // reset. A controlled one shows its `value` again, as a native input does:
+  // digits that never became the value go, and the app's own reset brings
+  // any new one. The warning goes in both. Read through a ref, so the
+  // listener is attached once.
   const onFormReset = React.useRef(() => {})
   onFormReset.current = () => {
-    if (value !== undefined) return
+    setOwnError(null)
+    if (value !== undefined) {
+      const shown = parseValue(value)
+      setHour(shown.hour)
+      setMinute(shown.minute)
+      return
+    }
     const initial = parseValue(defaultValue)
     setHour(initial.hour)
     setMinute(initial.minute)
@@ -301,13 +310,15 @@ function TimePicker({
 
   // The fields follow `value` when it changes from outside, but not when it
   // changes because this picker reported it: an invalid hour reported as ""
-  // must not take the minutes with it.
+  // must not take the minutes with it. A time from outside replaces the
+  // digits the warning was about, so the warning goes too.
   const [synced, setSynced] = React.useState(value)
   if (value !== undefined && value !== synced) {
     setSynced(value)
     const next = parseValue(value)
     setHour(next.hour)
     setMinute(next.minute)
+    setOwnError(null)
   }
   const report = (next: string) => {
     setSynced(next)
@@ -385,6 +396,7 @@ function TimePicker({
       e.preventDefault()
       setHour(time.hour)
       setMinute(time.minute)
+      setOwnError(null)
       emit(time.hour, time.minute)
     } else if (/[:hH]/.test(text)) {
       e.preventDefault()
@@ -417,6 +429,7 @@ function TimePicker({
       const wrapped = ((((current - MIN_HOUR + delta) % span) + span) % span) + MIN_HOUR
       const next = pad(wrapped)
       setHour(next)
+      if (timeOf(next, minute) !== "") setOwnError(null)
       emit(next, minute)
     }
   }
@@ -435,6 +448,7 @@ function TimePicker({
       const wrapped = ((((current - MIN_MINUTE + delta) % span) + span) % span) + MIN_MINUTE
       const next = pad(wrapped)
       setMinute(next)
+      if (timeOf(hour, next) !== "") setOwnError(null)
       emit(hour, next)
       return
     }

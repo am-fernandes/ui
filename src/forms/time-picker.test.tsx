@@ -574,3 +574,102 @@ describe("TimePicker: the reported time is the one on screen", () => {
     expect(spy).toHaveBeenLastCalledWith("09:15")
   })
 })
+
+// The warning of an hour or minute out of range stayed after a form reset,
+// a time set from outside, a pasted time or the arrows: "Horário inválido"
+// and aria-invalid under a time that was fine.
+describe("TimePicker: the field's own warning goes with the time it was about", () => {
+  const hourBox = () => screen.getByLabelText("Horas") as HTMLInputElement
+  const minuteBox = () => screen.getByLabelText("Minutos") as HTMLInputElement
+  /** Types an hour out of range and leaves the field: the warning shows. */
+  async function warnAboutTheHour(user: ReturnType<typeof userEvent.setup>) {
+    await user.clear(hourBox())
+    await user.type(hourBox(), "25")
+    await user.click(screen.getByRole("button", { name: "Fora" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("Horário inválido")
+  }
+
+  it("a form reset brings back the default without the warning", async () => {
+    const user = userEvent.setup()
+    render(
+      <form>
+        <TimePicker label="Início" defaultValue="08:15" />
+        <button type="button">Fora</button>
+        <button type="reset">Limpar</button>
+      </form>,
+    )
+    await warnAboutTheHour(user)
+    await user.click(screen.getByRole("button", { name: "Limpar" }))
+    expect(hourBox()).toHaveValue("08")
+    expect(minuteBox()).toHaveValue("15")
+    expect(screen.queryByRole("alert")).toBeNull()
+    expect(hourBox()).not.toHaveAttribute("aria-invalid")
+  })
+
+  it("a time set from outside replaces the warning", async () => {
+    const user = userEvent.setup()
+    function Host() {
+      const [value, setValue] = React.useState("08:15")
+      return (
+        <>
+          <TimePicker label="Início" value={value} onValueChange={setValue} />
+          <button type="button">Fora</button>
+          <button type="button" onClick={() => setValue("08:00")}>
+            Oito horas
+          </button>
+        </>
+      )
+    }
+    render(<Host />)
+    await warnAboutTheHour(user)
+    await user.click(screen.getByRole("button", { name: "Oito horas" }))
+    expect(hourBox()).toHaveValue("08")
+    expect(minuteBox()).toHaveValue("00")
+    expect(screen.queryByRole("alert")).toBeNull()
+    expect(minuteBox()).not.toHaveAttribute("aria-invalid")
+  })
+
+  it("a pasted time and the arrows that complete it clear the warning", async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <TimePicker label="Início" defaultValue="08:30" />
+        <button type="button">Fora</button>
+      </>,
+    )
+    await warnAboutTheHour(user)
+    hourBox().focus()
+    fireEvent.paste(hourBox(), { clipboardData: { getData: () => "14:30" } })
+    expect(hourBox()).toHaveValue("14")
+    expect(screen.queryByRole("alert")).toBeNull()
+
+    await warnAboutTheHour(user)
+    // The hour went with the warning; the minutes (30) stayed.
+    expect(minuteBox()).toHaveValue("30")
+    hourBox().focus()
+    await user.keyboard("{ArrowUp}")
+    expect(hourBox()).toHaveValue("01")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("a controlled field's reset drops the digits that never became its value", async () => {
+    const user = userEvent.setup()
+    function Host() {
+      const [value, setValue] = React.useState("")
+      return (
+        <form onReset={() => setValue("")}>
+          <TimePicker label="Início" value={value} onValueChange={setValue} />
+          <button type="button">Fora</button>
+          <button type="reset">Limpar</button>
+        </form>
+      )
+    }
+    render(<Host />)
+    await user.type(minuteBox(), "30")
+    await warnAboutTheHour(user)
+    await user.click(screen.getByRole("button", { name: "Limpar" }))
+    expect(hourBox()).toHaveValue("")
+    expect(minuteBox()).toHaveValue("")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+})
