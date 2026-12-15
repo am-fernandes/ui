@@ -45,6 +45,19 @@ describe("FileUpload", () => {
     expect(screen.getByText("JPG, XLSX, DOC, SVG, WEBP")).toBeInTheDocument()
   })
 
+  it("names macro-enabled office files, not their version number", () => {
+    render(
+      <FileUpload
+        accept={[
+          "application/vnd.ms-excel.sheet.macroEnabled.12",
+          "application/vnd.ms-word.document.macroEnabled.12",
+          "application/vnd.ms-powerpoint.presentation.macroEnabled.12",
+        ]}
+      />,
+    )
+    expect(screen.getByText("XLSM, DOCM, PPTM")).toBeInTheDocument()
+  })
+
   it("takes the accept category names from labels", () => {
     render(
       <FileUpload
