@@ -186,7 +186,7 @@ export const defaultFileUploadLabels: ResolvedFileUploadLabels = {
 }
 
 export interface FileUploadProps {
-  /** MIME pattern(s) accepted by the picker. Examples: `"image/*"`, `["image/png", "application/pdf"]`. Same syntax as native `<input accept>`. Checked only in the browser, against the type it infers from the file name: validate the file again on the server. */
+  /** MIME pattern(s) accepted by the picker. Examples: `"image/*"`, `["image/png", "application/pdf"]`. Same syntax as native `<input accept>`, case-insensitive. An extension written two ways takes both: `.jpg`/`.jpeg`, `.tif`/`.tiff`, `.htm`/`.html`. Checked only in the browser, against the type it infers from the file name: validate the file again on the server. */
   accept?: string | string[]
   /** Allow selecting more than one file. Default `false`. */
   multiple?: boolean
@@ -271,8 +271,31 @@ export interface FileUploadProps {
 }
 
 /**
+ * Extensions written two ways, with the one name the hint gives both. Each
+ * accepts the other: `accept=".jpeg"` shows "JPG", so foto.jpg goes in.
+ */
+const EXTENSION_TWINS: ReadonlyArray<readonly [string, string, string]> = [
+  [".jpg", ".jpeg", "JPG"],
+  [".tif", ".tiff", "TIFF"],
+  [".htm", ".html", "HTML"],
+]
+const EXTENSION_NAMES = new Map(
+  EXTENSION_TWINS.flatMap(([a, b, name]): [string, string][] => [
+    [a, name],
+    [b, name],
+  ]),
+)
+const EXTENSION_TWIN = new Map(
+  EXTENSION_TWINS.flatMap(([a, b]): [string, string][] => [
+    [a, b],
+    [b, a],
+  ]),
+)
+
+/**
  * The entries of `accept`, trimmed and spelled as the app wrote them, from a
- * string or a list (whose items may hold commas too). `null` when there is
+ * string or a list (whose items may hold commas too), with the twin of an
+ * extension written two ways (".jpeg" brings ".jpg"). `null` when there is
  * none (`""`, `[]`, `[" "]`): any file goes, as with a native `accept=""`.
  */
 function acceptPatterns(accept?: string | string[]): string[] | null {
@@ -281,7 +304,16 @@ function acceptPatterns(accept?: string | string[]): string[] | null {
     .split(",")
     .map((pattern) => pattern.trim())
     .filter((pattern) => pattern !== "")
-  return patterns.length > 0 ? patterns : null
+  if (patterns.length === 0) return null
+  const seen = new Set(patterns.map((pattern) => pattern.toLowerCase()))
+  const twins: string[] = []
+  for (const pattern of patterns) {
+    const twin = EXTENSION_TWIN.get(pattern.toLowerCase())
+    if (twin == null || seen.has(twin)) continue
+    seen.add(twin)
+    twins.push(twin)
+  }
+  return [...patterns, ...twins]
 }
 
 /** The native `accept`, spelled as the app wrote it: MIME lookups may care about case. */
@@ -362,9 +394,6 @@ const ACCEPT_MIME_NAMES: Record<string, string> = {
   "audio/mpeg": "MP3",
 }
 
-/** Extensions written two ways: one name in the hint. */
-const EXTENSION_NAMES: Record<string, string> = { jpeg: "JPG", htm: "HTML", tif: "TIFF" }
-
 /**
  * One entry of `accept` in words: ".pdf" and "application/pdf" are "PDF",
  * "image/*" is the category ("Imagens"). A MIME type the list above does not
@@ -375,8 +404,7 @@ function describeAcceptPattern(pattern: string, categories: Record<string, strin
   const normalized = pattern.trim().toLowerCase()
   if (normalized === "") return ""
   if (normalized.startsWith(".")) {
-    const extension = normalized.slice(1)
-    return EXTENSION_NAMES[extension] ?? extension.toUpperCase()
+    return EXTENSION_NAMES.get(normalized) ?? normalized.slice(1).toUpperCase()
   }
   const mimeName = ACCEPT_MIME_NAMES[normalized]
   if (mimeName != null) return mimeName

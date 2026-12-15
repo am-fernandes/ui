@@ -259,7 +259,7 @@ type CurrencyInputProps = CurrencyInputZeroProps | CurrencyInputNullProps
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `accept` | `string \| string[]` | — | MIME pattern(s) accepted by the picker. Examples: `"image/*"`, `["image/png", "application/pdf"]`. Same syntax as native `<input accept>`. Checked only in the browser, against the type it infers from the file name: validate the file again on the server. |
+| `accept` | `string \| string[]` | — | MIME pattern(s) accepted by the picker. Examples: `"image/*"`, `["image/png", "application/pdf"]`. Same syntax as native `<input accept>`, case-insensitive. An extension written two ways takes both: `.jpg`/`.jpeg`, `.tif`/`.tiff`, `.htm`/`.html`. Checked only in the browser, against the type it infers from the file name: validate the file again on the server. |
 | `multiple` | `boolean` | `false` | Allow selecting more than one file. Default `false`. |
 | `maxSize` | `number` | — | Maximum bytes per file. Files larger than this are rejected. Compose with the `kb()` / `mb()` / `gb()` helpers from `@amfernandesinc/ui`. Checked only in the browser: enforce the limit on the server too. |
 | `maxFiles` | `number` | — | Maximum number of files when `multiple`. Extra files are rejected. |
@@ -475,7 +475,7 @@ export interface FileUploadLightboxImage {
 
 ```ts
 export interface FileUploadProps {
-  /** MIME pattern(s) accepted by the picker. Examples: `"image/*"`, `["image/png", "application/pdf"]`. Same syntax as native `<input accept>`. Checked only in the browser, against the type it infers from the file name: validate the file again on the server. */
+  /** MIME pattern(s) accepted by the picker. Examples: `"image/*"`, `["image/png", "application/pdf"]`. Same syntax as native `<input accept>`, case-insensitive. An extension written two ways takes both: `.jpg`/`.jpeg`, `.tif`/`.tiff`, `.htm`/`.html`. Checked only in the browser, against the type it infers from the file name: validate the file again on the server. */
   accept?: string | string[]
   /** Allow selecting more than one file. Default `false`. */
   multiple?: boolean

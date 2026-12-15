@@ -368,6 +368,28 @@ describe("FileUpload", () => {
     })
   })
 
+  // Regressão: accept=".jpeg,.png" mostrava a dica "JPG, PNG" e recusava
+  // foto.jpg. Uma extensão com dois nomes aceita os dois.
+  it.each([
+    [".jpeg,.png", "foto.jpg", "image/jpeg", ".jpg"],
+    [".jpg", "foto.JPEG", "image/jpeg", ".jpeg"],
+    [".tif", "scan.tiff", "image/tiff", ".tiff"],
+    [".html", "pagina.htm", "text/html", ".htm"],
+  ])("accept=%s aceita %s, também no seletor nativo", (accept, name, type, twin) => {
+    const onValueChange = vi.fn()
+    render(<FileUpload accept={accept} onValueChange={onValueChange} />)
+    const input = document.querySelector("input[type=file]") as HTMLInputElement
+    const file = makeFile(name, type)
+    fireEvent.change(input, { target: { files: [file] } })
+    expect(onValueChange).toHaveBeenCalledWith([file])
+    expect(input.accept.split(",")).toContain(twin)
+  })
+
+  it("a dica de uma extensão com dois nomes continua aparecendo uma vez", () => {
+    render(<FileUpload accept=".jpeg,.png" />)
+    expect(screen.getByText("JPG, PNG")).toBeInTheDocument()
+  })
+
   it("treats accept=undefined as accept-anything (matches any file)", () => {
     const onValueChange = vi.fn()
     render(<FileUpload onValueChange={onValueChange} />)
