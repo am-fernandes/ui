@@ -96,6 +96,24 @@ describe("migration notes", () => {
     expect(notMajor).toEqual([])
   })
 
+  // `pageIndicator` took the page index from 0; `pageOf` takes the page from
+  // 1. Both are `(number, number) => string`, so tsc accepts the old function
+  // moved as it was, and page 1 then reads "Página 2 de 3". A rename alone
+  // would teach that bug.
+  it("pageIndicator → pageOf says the page now starts at 1", () => {
+    const startsAtOne = /pageOf[^|\n]*a partir de 1/
+    const texts = {
+      migration: migration.split("\n").find((line) => line.includes("`sem-apis-obsoletas`")),
+      changeset: changesets.find((c) => c.slug === "sem-apis-obsoletas")?.text,
+      skill: skill.split("\n").find((line) => line.startsWith("| Sem APIs obsoletas |")),
+    }
+    expect(
+      Object.entries(texts)
+        .filter(([, text]) => !startsAtOne.test(text ?? ""))
+        .map(([where]) => where),
+    ).toEqual([])
+  })
+
   it("the release opens with the summary (the major changeset, sorted first)", () => {
     const first = changesets.map((c) => c.slug).sort()[0]
     const summary = changesets.find((c) => c.slug === SUMMARY)
