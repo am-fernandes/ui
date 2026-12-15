@@ -175,6 +175,8 @@ interface TimeFieldProps {
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void
   onPaste: (e: React.ClipboardEvent<HTMLInputElement>) => void
   onInvalid?: () => void
+  /** The picker's `form`: the fields go with it, for Enter and validation. */
+  form?: string
   disabled?: boolean
   readOnly?: boolean
   ref?: React.Ref<HTMLInputElement>
@@ -193,6 +195,7 @@ function TimeField({
   onKeyDown,
   onPaste,
   onInvalid,
+  form,
   disabled,
   readOnly,
   ref,
@@ -206,6 +209,7 @@ function TimeField({
     <input
       ref={ref}
       id={id}
+      form={form}
       type="text"
       inputMode={inputMode}
       aria-label={ariaLabel}
@@ -571,6 +575,7 @@ function TimePicker({
           onInvalid={() => {
             if (typedProblem != null && isSubmitInProgress()) setOwnError(typedProblem)
           }}
+          form={form}
           disabled={disabled}
           readOnly={readOnly}
         />
@@ -590,6 +595,7 @@ function TimePicker({
           onBlur={handleMinuteBlur}
           onKeyDown={handleMinuteKeyDown}
           onPaste={handlePaste}
+          form={form}
           disabled={disabled}
           readOnly={readOnly}
         />

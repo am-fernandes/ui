@@ -765,4 +765,22 @@ describe("TimePicker: a time out of range stops a native submit", () => {
     expect(onSubmit).toHaveBeenCalledTimes(1)
     expect(onSubmit).toHaveBeenCalledWith("09:30")
   })
+
+  it('outside its form, with form="id", it stops that form too', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(
+      <>
+        <form id="agenda" onSubmit={onSubmit}>
+          <button type="submit">Salvar</button>
+        </form>
+        <TimePicker label="Início" name="hora" form="agenda" />
+      </>,
+    )
+    await user.type(minuteBox(), "30")
+    await user.type(hourBox(), "25")
+    await user.click(screen.getByRole("button", { name: "Salvar" }))
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByRole("alert")).toHaveTextContent("Horário inválido")
+  })
 })
