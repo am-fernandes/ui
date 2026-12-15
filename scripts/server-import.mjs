@@ -82,6 +82,12 @@ const { formatDate } = await import(pathToFileURL(join(packageDir, "dist/lib/dat
 if (typeof formatDate !== "function")
   failures.push("./lib/date: formatDate chegou como referência de cliente")
 
+// `Badge icon={CheckCircle2}`: the icon is a function, and a function cannot
+// cross into a client component. `Badge` renders it on the server.
+const { Badge } = await import(pathToFileURL(join(packageDir, "dist/primitives/badge.js")).href)
+if (typeof Badge !== "function")
+  failures.push("./badge: Badge chegou como referência de cliente (o `icon` não atravessa)")
+
 if (failures.length > 0) {
   console.error(
     `server-import: ${failures.length} de ${entries} entradas quebram num Server Component:`,

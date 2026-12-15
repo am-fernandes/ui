@@ -23,3 +23,13 @@ export function renderLinkElement(
   if (renderLink) return renderLink(props)
   return React.createElement("a", props)
 }
+
+/**
+ * O link da lib como componente de cliente, para um módulo de servidor
+ * (`Badge`): lê o `renderLink` aqui, onde o contexto existe. Fica neste
+ * arquivo, e não num `_internal` do `Badge`: o build juntaria os dois no
+ * mesmo chunk, e o `Badge` deixaria de ser módulo de servidor.
+ */
+export function LibraryLink(props: RenderLinkProps): React.ReactElement {
+  return renderLinkElement(useRenderLink(), props)
+}

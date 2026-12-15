@@ -72,9 +72,16 @@ const serverEntries = Object.values(pkg.exports)
   .map((file) => relative(root, file))
 
 describe("modules usable in a Server Component", () => {
-  it("are found (the barrel, lib helpers, Timeline)", () => {
+  // `Badge` takes `icon` as a component: a function, which cannot cross from a
+  // Server Component into a client one. It renders the icon on the server.
+  it("are found (the barrel, lib helpers, Timeline, Badge)", () => {
     expect(serverEntries).toEqual(
-      expect.arrayContaining(["src/index.ts", "src/lib/date.ts", "src/data/timeline.tsx"]),
+      expect.arrayContaining([
+        "src/index.ts",
+        "src/lib/date.ts",
+        "src/data/timeline.tsx",
+        "src/primitives/badge.tsx",
+      ]),
     )
   })
 

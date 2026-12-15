@@ -1,9 +1,11 @@
-"use client"
+// A server module (no "use client"): a Server Component passes `icon` as a
+// component, a function that could not cross into a client component. Only
+// the link of `href`, which reads the router from a context, is a client one.
 
 import type { VariantProps } from "class-variance-authority"
-import * as React from "react"
+import type * as React from "react"
 
-import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
+import { LibraryLink } from "@/lib/_internal/link-context"
 import type { RenderLinkProps } from "@/lib/render-link"
 import { cn } from "@/lib/utils"
 import { badgeVariants } from "./_internal/badge-variants"
@@ -90,18 +92,14 @@ function Badge({
   children,
   ...rawProps
 }: BadgeProps) {
-  const renderLink = useRenderLink()
   const props = omitStyleProps(rawProps)
   const hrefIsSafe = isSafeLink(href)
-
-  React.useEffect(() => {
-    if (process.env.NODE_ENV === "production") return
-    if (isBlockedLink(href)) {
-      console.warn(
-        `[Badge] href "${href}" was blocked because its protocol is not on the allowlist. Rendering as a plain span.`,
-      )
-    }
-  }, [href])
+  // In render, as in `Token`: a server module has no effects.
+  if (process.env.NODE_ENV !== "production" && isBlockedLink(href)) {
+    console.warn(
+      `[Badge] href "${href}" was blocked because its protocol is not on the allowlist. Rendering as a plain span.`,
+    )
+  }
 
   const classes = cn(
     badgeVariants({ variant }),
@@ -154,7 +152,8 @@ function Badge({
       className: classes,
       children: content,
     }
-    return renderLinkElement(renderLink, linkProps)
+    // The router link lives in a context, which only the client has.
+    return <LibraryLink {...linkProps} />
   }
 
   return (
