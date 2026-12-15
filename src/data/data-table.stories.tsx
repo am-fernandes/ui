@@ -422,6 +422,39 @@ export const PinnedColumns: Story = {
   },
 }
 
+export const PinnedColumnsWithRowTone: Story = {
+  decorators: [frame({ maxWidth: 360, padding: 24 })],
+  render: () => (
+    <DataTable
+      aria-label="Contratos"
+      columns={columns}
+      data={contratos.slice(0, 6)}
+      pinnedColumns={{ left: ["numero"] }}
+      rowTone={(row) => {
+        if (row.status === "pendente") return "accent"
+        if (row.status === "vencido") return "muted"
+        return undefined
+      }}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Com `rowTone` e `pinnedColumns`, a coluna fixa tem o mesmo tom da linha e continua opaca: o texto das colunas roladas passa por baixo dela sem aparecer.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const pinned = [...canvasElement.querySelectorAll<HTMLElement>('tbody td[data-pinned="left"]')]
+    await expect(pinned).toHaveLength(6)
+    for (const cell of pinned) {
+      // A colour with alpha ("… / 0.5", "rgba(…)") lets the scrolled cells show through.
+      await expect(getComputedStyle(cell).backgroundColor).not.toMatch(/\/\s*0?\.\d|rgba\(/)
+    }
+  },
+}
+
 export const Selectable: Story = {
   decorators: [frame({ padding: 24 })],
   render: () => {

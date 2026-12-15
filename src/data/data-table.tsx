@@ -231,8 +231,12 @@ const rowToneClass: Record<DataTableRowTone, string | undefined> = {
   muted: "bg-muted [&_[data-slot=badge][data-variant=secondary]:not([data-dot])]:bg-card",
   // Not the selected row's fill (`bg-accent`): a softer tint and a bar on the
   // start edge, so a highlighted row and a selected one read apart, and a
-  // row that is both shows both.
-  accent: "bg-accent/50 [&>td:first-child]:shadow-[inset_3px_0_0_var(--primary)]",
+  // row that is both shows both. The tint is half accent, half card, mixed
+  // into one opaque colour (the pixel `bg-accent/50` paints over the card):
+  // a pinned cell takes its row's colour, and a translucent one would let
+  // the scrolled cells show through it.
+  accent:
+    "bg-[color-mix(in_srgb,var(--accent)_50%,var(--card))] [&>td:first-child]:shadow-[inset_3px_0_0_var(--primary)]",
 }
 
 export interface DataTableProps<TData>
@@ -1163,8 +1167,8 @@ function DataTable<TData>({
         // On one line: a pinned block that wraps grows tall and narrow.
         "sticky z-[1] whitespace-nowrap",
         // Opaque, or the scrolled cells would show through. A body cell takes
-        // its row's colour (hover, selected, rowClassName); the row is
-        // `bg-card` underneath so there is always one.
+        // its row's colour (selected, `rowTone`), and every row colour is
+        // opaque; the row is `bg-card` underneath so there is always one.
         surface === "head" && "bg-card",
         surface === "body" && "bg-inherit [tr:hover>&]:state-hover",
         surface === "foot" && "bg-card bg-linear-to-r from-muted/50 to-muted/50",

@@ -745,7 +745,6 @@ describe("DataTable", () => {
       )
       const ana = rowOf("Ana")
       expect(ana).not.toHaveClass("bg-accent")
-      expect(ana).toHaveClass("bg-accent/50")
       await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Ana" }))
       expect(ana).toHaveAttribute("data-state", "selected")
       expect(ana).toHaveAttribute("data-tone", "accent")
