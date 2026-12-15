@@ -1133,7 +1133,7 @@ One indicator of a dashboard: what it measures, the number in the title size, an
 | `description` | `string` | — | A line under the number: the period, the comparison ("+12% sobre março"). |
 | `trend` | `KpiCardTrend` | — | A small line of the history at the right of the number. |
 | `headingLevel` | `HeadingLevel` | `3` | The heading level of `label`; match it to the page (2 right under the `h1`). |
-| `loading` | `boolean` | `false` | Shows the shape of the card while the number loads. |
+| `loading` | `boolean` | `false` | Shows the shape of the card while the number loads: the number's line and, with `description`, the note's. Pass `description` while loading too, so the card keeps its height when the number comes in. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
@@ -1155,7 +1155,11 @@ export interface KpiCardProps
   trend?: KpiCardTrend
   /** The heading level of `label`; match it to the page (2 right under the `h1`). @default 3 */
   headingLevel?: HeadingLevel
-  /** Shows the shape of the card while the number loads. */
+  /**
+   * Shows the shape of the card while the number loads: the number's line
+   * and, with `description`, the note's. Pass `description` while loading
+   * too, so the card keeps its height when the number comes in.
+   */
   loading?: boolean
   ref?: React.Ref<HTMLDivElement>
 }

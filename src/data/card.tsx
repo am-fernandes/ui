@@ -14,6 +14,7 @@ import type { HeadingLevel } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { Skeleton, SkeletonGroup } from "../primitives/skeleton"
+import { readCardSkeleton } from "./_internal/card-skeleton"
 
 export interface CardProps
   extends Omit<ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>, "title"> {
@@ -119,7 +120,7 @@ function Card({
       >
         {loading ? (
           <SkeletonGroup>
-            <Skeleton variant="text" lines={3} />
+            {readCardSkeleton(props) ?? <Skeleton variant="text" lines={3} />}
           </SkeletonGroup>
         ) : (
           children

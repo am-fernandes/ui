@@ -7,6 +7,8 @@ import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import type { HeadingLevel } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { TYPE_SCALE } from "../primitives/_internal/type-scale"
+import { SkeletonText } from "../primitives/skeleton"
+import { cardSkeleton } from "./_internal/card-skeleton"
 import { Card } from "./card"
 import { Sparkline } from "./sparkline"
 
@@ -32,7 +34,11 @@ export interface KpiCardProps
   trend?: KpiCardTrend
   /** The heading level of `label`; match it to the page (2 right under the `h1`). @default 3 */
   headingLevel?: HeadingLevel
-  /** Shows the shape of the card while the number loads. */
+  /**
+   * Shows the shape of the card while the number loads: the number's line
+   * and, with `description`, the note's. Pass `description` while loading
+   * too, so the card keeps its height when the number comes in.
+   */
   loading?: boolean
   ref?: React.Ref<HTMLDivElement>
 }
@@ -54,10 +60,27 @@ function KpiCard({
   ...rawProps
 }: KpiCardProps) {
   const props = omitStyleProps(rawProps)
+  // The loaded body's own lines, in the same elements and sizes, so the card
+  // does not change height when the number comes in. The value is a fixed
+  // stand-in: an empty `value` would collapse the line. The trend needs no
+  // block: the sparkline (28px) is shorter than the number's line (32px).
+  const skeleton = (
+    <div className="flex min-w-0 flex-col gap-1">
+      <p className={`${TYPE_SCALE.title} min-w-0`}>
+        <SkeletonText>R$ 000.000,00</SkeletonText>
+      </p>
+      {description != null ? (
+        <p className="text-sm">
+          <SkeletonText>{description}</SkeletonText>
+        </p>
+      ) : null}
+    </div>
+  )
   return (
     <Card
       ref={ref}
       {...props}
+      {...{ [cardSkeleton]: skeleton }}
       data-kpi-card=""
       title={label}
       headingLevel={headingLevel}

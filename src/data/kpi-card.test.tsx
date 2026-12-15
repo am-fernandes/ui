@@ -44,4 +44,17 @@ describe("KpiCard", () => {
     expect(container.querySelector('[data-slot="card"]')).toHaveAttribute("aria-busy", "true")
     expect(screen.queryByText("320")).not.toBeInTheDocument()
   })
+
+  // The card's three generic lines are taller than a number (and a note):
+  // the row of KPIs shrank when the numbers came in.
+  it("loading draws the number's line, and the note's line with a description", () => {
+    const { container, rerender } = render(<KpiCard label="Leads" value="" loading />)
+    const group = container.querySelector('[data-slot="skeleton-group"]') as HTMLElement
+    expect(group.querySelector('[data-lines="3"]')).toBeNull()
+    expect(group.querySelectorAll('[data-slot="skeleton-text"]')).toHaveLength(1)
+    rerender(<KpiCard label="Leads" value="" description="+12% sobre março" loading />)
+    expect(container.querySelectorAll('[data-slot="skeleton-text"]')).toHaveLength(2)
+    // One status for the card, as any Card.
+    expect(screen.getAllByRole("status")).toHaveLength(1)
+  })
 })
