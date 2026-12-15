@@ -42,6 +42,7 @@ import {
   selectionColumn,
 } from "./_internal/data-table-selection"
 import { InsideRowActionContext } from "./_internal/inside-row-action"
+import { DEFAULT_EMPTY_TABLE_TEXT } from "./_internal/table-empty-row"
 import { tableStyles } from "./_internal/table-styles"
 import {
   type ExportSheet,
@@ -190,7 +191,7 @@ function paginationLabelsOf(
 export const defaultDataTableLabels: DataTableLabels = {
   search: "Buscar...",
   searchAriaLabel: "Buscar na tabela",
-  empty: "Nenhum resultado.",
+  empty: DEFAULT_EMPTY_TABLE_TEXT,
   loading: "Carregando dados…",
   paginationPrevious: "Página anterior",
   paginationNext: "Próxima página",

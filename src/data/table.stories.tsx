@@ -22,7 +22,7 @@ const meta: Meta<typeof Table<Parcela>> = {
           "Uma tabela pequena, só para ler: as parcelas de uma proposta, um resumo num `Card`. O mesmo visual da `DataTable` (linhas, cabeçalho, números à direita), no lugar de uma `<table>` com classes.",
           "",
           "- `columns`: `header` (o título da coluna, único na tabela), `cell` (o que a célula mostra, já formatado com `formatBRL`, `formatDate`) e `numeric` (à direita, dígitos alinhados de uma linha para a outra).",
-          "- `rows` são os seus registros; `getRowId` devolve o id estável de cada um.",
+          '- `rows` são os seus registros; `getRowId` devolve o id estável de cada um. Sem linhas, a tabela diz "Nenhum resultado." sob o cabeçalho, como a `DataTable` (o texto é o `dataTable.empty` do `UIProvider`).',
           '- Dê um nome à tabela com `aria-label` ("Parcelas da proposta") ou com `caption`, uma nota que aparece sob as linhas.',
           '- `density="compact"` para um painel denso.',
           '- Num `Card padding="none"`, a tabela vai de uma borda à outra do card.',
@@ -93,4 +93,17 @@ export const Parcelas: Story = {
       <Table {...args} />
     </Card>
   ),
+}
+
+export const Empty: Story = {
+  args: { ...Parcelas.args, rows: [] },
+  render: Parcelas.render,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Sem linhas, a tabela mantém o cabeçalho e diz "Nenhum resultado." numa linha só, como a `DataTable`. Para trocar o texto no app inteiro, `<UIProvider labels={{ dataTable: { empty } }}>`.',
+      },
+    },
+  },
 }

@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
+import { UIProvider } from "../overlays/ui-provider"
 import { Table } from "./table"
 
 type Parcela = { n: number; vencimento: string; valor: string }
@@ -75,6 +76,27 @@ describe("Table", () => {
     )
     expect(screen.getAllByRole("cell")[0]).toHaveClass("py-2")
     expect(screen.getByRole("table")).toHaveAttribute("data-density", "compact")
+  })
+
+  // As the DataTable: a table with no rows says so, under its header.
+  it("without rows, says so in one row across the columns, with the app's text", () => {
+    const columns = [
+      { header: "Parcela", cell: (p: Parcela) => p.n },
+      { header: "Vencimento", cell: (p: Parcela) => p.vencimento },
+      { header: "Valor", cell: (p: Parcela) => p.valor, numeric: true },
+    ]
+    const { rerender } = render(
+      <Table aria-label="Parcelas" columns={columns} rows={[]} getRowId={(p) => String(p.n)} />,
+    )
+    expect(screen.getAllByRole("columnheader")).toHaveLength(3)
+    const cell = screen.getByRole("cell", { name: "Nenhum resultado." })
+    expect(cell).toHaveAttribute("colspan", "3")
+    rerender(
+      <UIProvider labels={{ dataTable: { empty: "No results." } }}>
+        <Table aria-label="Parcelas" columns={columns} rows={[]} getRowId={(p) => String(p.n)} />
+      </UIProvider>,
+    )
+    expect(screen.getByRole("cell", { name: "No results." })).toBeInTheDocument()
   })
 
   it("drops className and style", () => {

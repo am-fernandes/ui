@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import type { Density } from "../primitives/_internal/scale"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
+import { TableEmptyRow } from "./_internal/table-empty-row"
 import { tableStyles } from "./_internal/table-styles"
 
 const styles = tableStyles()
@@ -27,7 +28,11 @@ export interface TableProps<Row>
   "aria-labelledby"?: string
   /** The columns, left to right. */
   columns: TableColumn<Row>[]
-  /** The rows, top to bottom. */
+  /**
+   * The rows, top to bottom. Without rows the table says so under its
+   * header, as the `DataTable`: "Nenhum resultado.", or the app's
+   * `dataTable.empty` (`UIProvider`).
+   */
   rows: Row[]
   /** A stable id per row (the record's id), for React to keep each row. */
   getRowId: (row: Row) => string
@@ -74,6 +79,7 @@ function Table<Row>({
         </tr>
       </thead>
       <tbody className={styles.body}>
+        {rows.length === 0 ? <TableEmptyRow colSpan={columns.length} /> : null}
         {rows.map((row) => (
           <tr
             key={getRowId(row)}

@@ -30,13 +30,17 @@ export interface ListItemData {
 }
 
 export interface ListProps extends ClosedDomProps<React.HTMLAttributes<HTMLUListElement>> {
-  /** The rows, top to bottom. */
+  /**
+   * The rows, top to bottom. Without items the list draws nothing: put an
+   * `EmptyState` in its place.
+   */
   items: ListItemData[]
   /** Names the list ("Contratos"), when no heading right above it does. */
   "aria-label"?: string
   "aria-labelledby"?: string
   /** `compact` for a long or dense list: rows of about 40px. @default "default" */
   density?: Density
+  /** The `<ul>`; `null` without items. */
   ref?: React.Ref<HTMLUListElement>
 }
 
@@ -71,6 +75,9 @@ function List({ items, density = "default", ref, ...rawProps }: ListProps) {
       `[List] href "${blockedKey}" was blocked because its protocol is not on the allowlist. Rendering the row without a link.`,
     )
   }, [blockedKey])
+
+  // An empty <ul> would still draw its border, a stray line on the page.
+  if (items.length === 0) return null
 
   return (
     <ul

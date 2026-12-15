@@ -405,7 +405,7 @@ Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang
 const defaultDataTableLabels: DataTableLabels = {
   search: "Buscar...",
   searchAriaLabel: "Buscar na tabela",
-  empty: "Nenhum resultado.",
+  empty: DEFAULT_EMPTY_TABLE_TEXT,
   loading: "Carregando dados…",
   paginationPrevious: "Página anterior",
   paginationNext: "Próxima página",
@@ -1254,11 +1254,11 @@ Records one under the other, with a line between them: the contracts of a client
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `items` | `ListItemData[]` | **obrigatória** | The rows, top to bottom. |
+| `items` | `ListItemData[]` | **obrigatória** | The rows, top to bottom. Without items the list draws nothing: put an `EmptyState` in its place. |
 | `aria-label` | `string` | — | Names the list ("Contratos"), when no heading right above it does. |
 | `aria-labelledby` | `string` | — | Identifies the element (or elements) that labels the current element. |
 | `density` | `Density` | `"default"` | `compact` for a long or dense list: rows of about 40px. |
-| `ref` | `React.Ref<HTMLUListElement>` | — | — |
+| `ref` | `React.Ref<HTMLUListElement>` | — | The `<ul>`; `null` without items. |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
@@ -1292,13 +1292,17 @@ export interface ListItemData {
 
 ```ts
 export interface ListProps extends ClosedDomProps<React.HTMLAttributes<HTMLUListElement>> {
-  /** The rows, top to bottom. */
+  /**
+   * The rows, top to bottom. Without items the list draws nothing: put an
+   * `EmptyState` in its place.
+   */
   items: ListItemData[]
   /** Names the list ("Contratos"), when no heading right above it does. */
   "aria-label"?: string
   "aria-labelledby"?: string
   /** `compact` for a long or dense list: rows of about 40px. @default "default" */
   density?: Density
+  /** The `<ul>`; `null` without items. */
   ref?: React.Ref<HTMLUListElement>
 }
 ```
@@ -1718,7 +1722,7 @@ A small table with nothing to do but read: the installments of a proposal, a sum
 | `aria-label` | `string` | — | Names the table for a screen reader ("Parcelas da proposta"). |
 | `aria-labelledby` | `string` | — | Identifies the element (or elements) that labels the current element. |
 | `columns` | `TableColumn<Row>[]` | **obrigatória** | The columns, left to right. |
-| `rows` | `Row[]` | **obrigatória** | The rows, top to bottom. |
+| `rows` | `Row[]` | **obrigatória** | The rows, top to bottom. Without rows the table says so under its header, as the `DataTable`: "Nenhum resultado.", or the app's `dataTable.empty` (`UIProvider`). |
 | `getRowId` | `(row: Row) => string` | **obrigatória** | A stable id per row (the record's id), for React to keep each row. |
 | `caption` | `React.ReactNode` | — | A note shown under the rows, that also names the table ("Valores em reais"). |
 | `density` | `Density` | `"default"` | `compact` for a table in a dense panel: rows of about 36px. |
@@ -1756,7 +1760,11 @@ export interface TableProps<Row>
   "aria-labelledby"?: string
   /** The columns, left to right. */
   columns: TableColumn<Row>[]
-  /** The rows, top to bottom. */
+  /**
+   * The rows, top to bottom. Without rows the table says so under its
+   * header, as the `DataTable`: "Nenhum resultado.", or the app's
+   * `dataTable.empty` (`UIProvider`).
+   */
   rows: Row[]
   /** A stable id per row (the record's id), for React to keep each row. */
   getRowId: (row: Row) => string

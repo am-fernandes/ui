@@ -82,6 +82,12 @@ describe("List", () => {
     expect(list.querySelector('[data-slot="list-item-row"]')).toHaveClass("py-2")
   })
 
+  // An empty <ul> still had its border: a stray 2px line on the page.
+  it("draws nothing without items", () => {
+    const { container } = render(<List items={[]} />)
+    expect(container.firstChild).toBeNull()
+  })
+
   it("drops className and style", () => {
     const props = { className: "divide-red-500", style: { margin: 1 } } as Record<string, unknown>
     render(<List {...props} items={[{ id: "1", title: "A" }]} />)
