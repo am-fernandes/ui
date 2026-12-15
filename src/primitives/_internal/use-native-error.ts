@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 
 import { validationMessageOf } from "./validation-labels"
 import { ValidationLabelsContext } from "./validation-labels-context"
@@ -24,9 +25,23 @@ interface DocSubmitState {
    * the fields are checked again on every submit and every focus change.
    */
   rechecks: Set<() => void>
+  /**
+   * Edits a field holds until it is left (a two-digit year, a typed item).
+   * `submitForm()` from a shortcut validates with the focus still there, so
+   * they are finished first, as leaving the field would.
+   */
+  pendingEdits: Set<PendingEdit>
   onClick: (event: MouseEvent) => void
   onKeyDown: (event: KeyboardEvent) => void
   onFocusIn: () => void
+}
+
+/** An edit a field finishes when it is left. */
+export interface PendingEdit {
+  /** Whether the field holds one now. */
+  due: () => boolean
+  /** Finishes it, as leaving the field would. */
+  finish: () => void
 }
 
 const docStates = new WeakMap<Document, DocSubmitState>()
@@ -50,7 +65,10 @@ function getDocState(doc: Document): DocSubmitState {
       watchers: 0,
       endTimer: undefined,
       rechecks: new Set(),
+      pendingEdits: new Set(),
       onClick(event: MouseEvent) {
+        // The press took the focus out of the field, which finished its
+        // edit: nothing is due, unless the button kept the focus.
         if (isSubmitControl(event.target)) startSubmit(doc)
       },
       onKeyDown(event: KeyboardEvent) {
@@ -60,7 +78,8 @@ function getDocState(doc: Document): DocSubmitState {
           target instanceof Element &&
           (target.closest("form") !== null || target.hasAttribute("form"))
         ) {
-          startSubmit(doc)
+          // Enter is the field's own key: it finishes its edit itself.
+          startSubmit(doc, { finishEdits: false })
         }
       },
       onFocusIn() {
@@ -75,10 +94,19 @@ function getDocState(doc: Document): DocSubmitState {
 /**
  * Marks a submit in progress on `doc` for the current task so `useNativeError`
  * intercepts `invalid` events and renders them as library field errors instead
- * of browser bubbles.
+ * of browser bubbles. First, the fields finish the edits they hold until they
+ * are left (`useFinishBeforeSubmit`), so the browser validates and sends what
+ * leaving them would have.
  */
-export function startSubmit(doc: Document) {
+export function startSubmit(doc: Document, { finishEdits = true } = {}) {
   const state = getDocState(doc)
+  const due = finishEdits ? [...state.pendingEdits].filter((edit) => edit.due()) : []
+  // Rendered now: the browser reads the inputs as soon as this returns.
+  if (due.length > 0) {
+    flushSync(() => {
+      for (const edit of due) edit.finish()
+    })
+  }
   // Before the browser validates: a field made valid by code loses its old
   // error now, and the ones still invalid get a fresh one from `invalid`.
   recheckFields(doc)
@@ -146,6 +174,38 @@ export function useSubmitState() {
     if (typeof document === "undefined") return
     return watchSubmits(document)
   }, [])
+}
+
+/**
+ * Lets a field finish an edit it holds until it is left (a two-digit year,
+ * a typed item) before a submit is validated: `submitForm()` and
+ * `reportFormValidity()` from a shortcut run with the focus still in it.
+ * Enter is left to the field's own key handler. Give the ref of an element
+ * of the field, for its document; `edit` is read at the submit.
+ */
+export function useFinishBeforeSubmit(
+  elementRef: React.RefObject<HTMLElement | null>,
+  edit: PendingEdit,
+) {
+  const latest = React.useRef(edit)
+  React.useLayoutEffect(() => {
+    latest.current = edit
+  })
+  React.useEffect(() => {
+    const doc = elementRef.current?.ownerDocument
+    if (!doc) return
+    const stopWatching = watchSubmits(doc)
+    const registered: PendingEdit = {
+      due: () => latest.current.due(),
+      finish: () => latest.current.finish(),
+    }
+    const { pendingEdits } = getDocState(doc)
+    pendingEdits.add(registered)
+    return () => {
+      pendingEdits.delete(registered)
+      stopWatching()
+    }
+  }, [elementRef])
 }
 
 function isControl(node: EventTarget | null): node is FormControl {

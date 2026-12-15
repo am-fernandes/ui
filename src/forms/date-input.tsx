@@ -14,7 +14,11 @@ import {
 import { FieldShell, type LabelPosition } from "../primitives/_internal/field-shell"
 import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
-import { isSubmitInProgress, useNativeError } from "../primitives/_internal/use-native-error"
+import {
+  isSubmitInProgress,
+  useFinishBeforeSubmit,
+  useNativeError,
+} from "../primitives/_internal/use-native-error"
 import { assignRef } from "./_internal/assign-ref"
 import {
   dateToIso,
@@ -394,6 +398,16 @@ function DateInput({
     }
     return true
   }
+
+  // `submitForm()` from a shortcut, with the focus still here, sends the
+  // completed year, as leaving the field would.
+  useFinishBeforeSubmit(inputRef, {
+    due: () => {
+      const full = withFullYear(digits, yearRange)
+      return full !== digits && digitsToIso(full) != null
+    },
+    finish: completeShortYear,
+  })
 
   /** The focus left the field: the text box, its button and the calendar. */
   const leaveField = () => {

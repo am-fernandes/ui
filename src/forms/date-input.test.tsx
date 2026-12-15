@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 
+import { submitForm } from "../lib/form"
 import { DateInput } from "./date-input"
 
 vi.setConfig({ testTimeout: 20000 })
@@ -161,6 +162,35 @@ describe("DateInput", () => {
     expect(input()).toHaveValue("01/01/2026")
     expect(spy).toHaveBeenLastCalledWith("2026-01-01")
     expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  // A ⌘S shortcut (submitForm) with the focus still on "15/03/90" said
+  // "Data inválida": the year was completed only on leaving the field.
+  it("submitForm with the focus on a two-digit year sends the full year", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-06-15T12:00:00-03:00"))
+    try {
+      const onSubmit = vi.fn()
+      const { container } = render(
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            onSubmit(new FormData(e.currentTarget).get("nascimento"))
+          }}
+        >
+          <DateInput label="Data" name="nascimento" />
+        </form>,
+      )
+      await userEvent.type(input(), "150390")
+      expect(input()).toHaveFocus()
+      act(() => submitForm(container.querySelector("form")))
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+      expect(onSubmit).toHaveBeenCalledWith("1990-03-15")
+      expect(input()).toHaveValue("15/03/1990")
+      expect(screen.queryByRole("alert")).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("typing the separators with a four-digit year fills the date", async () => {
