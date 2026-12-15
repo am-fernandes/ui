@@ -1718,7 +1718,7 @@ A link inside text: a sentence, a table cell, a description ("veja o contrato", 
 |---|---|---|---|
 | `href` | `string` | **obrigatória** | Where it goes. A path (`/propostas/12`) goes through the `UIProvider`'s `renderLink`, so the router navigates without reloading. Unsafe protocols (`javascript:`, `vbscript:`, `file:`…) are dropped and the text renders without a link. |
 | `children` | `React.ReactNode` | **obrigatória** | The words of the link, inside a sentence ("veja o [contrato]"). |
-| `external` | `boolean` | `true for an 'http(s)://' address, false otherwise` | Opens in a new tab, with a ↗ icon and "(abre em nova aba)" for screen readers. By default, every `http(s)://` address is another site and opens in a new tab; a path stays in the app. Pass `false` for an absolute address of the app itself. |
+| `external` | `boolean` | `true for an address of another site, false otherwise` | Opens in a new tab, with a ↗ icon and "(abre em nova aba)" for screen readers. By default, an address of another site (`https://…`, `//…`, read as the browser reads it) opens in a new tab; a path, `#…` or `?…` stays in the app. Pass `false` for an absolute address of the app itself. |
 | `labels` | `Partial<TextLinkLabels>` | — | Texts for screen readers. Defaults in `defaultTextLinkLabels`. |
 | `ref` | `React.Ref<HTMLAnchorElement>` | — | — |
 
@@ -1763,10 +1763,10 @@ export interface TextLinkProps
   children: React.ReactNode
   /**
    * Opens in a new tab, with a ↗ icon and "(abre em nova aba)" for screen
-   * readers. By default, every `http(s)://` address is another site and
-   * opens in a new tab; a path stays in the app. Pass `false` for an
-   * absolute address of the app itself.
-   * @default true for an `http(s)://` address, false otherwise
+   * readers. By default, an address of another site (`https://…`, `//…`,
+   * read as the browser reads it) opens in a new tab; a path, `#…` or `?…`
+   * stays in the app. Pass `false` for an absolute address of the app itself.
+   * @default true for an address of another site, false otherwise
    */
   external?: boolean
   /** Texts for screen readers. Defaults in `defaultTextLinkLabels`. */

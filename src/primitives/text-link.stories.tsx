@@ -16,7 +16,7 @@ const meta: Meta<typeof TextLink> = {
           "Link **dentro de texto**: uma frase, uma célula, uma descrição. Herda o tamanho do texto em volta, é sempre sublinhado (a cor sozinha não basta, WCAG 1.4.1) e engrossa o traço no hover.",
           "",
           "- Um caminho (`/propostas/12`) passa pelo `renderLink` do `UIProvider`: o roteador navega sem recarregar.",
-          '- Um endereço `http(s)://` é outro site: abre em nova aba, com o ícone ↗ e "(abre em nova aba)" para leitor de tela. `external={false}` para um endereço absoluto do próprio app: vira um link simples, na mesma aba.',
+          '- Um endereço de outro site (`https://…`, `//…`) abre em nova aba, com o ícone ↗ e "(abre em nova aba)" para leitor de tela. `external={false}` para um endereço absoluto do próprio app: vira um link simples, na mesma aba.',
           "- `mailto:` e `tel:` são links simples.",
           "- Um protocolo inseguro (`javascript:`, `vbscript:`, `file:`…) é descartado: o texto aparece sem link.",
           "",
@@ -40,10 +40,10 @@ const meta: Meta<typeof TextLink> = {
     external: {
       control: "boolean",
       description:
-        'Abre em nova aba, com o ícone ↗ e "(abre em nova aba)" para o leitor de tela. Sem a prop, todo endereço `http(s)://` abre em nova aba e um caminho fica no app. `false` para um endereço absoluto do próprio app.',
+        'Abre em nova aba, com o ícone ↗ e "(abre em nova aba)" para o leitor de tela. Sem a prop, um endereço de outro site (`https://…`, `//…`, lido como o navegador lê) abre em nova aba; um caminho, `#…` ou `?…` fica no app. `false` para um endereço absoluto do próprio app.',
       table: {
         type: { summary: "boolean" },
-        defaultValue: { summary: "true num endereço http(s)://, false nos outros" },
+        defaultValue: { summary: "true num endereço de outro site, false nos outros" },
       },
     },
     labels: {

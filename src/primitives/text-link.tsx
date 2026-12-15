@@ -32,10 +32,10 @@ export interface TextLinkProps
   children: React.ReactNode
   /**
    * Opens in a new tab, with a ↗ icon and "(abre em nova aba)" for screen
-   * readers. By default, every `http(s)://` address is another site and
-   * opens in a new tab; a path stays in the app. Pass `false` for an
-   * absolute address of the app itself.
-   * @default true for an `http(s)://` address, false otherwise
+   * readers. By default, an address of another site (`https://…`, `//…`,
+   * read as the browser reads it) opens in a new tab; a path, `#…` or `?…`
+   * stays in the app. Pass `false` for an absolute address of the app itself.
+   * @default true for an address of another site, false otherwise
    */
   external?: boolean
   /** Texts for screen readers. Defaults in `defaultTextLinkLabels`. */
@@ -43,9 +43,23 @@ export interface TextLinkProps
   ref?: React.Ref<HTMLAnchorElement>
 }
 
-const ABSOLUTE_WEB = /^(https?:)?\/\//i
-/** `mailto:`, `tel:`, `https:`…: an address the router has nothing to do with. */
-const HAS_SCHEME = /^[a-z][a-z\d+.-]*:/i
+// An origin no link of the app has. The href is read against it as the
+// browser reads it (the spaces around it trimmed, a tab dropped, `\` as `/`,
+// `http:` without the slashes): what lands on another origin is not a page
+// of the app. No `window`, so the server and the browser agree.
+const APP_ORIGIN = "https://app.invalid"
+
+/** `app`: a path, `#…` or `?…`. `web`: another site. `other`: `mailto:`, `tel:`… */
+function destinationOf(href: string): "app" | "web" | "other" {
+  let url: URL
+  try {
+    url = new URL(href, `${APP_ORIGIN}/`)
+  } catch {
+    return "other"
+  }
+  if (url.origin === APP_ORIGIN) return "app"
+  return url.protocol === "http:" || url.protocol === "https:" ? "web" : "other"
+}
 
 // Underlined, and not only coloured: a link in a sentence must be told apart
 // without colour (WCAG 1.4.1). The line thickens on hover; forced colours
@@ -88,8 +102,10 @@ function TextLink({
     )
   }
 
-  const external = externalProp ?? ABSOLUTE_WEB.test(href)
-  if (external || HAS_SCHEME.test(href)) {
+  const destination = destinationOf(href)
+  const external = externalProp ?? destination === "web"
+  // Only a page of the app goes through the router.
+  if (external || destination !== "app") {
     return (
       <a
         {...props}

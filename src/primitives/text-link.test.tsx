@@ -56,6 +56,41 @@ describe("TextLink", () => {
     expect(link.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
   })
 
+  // The browser trims the spaces, drops a tab, reads `\` as `/` and an
+  // `http:` without slashes as http://: each of these leaves the app.
+  it.each([
+    " https://evil.com",
+    "/\\evil.com",
+    "\\\\evil.com",
+    "http:evil.com",
+    "ht\ttps://evil.com",
+  ])("%j is another site, read as the browser reads it", (href) => {
+    const renderLink = vi.fn(routerLink)
+    render(
+      <LinkProvider renderLink={renderLink}>
+        <TextLink href={href}>site</TextLink>
+      </LinkProvider>,
+    )
+    const link = screen.getByRole("link", { name: "site (abre em nova aba)" })
+    expect(link).toHaveAttribute("target", "_blank")
+    expect(link).toHaveAttribute("rel", "noopener noreferrer")
+    expect(renderLink).not.toHaveBeenCalled()
+  })
+
+  it.each(["/propostas", "propostas", "#contrato", "?pagina=2"])(
+    "%j is a page of the app: through the router",
+    (href) => {
+      render(
+        <LinkProvider renderLink={routerLink}>
+          <TextLink href={href}>página</TextLink>
+        </LinkProvider>,
+      )
+      const link = screen.getByRole("link", { name: "página" })
+      expect(link).toHaveAttribute("data-router-link", href)
+      expect(link).not.toHaveAttribute("target")
+    },
+  )
+
   it("external={false} keeps an absolute address of the app in the same tab", () => {
     render(
       <TextLink href="https://app.amfernandes.com.br/leads" external={false}>
