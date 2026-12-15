@@ -82,18 +82,22 @@ function ActionButton({
   // A double click lands before React renders `pending`.
   const pendingRef = React.useRef(false)
   const mountedRef = React.useRef(true)
-  React.useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
   const latestDone = React.useRef(onDone)
   latestDone.current = onDone
   const latestEmpty = React.useRef(onEmpty)
   latestEmpty.current = onEmpty
   const latestPending = React.useRef(onPendingChange)
   latestPending.current = onPendingChange
+  React.useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      // Removed mid-work, because the app moved on (a next step without this
+      // action): the block is not left busy. Its Promise still settles, but
+      // `settle` no longer reaches the block, so the modal is not closed.
+      if (pendingRef.current) latestPending.current?.(false)
+    }
+  }, [])
 
   const handleClick = () => {
     if (pendingRef.current) return

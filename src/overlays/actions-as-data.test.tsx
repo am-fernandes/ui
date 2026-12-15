@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { Card } from "../data/card"
@@ -117,6 +118,47 @@ describe("actions as data in Dialog and Sheet", () => {
       })
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
       expect(onOpenChange).toHaveBeenCalledWith(false)
+    })
+  }
+
+  for (const Modal of [Dialog, Sheet]) {
+    it(`${Modal.displayName}: a primary removed while its Promise runs does not leave the modal busy`, async () => {
+      const work = deferred()
+      function Assistente() {
+        const [step, setStep] = React.useState<"form" | "done">("form")
+        return (
+          <Modal
+            defaultOpen
+            title="Enviar proposta"
+            primaryAction={
+              step === "form"
+                ? {
+                    label: "Enviar",
+                    onClick: async () => {
+                      setStep("done")
+                      await work.promise
+                    },
+                  }
+                : undefined
+            }
+            secondaryAction={{ label: "Fechar" }}
+          />
+        )
+      }
+      render(<Assistente />)
+      await userEvent.click(screen.getByRole("button", { name: "Enviar" }))
+      expect(screen.queryByRole("button", { name: "Enviar" })).toBeNull()
+      await act(async () => {
+        work.resolve()
+      })
+      const slot = Modal === Dialog ? "dialog-footer" : "sheet-footer"
+      const footer = document.querySelector(`[data-slot="${slot}"]`) as HTMLElement
+      // The X is called "Fechar" too: the one in the footer.
+      expect(within(footer).getByRole("button", { name: "Fechar" })).toBeEnabled()
+      // Moved on to "done", the app keeps the modal: only the user closes it.
+      expect(screen.getByRole("dialog")).toBeInTheDocument()
+      await userEvent.keyboard("{Escape}")
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     })
   }
 
