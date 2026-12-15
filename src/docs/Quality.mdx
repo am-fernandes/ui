@@ -9,7 +9,7 @@ import { E2E_SPECS, E2E_TOTAL_TESTS, E2E_GENERATED_AT, STORYBOOK_STATS } from ".
 A lib é coberta por **três camadas complementares** de teste, cada uma exercitando o código em um nível diferente:
 
 1. **Unit + integration tests** — `vitest` + `jsdom` + `@testing-library/react`. Foco em lógica, ARIA, eventos sintéticos.
-2. **Stories como testes** — o `@storybook/addon-vitest` roda **todas as stories** num Chromium real (Vitest em modo browser): render sem `console.error`, as `play` functions com asserções e o axe nos dois temas.
+2. **Stories como testes** — o `@storybook/addon-vitest` roda **todas as stories** num Chromium real (Vitest em modo browser): render sem `console.error` nem aviso da lib, as `play` functions com asserções e o axe nos dois temas.
 3. **End-to-end specs** — Playwright em browser real contra a Storybook viva. Foco em flows que precisam de viewport, portais, hover real, focus trap.
 
 Esta página agrega métricas dessas três camadas. Os números são auto-sincronizados de:
@@ -161,7 +161,7 @@ export const CoverageTable = () => {
 | Camada | Ferramenta | Roda em | O que cobre |
 |---|---|---|---|
 | **Unit** | vitest + jsdom + @testing-library/react | DOM simulado | Lógica, ARIA, eventos sintéticos, controlled state, validação de props |
-| **Stories** | @storybook/addon-vitest (Vitest em modo browser, com Playwright) | Chromium real, headless | Render de todas as stories sem `console.error`, as `play` functions com asserções, e o axe (WCAG 2.1 AA) em cada story no tema claro e no escuro |
+| **Stories** | @storybook/addon-vitest (Vitest em modo browser, com Playwright) | Chromium real, headless | Render de todas as stories sem `console.error` nem aviso da lib, as `play` functions com asserções, e o axe (WCAG 2.1 AA) em cada story no tema claro e no escuro |
 | **E2E** | @playwright/test | Chromium real; WebKit (o motor do Safari) nos specs de formulários, overlays, primitivos, UI nativa, iPhone e iPad | Focus trap, hover, drag-and-drop, layout responsivo, atalho de teclado em browser |
 
 ### Stack detalhada
@@ -182,7 +182,7 @@ Configs:
 - `vitest.setup.ts` — polyfills do jsdom (matchMedia, ResizeObserver, IntersectionObserver, scrollIntoView, URL.createObjectURL)
 - `playwright.config.ts` — projetos Chromium (desktop, Pixel 5, iPad) e WebKit (Safari desktop, iPhone 13, iPad) + webServer auto-start do storybook em modo dev
 - `.storybook/preview.tsx` e `.storybook/a11y-dark-pass.ts` — o axe depois de cada story, no claro (o `@storybook/addon-a11y`) e no escuro, com as regras que a story ajustar em `parameters.a11y`
-- `.storybook/vitest.setup.ts` — a story que registra um `console.error` falha
+- `.storybook/vitest.setup.ts` — a story que registra um `console.error` ou um aviso da lib (`console.warn` com `[Componente] …`, ver `.storybook/lib-warning.ts`) falha
 
 ### Provider de cobertura (v8 vs Istanbul)
 
