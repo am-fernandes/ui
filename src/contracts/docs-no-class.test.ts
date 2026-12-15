@@ -2,14 +2,15 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import { describe, expect, it } from "vitest"
 
-import { lintRefuses } from "../../scripts/lib/skill-examples"
+import { lintExamples } from "../../scripts/lib/skill-examples"
 
 /**
  * The Storybook docs teach the app's code as the skill does: no example
  * builds a screen with what the app lint refuses (a class, a style, a raw
- * table, heading, link or control). A block that shows what not to do
- * says so (`❌`, "No lugar de", "antes"); the migration pages show the old
- * code on purpose and stay out.
+ * table, heading, link or control, `sonner` or `dist/` imports…), checked
+ * with the plugin itself (`lint/amf-ui.grit`). A block that shows what not
+ * to do says so (`❌`, "No lugar de", "antes"); the migration pages show the
+ * old code on purpose and stay out.
  */
 const root = join(__dirname, "..", "..")
 const src = join(root, "src")
@@ -56,12 +57,11 @@ function storyDocBlocks(file: string): Block[] {
 }
 
 function offenders(blocks: Block[]) {
-  return blocks.flatMap((block) =>
-    block.lines.some((line) => SHOWS_THE_WRONG_WAY.test(line))
-      ? []
-      : block.lines.flatMap((line, index) =>
-          lintRefuses(line) ? [`${block.file}:${block.line + index + 1}: ${line.trim()}`] : [],
-        ),
+  return lintExamples(
+    root,
+    blocks
+      .filter((block) => !block.lines.some((line) => SHOWS_THE_WRONG_WAY.test(line)))
+      .map((block) => ({ file: block.file, line: block.line, code: block.lines.join("\n") })),
   )
 }
 
@@ -76,12 +76,12 @@ describe("docs examples build screens with nothing the app lint refuses", () => 
     )
     expect(blocks.length).toBeGreaterThan(20)
     expect(offenders(blocks)).toEqual([])
-  })
+  }, 150_000)
 
   it("in the code the stories' docs text shows", () => {
     const stories = walk(src).filter((file) => file.endsWith(".stories.tsx"))
     const blocks = stories.flatMap(storyDocBlocks)
     expect(blocks.length).toBeGreaterThan(30)
     expect(offenders(blocks)).toEqual([])
-  })
+  }, 150_000)
 })

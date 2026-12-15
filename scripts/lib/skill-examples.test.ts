@@ -3,7 +3,14 @@ import { join, relative } from "node:path"
 import { describe, expect, it } from "vitest"
 
 import { readPackage } from "./read-package"
-import { checkBlocks, extractBlocks, lintRefuses, unclosedFences } from "./skill-examples"
+import {
+  NOT_LINTED,
+  checkBlocks,
+  extractBlocks,
+  lintExamples,
+  lintRefuses,
+  unclosedFences,
+} from "./skill-examples"
 
 const root = join(__dirname, "..", "..")
 const skillDir = join(root, "skills/designing-with-amfernandesinc-ui")
@@ -62,6 +69,27 @@ describe("unclosedFences", () => {
   })
 })
 
+describe("lintExamples", () => {
+  // What a line-by-line imitation of the plugin misses; the plugin does not.
+  it("reports what the app lint plugin refuses, at the doc's line", () => {
+    const blocks = [
+      { file: "a.md", line: 10, code: "<button\n  onClick={copiar}\n>\n  Copiar\n</button>" },
+      { file: "a.md", line: 20, code: '<Checkbox {...register("aceito")} />' },
+      { file: "b.md", line: 3, code: "import { toast } from 'sonner'" },
+      { file: "b.md", line: 7, code: 'import { Button } from "@amfernandesinc/ui/dist/button"' },
+      { file: "b.md", line: 9, code: "import { clsx } from 'clsx'" },
+      { file: "b.md", line: 12, code: "<Button onClick={salvar}>Salvar</Button>" },
+    ]
+    const found = lintExamples(root, blocks).map((problem) => problem.split(": ")[0])
+    expect(found).toEqual(["a.md:11", "a.md:21", "b.md:4", "b.md:8", "b.md:10"])
+  }, 150_000)
+
+  it("also reads a fragment Biome cannot parse", () => {
+    const blocks = [{ file: "c.md", line: 1, code: '<Inline />\n<Stack />\n<div className="x" />' }]
+    expect(lintExamples(root, blocks).map((problem) => problem.split(": ")[0])).toEqual(["c.md:4"])
+  }, 150_000)
+})
+
 describe("lintRefuses", () => {
   it.each([
     '<div className="flex">',
@@ -102,19 +130,15 @@ describe("skill examples", () => {
     expect(problems).toEqual([])
   })
 
-  it("build screens with nothing the app lint refuses (a class, a style, a raw table, heading, link or control)", () => {
+  // The plugin itself, as the app's CI runs it; the blocks left out of the
+  // compilation (they need `next`, `react-router`…) are linted too.
+  it("build screens with nothing the app lint refuses", () => {
     const blocks = guides(skillDir).flatMap((file) =>
-      extractBlocks(readFileSync(file, "utf8"), relative(root, file)),
+      extractBlocks(readFileSync(file, "utf8"), relative(root, file), NOT_LINTED),
     )
-    const found = blocks.flatMap((block) =>
-      block.code
-        .split("\n")
-        .flatMap((line, index) =>
-          lintRefuses(line) ? [`${block.file}:${block.line + index + 1}: ${line.trim()}`] : [],
-        ),
-    )
-    expect(found).toEqual([])
-  })
+    expect(blocks.length).toBeGreaterThan(40)
+    expect(lintExamples(root, blocks)).toEqual([])
+  }, 150_000)
 
   it("compile against the library (a wrong example is a wrong instruction)", () => {
     const pkg = readPackage(root)
