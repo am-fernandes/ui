@@ -22,25 +22,25 @@ import * as React from "react"
 const modalBodyBase =
   "min-h-0 overflow-y-auto overscroll-contain scroll-py-2 -my-1.5 py-1.5 outline-none focus-visible:focus-outline-inset"
 
-/** Default padding of the modal (`p-6`): the body reaches its edge. */
-const modalBodyBleed = "-mx-6 px-6"
-
-/** The modal sets its own padding: only the room a focus ring needs. */
-const modalBodyGutter = "-mx-1.5 px-1.5"
-
-// `p-0`, `px-8`, `sm:p-4`, `ps-2`, `p-0!`… any utility that sets the inline
-// padding. `py-*`, `pt-*` and `pb-*` do not count.
-const INLINE_PADDING = /(?:^|[\s:!])p[xselr]?-/
+/**
+ * Sideways the body takes back the modal's padding, whatever its size: it
+ * reaches the inner edge of the border, and the scrollbar sits there. With no
+ * padding (`"none"`) there is nothing to take back: it keeps only the room a
+ * focus ring needs, so a control flush with the corner (the lightbox's
+ * "Fechar") keeps its ring.
+ */
+const BODY_BLEED = {
+  default: "-mx-6 px-6",
+  compact: "-mx-4 px-4",
+  none: "-mx-1.5 px-1.5",
+} as const
 
 /**
- * Classes of the scrolling body. `contentClassName` is the `className` the
- * consumer gave the modal: with a padding of its own there (`p-0` for a list
- * or an image that goes edge to edge), the body stops following the default
- * `p-6` and keeps to the content box.
+ * Classes of the scrolling body, for the modal's padding: Dialog's `padding`
+ * prop; Sheet and AlertDialog always have the default.
  */
-export function modalBodyClass(contentClassName?: string) {
-  const customPadding = contentClassName != null && INLINE_PADDING.test(contentClassName)
-  return `${modalBodyBase} ${customPadding ? modalBodyGutter : modalBodyBleed}`
+export function modalBodyClass(padding: keyof typeof BODY_BLEED = "default") {
+  return `${modalBodyBase} ${BODY_BLEED[padding]}`
 }
 
 /**

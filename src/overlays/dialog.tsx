@@ -238,7 +238,7 @@ function Dialog({
                 data-slot="dialog-body"
                 ref={bodyTabStop.ref}
                 tabIndex={bodyTabStop.tabIndex}
-                className={modalBodyClass(padding === "none" ? "p-0" : painted)}
+                className={modalBodyClass(padding)}
                 onFocus={keepFocusRingInView}
               >
                 {children}

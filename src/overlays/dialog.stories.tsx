@@ -75,10 +75,10 @@ const meta: Meta<typeof Dialog> = {
     size: { control: "inline-radio", options: ["sm", "md", "lg", "xl"] },
     padding: {
       control: "inline-radio",
-      options: ["default", "none"],
+      options: ["default", "compact", "none"],
       description: "Padding do corpo.",
       table: {
-        type: { summary: '"default" | "none"' },
+        type: { summary: '"default" | "compact" | "none"' },
         defaultValue: { summary: '"default"' },
       },
     },
@@ -117,6 +117,17 @@ export const Default: Story = {
   },
 }
 
+const archiveFields = [
+  "Motivo",
+  "Detalhe",
+  "Responsável",
+  "Retorno em",
+  "Observação",
+  "Origem",
+  "Canal",
+  "Etapa",
+]
+
 export const CompactPadding: Story = {
   args: {
     trigger: <Button>Abrir dialog</Button>,
@@ -124,6 +135,32 @@ export const CompactPadding: Story = {
     description: "O lead sai da lista, mas o histórico fica.",
     padding: "compact",
     size: "sm",
+    children: (
+      <FormLayout>
+        {archiveFields.map((label) => (
+          <Input key={label} label={label} />
+        ))}
+      </FormLayout>
+    ),
+    primaryAction: { label: "Arquivar" },
+    secondaryAction: { label: "Cancelar" },
+  },
+  // The body that scrolls stays inside the border: it takes back the 16px of
+  // the compact padding, not the default 24px.
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Abrir dialog" }))
+    const dialog = await within(document.body).findByRole("dialog", { name: "Arquivar lead" })
+    const body = dialog.querySelector('[data-slot="dialog-body"]') as HTMLElement
+    await waitFor(() => {
+      const panel = dialog.getBoundingClientRect()
+      const box = body.getBoundingClientRect()
+      expect(box.left).toBeGreaterThanOrEqual(panel.left)
+      expect(box.right).toBeLessThanOrEqual(panel.right)
+      // Up to the border (1px): the scrollbar sits at the edge of the dialog.
+      expect(panel.right - box.right).toBeLessThanOrEqual(1)
+    })
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(within(document.body).queryByRole("dialog")).not.toBeInTheDocument())
   },
 }
 

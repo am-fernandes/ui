@@ -304,6 +304,30 @@ describe("Dialog", () => {
       )
       expect(document.querySelector('[data-slot="dialog-body"]')).toHaveClass("-mx-6", "px-6")
     })
+
+    // The body took back 24px of a 16px padding: it stuck 7px out of the
+    // dialog on each side, scrollbar included, over the backdrop.
+    it("takes back only the 16px of the compact padding", () => {
+      render(
+        <Dialog open title="Arquivar lead" padding="compact">
+          body
+        </Dialog>,
+      )
+      const body = document.querySelector('[data-slot="dialog-body"]')
+      expect(body).toHaveClass("-mx-4", "px-4")
+      expect(body).not.toHaveClass("-mx-6")
+    })
+
+    it("keeps room for the focus ring with no padding", () => {
+      render(
+        <Dialog open title="Foto" padding="none">
+          body
+        </Dialog>,
+      )
+      const body = document.querySelector('[data-slot="dialog-body"]')
+      expect(body).toHaveClass("-mx-1.5", "px-1.5")
+      expect(body).not.toHaveClass("-mx-6")
+    })
   })
 })
 
