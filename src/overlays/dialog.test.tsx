@@ -1,8 +1,10 @@
-import { act, fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import type * as React from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { ButtonGroup } from "../primitives/button-group"
+import { mockBodyScroll } from "./_internal/testing"
 import { Dialog } from "./dialog"
 import { DropdownMenu } from "./dropdown-menu"
 import { Popover } from "./popover"
@@ -417,5 +419,108 @@ describe("Dialog close button", () => {
     render(<Dialog open onOpenChange={onOpenChange} title="X" />)
     await userEvent.click(screen.getByRole("button", { name: "Fechar" }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+})
+
+// A body that scrolls with nothing to focus inside (terms, a history) only
+// scrolled with the mouse: Tab went from the title straight to the footer,
+// and Radix's focus trap wraps around its own list of stops.
+describe("Dialog body that scrolls", () => {
+  let sizes: ReturnType<typeof mockBodyScroll> | undefined
+  afterEach(() => {
+    sizes?.restore()
+    sizes = undefined
+  })
+
+  const terms = (children: React.ReactNode) => (
+    <Dialog
+      trigger={<button type="button">Abrir</button>}
+      title="Termos de uso"
+      secondaryAction={{ label: "Cancelar" }}
+      primaryAction={{ label: "Aceitar" }}
+    >
+      {children}
+    </Dialog>
+  )
+  const body = () => document.querySelector('[data-slot="dialog-body"]') as HTMLElement
+
+  it("takes a place in the Tab order when it holds only text", async () => {
+    sizes = mockBodyScroll({ content: 900, box: 300 })
+    render(terms(<p>Cláusula 1. O contrato vale por doze meses.</p>))
+    await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+    expect(body()).toHaveAttribute("tabindex", "0")
+    // The focus still opens on the first footer button…
+    expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus()
+    // …and the body is the stop right before it, where the arrows scroll it.
+    await userEvent.tab({ shift: true })
+    expect(body()).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus()
+  })
+
+  it("does not count an anchor without href (a section of the terms) as a stop", async () => {
+    sizes = mockBodyScroll({ content: 900, box: 300 })
+    render(
+      terms(
+        <p>
+          {/* biome-ignore lint/a11y/useValidAnchor: the anchor a link elsewhere points to */}
+          <a id="clausula-1">Cláusula 1.</a> O contrato vale por doze meses.
+        </p>,
+      ),
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+    expect(body()).toHaveAttribute("tabindex", "0")
+  })
+
+  it("keeps the fields of a form as the only stops", async () => {
+    sizes = mockBodyScroll({ content: 900, box: 300 })
+    render(terms(<input aria-label="Nome" />))
+    await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+    expect(body()).not.toHaveAttribute("tabindex")
+  })
+
+  it("gets no stop when the text fits", async () => {
+    sizes = mockBodyScroll({ content: 300, box: 300 })
+    render(terms(<p>Cláusula 1.</p>))
+    await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+    expect(body()).not.toHaveAttribute("tabindex")
+  })
+
+  it("keeps the stop while it has the focus, and lets it go once the focus moves on", async () => {
+    sizes = mockBodyScroll({ content: 900, box: 300 })
+    const view = render(terms(<p>Cláusula 1.</p>))
+    await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+    await userEvent.tab({ shift: true })
+    expect(body()).toHaveFocus()
+    // The window grows and the text fits: the focus would fall out of the
+    // dialog if the body stopped taking it now.
+    sizes.set({ content: 300, box: 300 })
+    view.rerender(terms(<p>Cláusula 1, revista.</p>))
+    await act(async () => {})
+    expect(body()).toHaveAttribute("tabindex", "0")
+    expect(body()).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus()
+    await waitFor(() => expect(body()).not.toHaveAttribute("tabindex"))
+  })
+
+  it("follows the content: a disabled button does not count, an enabled one does", async () => {
+    sizes = mockBodyScroll({ content: 900, box: 300 })
+    const view = render(
+      <Dialog open title="Histórico">
+        <p>Contato 1.</p>
+        <button type="button" disabled>
+          Ver mais
+        </button>
+      </Dialog>,
+    )
+    await waitFor(() => expect(body()).toHaveAttribute("tabindex", "0"))
+    view.rerender(
+      <Dialog open title="Histórico">
+        <p>Contato 1.</p>
+        <button type="button">Ver mais</button>
+      </Dialog>,
+    )
+    await waitFor(() => expect(body()).not.toHaveAttribute("tabindex"))
   })
 })

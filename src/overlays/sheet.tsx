@@ -13,7 +13,7 @@ import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { motionSheet, sheetOverlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
-import { keepFocusRingInView, modalBodyClass } from "./_internal/modal-body"
+import { keepFocusRingInView, modalBodyClass, useBodyTabStop } from "./_internal/modal-body"
 import { ModalCloseButton, titleBesideClose, useCloseLabel } from "./_internal/modal-close"
 import {
   type ModalFooter,
@@ -192,6 +192,8 @@ function Sheet({
   // Opened from a dark part of the page, the modal and its backdrop are dark too.
   const theme = useLayerTheme()
   const composedContentRef = useComposedRefs(contentRef, theme.contentRef, ref)
+  // A long text with nothing to focus is still reachable by keyboard.
+  const bodyTabStop = useBodyTabStop()
   const footerContent = useModalFooter(
     "Sheet",
     { footer, primaryAction, secondaryAction },
@@ -257,6 +259,8 @@ function Sheet({
             {children ? (
               <div
                 data-slot="sheet-body"
+                ref={bodyTabStop.ref}
+                tabIndex={bodyTabStop.tabIndex}
                 className={cn(modalBodyClass(), "flex-1")}
                 onFocus={keepFocusRingInView}
               >

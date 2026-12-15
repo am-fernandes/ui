@@ -652,6 +652,17 @@ test.describe("Sheet", () => {
     await body.hover()
     await page.mouse.wheel(0, 300)
     await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+
+    // …and with the keyboard. Only text in it: the body itself is the stop
+    // before the footer, and Page Down scrolls it.
+    await body.evaluate((el) => {
+      el.scrollTop = 0
+    })
+    await expect(sheet.getByRole("button", { name: "Fechar" }).first()).toBeFocused()
+    await page.keyboard.press("Shift+Tab")
+    await expect(body).toBeFocused()
+    await page.keyboard.press("PageDown")
+    await expect.poll(() => body.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
   })
 
   // The backdrop left in 175ms (the dialogs' exit) while the panel slid out

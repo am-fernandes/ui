@@ -392,11 +392,23 @@ export const LongContent: Story = {
       </ButtonGroup>
     ),
   },
+  // Opened, so the axe pass checks it: a body that scrolls has to be
+  // reachable by keyboard (scrollable-region-focusable).
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Conteúdo longo" }))
+    const dialog = await within(document.body).findByRole("dialog", { name: "Termos de uso" })
+    const body = dialog.querySelector('[data-slot="dialog-body"]') as HTMLElement
+    // Only text in it: the body itself is the stop before the footer.
+    await waitFor(() => expect(body).toHaveAttribute("tabindex", "0"))
+    await expect(within(dialog).getByRole("button", { name: "Cancelar" })).toHaveFocus()
+    await userEvent.tab({ shift: true })
+    await expect(body).toHaveFocus()
+  },
   parameters: {
     docs: {
       description: {
         story:
-          "O diálogo nunca passa da altura da tela: título e descrição ficam no topo, o rodapé fica embaixo e só o corpo rola. Não é preciso `max-h-*` nem `overflow-y-auto` no `children`.",
+          "O diálogo nunca passa da altura da tela: título e descrição ficam no topo, o rodapé fica embaixo e só o corpo rola. Não é preciso `max-h-*` nem `overflow-y-auto` no `children`. Só com texto, o próprio corpo entra no Tab, e as setas e o Page Down rolam o texto.",
       },
     },
   },

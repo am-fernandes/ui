@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { mockExitAnimation } from "./_internal/testing"
+import { mockBodyScroll, mockExitAnimation } from "./_internal/testing"
 import { AlertDialog } from "./alert-dialog"
 
 const CONTENT = '[data-slot="alert-dialog-content"]'
@@ -363,5 +363,31 @@ describe("AlertDialog", () => {
   it("renders without description when omitted", () => {
     render(<AlertDialog open title="Só título" onConfirm={() => {}} />)
     expect(screen.getByText("Só título")).toBeInTheDocument()
+  })
+})
+
+// A long text with nothing to focus only scrolled with the mouse.
+describe("AlertDialog body that scrolls", () => {
+  it("takes a place in the Tab order when it holds only text; the focus still opens on Cancelar", async () => {
+    const sizes = mockBodyScroll({ content: 900, box: 300 })
+    try {
+      render(
+        <AlertDialog
+          trigger={<button type="button">Abrir</button>}
+          title="Excluir o empreendimento?"
+          onConfirm={() => {}}
+        >
+          <p>As 48 unidades e as propostas abertas saem junto.</p>
+        </AlertDialog>,
+      )
+      await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+      const body = document.querySelector('[data-slot="alert-dialog-body"]') as HTMLElement
+      expect(body).toHaveAttribute("tabindex", "0")
+      expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus()
+      await userEvent.tab({ shift: true })
+      expect(body).toHaveFocus()
+    } finally {
+      sizes.restore()
+    }
   })
 })

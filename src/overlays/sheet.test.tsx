@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
 import { ButtonGroup } from "../primitives/button-group"
+import { mockBodyScroll } from "./_internal/testing"
 import { Sheet } from "./sheet"
 
 describe("Sheet", () => {
@@ -376,5 +377,32 @@ describe("Sheet close button", () => {
     render(<Sheet open onOpenChange={onOpenChange} title="X" />)
     await userEvent.click(screen.getByRole("button", { name: "Fechar" }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+})
+
+// A long history with nothing to focus only scrolled with the mouse.
+describe("Sheet body that scrolls", () => {
+  it("takes a place in the Tab order when it holds only text", async () => {
+    const sizes = mockBodyScroll({ content: 900, box: 300 })
+    try {
+      render(
+        <Sheet
+          trigger={<button type="button">Abrir</button>}
+          title="Histórico do lead"
+          side="bottom"
+        >
+          <p>Contato 40: ligação registrada pelo corretor.</p>
+        </Sheet>,
+      )
+      await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+      const body = document.querySelector('[data-slot="sheet-body"]') as HTMLElement
+      expect(body).toHaveAttribute("tabindex", "0")
+      // The X, after the body, still takes the focus first; the body is the stop before it.
+      expect(screen.getByRole("button", { name: "Fechar" })).toHaveFocus()
+      await userEvent.tab({ shift: true })
+      expect(body).toHaveFocus()
+    } finally {
+      sizes.restore()
+    }
   })
 })

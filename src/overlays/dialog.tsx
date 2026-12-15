@@ -13,7 +13,7 @@ import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
 import { readLibraryClass } from "./_internal/library-class"
-import { keepFocusRingInView, modalBodyClass } from "./_internal/modal-body"
+import { keepFocusRingInView, modalBodyClass, useBodyTabStop } from "./_internal/modal-body"
 import { ModalCloseButton, titleBesideClose, useCloseLabel } from "./_internal/modal-close"
 import {
   type ModalFooter,
@@ -162,6 +162,8 @@ function Dialog({
   // Opened from a dark part of the page, the modal and its backdrop are dark too.
   const theme = useLayerTheme()
   const composedContentRef = useComposedRefs(contentRef, theme.contentRef, ref)
+  // A long text with nothing to focus is still reachable by keyboard.
+  const bodyTabStop = useBodyTabStop()
   const footerContent = useModalFooter(
     "Dialog",
     { footer, primaryAction, secondaryAction },
@@ -234,6 +236,8 @@ function Dialog({
             {children ? (
               <div
                 data-slot="dialog-body"
+                ref={bodyTabStop.ref}
+                tabIndex={bodyTabStop.tabIndex}
                 className={modalBodyClass(padding === "none" ? "p-0" : painted)}
                 onFocus={keepFocusRingInView}
               >

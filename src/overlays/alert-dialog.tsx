@@ -14,7 +14,7 @@ import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
 import { libraryClass } from "./_internal/library-class"
-import { keepFocusRingInView, modalBodyClass } from "./_internal/modal-body"
+import { keepFocusRingInView, modalBodyClass, useBodyTabStop } from "./_internal/modal-body"
 import { useModalOpen, useReturnFocus } from "./_internal/modal-state"
 import { OverlayContainerProvider, useOverlayContainerState } from "./_internal/overlay-container"
 import { isToastFocused } from "./_internal/toasts"
@@ -186,6 +186,8 @@ function AlertDialog({
   // Opened from a dark part of the page, the modal and its backdrop are dark too.
   const theme = useLayerTheme()
   const composedContentRef = useComposedRefs(contentRef, theme.contentRef, ref)
+  // A long text with nothing to focus is still reachable by keyboard.
+  const bodyTabStop = useBodyTabStop()
 
   return (
     <AlertDialogPrimitive.Root open={isOpen} onOpenChange={handleOpenChange}>
@@ -240,6 +242,8 @@ function AlertDialog({
               // makes a tall body scroll instead of squeezing its rows.
               <div
                 data-slot="alert-dialog-body"
+                ref={bodyTabStop.ref}
+                tabIndex={bodyTabStop.tabIndex}
                 className={cn(modalBodyClass(), "flex flex-col gap-4 *:shrink-0")}
                 onFocus={keepFocusRingInView}
               >
