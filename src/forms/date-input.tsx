@@ -208,11 +208,16 @@ function DateInput({
   // outside, but not when it changes because this field reported it: an
   // invalid text reported as "" stays on screen to be fixed.
   const [digits, setDigits] = React.useState(() => isoToDigits(current))
+  // Why the text could not be taken, shown once the field is left.
+  const [ownError, setOwnError] = React.useState<string | null>(null)
   // The last value seen from outside or reported from here.
   const [synced, setSynced] = React.useState(current)
   if (current !== synced) {
     setSynced(current)
     if (digitsToIso(digits) !== current) setDigits(isoToDigits(current))
+    // A date from outside replaces the text, as on mount: nothing to warn
+    // about until the field is left again.
+    setOwnError(null)
   }
 
   // min, max and disabledDays hold for typed dates as for the calendar.
@@ -237,7 +242,6 @@ function DateInput({
           isDayOff?.(date) === true
       : undefined
 
-  const [ownError, setOwnError] = React.useState<string | null>(null)
   const shownError = error != null && error !== "" ? error : (ownError ?? undefined)
   const hasError = shownError != null
 
@@ -259,15 +263,21 @@ function DateInput({
   const wrapperRef = React.useRef<HTMLDivElement>(null)
 
   // An uncontrolled field goes back to `defaultValue` when its form is reset,
-  // like a native input. Read through a ref, so the listener is attached once.
+  // like a native input. A controlled one shows its `value` again: text that
+  // never became the value goes, and the app's own reset brings any new one.
+  // The warning goes in both. Read through a ref, so the listener is
+  // attached once.
   const onFormReset = React.useRef(() => {})
   onFormReset.current = () => {
-    if (isControlled) return
+    setOwnError(null)
+    if (isControlled) {
+      setDigits(isoToDigits(current))
+      return
+    }
     const initial = toIsoDate(defaultValue)
     setInternal(initial)
     setSynced(initial)
     setDigits(isoToDigits(initial))
-    setOwnError(null)
   }
   React.useEffect(() => {
     const form = inputRef.current?.form

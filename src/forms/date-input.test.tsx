@@ -456,3 +456,45 @@ describe("DateInput", () => {
     expect(input()).toHaveAttribute("id", "my-date")
   })
 })
+
+// "Data inválida" stayed under a date that came from outside (a reset of
+// react-hook-form, a setValue) or after a native reset of a controlled field.
+describe("DateInput: the field's own warning goes with the text it was about", () => {
+  it("a date set from outside replaces the text and the warning", async () => {
+    function Host() {
+      const [value, setValue] = React.useState("")
+      return (
+        <>
+          <DateInput label="Data" value={value} onValueChange={setValue} />
+          <button type="button">Fora</button>
+          <button type="button" onClick={() => setValue("2024-01-10")}>
+            Dez de janeiro
+          </button>
+        </>
+      )
+    }
+    render(<Host />)
+    await userEvent.type(input(), "31022024")
+    await userEvent.click(screen.getByRole("button", { name: "Fora" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("Data inválida")
+    await userEvent.click(screen.getByRole("button", { name: "Dez de janeiro" }))
+    expect(input()).toHaveValue("10/01/2024")
+    expect(screen.queryByRole("alert")).toBeNull()
+    expect(input()).not.toHaveAttribute("aria-invalid")
+  })
+
+  it("a controlled field's native reset drops the text that never became its value", async () => {
+    render(
+      <form>
+        <Controlled />
+        <button type="reset">Limpar</button>
+      </form>,
+    )
+    await userEvent.type(input(), "1503")
+    await userEvent.click(screen.getByRole("button", { name: "Fora" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("Data inválida")
+    await userEvent.click(screen.getByRole("button", { name: "Limpar" }))
+    expect(input()).toHaveValue("")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+})
