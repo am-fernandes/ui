@@ -1158,7 +1158,7 @@ function DataTable<TData>({
   /** Sticky placement of a pinned column's cell; nothing for the others. */
   const pinFor = (
     columnId: string,
-    surface: "head" | "body" | "foot",
+    surface: "head" | "body" | "skeleton" | "foot",
   ): { className?: string; style?: React.CSSProperties; "data-pinned"?: "left" } => {
     if (!pinnedLeftIds.includes(columnId)) return {}
     return {
@@ -1169,8 +1169,9 @@ function DataTable<TData>({
         "sticky z-[1] whitespace-nowrap",
         // Opaque, or the scrolled cells would show through. A body cell takes
         // its row's colour (selected, `rowTone`), and every row colour is
-        // opaque; the row is `bg-card` underneath so there is always one.
-        surface === "head" && "bg-card",
+        // opaque; the row is `bg-card` underneath so there is always one. A
+        // skeleton row has no colour and no hover: its cells paint the card.
+        (surface === "head" || surface === "skeleton") && "bg-card",
         surface === "body" && "bg-inherit [tr:hover>&]:state-hover",
         surface === "foot" && "bg-card bg-linear-to-r from-muted/50 to-muted/50",
         // The edge of the pinned block: drawn by the cell, since a collapsed
@@ -1611,8 +1612,8 @@ function DataTable<TData>({
                       {orderedLeafColumns.map((column, colIdx) => (
                         <TableCell
                           key={`skeleton-${rowIdx}-${column.id}`}
-                          {...pinFor(column.id, "body")}
-                          className={cn(cellDensity, pinFor(column.id, "body").className)}
+                          {...pinFor(column.id, "skeleton")}
+                          className={cn(cellDensity, pinFor(column.id, "skeleton").className)}
                         >
                           <Skeleton
                             height="5"

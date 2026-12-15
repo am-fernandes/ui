@@ -783,6 +783,23 @@ describe("DataTable", () => {
       expect(headers[2]).not.toHaveAttribute("data-pinned")
       expect(cells[2]).not.toHaveAttribute("data-pinned")
     })
+
+    // A skeleton row has no colour of its own and no hover: its pinned cells
+    // took the row's (none, so the scrolled bars showed through) and lit up
+    // alone under the pointer.
+    it("paints the pinned cells of a skeleton row opaque, with no hover", () => {
+      const { container } = render(
+        <DataTable columns={cols} data={[]} loading pinnedColumns={{ left: ["numero"] }} />,
+      )
+      const pinned = container.querySelectorAll(
+        '[data-slot="data-table-skeleton-row"] td[data-pinned="left"]',
+      )
+      expect(pinned.length).toBeGreaterThan(0)
+      for (const cell of pinned) {
+        expect(cell).toHaveClass("bg-card")
+        expect(cell.className).not.toContain("hover")
+      }
+    })
   })
 
   describe("shared table styles", () => {
