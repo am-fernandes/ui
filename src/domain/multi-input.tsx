@@ -248,12 +248,14 @@ function MultiInput(props: MultiInputProps) {
     else props.onValueChange?.(next as string[])
   }
 
-  // An uncontrolled field goes back to its default when the form is reset.
+  // A form reset empties the text and its warning in both modes: they are
+  // not part of the value. An uncontrolled field goes back to its default;
+  // a controlled list is the app's to reset.
   const onReset = useRef(() => {})
   onReset.current = () => {
-    if (isControlled) return
     setInputValue("")
     setOwnError(null)
+    if (isControlled) return
     setInternal(initial())
   }
   useEffect(() => {

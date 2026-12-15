@@ -774,6 +774,31 @@ describe("MultiInput", () => {
     })
   })
 
+  // Controlado, o reset deixava o texto digitado e "Número inválido" na tela.
+  describe("modo controlado num form nativo", () => {
+    it("o reset tira o texto digitado e o aviso; a lista é do app", async () => {
+      const user = userEvent.setup()
+      function Host() {
+        const [value, setValue] = React.useState<number[]>([5])
+        return (
+          <form onReset={() => setValue([])}>
+            <MultiInput label="Dias" type="number" value={value} onValueChange={setValue} />
+            <button type="reset">Limpar</button>
+          </form>
+        )
+      }
+      render(<Host />)
+      const field = screen.getByRole("textbox", { name: "Dias" })
+      await user.type(field, "abc{Enter}")
+      expect(screen.getByRole("alert")).toHaveTextContent("Número inválido")
+      await user.click(screen.getByRole("button", { name: "Limpar" }))
+      expect(field).toHaveValue("")
+      expect(screen.queryByRole("alert")).toBeNull()
+      expect(field).not.toHaveAttribute("aria-invalid")
+      expect(screen.queryByRole("button", { name: "Remover 5" })).not.toBeInTheDocument()
+    })
+  })
+
   describe("readOnly", () => {
     it("shows the items without remove buttons, focusable, with no placeholder", () => {
       const { container } = render(
