@@ -37,6 +37,8 @@ interface TimeGridViewProps {
 }
 
 const GUTTER = "3.5rem"
+// Line height of the "+N" label (`leading-5.5`).
+const MORE_LINE = 22
 // Header rows reserve the same scrollbar gutter as the scrolling body, so the
 // day columns line up whatever the platform's scrollbar width is.
 const stableGutter = "overflow-y-hidden [scrollbar-gutter:stable]"
@@ -286,6 +288,9 @@ function ColumnMore({
   const { locale } = React.useContext(ScheduleContext)
   const label = moreLabel(overflow.events.length)
   const dayLabel = formatDayLong(day, locale)
+  // The lines that fit whole in the cluster, less 1px above and below (as the
+  // blocks) and the 2px border: never half a line cut at the bottom.
+  const lines = Math.max(1, Math.floor((overflow.height - 4) / MORE_LINE))
   return (
     <Popover
       trigger={
@@ -293,9 +298,15 @@ function ColumnMore({
           type="button"
           data-slot="schedule-more"
           aria-label={`${label}, ${dayLabel}`}
-          className="absolute z-[1] flex min-h-6 cursor-pointer items-center rounded-inner border border-border-strong bg-card px-1 py-0.5 text-left text-xs font-medium leading-tight break-words text-muted-foreground state-layer hover:text-foreground focus-visible:focus-outline-inset"
+          // No taller than its cluster, since the next event can start right
+          // below it. The label breaks at its spaces, and a line that does not
+          // fit is left out whole: a narrow half hour shows "+2", a taller
+          // cluster "+2 mais" on two lines. Never an ellipsis, and the name
+          // has the whole text.
+          className="absolute z-[1] block min-h-6 cursor-pointer overflow-hidden rounded-inner border border-border-strong bg-card px-1 text-left text-xs leading-5.5 font-medium text-muted-foreground state-layer hover:text-foreground focus-visible:focus-outline-inset"
           style={{
             top: overflow.top + 1,
+            maxHeight: lines * MORE_LINE + 2,
             left: `calc(${(overflow.column / overflow.columns) * 100}% + 2px)`,
             width: `calc(${100 / overflow.columns}% - 4px)`,
           }}

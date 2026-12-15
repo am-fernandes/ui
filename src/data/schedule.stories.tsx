@@ -4,6 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 
 import { TZDate } from "@date-fns/tz"
 
+import { frame } from "../../.storybook/frame"
 import { Stack } from "../primitives/stack"
 import { Typography } from "../primitives/typography"
 import { Schedule, type ScheduleEvent } from "./schedule"
@@ -164,6 +165,68 @@ export const ManyAtOnce: Story = {
           'Sete visitas no mesmo horário. Na semana cabem até três lado a lado (`maxColumns`); a terceira coluna vira "+5 mais", que abre a lista. Assim nenhum bloco fica estreito demais para ler.',
       },
     },
+  },
+}
+
+export const CrowdedColumns: Story = {
+  name: "Crowded Columns",
+  decorators: [frame({ width: 1000 })],
+  args: {
+    defaultView: "week",
+    scrollToHour: 9,
+    events: [
+      // Half an hour with four visits, and the next event right after it.
+      ...corretores.slice(0, 4).map((nome, i) => ({
+        id: `meia-hora-${i}`,
+        title: `Visita — ${nome}`,
+        start: at(19, 10),
+        end: at(19, 10, 30),
+        color: "blue" as const,
+      })),
+      { id: "vistoria", title: "Vistoria", start: at(19, 10, 35), end: at(19, 11, 30) },
+      // 50 minutes: room for one line and a half, so one line.
+      ...corretores.slice(0, 4).map((nome, i) => ({
+        id: `cinquenta-${i}`,
+        title: `Visita — ${nome}`,
+        start: at(17, 15),
+        end: at(17, 15, 50),
+        color: "teal" as const,
+      })),
+      // An hour and a half with four visits: room for the whole "+2 mais".
+      ...corretores.slice(0, 4).map((nome, i) => ({
+        id: `hora-e-meia-${i}`,
+        title: `Visita — ${nome}`,
+        start: at(20, 14),
+        end: at(20, 15, 30),
+        color: "purple" as const,
+      })),
+    ],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Numa coluna estreita, o "+N mais" cabe na altura do grupo: em meia hora mostra só "+2" e não cobre o evento seguinte; num grupo mais alto, quebra em duas linhas e aparece inteiro. O nome acessível tem sempre o texto todo e o dia.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const all = canvas.getAllByRole("button", { name: /^\+2 mais/ })
+    const [fifty, halfHour, longer] = all
+    const next = canvas.getByRole("button", { name: /^Vistoria/ })
+    if (!fifty || !halfHour || !longer) throw new Error("expected three '+2 mais'")
+    // Whole lines of 22px: never half a word cut at the bottom.
+    for (const more of all) await expect(more.clientHeight % 22).toBe(0)
+    await expect(fifty.clientHeight).toBe(22)
+    await expect(halfHour.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      next.getBoundingClientRect().top,
+    )
+    await expect(getComputedStyle(halfHour).textOverflow).not.toBe("ellipsis")
+    await expect(longer.scrollHeight).toBeLessThanOrEqual(longer.clientHeight)
+    await expect(longer.getBoundingClientRect().height).toBeGreaterThan(
+      halfHour.getBoundingClientRect().height,
+    )
   },
 }
 

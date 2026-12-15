@@ -191,7 +191,7 @@ describe("limitColumns", () => {
     expect(placements.map((p) => p.event.id)).toEqual(["v0", "v1"])
     expect(placements.every((p) => p.columns === 3)).toBe(true)
     expect(overflows).toHaveLength(1)
-    expect(overflows[0]).toMatchObject({ top: 10 * 48, column: 2, columns: 3 })
+    expect(overflows[0]).toMatchObject({ top: 10 * 48, height: 48, column: 2, columns: 3 })
     expect(overflows[0]?.events.map((e) => e.id)).toEqual([
       "v2",
       "v3",
@@ -214,5 +214,17 @@ describe("limitColumns", () => {
     expect(overflows).toHaveLength(1)
     const afternoonBlock = placements.find((p) => p.event.id === "a0")
     expect(afternoonBlock).toMatchObject({ column: 0, columns: 1 })
+  })
+
+  // The "+N" must not grow past its cluster: right below it can start the
+  // next event.
+  it("gives the '+N' the height of its cluster, down to its lowest block", () => {
+    const halfHour = Array.from({ length: 4 }, (_, i) => ev(`h${i}`, d(18, 10), d(18, 10, 30)))
+    const longer = ev("long", d(18, 10), d(18, 11, 30))
+    const { overflows } = limitColumns(layoutDayColumn([...halfHour, longer], d(18), 0, 24, 48), 3)
+    expect(overflows[0]).toMatchObject({ top: 10 * 48, height: 1.5 * 48 })
+    // 30 minutes in the compact grid is 18px: the blocks' 26px minimum counts.
+    const compact = limitColumns(layoutDayColumn(halfHour, d(18), 0, 24, 36), 3)
+    expect(compact.overflows[0]).toMatchObject({ top: 10 * 36, height: 26 })
   })
 })

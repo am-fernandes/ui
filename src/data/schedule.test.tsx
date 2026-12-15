@@ -349,7 +349,10 @@ describe("Schedule", () => {
       const more = within(column).getByRole("button", { name: /^\+3 mais/ })
       expect(more).toHaveTextContent("+3 mais")
       expect(more).not.toHaveClass("truncate")
-      expect(more).toHaveClass("min-h-6", "break-words")
+      // As tall as the whole lines of 22px that fit in the hour (48px), and
+      // no taller: the next event can start right below.
+      expect(more).toHaveClass("min-h-6", "overflow-hidden", "leading-5.5")
+      expect(more.style.maxHeight).toBe("46px")
       await userEvent.click(more)
       // 2 blocks in the column ("Visita…, 10:00 – 11:00, …") and 3 chips in the list ("10:00 Visita…").
       expect(await screen.findAllByRole("button", { name: /Visita/ })).toHaveLength(5)

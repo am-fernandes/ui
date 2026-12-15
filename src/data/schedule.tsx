@@ -58,7 +58,11 @@ export interface ScheduleLabels {
   /** Accessible name of the view switcher. */
   viewSwitcher: string
   allDay: string
-  /** Month view: collapsed events of a day. */
+  /**
+   * Collapsed events: the "+N mais" of a day in the month, and of a crowded
+   * hour in the week and day views. Start with the number: a narrow column
+   * shows only the first word.
+   */
   more: (count: number) => string
   /** List view with no events in the period. */
   empty: string
