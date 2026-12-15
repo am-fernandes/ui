@@ -18,8 +18,10 @@ export interface DescriptionListItem {
   /** What the value is: "CPF", "Renda familiar". */
   label: string
   /**
-   * The value, already formatted (`formatCPF`, `formatBRL`). Empty (`null`,
-   * `undefined`, `""`) shows "—", so a missing field reads as missing.
+   * The value, already formatted (`formatCPF`, `formatBRL`). Empty shows "—",
+   * so a missing field reads as missing: `null`, `undefined`, `true`/`false`
+   * (as `value={lead.temFgts && "Sim"}` gives), `""` or only spaces, a list
+   * with nothing in it. `0` shows "0".
    */
   value: React.ReactNode
   /** Takes a whole row: an e-mail, an address, a note. */
@@ -38,7 +40,13 @@ export interface DescriptionListProps extends ClosedDomProps<React.HTMLAttribute
   ref?: React.Ref<HTMLDivElement>
 }
 
-const isEmpty = (value: React.ReactNode) => value == null || value === ""
+/** What React draws as nothing, or as blank space. */
+function isEmpty(value: React.ReactNode): boolean {
+  if (value == null || typeof value === "boolean") return true
+  if (typeof value === "string") return value.trim() === ""
+  if (Array.isArray(value)) return value.every(isEmpty)
+  return false
+}
 
 /**
  * Facts of a record, each label over its value ("CPF", "Telefone", "Renda"),

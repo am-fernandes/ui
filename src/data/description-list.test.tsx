@@ -20,6 +20,25 @@ describe("DescriptionList", () => {
     expect(values).toEqual(["123.456.789-09", "—", "—"])
   })
 
+  // `value={lead.temFgts && "Sim"}` gives `false`: React draws nothing, so
+  // the cell was empty instead of "—".
+  it("reads — for what React draws as nothing, and keeps 0", () => {
+    render(
+      <DescriptionList
+        items={[
+          { label: "FGTS", value: false },
+          { label: "Flag", value: true },
+          { label: "Telefones", value: [] },
+          { label: "Obs.", value: "   " },
+          { label: "Lista", value: [null, ""] },
+          { label: "Dependentes", value: 0 },
+        ]}
+      />,
+    )
+    const values = screen.getAllByRole("definition").map((d) => d.textContent)
+    expect(values).toEqual(["—", "—", "—", "—", "—", "0"])
+  })
+
   it("follows its own width: 2 columns from @lg, and a wide item takes the row", () => {
     const { container } = render(
       <DescriptionList
