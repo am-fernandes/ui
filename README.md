@@ -70,4 +70,4 @@ Helpers utilitários (BRL em centavos, tamanhos em bytes, `columns`, hooks) est�
 
 ## Status
 
-v0.9.0 publicada; a próxima é a **1.0.0**, a primeira estável (as mudanças estão em `.changeset/`; o release sai com `bun run changeset:version`). Da 1.0 em diante, o que quebra um app só sai numa versão major.
+A 1.0 é a primeira versão estável: daqui em diante, o que quebra um app só sai numa versão major, com a página de migração (da 0.9 para a 1.0, [`src/docs/Migration1.mdx`](./src/docs/Migration1.mdx)). O que mudou em cada versão está no [`CHANGELOG.md`](./CHANGELOG.md).
