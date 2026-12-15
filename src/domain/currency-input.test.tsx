@@ -549,6 +549,21 @@ describe("CurrencyInput", () => {
       expect(screen.getByTestId("value")).toHaveTextContent("-1234.56")
     })
 
+    // A colagem é a mesma do NumberInput e do PercentageInput: o meio centavo
+    // arredonda para longe do zero nos dois sentidos.
+    it.each([
+      ["-0,125", "-0,13", "-0.13"],
+      ["0,125", "0,13", "0.13"],
+    ])("%s colado arredonda para longe do zero (%s)", async (text, shown, value) => {
+      const user = userEvent.setup()
+      render(<Negative />)
+      const input = screen.getByRole("textbox") as HTMLInputElement
+      await user.click(input)
+      await user.paste(text)
+      expect(input).toHaveValue(shown)
+      expect(screen.getByTestId("value")).toHaveTextContent(value)
+    })
+
     it("o form recebe o número com o sinal", () => {
       const { container } = render(
         <form>
