@@ -774,6 +774,54 @@ describe("MultiInput", () => {
     })
   })
 
+  // O envio saía sem o número inválido que ficou no campo, e um campo
+  // obrigatório com só "abc" passava com a lista vazia.
+  describe("número inválido que ficou no campo", () => {
+    function NativeForm(props: { required?: boolean; onSubmit: (dias: string) => void }) {
+      return (
+        <form
+          data-testid="form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            props.onSubmit(String(new FormData(e.currentTarget).get("dias")))
+          }}
+        >
+          <MultiInput label="Dias" name="dias" type="number" required={props.required} />
+          <button type="submit">Salvar</button>
+        </form>
+      )
+    }
+
+    it("num form nativo, barra o envio até ser corrigido", async () => {
+      const user = userEvent.setup()
+      const onSubmit = vi.fn()
+      render(<NativeForm onSubmit={onSubmit} />)
+      const field = screen.getByRole("textbox", { name: "Dias" })
+      await user.type(field, "10 20 3,5")
+      await user.click(screen.getByRole("button", { name: "Salvar" }))
+      expect(onSubmit).not.toHaveBeenCalled()
+      expect(screen.getByRole("alert")).toHaveTextContent(defaultMultiInputLabels.invalidNumber)
+      expect(field).toHaveValue("3,5")
+      expect(new FormData(screen.getByTestId("form") as HTMLFormElement).get("dias")).toBe("10,20")
+
+      await user.clear(field)
+      await user.type(field, "35")
+      await user.click(screen.getByRole("button", { name: "Salvar" }))
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+      expect(onSubmit).toHaveBeenCalledWith("10,20,35")
+    })
+
+    it("obrigatório, só com texto inválido, não passa com a lista vazia", async () => {
+      const user = userEvent.setup()
+      const onSubmit = vi.fn()
+      render(<NativeForm required onSubmit={onSubmit} />)
+      await user.type(screen.getByRole("textbox", { name: /Dias/ }), "abc")
+      await user.click(screen.getByRole("button", { name: "Salvar" }))
+      expect(onSubmit).not.toHaveBeenCalled()
+      expect(screen.getByRole("alert")).toHaveTextContent(defaultMultiInputLabels.invalidNumber)
+    })
+  })
+
   // Controlado, o reset deixava o texto digitado e "Número inválido" na tela.
   describe("modo controlado num form nativo", () => {
     it("o reset tira o texto digitado e o aviso; a lista é do app", async () => {

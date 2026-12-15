@@ -307,6 +307,18 @@ function MultiInput(props: MultiInputProps) {
     return null
   }
 
+  // Text that cannot become a number makes the field invalid for the
+  // browser: a native submit stops here with the field's message, instead of
+  // sending the list without it (and `required` with only that text, empty).
+  // A string list takes any text as an item, so it never blocks.
+  const typedProblem =
+    props.type === "number" && parseNumberInput(inputValue).invalid.length > 0
+      ? l.invalidNumber
+      : null
+  useEffect(() => {
+    inputRef.current?.setCustomValidity(typedProblem ?? "")
+  }, [typedProblem])
+
   const commitInput = () => {
     const leftover = commitFromRaw(inputValue)
     setInputValue(leftover ?? "")

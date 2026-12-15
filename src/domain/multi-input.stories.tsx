@@ -28,7 +28,7 @@ const meta = {
           "",
           "**Variantes via prop `type`:**",
           "- `type='string'` (default) — preserva ordem de inserção, dedupe automático.",
-          "- `type='number'` — só aceita inteiros positivos, ordenados crescente. Cada pedaço precisa ser um inteiro por inteiro: `10.000`, `3,5` e `12x` são recusados com `onReject('invalid')`, nunca lidos pela metade. Separe por espaço, ponto-e-vírgula, barra ou vírgula; uma vírgula sozinha entre dois números (`3,5`) é lida como decimal.",
+          "- `type='number'` — só aceita inteiros positivos, ordenados crescente. Cada pedaço precisa ser um inteiro por inteiro: `10.000`, `3,5` e `12x` são recusados com `onReject('invalid')`, nunca lidos pela metade. Separe por espaço, ponto-e-vírgula, barra ou vírgula; uma vírgula sozinha entre dois números (`3,5`) é lida como decimal. Num `<form>` nativo, um número inválido que ficou no campo barra o envio.",
           "",
           "**Props principais:**",
           "- `value` / `onValueChange` — par controlado (`string[]` ou `number[]` conforme `type`).",
