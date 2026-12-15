@@ -16,7 +16,7 @@ const meta = {
           "Componente de vídeo com **lazy load via `IntersectionObserver`** (carrega `src`/`preload` só quando entra no viewport — `rootMargin: 200px`). Suporta posters, autoPlay-mute pattern, captions e aspect-ratio fixo.",
           "",
           "**Props principais:**",
-          "- `src` — URL do vídeo (obrigatório).",
+          '- `src` — URL do vídeo. Vazio, `null` ou ausente (um registro sem vídeo) mostra `labels.empty`, "Sem vídeo", como o "Sem imagem" do `Image`.',
           "- `aria-label` ou `aria-labelledby` — rótulo acessível (obrigatório).",
           "- `poster` — imagem exibida antes do play.",
           "- `aspectRatio` — proporção numa escala fechada (`'16:9'` padrão, `'9:16'` para vídeo de celular, `'4:3'`, `'3:2'`, `'1:1'`, `'3:4'`). Reserva o espaço.",
@@ -51,8 +51,8 @@ const meta = {
   argTypes: {
     src: {
       control: "text",
-      description: "URL do vídeo.",
-      table: { type: { summary: "string" } },
+      description: 'URL do vídeo. Vazio, `null` ou ausente mostra "Sem vídeo".',
+      table: { type: { summary: "string | null" } },
     },
     poster: {
       control: "text",

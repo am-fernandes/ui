@@ -30,7 +30,7 @@ export interface VideoCaptionTrack {
 }
 
 export interface VideoLabels {
-  /** Shown when `src` is empty (a record without a video), as `Image` does. */
+  /** Shown when there is no `src` (a record without a video), as `Image` does. */
   empty: string
   /** Shown when the media fails to load (network, codec, missing file). */
   error: string
@@ -52,7 +52,11 @@ export interface VideoProps
     React.VideoHTMLAttributes<HTMLVideoElement>,
     "controls" | "autoPlay" | "muted" | "loop" | "playsInline"
   > {
-  src: string
+  /**
+   * Address of the video. Empty, `null` or `undefined` means "no video":
+   * `labels.empty` shows, as a normal state and not as an error.
+   */
+  src?: string | null
   /** Accessible label (required unless aria-labelledby is set). */
   "aria-label"?: string
   /** Override aria-labelledby instead. */
@@ -85,7 +89,7 @@ export interface VideoProps
    */
   allowedProtocols?: string[]
   labels?: Partial<VideoLabels>
-  /** The `<video>`; `null` while the address is refused. */
+  /** The `<video>`; `null` while there is no address or it is refused. */
   ref?: React.Ref<HTMLVideoElement>
 }
 
@@ -133,7 +137,7 @@ function Video({
   const [inView, setInView] = React.useState(false)
 
   const allowed = allowedProtocols ?? DEFAULT_ALLOWED_RESOURCE_PROTOCOLS
-  const source = src.trim()
+  const source = (src ?? "").trim()
   const srcIsValid = source !== "" && isAllowedUrl(source, allowed)
 
   // The status belongs to one address: a new `src` starts over.

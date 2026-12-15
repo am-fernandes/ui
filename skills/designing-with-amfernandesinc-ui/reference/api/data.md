@@ -1939,7 +1939,7 @@ export interface TreeProps
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
-| `src` | `string` | **obrigatória** | — |
+| `src` | `string \| null` | — | Address of the video. Empty, `null` or `undefined` means "no video": `labels.empty` shows, as a normal state and not as an error. |
 | `aria-label` | `string` | — | Accessible label (required unless aria-labelledby is set). |
 | `aria-labelledby` | `string` | — | Override aria-labelledby instead. |
 | `poster` | `string` | — | — |
@@ -1950,7 +1950,7 @@ export interface TreeProps
 | `crossOrigin` | `React.VideoHTMLAttributes<HTMLVideoElement>["crossOrigin"]` | — | CORS mode of the media and its caption files. Not set by default: a video on a host without CORS headers still plays. Captions served from another origin need `"anonymous"` (and CORS headers on that server). |
 | `allowedProtocols` | `string[]` | — | Protocols the address may use. It **replaces** the default list (`http:`, `https:`): for a `blob:` preview pass `[...DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, "blob:"]`. |
 | `labels` | `Partial<VideoLabels>` | — | — |
-| `ref` | `React.Ref<HTMLVideoElement>` | — | The `<video>`; `null` while the address is refused. |
+| `ref` | `React.Ref<HTMLVideoElement>` | — | The `<video>`; `null` while there is no address or it is refused. |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
 
@@ -1988,7 +1988,7 @@ export interface VideoCaptionTrack {
 
 ```ts
 export interface VideoLabels {
-  /** Shown when `src` is empty (a record without a video), as `Image` does. */
+  /** Shown when there is no `src` (a record without a video), as `Image` does. */
   empty: string
   /** Shown when the media fails to load (network, codec, missing file). */
   error: string
@@ -2009,7 +2009,11 @@ export interface VideoProps
     React.VideoHTMLAttributes<HTMLVideoElement>,
     "controls" | "autoPlay" | "muted" | "loop" | "playsInline"
   > {
-  src: string
+  /**
+   * Address of the video. Empty, `null` or `undefined` means "no video":
+   * `labels.empty` shows, as a normal state and not as an error.
+   */
+  src?: string | null
   /** Accessible label (required unless aria-labelledby is set). */
   "aria-label"?: string
   /** Override aria-labelledby instead. */
@@ -2042,7 +2046,7 @@ export interface VideoProps
    */
   allowedProtocols?: string[]
   labels?: Partial<VideoLabels>
-  /** The `<video>`; `null` while the address is refused. */
+  /** The `<video>`; `null` while there is no address or it is refused. */
   ref?: React.Ref<HTMLVideoElement>
 }
 ```

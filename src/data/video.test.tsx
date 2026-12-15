@@ -98,6 +98,18 @@ describe("Video", () => {
     expect(screen.getByText("Imóvel sem vídeo")).toBeInTheDocument()
   })
 
+  // A record without a video comes from the API as null, or without the
+  // field: "Sem vídeo", as Image shows "Sem imagem", not a crash.
+  it.each([
+    ["null", null],
+    ["undefined", undefined],
+  ])("shows the empty state when src is %s", (_, src) => {
+    const { container } = render(<Video src={src} aria-label="Tour" />)
+    expect(screen.getByRole("group", { name: "Tour" })).toHaveTextContent("Sem vídeo")
+    expect(container.querySelector('[data-slot="video"]')).toHaveAttribute("data-state", "empty")
+    expect(container.querySelector("video")).toBeNull()
+  })
+
   it("rejects data: video sources unless explicitly allowed", () => {
     render(<Video src="data:video/mp4;base64,AAAA" aria-label="Demo" />)
     expect(screen.getByText(/Fonte de vídeo inválida/i)).toBeInTheDocument()
