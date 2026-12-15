@@ -152,7 +152,7 @@ export function Trilha({ empreendimento, unidade }: { empreendimento: { id: stri
 
 ```tsx
 import * as React from "react"
-import { Badge, Tabs } from "@amfernandesinc/ui"
+import { Badge, Tabs, formatCount } from "@amfernandesinc/ui"
 
 export function AbasDoLead({ dados, historico, propostas, totalPropostas }: {
   dados: React.ReactNode
@@ -174,7 +174,11 @@ export function AbasDoLead({ dados, historico, propostas, totalPropostas }: {
         {
           value: "propostas",
           label: "Propostas",
-          badge: <Badge variant="secondary">{totalPropostas}</Badge>,
+          badge: (
+            <Badge variant="secondary" shape="counter">
+              {formatCount(totalPropostas)}
+            </Badge>
+          ),
           content: propostas,
         },
       ]}

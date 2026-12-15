@@ -358,6 +358,7 @@ import {
   Tabs,
   formatBRL,
   formatCPF,
+  formatCount,
   formatDate,
   formatPhone,
 } from "@amfernandesinc/ui"
@@ -418,7 +419,11 @@ export function ClientePage({ cliente, editar }: { cliente: Cliente; editar: () 
           {
             value: "contratos",
             label: "Contratos",
-            badge: <Badge variant="secondary">{cliente.contratos.length}</Badge>,
+            badge: (
+              <Badge variant="secondary" shape="counter">
+                {formatCount(cliente.contratos.length)}
+              </Badge>
+            ),
             content: (
               <List
                 aria-label="Contratos"
