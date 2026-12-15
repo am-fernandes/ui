@@ -550,7 +550,8 @@
    order. Side by side they wrap unevenly and cut their labels. A row of icons
    stays a row, and so does a group in the AppShell's bar. A Button is counted
    by `data-text-action`, not by `data-slot`: as the trigger of a Dialog,
-   Popover or menu it takes the overlay's slot (`dialog-trigger`). In the
+   Popover or menu it takes the overlay's slot (`dialog-trigger`), and the
+   span a Tooltip puts around a disabled Button has the mark too. In the
    utilities layer, so it wins over the group's own row classes. */
 @layer utilities {
   @media (width < 40rem) {
@@ -565,6 +566,11 @@
       & > * {
         width: 100%;
         max-width: none;
+      }
+      /* A disabled Button with a Tooltip sits in the Tooltip's span: the
+         Button fills it. */
+      & > [data-slot="tooltip-trigger"] [data-text-action] {
+        width: 100%;
       }
     }
   }

@@ -185,6 +185,15 @@ describe("ButtonGroup", () => {
           </Tooltip>,
         ],
       ],
+      [
+        "a Button and a disabled Button with a Tooltip",
+        [
+          <Button key="a">Devolver</Button>,
+          <Tooltip key="b" content="Só o gestor aprova">
+            <Button disabled>Aprovar</Button>
+          </Tooltip>,
+        ],
+      ],
     ])("%s", (_, children) => {
       expect(stacks(children)).toBe(true)
     })
@@ -207,6 +216,17 @@ describe("ButtonGroup", () => {
             trigger={<IconButton icon={<MoreHorizontal />} label="Mais ações" />}
             items={menuItems}
           />,
+        ],
+      ],
+      [
+        "disabled IconButtons with a Tooltip",
+        [
+          <Tooltip key="a" content="Só o gestor pode editar">
+            <IconButton icon={<MoreHorizontal />} label="Editar" tooltip={false} disabled />
+          </Tooltip>,
+          <Tooltip key="b" content="Só o gestor pode excluir">
+            <IconButton icon={<MoreHorizontal />} label="Excluir" tooltip={false} disabled />
+          </Tooltip>,
         ],
       ],
     ])("but not %s", (_, children) => {

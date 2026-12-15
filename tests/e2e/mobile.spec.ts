@@ -235,6 +235,14 @@ test.describe("ButtonGroup (mobile)", () => {
     expect(more.y).toBeGreaterThan(exportar.y + exportar.height - 1)
     expect(Math.abs(more.width - list.width)).toBeLessThan(1)
 
+    // So is a disabled Button in a Tooltip, which sits in the Tooltip's span:
+    // under Devolver, at full width.
+    const approval = await groupBox("Aprovação")
+    const giveBack = await boxOf("Devolver")
+    const approve = await boxOf("Aprovar")
+    expect(approve.y).toBeGreaterThan(giveBack.y + giveBack.height - 1)
+    expect(Math.abs(approve.width - approval.width)).toBeLessThan(1)
+
     // A row of icons stays a row.
     const search = await boxOf("Buscar")
     const remove = await boxOf("Excluir")

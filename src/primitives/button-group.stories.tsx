@@ -6,6 +6,7 @@ import { type FrameSize, StoryFrame, frame } from "../../.storybook/frame"
 import { Card } from "../data/card"
 import { FormLayout } from "../forms/form-layout"
 import { DropdownMenu } from "../overlays/dropdown-menu"
+import { Tooltip } from "../overlays/tooltip"
 import { Button } from "./button"
 import { ButtonGroup } from "./button-group"
 import { IconButton } from "./icon-button"
@@ -555,6 +556,14 @@ export const StacksOnPhone: Story = {
           />
         </ButtonGroup>
       </Frame>
+      <Frame label="Ação + ação desabilitada com explicação: coluna no celular">
+        <ButtonGroup align="end" aria-label="Aprovação">
+          <Button variant="outline">Devolver</Button>
+          <Tooltip content="Só o gestor aprova">
+            <Button disabled>Aprovar</Button>
+          </Tooltip>
+        </ButtonGroup>
+      </Frame>
       <Frame label="Só ícones: linha em qualquer tela">
         <ButtonGroup aria-label="Ferramentas">
           <IconButton label="Buscar" icon={<SearchIcon />} />
@@ -578,7 +587,7 @@ export const StacksOnPhone: Story = {
     docs: {
       description: {
         story:
-          'Abaixo de 640px, um grupo `auto` com duas ou mais ações de texto vira coluna, cada ação na largura toda e na ordem de leitura. Um `Button` que abre um menu, um `Popover` ou um `Dialog` também conta. Ícones e `orientation="horizontal"` continuam em linha. Reduza a janela para ver.',
+          'Abaixo de 640px, um grupo `auto` com duas ou mais ações de texto vira coluna, cada ação na largura toda e na ordem de leitura. Um `Button` que abre um menu, um `Popover` ou um `Dialog` também conta, e um `Button` desabilitado dentro de um `Tooltip` também. Ícones e `orientation="horizontal"` continuam em linha. Reduza a janela para ver.',
       },
     },
   },

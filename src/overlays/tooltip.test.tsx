@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
+import { Button } from "../primitives/button"
+import { IconButton } from "../primitives/icon-button"
 import { Tooltip } from "./tooltip"
 
 describe("Tooltip", () => {
@@ -213,6 +215,27 @@ describe("Tooltip on a disabled control", () => {
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Só o gestor pode excluir")
     // The explanation is the description of what has the focus.
     expect(wrapper).toHaveAttribute("aria-describedby")
+  })
+
+  // ButtonGroup and FilterBar count text actions: the span around a disabled
+  // Button is one, the span around a disabled IconButton is not.
+  it("marks the span as a text action around a Button, not around an IconButton", () => {
+    render(
+      <>
+        <Tooltip content="Só o gestor aprova">
+          <Button disabled>Aprovar</Button>
+        </Tooltip>
+        <Tooltip content="Só o gestor pode excluir">
+          <IconButton icon={<svg />} label="Excluir" tooltip={false} disabled />
+        </Tooltip>
+      </>,
+    )
+    const approve = screen.getByRole("button", { name: "Aprovar" }).parentElement
+    expect(approve).toHaveAttribute("data-slot", "tooltip-trigger")
+    expect(approve).toHaveAttribute("data-text-action", "")
+    const remove = screen.getByRole("button", { name: "Excluir" }).parentElement
+    expect(remove).toHaveAttribute("data-slot", "tooltip-trigger")
+    expect(remove).not.toHaveAttribute("data-text-action")
   })
 
   it("leaves an enabled control as the trigger itself", () => {

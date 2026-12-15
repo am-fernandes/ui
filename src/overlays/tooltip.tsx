@@ -6,6 +6,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
+import { Button } from "../primitives/button"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
 import { useOverlayContainer } from "./_internal/overlay-container"
@@ -52,6 +53,17 @@ function isDisabledElement(node: React.ReactNode) {
   return React.isValidElement<{ disabled?: unknown }>(node) && node.props.disabled === true
 }
 
+/**
+ * A `Button` (or the element a truncated `Button` draws): ButtonGroup and
+ * FilterBar count it as a text action, and so the span around it.
+ */
+function isTextAction(node: React.ReactNode) {
+  return (
+    React.isValidElement<Record<string, unknown>>(node) &&
+    (node.type === Button || node.props["data-text-action"] != null)
+  )
+}
+
 function Tooltip({
   content,
   children,
@@ -82,6 +94,7 @@ function Tooltip({
             <span
               // biome-ignore lint/a11y/noNoninteractiveTabindex: the only way a keyboard user reaches the explanation of a disabled control
               tabIndex={0}
+              data-text-action={isTextAction(target) ? "" : undefined}
               className="inline-flex max-w-full cursor-default rounded-element focus-visible:focus-outline"
             >
               {target}
