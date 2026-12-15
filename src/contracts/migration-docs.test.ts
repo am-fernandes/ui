@@ -52,6 +52,7 @@ const SKILL_TERMS: Record<string, string> = {
   "subpath-internals-server-modules": "Subpaths só com o que a raiz exporta",
   "sem-apis-obsoletas": "Sem APIs obsoletas",
   "lint-register-checkbox": "`register` em `Checkbox`/`Switch`",
+  "scale-types": "Escalas sem `null`",
 }
 
 const SUMMARY = "0-migracao-1-0"
@@ -94,6 +95,50 @@ describe("migration notes", () => {
       .filter(({ text }) => !text.includes('"@amfernandesinc/ui": major'))
       .map(({ slug }) => slug)
     expect(notMajor).toEqual([])
+  })
+
+  // "Deixa de aceitar" is a break in other words: without a marker it lands
+  // under Minor Changes and off the migration page (`scale-types` did).
+  it("a changeset that takes a value away carries a marker", () => {
+    const unmarked = changesets
+      .filter(({ slug }) => slug !== SUMMARY)
+      .filter(({ text }) => /deixa(?:m)? de aceitar|não aceita(?:m)? mais/.test(text))
+      .filter(({ text }) => !MARKER.test(text))
+      .map(({ slug }) => slug)
+    expect(unmarked).toEqual([])
+  })
+
+  // Breaks filed inside another entry, or as a behaviour change, that the
+  // marker alone does not bring to the page.
+  it("the breaks inside other entries are on the page and in the skill", () => {
+    const row = (text: string, start: string) =>
+      text.split("\n").find((line) => line.startsWith(start)) ?? ""
+    const closedDom = changesets.find((c) => c.slug === "closed-dom-attributes")?.text ?? ""
+    const quebra = closedDom.slice(closedDom.indexOf("**Quebra:**"))
+    expect({
+      // The overlays' `contentProps` went from every div attribute to the list.
+      changeset: quebra.includes("`contentProps`"),
+      page: row(migration, "| **Atributos HTML numa lista fechada**").includes("`contentProps`"),
+      skill: row(skill, "| Atributos HTML numa lista fechada |").includes("`contentProps`"),
+      // `dateColumn`/`formattedColumn` swapped `className` for `tone` and `mono`.
+      columnsChangeset: /`dateColumn`[^\n]*`tone`/.test(
+        changesets.find((c) => c.slug === "opinionated-classname")?.text ?? "",
+      ),
+      columnsPage: /`dateColumn`[^\n]*`tone`/.test(
+        row(migration, "| **Sem escape hatch de estilo**"),
+      ),
+      columnsSkill: /`dateColumn`[^\n]*`tone`/.test(row(skill, "| Sem `className`")),
+      // A toast with `dismissible: false` no longer goes away after 4 s.
+      toast: migration.includes("<br/>`toast-not-dismissible`"),
+    }).toEqual({
+      changeset: true,
+      page: true,
+      skill: true,
+      columnsChangeset: true,
+      columnsPage: true,
+      columnsSkill: true,
+      toast: true,
+    })
   })
 
   // `pageIndicator` took the page index from 0; `pageOf` takes the page from

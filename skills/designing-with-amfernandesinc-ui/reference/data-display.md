@@ -11,9 +11,11 @@ Tudo é **opt-in**: sem `searchableColumns` (ou `searchable`) não há busca; se
 | Helper | Para |
 | --- | --- |
 | `{ accessorKey, header }` | texto simples |
-| `dateColumn({ accessorKey, header, showTime })` | datas: `dd/MM/yyyy` (ou com hora), ordena e exporta como data, fuso `America/Sao_Paulo`; data pura nunca muda de dia |
-| `formattedColumn({ accessorKey, header, format, align, truncate })` | exibição formatada (dinheiro, CPF, telefone, status) mantendo o valor bruto para ordenar e exportar; números alinham à direita sozinhos |
+| `dateColumn({ accessorKey, header, showTime, tone, mono })` | datas: `dd/MM/yyyy` (ou com hora), ordena e exporta como data, fuso `America/Sao_Paulo`; data pura nunca muda de dia |
+| `formattedColumn({ accessorKey, header, format, align, truncate, tone, mono })` | exibição formatada (dinheiro, CPF, telefone, status) mantendo o valor bruto para ordenar e exportar; números alinham à direita sozinhos |
 | `{ id, header, cell }` | ações, componentes (`Badge`, `DropdownMenu`) |
+
+O texto da célula de `dateColumn` e `formattedColumn` muda por `tone` (`"default"`, `"muted"`, `"destructive"`) e `mono` (fonte monoespaçada, para código e ID); as colunas não aceitam `className`.
 
 `meta` de coluna (`DataTableColumnMeta`): `searchText` (o texto que a busca compara), `align`, `exportOnly` (só no arquivo), `export` (`false` ou função do valor exportado).
 
