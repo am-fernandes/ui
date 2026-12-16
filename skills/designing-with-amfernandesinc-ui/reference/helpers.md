@@ -8,7 +8,7 @@ Regra: **conta em centavos inteiros, exibição nas pontas.** O float em reais (
 
 | Função | Faz | Exemplo |
 |---|---|---|
-| `toCents(reais)` | reais → centavos inteiros | `toCents(1234.56)` → `123456` |
+| `toCents(reais)` | reais → centavos inteiros; meio centavo para longe do zero, como foi escrito (`1.005` → `101`) | `toCents(1234.56)` → `123456` |
 | `fromCents(centavos)` | centavos → reais | `fromCents(123456)` → `1234.56` |
 | `formatBRL(reais)` | exibição com símbolo | `formatBRL(1234.5)` → `"R$ 1.234,50"` |
 | `toBRLMoney(valor)` | exibição sem símbolo, 2 casas; aceita texto, número, `null` | `toBRLMoney("1234.5")` → `"1.234,50"` |

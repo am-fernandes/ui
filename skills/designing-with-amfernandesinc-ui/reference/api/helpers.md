@@ -100,7 +100,7 @@ parseMaskedValue(value: string): number
 
 `import { percentFromValue } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/currency"`
 
-Calcula o percentual que um valor representa de um total. Usa centavos para divisão precisa, arredondado a 2 casas. Ex: percentFromValue(129500, 185000) → 70
+Calcula o percentual que um valor representa de um total. Usa centavos para divisão precisa, arredondado a 2 casas (a metade para longe do zero). Ex: percentFromValue(129500, 185000) → 70 percentFromValue(0.43, 40) → 1.08 (1,075%)
 
 ```ts
 percentFromValue(value: number, total: number): number
@@ -110,7 +110,7 @@ percentFromValue(value: number, total: number): number
 
 `import { percentOfTotal } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/currency"`
 
-Calcula o valor a partir de um percentual sobre um total. Tudo em centavos para evitar explosão de float. Ex: percentOfTotal(70, 185000) → 129500 percentOfTotal(33.33, 185000) → 61660.5 (arredondado para 61660.50)
+Calcula o valor a partir de um percentual sobre um total. Tudo em centavos para evitar explosão de float. Ex: percentOfTotal(70, 185000) → 129500 percentOfTotal(33.33, 185000) → 61660.5 (arredondado para 61660.50) percentOfTotal(2.3, 15) → 0.35 (meio centavo arredonda para longe do zero)
 
 ```ts
 percentOfTotal(percent: number, total: number): number
@@ -130,7 +130,7 @@ toBRLMoney(value?: string | number | null): string
 
 `import { toCents } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/currency"`
 
-Float → centavos inteiros. Ex: 1234.56 → 123456
+Float → centavos inteiros. Ex: 1234.56 → 123456. Meio centavo arredonda para longe do zero, lido como o valor foi escrito: 1.005 → 101 e -0.005 → -1 (`Math.round(1.005 * 100)` daria 100, porque o float de 1.005 fica um pouco abaixo).
 
 ```ts
 toCents(value: number): number

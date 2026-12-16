@@ -351,7 +351,7 @@ toCents(1234.56)   // 123456
 fromCents(123456)  // 1234.56
 ```
 
-`toCents` usa `Math.round` para evitar drift de float.
+`toCents` arredonda o meio centavo para longe do zero, lido como o valor foi escrito: `toCents(1.005)` é `101` e `toCents(-0.005)` é `-1`. Um `Math.round(valor * 100)` daria `100` e `0`, porque o float de `1.005` fica um pouco abaixo e o `Math.round` leva `-0,5` para cima. `percentOfTotal` e `percentFromValue` seguem a mesma regra: `percentOfTotal(2.3, 15)` é `0.35`.
 
 ### `centsToDisplay`
 
