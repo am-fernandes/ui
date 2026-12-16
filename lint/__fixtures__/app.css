@@ -33,6 +33,10 @@
   height: 3rem;
 }
 
+[data-text-action] { /* erro */
+  border-radius: 0;
+}
+
 .mapa {
   height: var(--app-header-height);
 }

@@ -158,7 +158,7 @@ function lintApp(app: string, dir: string, source: string) {
   )
   const bad = attempt("npx", ["biome", "lint", "lint-bad"], dir)
   const refused = (bad.output.match(/^lint-bad\/\S+ plugin /gm) ?? []).length
-  check(bad.code !== 0 && refused === 7, `${app}: lint-bad/ is refused 7 times (got ${refused})`)
+  check(bad.code !== 0 && refused === 8, `${app}: lint-bad/ is refused 8 times (got ${refused})`)
 }
 
 function cssHasLibClasses(app: string, files: string[]) {

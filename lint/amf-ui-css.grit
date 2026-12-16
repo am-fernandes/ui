@@ -38,13 +38,15 @@ or {
       severity="error"
     )
   },
-  // `[data-slot]` é o gancho de estilo da lib. `data-variant`, `data-tone` e
-  // `data-size` também são nomes comuns em outros componentes: aviso.
+  // `[data-slot]` é o gancho de estilo da lib, e `[data-text-action]` marca
+  // todo `Button` de texto, gatilhos de overlay inclusive. `data-variant`,
+  // `data-tone` e `data-size` também são nomes comuns em outros componentes:
+  // aviso.
   CssAttributeSelector() as $sel where {
-    $sel <: r"\[data-slot\b[\s\S]*",
+    $sel <: r"\[data-(?:slot|text-action)\b[\s\S]*",
     register_diagnostic(
       span=$sel,
-      message="Não reestilize a lib por `[data-slot]`: use as props semânticas do componente; o que faltar é mudança na lib.",
+      message="Não reestilize a lib por `[data-slot]` nem `[data-text-action]`: use as props semânticas do componente; o que faltar é mudança na lib.",
       severity="error"
     )
   },
