@@ -303,7 +303,7 @@ Dez jobs em paralelo, com o nome que o GitHub mostra:
 | **Build library (tsup)** | `bun run build` + `bun run test:server-import` (cada entrada do `dist` importada como num Server Component) | sim |
 | **Build Storybook** | `bun run build-storybook` | sim |
 | **Visual regression (Playwright)** | `bunx playwright install --with-deps chromium` + `bun run test:visual` + `bun run test:e2e:dev-only` (a guarda de tokens, que só existe fora de produção, no dev server) | sim |
-| **E2E (Playwright, desktop + mobile + tablet)** | `bun run build-storybook` + `bun run test:e2e:ci` (os specs de `tests/e2e/` contra o Storybook estático, desktop + mobile + tablet, menos o visual) | não |
+| **E2E (Playwright, desktop + mobile + tablet)** | `bunx playwright install --with-deps chromium` + `bun run build-storybook` + `bun run test:e2e:ci` (os specs de `tests/e2e/` contra o Storybook estático, desktop + mobile + tablet, menos o visual) | não |
 | **E2E WebKit (Safari, desktop + iPhone + iPad)** | `bunx playwright install --with-deps webkit` + `bun run build-storybook` + `bun run test:e2e:ci:webkit` (os specs de formulários, overlays, primitivos e UI nativa, e os de iPhone e iPad, no motor do Safari) | não |
 | **Consumer apps (Vite + Next.js, pacote instalado)** | `bunx playwright install --with-deps chromium` + `bun run test:consumer` (o pacote do `npm pack` instalado num app Vite e num Next.js: build, lint do app e a página no Chromium; ver `tests/consumer/README.md`) | não |
 | **Storybook tests (interaction + a11y)** | `bunx playwright install --with-deps chromium` + `bun run test:storybook:ci` (as stories rodam pelo Vitest no Chromium, sem o build estático) | não |
@@ -321,6 +321,8 @@ Roda quando a CI de um push na `main` termina (`workflow_run`), só se ela termi
 - Se não há changesets pendentes (você acabou de mergear esse PR): roda `bun run changeset:publish`, que publica no npm e cria a tag da versão no commit testado.
 
 Uma CI vermelha ou cancelada não dispara o release. Se um job falhou por instabilidade (um E2E, por exemplo), use **Re-run failed jobs** no run da CI: quando ele termina verde, o release roda.
+
+Um run do Release que aparece cancelado não publicou: outro run entrou na fila do mesmo grupo e tomou o lugar dele. Use **Re-run** no próprio run do Release; ele roda de novo no mesmo commit.
 
 O `workflows: [CI]` do `release.yml` é o `name:` do `ci.yml`. Mudou um, mude o outro: com um nome que não existe, o release para de rodar sem erro nenhum. As ações de terceiros (`changesets/action`, `oven-sh/setup-bun`) ficam fixadas num commit, com a versão num comentário ao lado; ao atualizar, troque os dois juntos.
 
