@@ -22,6 +22,23 @@ describe("CurrencyInput", () => {
     expect(screen.getByDisplayValue("0,00")).toBeInTheDocument()
   })
 
+  it("shows a half cent of the app's value rounded up, as it was written", () => {
+    // 10.075 is stored as 10.07499999…: Math.round(10.075 * 100) gives 1007.
+    render(<CurrencyInput value={10.075} onValueChange={vi.fn()} />)
+    expect(screen.getByDisplayValue("10,08")).toBeInTheDocument()
+  })
+
+  it("rounds a pasted half cent up", async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<CurrencyInput value={0} onValueChange={onValueChange} />)
+    const input = screen.getByDisplayValue("0,00")
+    await user.click(input)
+    await user.keyboard("{Control>}a{/Control}")
+    await user.paste("1,005")
+    expect(onValueChange).toHaveBeenLastCalledWith(1.01)
+  })
+
   it("emits the new float value when digits are typed", () => {
     const onValueChange = vi.fn()
     render(<CurrencyInput value={0} onValueChange={onValueChange} />)

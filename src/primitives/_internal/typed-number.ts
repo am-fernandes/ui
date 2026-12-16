@@ -60,13 +60,3 @@ export function readTypedNumber(
   if (!text.includes(",") && !raw.includes(".")) return { text, dotDecimal: false }
   return { text, dotDecimal }
 }
-
-/**
- * `n` with `places` decimals, a half away from zero ("2,5" is 3 and "-2,5"
- * is -3, as `Intl.NumberFormat` and a spreadsheet's ROUND do), and never -0.
- */
-export function roundTypedNumber(n: number, places: number): number {
-  const factor = 10 ** places
-  const rounded = (Math.sign(n) * Math.round(Math.abs(n) * factor)) / factor
-  return rounded === 0 ? 0 : rounded
-}

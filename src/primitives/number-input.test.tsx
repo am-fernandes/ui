@@ -182,6 +182,19 @@ describe("NumberInput", () => {
     expect(input).toHaveValue("72")
   })
 
+  it("rounds a pasted half of the last decimal up, as it was written", () => {
+    // 1.005 is stored as 1.00499999…: Math.round(1.005 * 100) gives 100.
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Área" decimals={2} onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Área" })
+    input.focus()
+    paste(input, "1,005")
+    expect(onValueChange).toHaveBeenLastCalledWith(1.01)
+    expect(input).toHaveValue("1,01")
+    paste(input, "0,145")
+    expect(onValueChange).toHaveBeenLastCalledWith(0.15)
+  })
+
   it("steps with the arrows, ten steps with PageUp/PageDown, and Home/End go to min/max", async () => {
     render(<NumberInput label="Andar" min={0} max={30} defaultValue={5} />)
     const input = screen.getByRole("spinbutton", { name: "Andar" })

@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  parseTypedNumber,
-  readTypedNumber,
-  roundTypedNumber,
-  sanitizeTypedNumber,
-} from "./typed-number"
+import { parseTypedNumber, readTypedNumber, sanitizeTypedNumber } from "./typed-number"
 
 /** Types `keys` one by one, as the field sees them. */
 function typeInto(keys: string, decimals: number, allowNegative = false) {
@@ -73,20 +68,5 @@ describe("readTypedNumber", () => {
   it("a typed comma is never reread as thousands", () => {
     expect(typeInto("1,25", 2)).toBe("1,25")
     expect(typeInto("1,250", 2)).toBe("1,25")
-  })
-})
-
-describe("roundTypedNumber", () => {
-  it("rounds a half away from zero, the same for negatives", () => {
-    expect(roundTypedNumber(2.5, 0)).toBe(3)
-    expect(roundTypedNumber(-2.5, 0)).toBe(-3)
-    expect(roundTypedNumber(-1.25, 1)).toBe(-1.3)
-    expect(roundTypedNumber(-2.4, 0)).toBe(-2)
-  })
-
-  it("never gives -0", () => {
-    expect(Object.is(roundTypedNumber(-0, 0), 0)).toBe(true)
-    expect(Object.is(roundTypedNumber(-0.4, 0), 0)).toBe(true)
-    expect(Object.is(roundTypedNumber(-0.04, 1), 0)).toBe(true)
   })
 })

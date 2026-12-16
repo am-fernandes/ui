@@ -4,11 +4,12 @@ import { Minus, Plus } from "lucide-react"
 import * as React from "react"
 import { flushSync } from "react-dom"
 
+import { roundDecimal } from "@/lib/_internal/round-decimal"
 import { parseBRNumber } from "@/lib/currency"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
 import { mergeLabels, useLibraryLabels } from "./_internal/library-labels"
-import { parseTypedNumber, readTypedNumber, roundTypedNumber } from "./_internal/typed-number"
+import { parseTypedNumber, readTypedNumber } from "./_internal/typed-number"
 import { useLimitError } from "./_internal/use-limit-error"
 import { isSubmitInProgress } from "./_internal/use-native-error"
 import { Input, type InputProps } from "./input"
@@ -140,7 +141,7 @@ function NumberInput({
   const clamp = (n: number) => Math.min(max ?? n, Math.max(min ?? n, n))
   const plain = (n: number | null) => (n == null ? "" : format(n, places, false))
   const written = (n: number) =>
-    [prefix, format(roundTypedNumber(n, places), places, true), suffix]
+    [prefix, format(roundDecimal(n, places), places, true), suffix]
       .filter((part) => typeof part === "string" || typeof part === "number")
       .join(" ")
 
@@ -160,7 +161,7 @@ function NumberInput({
 
   const settle = () => {
     const typed = editing != null ? parseTypedNumber(editing) : value
-    const next = typed == null ? null : roundTypedNumber(typed, places)
+    const next = typed == null ? null : roundDecimal(typed, places)
     if (next !== value) commit(next)
     return next
   }
@@ -194,7 +195,7 @@ function NumberInput({
     setEditing((text) => {
       if (text == null) return text
       const parsed = parseTypedNumber(text)
-      const rounded = parsed == null ? null : roundTypedNumber(parsed, places)
+      const rounded = parsed == null ? null : roundDecimal(parsed, places)
       return rounded === value ? text : plain(value)
     })
   }, [value])
@@ -207,7 +208,7 @@ function NumberInput({
   const stepBy = (steps: number) => {
     if (!editable) return
     const current = live.current
-    const next = clamp(roundTypedNumber(current == null ? 0 : current + steps * step, places))
+    const next = clamp(roundDecimal(current == null ? 0 : current + steps * step, places))
     live.current = next
     commit(next)
     if (editing != null) setEditing(plain(next))
@@ -218,7 +219,7 @@ function NumberInput({
   // text is still kept, so a field made editable while focused edits "1250,5".
   const display =
     (editable ? editing : null) ??
-    (value == null ? "" : format(roundTypedNumber(value, places), places, true))
+    (value == null ? "" : format(roundDecimal(value, places), places, true))
   const valueText = value == null ? undefined : written(value)
 
   // Steppers repeat while held.
@@ -352,7 +353,7 @@ function NumberInput({
           }
           setEditing(text)
           const parsed = parseTypedNumber(text)
-          commit(parsed == null ? null : roundTypedNumber(parsed, places))
+          commit(parsed == null ? null : roundDecimal(parsed, places))
         }}
         onPaste={(event) => {
           onPaste?.(event)
@@ -363,7 +364,7 @@ function NumberInput({
           event.preventDefault()
           if (pasted == null) return
           dotDecimal.current = false
-          const next = roundTypedNumber(allowNegative ? pasted : Math.abs(pasted), places)
+          const next = roundDecimal(allowNegative ? pasted : Math.abs(pasted), places)
           setEditing(plain(next))
           commit(next)
         }}

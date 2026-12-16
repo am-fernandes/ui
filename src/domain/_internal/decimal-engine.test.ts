@@ -22,6 +22,14 @@ describe("toUnits / fromUnits", () => {
     expect(toUnits(0.1 + 0.2, 2)).toBe(30)
   })
 
+  it("arredonda o meio centavo do valor escrito, não do float", () => {
+    // 10.075 fica guardado como 10.07499999…: Math.round(10.075 * 100) dá 1007.
+    expect(toUnits(10.075, 2)).toBe(1008)
+    expect(toUnits(1.005, 2)).toBe(101)
+    expect(toUnits(-1.005, 2)).toBe(-101)
+    expect(toUnits(1.45, 1)).toBe(15)
+  })
+
   it("o que não é número vira null", () => {
     expect(toUnits(null, 2)).toBeNull()
     expect(toUnits(undefined, 2)).toBeNull()
