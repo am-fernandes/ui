@@ -11,7 +11,9 @@ import { isLibWarning } from "./lib-warning"
  * and a story that misuses it teaches the misuse. Other warnings (React's,
  * Radix's) still only print. Every message still goes to the console, so the
  * failure shows what was logged. A story that shows a warning on purpose
- * silences it in its `play`: `spyOn(console, "warn").mockImplementation(() => {})`.
+ * silences it in the story's `beforeEach`, not in `play`: the lib warns
+ * while rendering, before `play` runs.
+ * `beforeEach: () => { const spy = spyOn(console, "warn").mockImplementation(() => {}); return () => spy.mockRestore() }`
  *
  * Storybook's own annotations (.storybook/preview.tsx and the addons') are
  * applied by @storybook/addon-vitest: no `setProjectAnnotations` here.
