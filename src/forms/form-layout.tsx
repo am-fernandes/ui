@@ -3,20 +3,12 @@
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { ContainerGrid, contentColumnsClass } from "../primitives/_internal/container-grid"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { ButtonGroup } from "../primitives/button-group"
 
 export type FormLayoutColumns = 1 | 2 | 3
-
-// The columns follow the room the form has, not the screen: a form in a
-// Dialog stays in one column on a wide monitor. 2 columns from 512px of its
-// own width, 3 from 768px.
-const columnsClass: Record<FormLayoutColumns, string> = {
-  1: "",
-  2: "@lg:grid-cols-2",
-  3: "@lg:grid-cols-2 @3xl:grid-cols-3",
-}
 
 // A field that needs the width takes the whole row by itself: a Textarea, a
 // FileUpload (as the field, or inside its label's shell).
@@ -55,27 +47,21 @@ export interface FormLayoutProps extends ClosedDomProps<React.HTMLAttributes<HTM
 function FormLayout({ children, columns = 2, actions, ref, ...rawProps }: FormLayoutProps) {
   const props = omitStyleProps(rawProps)
   return (
-    <div
-      ref={ref}
-      {...props}
-      data-slot="form-layout"
-      data-columns={columns}
+    <ContainerGrid
+      containerProps={{ ref, ...props, "data-slot": "form-layout", "data-columns": columns }}
       // Fields with `labelPosition="left"` line their labels up in a 160px
       // column, without a width set by the app.
-      className="@container [--field-label-width:10rem]"
+      containerClassName="[--field-label-width:10rem]"
+      gridSlot="form-layout-grid"
+      gridClasses={["gap-4", contentColumnsClass[columns], wideFields]}
     >
-      <div
-        data-slot="form-layout-grid"
-        className={cn("grid min-w-0 grid-cols-1 gap-4", columnsClass[columns], wideFields)}
-      >
-        {children}
-        {actions != null ? (
-          <div data-slot="form-layout-actions" className="col-span-full">
-            <ButtonGroup align="end">{actions}</ButtonGroup>
-          </div>
-        ) : null}
-      </div>
-    </div>
+      {children}
+      {actions != null ? (
+        <div data-slot="form-layout-actions" className="col-span-full">
+          <ButtonGroup align="end">{actions}</ButtonGroup>
+        </div>
+      ) : null}
+    </ContainerGrid>
   )
 }
 

@@ -1,18 +1,11 @@
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { ContainerGrid, contentColumnsClass } from "../primitives/_internal/container-grid"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export type DescriptionListColumns = 1 | 2 | 3
-
-// The columns follow the room the list has, not the screen: in a Sheet it
-// stays in one column. 2 from 512px of its own width, 3 from 768px.
-const columnsClass: Record<DescriptionListColumns, string> = {
-  1: "",
-  2: "@lg:grid-cols-2",
-  3: "@lg:grid-cols-2 @3xl:grid-cols-3",
-}
 
 export interface DescriptionListItem {
   /** What the value is: "CPF", "Renda familiar". */
@@ -57,30 +50,26 @@ function isEmpty(value: React.ReactNode): boolean {
 function DescriptionList({ items, columns = 2, ref, ...rawProps }: DescriptionListProps) {
   const props = omitStyleProps(rawProps)
   return (
-    <div
-      ref={ref}
-      {...props}
-      data-slot="description-list"
-      data-columns={columns}
-      className="@container min-w-0"
+    <ContainerGrid
+      containerProps={{ ref, ...props, "data-slot": "description-list", "data-columns": columns }}
+      gridAs="dl"
+      gridClasses={["gap-x-6 gap-y-4", contentColumnsClass[columns]]}
     >
-      <dl className={cn("grid min-w-0 grid-cols-1 gap-x-6 gap-y-4", columnsClass[columns])}>
-        {items.map((item, index) => (
-          <div
-            // A label can repeat (two "Telefone"); the order is the identity.
-            // biome-ignore lint/suspicious/noArrayIndexKey: static facts, in order
-            key={index}
-            data-slot="description-list-item"
-            className={cn("flex min-w-0 flex-col gap-0.5", item.wide && "col-span-full")}
-          >
-            <dt className="text-sm text-muted-foreground">{item.label}</dt>
-            <dd className="min-w-0 break-words text-sm text-foreground tabular-nums">
-              {isEmpty(item.value) ? "—" : item.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+      {items.map((item, index) => (
+        <div
+          // A label can repeat (two "Telefone"); the order is the identity.
+          // biome-ignore lint/suspicious/noArrayIndexKey: static facts, in order
+          key={index}
+          data-slot="description-list-item"
+          className={cn("flex min-w-0 flex-col gap-0.5", item.wide && "col-span-full")}
+        >
+          <dt className="text-sm text-muted-foreground">{item.label}</dt>
+          <dd className="min-w-0 break-words text-sm text-foreground tabular-nums">
+            {isEmpty(item.value) ? "—" : item.value}
+          </dd>
+        </div>
+      ))}
+    </ContainerGrid>
   )
 }
 

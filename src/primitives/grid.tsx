@@ -1,6 +1,6 @@
 import type * as React from "react"
 
-import { cn } from "@/lib/utils"
+import { ContainerGrid, contentColumnsClass } from "./_internal/container-grid"
 import type { ClosedDomProps } from "./_internal/dom-props"
 import type { Space } from "./_internal/scale"
 import { spaceGap } from "./_internal/space"
@@ -15,7 +15,7 @@ const columnsClass: Record<GridColumns, string> = {
   // Charts and wide cards: two from 672px of its own width (each one ~330px).
   2: "@2xl:grid-cols-2",
   // Cards of a list (units, people): two from 512px, three from 768px.
-  3: "@lg:grid-cols-2 @3xl:grid-cols-3",
+  3: contentColumnsClass[3],
   // KPIs: two from 512px, four from 896px (each one ~210px).
   4: "@lg:grid-cols-2 @4xl:grid-cols-4",
 }
@@ -50,31 +50,23 @@ export interface GridProps extends ClosedDomProps<React.HTMLAttributes<HTMLDivEl
  * columns follow the grid's own width. For fields, `FormLayout`; for blocks
  * one under the other, `Stack`.
  */
-function Grid({
-  children,
-  columns = 2,
-  gap = "md",
-  as: Element = "div",
-  ref,
-  ...rawProps
-}: GridProps) {
+function Grid({ children, columns = 2, gap = "md", as = "div", ref, ...rawProps }: GridProps) {
   const props = omitStyleProps(rawProps)
   return (
-    <Element
-      ref={ref}
-      {...props}
-      data-slot="grid"
-      data-columns={columns}
-      data-gap={gap}
-      className="@container min-w-0"
+    <ContainerGrid
+      as={as}
+      containerProps={{
+        ref,
+        ...props,
+        "data-slot": "grid",
+        "data-columns": columns,
+        "data-gap": gap,
+      }}
+      gridSlot="grid-cells"
+      gridClasses={[spaceGap[gap], columnsClass[columns]]}
     >
-      <div
-        data-slot="grid-cells"
-        className={cn("grid min-w-0 grid-cols-1", spaceGap[gap], columnsClass[columns])}
-      >
-        {children}
-      </div>
-    </Element>
+      {children}
+    </ContainerGrid>
   )
 }
 
