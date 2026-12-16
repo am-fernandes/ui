@@ -4,6 +4,7 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { createInstanceRegistry } from "./_internal/instance-registry"
 import { isInDarkPart } from "./_internal/layer-theme"
 import { clipsLayers } from "./_internal/overlay-container"
 import {
@@ -377,36 +378,30 @@ interface Tip {
   dark: boolean
 }
 
-/**
- * Mounted instances, oldest first. Only the first one watches the document
- * (two would show two tooltips for each title); when it unmounts, the next
- * one takes over, so a nested `UIProvider` that comes and goes never leaves
- * the page without one.
- */
 interface Instance {
   start: () => () => void
   stop: (() => void) | undefined
 }
-const instances: Instance[] = []
+const titleTooltips = createInstanceRegistry<Instance>()
 
-function claimInstance(instance: Instance) {
-  instances.push(instance)
-  if (instances.length === 1) {
+function mountWatcher(instance: Instance) {
+  titleTooltips.add(instance)
+  if (titleTooltips.first() === instance) {
     instance.stop = instance.start()
   } else if (process.env.NODE_ENV !== "production") {
     console.warn("[TitleTooltips] is already mounted: mount it once, at the root of the app.")
   }
-}
 
-function releaseInstance(instance: Instance) {
-  const index = instances.indexOf(instance)
-  if (index === -1) return
-  instances.splice(index, 1)
-  if (!instance.stop) return
-  instance.stop()
-  instance.stop = undefined
-  const next = instances[0]
-  if (next && !next.stop) next.stop = next.start()
+  return () => {
+    titleTooltips.remove(instance)
+    // Only the first instance watches the document. Hand over immediately
+    // when it leaves, without waiting for the next instance to render.
+    if (!instance.stop) return
+    instance.stop()
+    instance.stop = undefined
+    const next = titleTooltips.first()
+    if (next) next.stop = next.start()
+  }
 }
 
 /**
@@ -479,9 +474,7 @@ function TitleTooltips() {
         cleanupTimerRef.current = undefined
       }
     }
-    const instance: Instance = { start, stop: undefined }
-    claimInstance(instance)
-    return () => releaseInstance(instance)
+    return mountWatcher({ start, stop: undefined })
   }, [])
 
   if (!tip) return null

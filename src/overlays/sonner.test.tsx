@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { Toaster, toast } from "./sonner"
@@ -395,6 +396,33 @@ describe("Toaster", () => {
       })
       expect(await screen.findByText("depois")).toBeInTheDocument()
       expect(screen.getAllByText("depois")).toHaveLength(1)
+      warn.mockRestore()
+    })
+
+    it("hands over when the first Toaster unmounts without rendering its sibling", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      function First() {
+        const [shown, setShown] = React.useState(true)
+        return (
+          <>
+            <button type="button" onClick={() => setShown(false)}>
+              Remover primeiro
+            </button>
+            {shown && <Toaster />}
+          </>
+        )
+      }
+      render(
+        <>
+          <First />
+          <Toaster />
+        </>,
+      )
+      fireEvent.click(screen.getByRole("button", { name: "Remover primeiro" }))
+      act(() => {
+        toast("sozinho")
+      })
+      expect(await screen.findByText("sozinho")).toBeInTheDocument()
       warn.mockRestore()
     })
   })

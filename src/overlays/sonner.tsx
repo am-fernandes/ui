@@ -15,6 +15,7 @@ import {
   toast as sonnerToast,
 } from "sonner"
 import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
+import { createInstanceRegistry } from "./_internal/instance-registry"
 
 // A typed toast is neutral by default: the popover surface, with the icon in
 // the status colour. With `richColors` it takes the strong fill of the status.
@@ -172,19 +173,7 @@ function Toaster({
 
 Toaster.displayName = "Toaster"
 
-const toasterInstances: object[] = []
-const toasterListeners = new Set<() => void>()
-
-function subscribeToasters(listener: () => void) {
-  toasterListeners.add(listener)
-  return () => {
-    toasterListeners.delete(listener)
-  }
-}
-
-function notifyToasters() {
-  for (const listener of toasterListeners) listener()
-}
+const toasters = createInstanceRegistry<object>()
 
 /**
  * Whether this toaster is the one that draws. Not registered yet (the first
@@ -193,22 +182,17 @@ function notifyToasters() {
 function useIsFirstToaster(): boolean {
   const [token] = React.useState(() => ({}))
   React.useEffect(() => {
-    toasterInstances.push(token)
-    if (toasterInstances.length > 1 && process.env.NODE_ENV !== "production") {
+    toasters.add(token)
+    if (toasters.size > 1 && process.env.NODE_ENV !== "production") {
       console.warn(
         "[Toaster] is already mounted: every toast would show twice. Mount one, at the root (or use <UIProvider>).",
       )
     }
-    notifyToasters()
-    return () => {
-      const index = toasterInstances.indexOf(token)
-      if (index !== -1) toasterInstances.splice(index, 1)
-      notifyToasters()
-    }
+    return () => toasters.remove(token)
   }, [token])
   return React.useSyncExternalStore(
-    subscribeToasters,
-    () => toasterInstances.indexOf(token) <= 0,
+    toasters.subscribe,
+    () => !toasters.has(token) || toasters.first() === token,
     () => true,
   )
 }
@@ -435,7 +419,7 @@ let warnedNoToaster = false
 function warnIfNoToaster() {
   if (process.env.NODE_ENV === "production" || warnedNoToaster) return
   setTimeout(() => {
-    if (warnedNoToaster || toasterInstances.length > 0) return
+    if (warnedNoToaster || toasters.size > 0) return
     warnedNoToaster = true
     devWarn(
       "no <Toaster /> is mounted, so the toast does not show. Mount <UIProvider> (or <Toaster />) once, at the root.",
