@@ -53,6 +53,13 @@ describe("skill API reference", () => {
     expect(data).not.toContain("DEFAULT_MAX_DEPTH")
   })
 
+  it("shows the value of a default label that names a constant, not the constant", () => {
+    const data = files.get("data.md") ?? ""
+    // `empty: DEFAULT_EMPTY_TABLE_TEXT`, shared by DataTable and Table.
+    expect(data).toContain('  empty: "Nenhum resultado.",')
+    expect(data).not.toContain("DEFAULT_EMPTY_TABLE_TEXT")
+  })
+
   it("prints the default labels and never a path of this machine", () => {
     const all = [...files.values()].join("\n")
     expect(all).toContain(

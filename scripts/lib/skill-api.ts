@@ -131,6 +131,36 @@ function constantValue(node: ts.Expression, checker: ts.TypeChecker): string {
   return literal ? value.getText() : node.getText()
 }
 
+/**
+ * An object as written, with each value that names such a constant
+ * (`empty: DEFAULT_EMPTY_TABLE_TEXT`) shown as the constant's value: the
+ * default labels list the texts the app sees, not names it cannot import.
+ */
+function withConstantValues(node: ts.Expression, checker: ts.TypeChecker): string {
+  const start = node.getStart()
+  const edits: { from: number; to: number; text: string }[] = []
+  const visit = (child: ts.Node) => {
+    if (ts.isPropertyAssignment(child) && ts.isIdentifier(child.initializer)) {
+      const value = constantValue(child.initializer, checker)
+      if (value !== child.initializer.getText()) {
+        edits.push({
+          from: child.initializer.getStart() - start,
+          to: child.initializer.getEnd() - start,
+          text: value,
+        })
+      }
+    }
+    ts.forEachChild(child, visit)
+  }
+  visit(node)
+  return edits
+    .sort((a, b) => b.from - a.from)
+    .reduce(
+      (text, edit) => text.slice(0, edit.from) + edit.text + text.slice(edit.to),
+      node.getText(),
+    )
+}
+
 interface PropRow {
   name: string
   type: string
@@ -359,7 +389,7 @@ function otherSection(
       ts.isNumericLiteral(literal)
     ) {
       const typed = decl.type ? `: ${decl.type.getText()}` : ""
-      return `${head}\`\`\`ts\nconst ${name}${typed} = ${init.getText()}\n\`\`\`\n`
+      return `${head}\`\`\`ts\nconst ${name}${typed} = ${withConstantValues(init, checker)}\n\`\`\`\n`
     }
   }
   // A declared type says it best (`typeof sonnerToast`), not its expansion.

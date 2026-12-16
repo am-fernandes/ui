@@ -405,7 +405,7 @@ Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang
 const defaultDataTableLabels: DataTableLabels = {
   search: "Buscar...",
   searchAriaLabel: "Buscar na tabela",
-  empty: DEFAULT_EMPTY_TABLE_TEXT,
+  empty: "Nenhum resultado.",
   loading: "Carregando dados…",
   paginationPrevious: "Página anterior",
   paginationNext: "Próxima página",
