@@ -46,7 +46,10 @@ export interface TextLinkProps
 // An origin no link of the app has. The href is read against it as the
 // browser reads it (the spaces around it trimmed, a tab dropped, `\` as `/`,
 // `http:` without the slashes): what lands on another origin is not a page
-// of the app. No `window`, so the server and the browser agree.
+// of the app. No `window`, so the server and the browser agree. It assumes
+// the app is served over https: on plain http (localhost, an intranet),
+// `https:site.com` without the slashes is read as a path of the app, and
+// `http:pagina` as another site.
 const APP_ORIGIN = "https://app.invalid"
 
 /** `app`: a path, `#…` or `?…`. `web`: another site. `other`: `mailto:`, `tel:`… */
