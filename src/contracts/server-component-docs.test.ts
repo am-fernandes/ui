@@ -18,13 +18,6 @@ const read = (file: string) => readFileSync(join(root, file), "utf8")
 const COMPONENT: Record<string, string> = {
   "src/navigation/_internal/app-shell-item.tsx": "AppShell",
 }
-/**
- * Made a server module in this release (fix "Badge com icon volta a
- * renderizar num Server Component"): `icon={Comp}` works there. Once that
- * lands, badge.tsx has no "use client" and this entry does nothing.
- */
-const RENDERS_ON_THE_SERVER = new Set(["src/primitives/badge.tsx"])
-
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = join(dir, entry.name)
@@ -39,7 +32,7 @@ const isClient = (source: string) =>
 /** Client components with a prop of an exported type that is a component type. */
 const takesComponent = sources(join(root, "src"))
   .map((file) => ({ file: relative(root, file), source: readFileSync(file, "utf8") }))
-  .filter(({ file, source }) => isClient(source) && !RENDERS_ON_THE_SERVER.has(file))
+  .filter(({ source }) => isClient(source))
   .filter(({ source }) => {
     const aliases = [...source.matchAll(/^type (\w+) = React\.ComponentType\b/gm)].map((m) => m[1])
     const types = ["React\\.ComponentType\\b", ...aliases.map((alias) => `${alias}\\b`)]
