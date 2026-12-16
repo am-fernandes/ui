@@ -168,17 +168,17 @@ export const CoverageTable = () => {
 
 | Camada | Ferramenta | Versão |
 |---|---|---|
-| Runner unit | [`vitest`](https://vitest.dev) | ^3 |
+| Runner unit | [`vitest`](https://vitest.dev) | ^5 |
 | Ambiente DOM | [`jsdom`](https://github.com/jsdom/jsdom) | ^25 |
 | Render & query | [`@testing-library/react`](https://testing-library.com/react) | 16.x |
-| Cobertura | `@vitest/coverage-v8` | ^3 |
+| Cobertura | `@vitest/coverage-v8` | ^5 |
 | E2E runner | [`@playwright/test`](https://playwright.dev) | ^1.60 |
 | Storybook no Vitest | [`@storybook/addon-vitest`](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon) | ^11 |
 | Asserções em `play` | [`storybook/test`](https://storybook.js.org/docs/writing-tests/component-testing) | ^11 |
 | Browser | Chromium 1223 (bundled) | — |
 
 Configs:
-- `vitest.config.ts` — runner unit + coverage exclude
+- `vitest.config.ts` — projetos unitário e Storybook, com cobertura separada
 - `vitest.setup.ts` — polyfills do jsdom (matchMedia, ResizeObserver, IntersectionObserver, scrollIntoView, URL.createObjectURL)
 - `playwright.config.ts` — projeto Chromium + webServer auto-start do storybook em modo dev
 - `.storybook/vitest.setup.ts` — erros no console reprovam a story
