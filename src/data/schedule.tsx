@@ -60,8 +60,9 @@ export interface ScheduleLabels {
   allDay: string
   /**
    * Collapsed events: the "+N mais" of a day in the month, and of a crowded
-   * hour in the week and day views. Start with the number: a narrow column
-   * shows only the first word.
+   * hour in the week and day views. Start with the number: a narrow month
+   * cell cuts the end of the text, and in the week and day views a short or
+   * narrow cluster shows only the first word.
    */
   more: (count: number) => string
   /** List view with no events in the period. */
