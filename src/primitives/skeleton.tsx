@@ -91,7 +91,8 @@ export interface SkeletonProps extends ClosedDomProps<React.HTMLAttributes<HTMLD
   /**
    * With `variant="text"`, how many lines: the last one shorter, as a
    * paragraph ends. `height` and `shape` apply to each line, `width` to the
-   * whole paragraph.
+   * whole paragraph. Give the lines a fixed `height` (`3`…`96`): `full` and
+   * the fractions have no height to fill here, and the lines collapse.
    * @default 1
    */
   lines?: number

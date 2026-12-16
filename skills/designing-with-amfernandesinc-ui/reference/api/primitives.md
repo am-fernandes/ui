@@ -1330,7 +1330,7 @@ A pulsing block in the shape of content that is still loading. It is only a pict
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
 | `variant` | `SkeletonVariant` | — | What it stands for, sized by the library: `text` (a line of body text; `lines` for a paragraph), `title`, `avatar` (40px circle), `control` (a field, 40px tall), `button`, `block` (a chart, an image, 160px tall). Prefer it to `width`/`height`, which override it. |
-| `lines` | `number` | `1` | With `variant="text"`, how many lines: the last one shorter, as a paragraph ends. `height` and `shape` apply to each line, `width` to the whole paragraph. |
+| `lines` | `number` | `1` | With `variant="text"`, how many lines: the last one shorter, as a paragraph ends. `height` and `shape` apply to each line, `width` to the whole paragraph. Give the lines a fixed `height` (`3`…`96`): `full` and the fractions have no height to fill here, and the lines collapse. |
 | `width` | `SkeletonSize` | — | Width on the closed scale. `full` fills the parent. |
 | `height` | `SkeletonSize` | — | Height on the closed scale. `full` fills the parent. |
 | `shape` | `SkeletonShape` | `"rect" ("circle" with 'variant="avatar"')` | Shape of the block: `"rect"` (`rounded-inner`) or `"circle"` (`rounded-full`, for avatar placeholders). |
@@ -1416,7 +1416,8 @@ export interface SkeletonProps extends ClosedDomProps<React.HTMLAttributes<HTMLD
   /**
    * With `variant="text"`, how many lines: the last one shorter, as a
    * paragraph ends. `height` and `shape` apply to each line, `width` to the
-   * whole paragraph.
+   * whole paragraph. Give the lines a fixed `height` (`3`…`96`): `full` and
+   * the fractions have no height to fill here, and the lines collapse.
    * @default 1
    */
   lines?: number
