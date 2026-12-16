@@ -64,7 +64,7 @@ Cada objeto tem o tipo e o padrão exportados (`XLabels` e `defaultXLabels`), pa
 | `BarChart`, `LineChart` | `chart` | `ChartLabels` | 6 |
 | `Image` | `image` | `ImageLabels` | 2 |
 | `Video` | `video` | `VideoLabels` | 4 |
-| `Skeleton` | `skeleton` | `SkeletonLabels` | 1 |
+| `Skeleton`, `SkeletonGroup` | `skeleton` | `SkeletonLabels` | 1 |
 | `Token` | `token` | `TokenLabels` | 1 |
 | `TextLink` | `textLink` | `TextLinkLabels` | 1 |
 
@@ -85,7 +85,7 @@ Cada objeto tem o tipo e o padrão exportados (`XLabels` e `defaultXLabels`), pa
 
 `Dialog`, `Sheet`, `AlertDialog` e `Collapsible` não têm a prop `labels`: o texto de uma instância vai na prop própria, que vence o `UIProvider` (`closeLabel`, `confirmLabel`, `cancelLabel`, `triggerLabel`). O mesmo vale para `placeholder` nos campos e para `selectedCountLabel` no `Combobox`.
 
-`dataTable.empty` também é o texto da `Table` sem linhas.
+`dataTable.empty` também é o texto da `Table` sem linhas, e `skeleton.loading` é o nome de um título (`h1`–`h6`) da `Typography` em `loading`.
 
 Os tipos e os padrões estão no barrel principal:
 
