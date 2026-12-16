@@ -161,7 +161,7 @@ export const CoverageTable = () => {
 | Camada | Ferramenta | Roda em | O que cobre |
 |---|---|---|---|
 | **Unit** | vitest + jsdom + @testing-library/react | DOM simulado | Lógica, ARIA, eventos sintéticos, controlled state, validação de props |
-| **Storybook test runner** | @storybook/test-runner (Playwright internamente) | Chromium real, headless | Smoke render de todas as stories + `play` functions com asserções |
+| **Stories no Vitest** | @storybook/addon-vitest (Playwright internamente) | Chromium real, headless | Render, asserções de `play` e acessibilidade em claro e escuro |
 | **E2E** | @playwright/test | Chromium real | Focus trap, hover, drag-and-drop, layout responsivo, atalho de teclado em browser |
 
 ### Stack detalhada
@@ -173,15 +173,16 @@ export const CoverageTable = () => {
 | Render & query | [`@testing-library/react`](https://testing-library.com/react) | 16.x |
 | Cobertura | `@vitest/coverage-v8` | ^3 |
 | E2E runner | [`@playwright/test`](https://playwright.dev) | ^1.60 |
-| Storybook runner | [`@storybook/test-runner`](https://storybook.js.org/docs/writing-tests/test-runner) | ^0.24 |
-| Asserções em play fn | [`@storybook/test`](https://storybook.js.org/docs/writing-tests/component-testing) | ^8.6 |
+| Storybook no Vitest | [`@storybook/addon-vitest`](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon) | ^11 |
+| Asserções em `play` | [`storybook/test`](https://storybook.js.org/docs/writing-tests/component-testing) | ^11 |
 | Browser | Chromium 1223 (bundled) | — |
 
 Configs:
 - `vitest.config.ts` — runner unit + coverage exclude
 - `vitest.setup.ts` — polyfills do jsdom (matchMedia, ResizeObserver, IntersectionObserver, scrollIntoView, URL.createObjectURL)
 - `playwright.config.ts` — projeto Chromium + webServer auto-start do storybook em modo dev
-- `.storybook/test-runner.ts` — hooks placeholder para futuras checagens a11y/visuais
+- `.storybook/vitest.setup.ts` — erros no console reprovam a story
+- `.storybook/a11y-dark-pass.ts` — repete a checagem WCAG 2.1 AA no tema escuro
 
 ### Provider de cobertura (v8 vs Istanbul)
 
@@ -253,8 +254,8 @@ bun run test:coverage       # gera coverage/ + lcov + html
 
 # Storybook test runner (precisa do storybook rodando em :6006)
 bun run storybook           # em outro terminal
-bun run test:storybook      # roda todas as stories como Playwright tests
-bun run test:storybook:ci   # constrói storybook estático + serve + roda — para CI
+bun run test:storybook      # roda todas as stories no Chromium via Vitest
+bun run test:storybook:ci   # o mesmo comando no CI
 
 # E2E (Playwright)
 bun run test:e2e            # CI mode (auto-starts Storybook dev)

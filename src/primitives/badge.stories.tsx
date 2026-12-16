@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, within } from "@storybook/test"
 import { BellIcon, CheckCircle2Icon, ClockIcon, XCircleIcon } from "lucide-react"
+import { expect, within } from "storybook/test"
 
 import { formatCount } from "../lib/format-count"
 import { Badge } from "./badge"

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, waitFor, within } from "@storybook/test"
 import { Download, Filter, Plus, Search } from "lucide-react"
 import * as React from "react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"

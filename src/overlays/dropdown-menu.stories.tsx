@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, waitFor, within } from "@storybook/test"
 import {
   Archive,
   ChevronDown,
@@ -12,6 +11,7 @@ import {
   Trash2,
 } from "lucide-react"
 import * as React from "react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 
 import { Button } from "../primitives/button"
 import { IconButton } from "../primitives/icon-button"

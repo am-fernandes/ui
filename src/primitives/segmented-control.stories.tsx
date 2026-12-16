@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, waitFor, within } from "@storybook/test"
 import { LayoutGrid, List, Rows3 } from "lucide-react"
 import * as React from "react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 
 import { Button } from "./button"
 import { SegmentedControl } from "./segmented-control"

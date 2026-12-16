@@ -25,9 +25,9 @@ export default defineMain({
     },
     "@storybook/addon-a11y",
     "@storybook/addon-themes",
+    "@storybook/addon-vitest",
   ],
   docs: { autodocs: "tag" },
-  typescript: { reactDocgen: "react-docgen-typescript" },
   viteFinal: async (config) =>
     mergeConfig(config, {
       plugins: [react(), tailwindcss()],
@@ -37,4 +37,21 @@ export default defineMain({
         },
       },
     }),
+  storySorts: [
+    {
+      order: [
+        "Getting Started",
+        "Quality",
+        "Hooks",
+        "Foundations",
+        ["Colors", "Color Vision", "Typography", "Iconography", "Spacing", "Radius", "Tokens"],
+        "Primitives",
+        "Overlays",
+        "Navigation",
+        "Forms",
+        "Domain",
+        "Data",
+      ],
+    },
+  ],
 })

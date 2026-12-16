@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
+import { expect, userEvent, within } from "storybook/test"
 
 import { CurrencyInput } from "../../domain/currency-input"
 import { Combobox, type ComboboxOption } from "../../forms/combobox"

@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import {
   Bell,
   Calculator,
@@ -13,6 +12,7 @@ import {
   Table2,
   Users,
 } from "lucide-react"
+import { expect, userEvent, within } from "storybook/test"
 
 import { Tooltip } from "../overlays/tooltip"
 import { Avatar } from "../primitives/avatar"

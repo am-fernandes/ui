@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, fn, userEvent, waitFor, within } from "@storybook/test"
 import { useRef, useState } from "react"
+import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
