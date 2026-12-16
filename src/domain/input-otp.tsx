@@ -178,12 +178,18 @@ function InputOTP({
   // The input is written only when this check changes its mind. A message
   // the app set through the ref (setCustomValidity, as react-hook-form
   // does) stays until the code changes, instead of being wiped by the next
-  // render. A new input starts with no message.
+  // render. A new input starts with no message. The one exception: someone
+  // cleared the input (the app's setCustomValidity(""), react-hook-form
+  // after a valid check) while the code is still short. The size message
+  // goes back, or a short code is sent again.
   const lastShort = React.useRef("")
   const setShort = (message: string) => {
-    if (lastShort.current === message) return
+    const input = inputRef.current
+    if (input == null) return
+    const wiped = message !== "" && !input.validity.customError
+    if (lastShort.current === message && !wiped) return
     lastShort.current = message
-    inputRef.current?.setCustomValidity(message)
+    input.setCustomValidity(message)
   }
   // A controlled field renders again after every change, so the check
   // below runs even when the app refuses the code.

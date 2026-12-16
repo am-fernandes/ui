@@ -1,12 +1,19 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import * as React from "react"
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest"
+import { Controller, useForm } from "react-hook-form"
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
-import { reportFormValidity } from "../lib/form"
+import { reportFormValidity, submitForm } from "../lib/form"
 import { InputOTP, REGEXP_ONLY_DIGITS } from "./input-otp"
 
 afterEach(() => {
   cleanup()
+})
+
+// A focused input-otp looks for a password manager's badge on a timer, with
+// elementFromPoint, which jsdom lacks. The validation tests focus the field.
+beforeAll(() => {
+  document.elementFromPoint ??= () => null
 })
 
 // input-otp syncs the selection after every change with timers of 0, 10 and
@@ -333,6 +340,95 @@ describe("InputOTP", () => {
       expect(screen.getByRole("alert")).toHaveTextContent("Código expirado")
       expect(ref.current?.validationMessage).toBe("Código expirado")
       expect(form.checkValidity()).toBe(false)
+    })
+
+    // Regressão: o aviso de tamanho só era escrito quando mudava. Um app
+    // que limpa a própria mensagem a cada edição (setCustomValidity(""),
+    // como no MDN) apagava o aviso que a lib tinha acabado de pôr, e um
+    // código de cinco dígitos passava no envio nativo de novo.
+    it("um app que limpa a própria mensagem em onValueChange não apaga o aviso de tamanho", () => {
+      const ref = React.createRef<HTMLInputElement>()
+      function App() {
+        const [code, setCode] = React.useState("123456")
+        React.useEffect(() => {
+          ref.current?.setCustomValidity("Código expirado")
+        }, [])
+        return (
+          <form data-testid="form">
+            <InputOTP
+              ref={ref}
+              length={6}
+              label="Código"
+              value={code}
+              onValueChange={(next) => {
+                setCode(next)
+                ref.current?.setCustomValidity("")
+              }}
+            />
+          </form>
+        )
+      }
+      render(<App />)
+      const form = screen.getByTestId("form") as HTMLFormElement
+      const input = screen.getByRole("textbox", { name: /Código/ }) as HTMLInputElement
+      expect(input.validationMessage).toBe("Código expirado")
+      fireEvent.change(input, { target: { value: "12345" } })
+      expect(input.validationMessage).toBe("Use pelo menos 6 caracteres (agora são 5).")
+      expect(form.checkValidity()).toBe(false)
+      act(() => {
+        reportFormValidity(form)
+      })
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Use pelo menos 6 caracteres (agora são 5).",
+      )
+      fireEvent.change(input, { target: { value: "123456" } })
+      expect(form.checkValidity()).toBe(true)
+    })
+
+    // O react-hook-form com shouldUseNativeValidation termina a validação de
+    // um campo válido com setCustomValidity(""). Depois de um envio com o
+    // código inteiro, apagar um dígito não pode deixar o código curto passar.
+    it("com o react-hook-form (shouldUseNativeValidation), apagar um dígito depois de enviar barra o envio", async () => {
+      const onSubmit = vi.fn()
+      function App() {
+        const { control, handleSubmit } = useForm<{ code: string }>({
+          defaultValues: { code: "" },
+          shouldUseNativeValidation: true,
+        })
+        return (
+          <form data-testid="form" onSubmit={handleSubmit((data) => onSubmit(data.code))}>
+            <Controller
+              control={control}
+              name="code"
+              rules={{ required: "Informe o código" }}
+              render={({ field }) => (
+                <InputOTP
+                  ref={field.ref}
+                  length={6}
+                  label="Código"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              )}
+            />
+          </form>
+        )
+      }
+      render(<App />)
+      const form = screen.getByTestId("form") as HTMLFormElement
+      const input = screen.getByRole("textbox", { name: /Código/ }) as HTMLInputElement
+      const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+      fireEvent.change(input, { target: { value: "123456" } })
+      act(() => submitForm(form))
+      await settle()
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+      fireEvent.change(input, { target: { value: "12345" } })
+      await settle()
+      expect(input.validationMessage).toBe("Use pelo menos 6 caracteres (agora são 5).")
+      act(() => submitForm(form))
+      await settle()
+      expect(onSubmit.mock.calls).toEqual([["123456"]])
     })
 
     it("vazio e sem required, o campo não barra o envio", () => {
