@@ -339,7 +339,7 @@ Builda o Storybook e publica em GitHub Pages.
 1. **Settings → Pages** do repo → "Build and deployment" → Source = "GitHub Actions"
 2. Não precisa configurar branch `gh-pages` — o workflow usa o `actions/deploy-pages` moderno.
 
-A URL pública fica em `https://am-fernandes.github.io/ui` (mesmo com repo privado, no plano Team o site Pages é público — decisão consciente, conteúdo é só docs de componentes).
+A URL pública fica em `https://am-fernandes.github.io/ui`. O site é público, como o repositório: o conteúdo é só a documentação dos componentes.
 
 ### Cancelamento de runs duplicados
 
