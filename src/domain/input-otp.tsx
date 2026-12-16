@@ -175,6 +175,16 @@ function InputOTP({
   const validation = React.useContext(ValidationLabelsContext)
   const shortBy = (code: string) =>
     code.length > 0 && code.length < length ? validation.tooShort(length, code.length) : ""
+  // The input is written only when this check changes its mind. A message
+  // the app set through the ref (setCustomValidity, as react-hook-form
+  // does) stays until the code changes, instead of being wiped by the next
+  // render. A new input starts with no message.
+  const lastShort = React.useRef("")
+  const setShort = (message: string) => {
+    if (lastShort.current === message) return
+    lastShort.current = message
+    inputRef.current?.setCustomValidity(message)
+  }
   // A controlled field renders again after every change, so the check
   // below runs even when the app refuses the code.
   const [, resync] = React.useReducer((n: number) => n + 1, 0)
@@ -183,7 +193,7 @@ function InputOTP({
     // Before the app hears of it: an app that submits the form from
     // onValueChange, on the last character, is checked against this code,
     // not against the one before it.
-    inputRef.current?.setCustomValidity(shortBy(next))
+    setShort(shortBy(next))
     if (value === undefined) setInner(next)
     else resync()
     onValueChange?.(next)
@@ -192,7 +202,7 @@ function InputOTP({
   // from the app, or a change the app refused.
   const incomplete = shortBy(current)
   React.useLayoutEffect(() => {
-    inputRef.current?.setCustomValidity(incomplete)
+    setShort(incomplete)
   })
 
   // An uncontrolled field goes back to `defaultValue` when its form is reset,

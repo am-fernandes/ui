@@ -307,6 +307,34 @@ describe("InputOTP", () => {
       expect((screen.getByTestId("form") as HTMLFormElement).checkValidity()).toBe(false)
     })
 
+    // Regressão: o aviso de tamanho era escrito a cada render. Com o código
+    // completo, ele apagava a mensagem que o app pôs no input pela ref
+    // (setCustomValidity, como no Migration1 e no react-hook-form). Um
+    // re-render qualquer, ou o próprio aviso do envio, deixava o form válido.
+    it("uma mensagem do app (setCustomValidity) num código completo sobrevive a um re-render e ao envio", () => {
+      const ref = React.createRef<HTMLInputElement>()
+      function App({ label }: { label: string }) {
+        React.useEffect(() => {
+          ref.current?.setCustomValidity("Código expirado")
+        }, [])
+        return (
+          <form data-testid="form">
+            <InputOTP ref={ref} length={6} label={label} defaultValue="123456" />
+          </form>
+        )
+      }
+      const { rerender } = render(<App label="Código" />)
+      rerender(<App label="Código de acesso" />)
+      expect(ref.current?.validationMessage).toBe("Código expirado")
+      const form = screen.getByTestId("form") as HTMLFormElement
+      act(() => {
+        reportFormValidity(form)
+      })
+      expect(screen.getByRole("alert")).toHaveTextContent("Código expirado")
+      expect(ref.current?.validationMessage).toBe("Código expirado")
+      expect(form.checkValidity()).toBe(false)
+    })
+
     it("vazio e sem required, o campo não barra o envio", () => {
       render(
         <form data-testid="form">
