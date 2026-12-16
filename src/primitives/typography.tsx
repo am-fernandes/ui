@@ -156,14 +156,16 @@ function Typography({
   if (loading) {
     const { children, ...rest } = elementProps as typeof elementProps & {
       children?: React.ReactNode
+      "aria-label"?: string
     }
+    // The bar is hidden: a heading still needs a name in the list of
+    // headings. It goes in aria-label, not in a text node, which a
+    // SkeletonGroup around it would read with its own "Carregando…". A
+    // paragraph says nothing, or a group of them would say it once per line.
+    const name = rest["aria-label"] ?? (HEADINGS.has(Element) ? loadingLabel : undefined)
     return (
-      <Element ref={ref} {...rest} aria-busy="true" className={className}>
+      <Element ref={ref} {...rest} aria-label={name} aria-busy="true" className={className}>
         <SkeletonText>{children ?? "Carregando o texto"}</SkeletonText>
-        {/* The bar is hidden: a heading still needs a name in the list of
-            headings. A paragraph says nothing, or a group of them would say
-            "Carregando…" once per line. */}
-        {HEADINGS.has(Element) ? <span className="sr-only">{loadingLabel}</span> : null}
       </Element>
     )
   }

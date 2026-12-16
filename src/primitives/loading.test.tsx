@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { act, render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import { Card } from "../data/card"
@@ -113,6 +113,40 @@ describe("loading on the components", () => {
     )
     expect(screen.getByRole("heading", { level: 2, name: "Loading…" })).toBeInTheDocument()
     expect(document.querySelector("p .sr-only")).toBeNull()
+  })
+
+  // A status region reads its whole text: a name written as text inside the
+  // heading joined the group's own "Carregando…", and the group said it twice.
+  it("inside a SkeletonGroup, a heading in loading is named without adding to what the group reads", async () => {
+    render(
+      <SkeletonGroup>
+        <Typography variant="title" loading>
+          Propostas
+        </Typography>
+        <Typography loading>Um parágrafo ainda carregando.</Typography>
+      </SkeletonGroup>,
+    )
+    const group = screen.getByRole("status")
+    // The group writes its own words a moment after it appears.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 150)))
+    expect(group.textContent?.match(/Carregando…/g)).toHaveLength(1)
+    expect(screen.getByRole("heading", { level: 2, name: "Carregando…" })).toBeInTheDocument()
+  })
+
+  it("a heading in loading keeps the name the app gave it", () => {
+    render(
+      <>
+        <span id="titulo-proposta">Proposta 12</span>
+        <Typography variant="title" loading aria-label="Proposta 12">
+          Proposta 12
+        </Typography>
+        <Typography variant="title" as="h3" loading aria-labelledby="titulo-proposta">
+          Proposta 12
+        </Typography>
+      </>,
+    )
+    expect(screen.getByRole("heading", { level: 2, name: "Proposta 12" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 3, name: "Proposta 12" })).toBeInTheDocument()
   })
 
   it("Avatar is a circle of skeleton of its size", () => {
