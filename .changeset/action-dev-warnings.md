@@ -2,4 +2,4 @@
 "@amfernandesinc/ui": patch
 ---
 
-**O console avisa, fora de produção, sobre uma ação como dado que não faz nada.** Dois casos passavam em silêncio. O primeiro é uma ação sem `onClick`, `href` nem `form` num `Card` ou num `EmptyState`: o "Cancelar" que fecha um modal, mas ali não há modal para fechar, e o clique não faz nada. O segundo é `form` junto com `onClick`: o botão envia o formulário e o `onClick` nunca roda. O comportamento não muda.
+**Uma ação de envio aceita `form` sem `onClick` nem `href`.** `ActionSpec` recusa essas combinações: o formulário faz o trabalho em `onSubmit`, e um `href` válido renderiza um link que não envia o formulário. `href` com `onClick` continua válido. Fora de produção, o console avisa se JavaScript ou uma asserção de tipo enviar uma combinação inválida. Também avisa sobre uma ação inerte num `Card` ou `EmptyState`, como um "Cancelar" sem modal para fechar.

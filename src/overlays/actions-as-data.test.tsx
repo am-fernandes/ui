@@ -365,11 +365,27 @@ describe("actions as data in Card and EmptyState", () => {
       render(
         <EmptyState
           title="Nenhum lead"
+          // @ts-expect-error: only JavaScript or a cast can supply both props
           primaryAction={{ label: "Salvar", form: "f", onClick: () => {} }}
         />,
       )
       expect(actionWarnings(warn)).toEqual([
         expect.stringMatching(/^\[primaryAction\] "Salvar" has both `form` and `onClick`/),
+      ])
+    })
+
+    it("form with href: the action warns and renders as a link", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+      render(
+        <EmptyState
+          title="Nenhum lead"
+          // @ts-expect-error: only JavaScript or a cast can supply both props
+          primaryAction={{ label: "Salvar", form: "f", href: "#leads" }}
+        />,
+      )
+      expect(screen.getByRole("link", { name: "Salvar" })).toHaveAttribute("href", "#leads")
+      expect(actionWarnings(warn)).toEqual([
+        expect.stringMatching(/^\[primaryAction\] "Salvar" has both `form` and `href`/),
       ])
     })
 
