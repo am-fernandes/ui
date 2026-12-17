@@ -34,8 +34,9 @@ import {
 
 const css = readFileSync(join(import.meta.dir, "../src/styles/tokens.css"), "utf8")
 
+/** The first block whose selector list starts with `selector` (`:root,` or `.dark,`). */
 function block(selector: string): string {
-  const start = css.search(new RegExp(`^${selector.replace(".", "\\.")} \\{`, "m"))
+  const start = css.search(new RegExp(`^${selector.replace(".", "\\.")}[ ,]`, "m"))
   if (start < 0) throw new Error(`block ${selector} not found in tokens.css`)
   return css.slice(start, css.indexOf("\n}", start))
 }

@@ -47,13 +47,18 @@ describe("Collapsible", () => {
     )
   })
 
-  it("triggerSide=left applies flex-row-reverse on the default trigger", () => {
-    render(
+  it("triggerSide=left puts the chevron first, and the title takes the rest of the row", () => {
+    const { container } = render(
       <Collapsible defaultOpen title="Toggle" triggerSide="left">
         <p>body</p>
       </Collapsible>,
     )
-    expect(screen.getByRole("button", { name: "Toggle" })).toHaveClass("flex-row-reverse")
+    const trigger = screen.getByRole("button", { name: "Toggle" })
+    expect(trigger).toHaveClass("gap-2", "text-start")
+    expect(trigger.querySelector("svg")).toHaveClass("order-first")
+    expect(container.querySelector('[data-slot="collapsible-trigger"] > span')).toHaveClass(
+      "flex-1",
+    )
   })
 
   it("renders a sr-only triggerLabel and aria-label when title is omitted", () => {
@@ -100,15 +105,6 @@ describe("Collapsible", () => {
     expect(screen.queryByText("body")).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Toggle" }))
     expect(onOpenChange).toHaveBeenCalledWith(true)
-  })
-
-  it("applies className on the root", () => {
-    const { container } = render(
-      <Collapsible defaultOpen title="X" className="my-collapsible">
-        <p>body</p>
-      </Collapsible>,
-    )
-    expect(container.querySelector('[data-slot="collapsible"]')).toHaveClass("my-collapsible")
   })
 })
 
@@ -209,5 +205,19 @@ describe("Collapsible disabled and the trigger props", () => {
       </Collapsible>,
     )
     expect(screen.getByRole("button", { name: "Y" })).toBeInTheDocument()
+  })
+})
+
+describe("Collapsible body", () => {
+  it("puts 8px between the trigger and the content, inside the part that opens", () => {
+    render(
+      <Collapsible title="Dados do cônjuge" defaultOpen>
+        <p>Nome</p>
+      </Collapsible>,
+    )
+    const body = screen.getByText("Nome").parentElement as HTMLElement
+    expect(body).toHaveAttribute("data-slot", "collapsible-body")
+    expect(body).toHaveClass("pt-2")
+    expect(body.parentElement).toHaveAttribute("data-slot", "collapsible-content")
   })
 })

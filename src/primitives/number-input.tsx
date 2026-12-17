@@ -4,10 +4,14 @@ import { Minus, Plus } from "lucide-react"
 import * as React from "react"
 import { flushSync } from "react-dom"
 
+import { roundDecimal } from "@/lib/_internal/round-decimal"
 import { parseBRNumber } from "@/lib/currency"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
+import { mergeLabels, useLibraryLabels } from "./_internal/library-labels"
+import { parseTypedNumber, readTypedNumber } from "./_internal/typed-number"
 import { useLimitError } from "./_internal/use-limit-error"
+import { isSubmitInProgress } from "./_internal/use-native-error"
 import { Input, type InputProps } from "./input"
 
 export interface NumberInputLabels {
@@ -78,11 +82,6 @@ function decimalsOf(n: number): number {
   return dot === -1 ? 0 : text.length - dot - 1
 }
 
-function roundTo(n: number, places: number): number {
-  const factor = 10 ** places
-  return Math.round(n * factor) / factor
-}
-
 const formatters = new Map<string, Intl.NumberFormat>()
 function format(value: number, decimals: number, grouping: boolean): string {
   const key = `${decimals}|${grouping}`
@@ -96,36 +95,6 @@ function format(value: number, decimals: number, grouping: boolean): string {
     formatters.set(key, f)
   }
   return f.format(value)
-}
-
-/**
- * What the field keeps of a typed text: digits, one comma (only when
- * decimals are allowed, with at most `decimals` digits after it) and a
- * leading minus (only when negatives are allowed). A lone dot is the decimal
- * separator of a numeric keypad, so it becomes the comma.
- */
-function sanitize(raw: string, decimals: number, allowNegative: boolean): string {
-  const negative = allowNegative && /^\s*[-−]/.test(raw)
-  let text = raw
-  if (decimals > 0 && !text.includes(",") && (text.match(/\./g) ?? []).length === 1) {
-    text = text.replace(".", ",")
-  }
-  text = text.replace(decimals > 0 ? /[^\d,]/g : /\D/g, "")
-  const comma = text.indexOf(",")
-  if (comma !== -1) {
-    text = `${text.slice(0, comma + 1)}${text
-      .slice(comma + 1)
-      .replace(/,/g, "")
-      .slice(0, decimals)}`
-  }
-  return `${negative ? "-" : ""}${text}`
-}
-
-/** The number in a field's text, or `null` when it has no digit. */
-function parseText(text: string): number | null {
-  if (!/\d/.test(text)) return null
-  const value = Number(text.replace(",", "."))
-  return Number.isFinite(value) ? value : null
 }
 
 function NumberInput({
@@ -148,14 +117,13 @@ function NumberInput({
   onBlur,
   onKeyDown,
   onPaste,
-  className,
   id,
   ref,
   error,
   onInvalid,
   ...props
 }: NumberInputProps) {
-  const labels = { ...defaultNumberInputLabels, ...labelsProp }
+  const labels = mergeLabels(defaultNumberInputLabels, useLibraryLabels("numberInput"), labelsProp)
   const autoId = React.useId()
   const inputId = id ?? `${autoId}-number`
   const inputRef = React.useRef<HTMLInputElement>(null)
@@ -165,6 +133,7 @@ function NumberInput({
   const value = controlled ? valueProp : innerValue
   // The text being typed, while the field has focus; formatted otherwise.
   const [editing, setEditing] = React.useState<string | null>(null)
+  const dotDecimal = React.useRef(false)
   const allowNegative = min != null && min < 0
   const places = Math.max(decimals, decimalsOf(step))
   const editable = !disabled && !readOnly
@@ -172,7 +141,7 @@ function NumberInput({
   const clamp = (n: number) => Math.min(max ?? n, Math.max(min ?? n, n))
   const plain = (n: number | null) => (n == null ? "" : format(n, places, false))
   const written = (n: number) =>
-    [prefix, format(roundTo(n, places), places, true), suffix]
+    [prefix, format(roundDecimal(n, places), places, true), suffix]
       .filter((part) => typeof part === "string" || typeof part === "number")
       .join(" ")
 
@@ -191,8 +160,8 @@ function NumberInput({
   }
 
   const settle = () => {
-    const typed = editing != null ? parseText(editing) : value
-    const next = typed == null ? null : roundTo(typed, places)
+    const typed = editing != null ? parseTypedNumber(editing) : value
+    const next = typed == null ? null : roundDecimal(typed, places)
     if (next !== value) commit(next)
     return next
   }
@@ -207,6 +176,7 @@ function NumberInput({
   onFormReset.current = () => {
     if (controlled) return
     setEditing(null)
+    dotDecimal.current = false
     commit(initialValue.current)
     setLimitShown(false)
   }
@@ -222,24 +192,34 @@ function NumberInput({
   // computed field) replaces the typed text.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only an outside value change matters here.
   React.useEffect(() => {
-    setEditing((text) => (text == null || parseText(text) === value ? text : plain(value)))
+    setEditing((text) => {
+      if (text == null) return text
+      const parsed = parseTypedNumber(text)
+      const rounded = parsed == null ? null : roundDecimal(parsed, places)
+      return rounded === value ? text : plain(value)
+    })
   }, [value])
 
   // The number on screen, also between renders: a held stepper steps from
   // the last step, not from the value of the render it started in.
   const live = React.useRef<number | null>(value)
-  live.current = editing != null ? parseText(editing) : value
+  live.current = editing != null ? parseTypedNumber(editing) : value
 
   const stepBy = (steps: number) => {
     if (!editable) return
     const current = live.current
-    const next = clamp(roundTo(current == null ? 0 : current + steps * step, places))
+    const next = clamp(roundDecimal(current == null ? 0 : current + steps * step, places))
     live.current = next
     commit(next)
     if (editing != null) setEditing(plain(next))
+    dotDecimal.current = false
   }
 
-  const display = editing ?? (value == null ? "" : format(roundTo(value, places), places, true))
+  // A field that cannot change keeps its formatted text ("1.250,5"). The edit
+  // text is still kept, so a field made editable while focused edits "1250,5".
+  const display =
+    (editable ? editing : null) ??
+    (value == null ? "" : format(roundDecimal(value, places), places, true))
   const valueText = value == null ? undefined : written(value)
 
   // Steppers repeat while held.
@@ -334,27 +314,35 @@ function NumberInput({
           prefix != null ? <span data-slot="number-input-prefix">{prefix}</span> : undefined
         }
         trailingIcon={trailing}
-        // 16px on touch screens: iOS zooms into a focused field with smaller text.
-        className={cn("tabular-nums pointer-coarse:text-base", className)}
         onFocus={(event) => {
           editedSinceFocus.current = false
+          dotDecimal.current = false
+          // Also when the field cannot change: it may be made editable while
+          // focused (readOnly lifted in onFocus, an "Editar" button), and the
+          // edit must start from "1250", where the dot is not the comma.
           setEditing(plain(value))
           onFocus?.(event)
         }}
         onBlur={(event) => {
-          settle()
+          // A read-only field reports nothing, not even its value rounded.
+          if (editable) settle()
           if (editedSinceFocus.current) setLimitShown(true)
+          dotDecimal.current = false
           setEditing(null)
           onBlur?.(event)
         }}
         onInvalid={(event) => {
           onInvalid?.(event)
-          setLimitShown(true)
+          // Only a real submit turns the limit message on. `checkValidity()`
+          // by the app must not paint the field red.
+          if (isSubmitInProgress(event.currentTarget.ownerDocument)) setLimitShown(true)
         }}
         onChange={(event) => {
           const input = event.target
           const raw = input.value
-          const text = sanitize(raw, places, allowNegative)
+          const read = readTypedNumber(raw, places, allowNegative, dotDecimal.current)
+          dotDecimal.current = read.dotDecimal
+          const text = read.text
           if (text !== raw) {
             // Write the clean text now and keep the caret where it was, less
             // what was dropped; a re-render alone would put it at the end.
@@ -364,7 +352,8 @@ function NumberInput({
             input.setSelectionRange(caret, caret)
           }
           setEditing(text)
-          commit(parseText(text))
+          const parsed = parseTypedNumber(text)
+          commit(parsed == null ? null : roundDecimal(parsed, places))
         }}
         onPaste={(event) => {
           onPaste?.(event)
@@ -374,7 +363,8 @@ function NumberInput({
           const pasted = parseBRNumber(event.clipboardData.getData("text"))
           event.preventDefault()
           if (pasted == null) return
-          const next = roundTo(allowNegative ? pasted : Math.abs(pasted), places)
+          dotDecimal.current = false
+          const next = roundDecimal(allowNegative ? pasted : Math.abs(pasted), places)
           setEditing(plain(next))
           commit(next)
         }}

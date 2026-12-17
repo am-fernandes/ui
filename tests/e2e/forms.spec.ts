@@ -581,6 +581,23 @@ test.describe("DateRangePicker: cabe na tela", () => {
     })
   }
 
+  test("em 650px de altura, o calendário cabe inteiro sem rolagem", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 650 })
+    await gotoStory(page, "forms-daterangepicker--playground", "Selecione um período")
+    await page.getByRole("button", { name: /Período/ }).click()
+    const scroller = page.locator('[data-slot="date-range-picker-calendar"]')
+    await expect
+      .poll(() => scroller.evaluate((el) => el.scrollHeight <= el.clientHeight + 1))
+      .toBe(true)
+    const weekHeights = await page
+      .locator('[data-slot="calendar"] .rdp-week')
+      .evaluateAll((rows) => [
+        ...new Set(rows.map((row) => Math.round(row.getBoundingClientRect().height))),
+      ])
+    expect(weekHeights).toHaveLength(1)
+    await expect(page.getByRole("button", { name: "Confirmar" })).toBeInViewport()
+  })
+
   test("numa tela baixa, o calendário rola dentro do popover", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 480 })
     await gotoStory(page, "forms-daterangepicker--default", "Selecione um período")
@@ -634,7 +651,52 @@ test.describe("DateRangePicker: tamanhos", () => {
   })
 })
 
+async function dateRangeDaySize(page: Page) {
+  await page.getByRole("button", { name: /Período/ }).click()
+  const day = page.locator('[data-slot="date-range-picker-calendar"] button[data-day]').first()
+  await expect(day).toBeVisible()
+  // The layout size: the popover opens with a scale animation, which a
+  // bounding box would catch midway.
+  const size = await day.evaluate((el) => (el as HTMLElement).offsetHeight)
+  await page.keyboard.press("Escape")
+  await expect(day).toBeHidden()
+  return size
+}
+
+test.describe("DateRangePicker: pouca altura", () => {
+  // The compact calendar is for a mouse on a short screen; with room, or
+  // under a finger, a day keeps 40px.
+  test("com mouse, os dias têm 40 px numa tela alta e 28 px numa baixa", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1400 })
+    await gotoStory(page, "forms-daterangepicker--playground", "Selecione um período")
+    expect(await dateRangeDaySize(page)).toBeCloseTo(40, 0)
+    await page.setViewportSize({ width: 1280, height: 650 })
+    expect(await dateRangeDaySize(page)).toBeCloseTo(28, 0)
+  })
+
+  test.describe("com toque", () => {
+    test.use({ hasTouch: true, isMobile: true })
+    test("os dias não encolhem numa tela baixa: o calendário rola", async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 650 })
+      await gotoStory(page, "forms-daterangepicker--playground", "Selecione um período")
+      expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true)
+      // 40px, less the scrollbar the calendar now has.
+      expect(await dateRangeDaySize(page)).toBeGreaterThanOrEqual(38)
+    })
+  })
+})
+
 test.describe("TimePicker: digitar", () => {
+  test("clicar numa hora com 09 seleciona os dígitos, e digitar 3 substitui o 09", async ({
+    page,
+  }) => {
+    await gotoStory(page, "forms-timepicker--default", "Valor: 09:30")
+    const hour = page.getByRole("textbox", { name: "Horas" })
+    await hour.click()
+    await page.keyboard.type("3")
+    await expect(hour).toHaveValue("3")
+  })
+
   test("9:30 vira 09:30 e sair do campo não apaga nada", async ({ page }) => {
     await gotoStory(page, "forms-timepicker--empty", "Valor: (vazio)")
     const hour = page.getByRole("textbox", { name: "Horas" })
@@ -650,8 +712,11 @@ test.describe("TimePicker: digitar", () => {
     await expect(page.getByText("Valor: 09:30")).toBeVisible()
   })
 
-  test("colar 14:30 preenche hora e minutos", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test("colar 14:30 preenche hora e minutos", async ({ page, context, browserName }) => {
+    // WebKit has no clipboard permissions to grant: it lets the page write.
+    if (browserName === "chromium") {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"])
+    }
     await gotoStory(page, "forms-timepicker--empty", "Valor: (vazio)")
     const hour = page.getByRole("textbox", { name: "Horas" })
     await hour.click()
@@ -747,10 +812,10 @@ test.describe("Combobox: alvo do × dos itens", () => {
       [11.5, -11.5],
       [-11.5, 11.5],
       [11.5, 11.5],
-    ]) {
+    ] as const) {
       const hit = await page.evaluate(
         ([x, y]) => document.elementFromPoint(x, y)?.closest("button")?.getAttribute("aria-label"),
-        [cx + dx, cy + dy],
+        [cx + dx, cy + dy] as const,
       )
       expect(hit, `${dx},${dy}`).toBe("Remover Advocacia")
     }
@@ -857,5 +922,32 @@ test.describe("Navegação rápida: Escape", () => {
     await page.keyboard.press("Escape")
     await expect(page.getByRole("grid")).toHaveCount(0)
     await expect(page.getByRole("button", { name: "Abrir calendário" })).toBeFocused()
+  })
+})
+
+test.describe("FormLayout", () => {
+  test("its columns follow its own width; a Textarea takes the whole row", async ({ page }) => {
+    await gotoStory(page, "forms-formlayout--follows-its-own-width", "800px: duas colunas")
+    const wide = page.getByRole("region", { name: "Largo" })
+    const narrow = page.getByRole("region", { name: "Estreito" })
+
+    const box = async (scope: typeof wide, label: string) => {
+      const found = await scope.getByLabel(label).boundingBox()
+      if (!found) throw new Error(`no box for ${label}`)
+      return found
+    }
+    const nome = await box(wide, "Nome")
+    const email = await box(wide, "E-mail")
+    const notes = await box(wide, "Observações")
+    expect(Math.abs(nome.y - email.y)).toBeLessThan(1)
+    expect(email.x).toBeGreaterThan(nome.x + nome.width)
+    expect(notes.y).toBeGreaterThan(nome.y + nome.height)
+    expect(notes.width).toBeGreaterThan(nome.width * 1.9)
+
+    // The same columns={2} in a 400px container: one column.
+    const city = await box(narrow, "Cidade")
+    const state = await box(narrow, "UF")
+    expect(state.y).toBeGreaterThan(city.y + city.height)
+    expect(Math.abs(state.width - city.width)).toBeLessThan(1)
   })
 })

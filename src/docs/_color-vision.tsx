@@ -37,7 +37,8 @@ type Theme = ReadonlyMap<string, Rgb>
 /** Reads the colour tokens of one block of tokens.css (`:root` or `.dark`). */
 function parseTheme(selector: string, base?: Theme): Theme {
   const theme = new Map<string, Rgb>(base)
-  const start = tokensCss.search(new RegExp(`^${selector.replace(".", "\\.")} \\{`, "m"))
+  // The first block whose selector list starts with it: `:root,` or `.dark,`.
+  const start = tokensCss.search(new RegExp(`^${selector.replace(".", "\\.")}[ ,]`, "m"))
   if (start < 0) return theme
   const body = tokensCss.slice(start, tokensCss.indexOf("\n}", start))
   for (const [, name, value] of body.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)) {
@@ -55,8 +56,12 @@ function parseTheme(selector: string, base?: Theme): Theme {
 const LIGHT = parseTheme(":root")
 const TOKENS: Record<"light" | "dark", Theme> = { light: LIGHT, dark: parseTheme(".dark", LIGHT) }
 
-const FALLBACK: Rgb = [0.5, 0.5, 0.5]
-const token = (theme: "light" | "dark", name: string): Rgb => TOKENS[theme].get(name) ?? FALLBACK
+/** A token the page draws. A missing one throws: a grey stand-in hid a broken parse once. */
+function token(theme: "light" | "dark", name: string): Rgb {
+  const rgb = TOKENS[theme].get(name)
+  if (!rgb) throw new Error(`--${name} not found in the ${theme} block of tokens.css`)
+  return rgb
+}
 
 // ---- shared pieces -----------------------------------------------------------
 

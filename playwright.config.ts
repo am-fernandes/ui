@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test"
  *
  * Test layers:
  *   - `tests/e2e/`        — dedicated specs (focus traps, drag-and-drop, browser-only flows)
- *   - `@storybook/test-runner` (separate config) — smoke-tests every story
+ *   - `@storybook/addon-vitest` (the `storybook` project in vitest.config.ts) — every story as a test
  *
  * Projects:
  *   - `chromium`         — Desktop Chrome; runs every spec EXCEPT the viewport-
@@ -34,6 +34,9 @@ const storybookUrl = process.env.STORYBOOK_URL ?? "http://localhost:6006"
 const staticStorybook = Boolean(process.env.STORYBOOK_STATIC)
 const skipVisual = Boolean(process.env.E2E_SKIP_VISUAL)
 const storybookPort = new URL(storybookUrl).port || "6006"
+/** The desktop specs that also run on WebKit (the `webkit` project). */
+const WEBKIT_SPECS =
+  /(forms|form-integration|select|number-input|overlays|native-ui|primitives)\.spec\.ts$/
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -88,10 +91,28 @@ export default defineConfig({
       testMatch: /mobile\.spec\.ts$/,
     },
     {
-      // iPad's default browser is webkit, but only chromium is installed in CI.
-      // We keep the iPad viewport/UA/touch but force the Chromium engine.
+      // The iPad viewport, UA and touch on the Chromium engine; tablet-webkit
+      // below runs the same spec on Safari's.
       name: "tablet-chromium",
       use: { ...devices["iPad (gen 7)"], defaultBrowserType: "chromium" },
+      testMatch: /tablet\.spec\.ts$/,
+    },
+    // Safari's engine, where an iPhone or iPad user meets the lib: the specs
+    // whose behaviour differs most between engines (native validation, focus,
+    // overlays, pickers, touch).
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] },
+      testMatch: WEBKIT_SPECS,
+    },
+    {
+      name: "mobile-webkit",
+      use: { ...devices["iPhone 13"] },
+      testMatch: /mobile\.spec\.ts$/,
+    },
+    {
+      name: "tablet-webkit",
+      use: { ...devices["iPad (gen 7)"] },
       testMatch: /tablet\.spec\.ts$/,
     },
   ],

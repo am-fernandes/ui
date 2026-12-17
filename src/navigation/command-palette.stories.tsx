@@ -11,6 +11,8 @@ import {
 import { useEffect, useState } from "react"
 
 import { Button } from "../primitives/button"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { CommandPalette, type CommandPaletteGroup } from "./command-palette"
 
 const meta: Meta<typeof CommandPalette> = {
@@ -93,9 +95,11 @@ export const Default: Story = {
   render: () => {
     const [open, setOpen] = useState(false)
     return (
-      <div className="flex flex-col items-center gap-3">
+      <Stack align="center">
         <Button onClick={() => setOpen(true)}>Abrir paleta</Button>
-        <p className="text-xs text-muted-foreground">Dois grupos, sem ícones, sem atalhos.</p>
+        <Typography variant="caption" as="p">
+          Dois grupos, sem ícones, sem atalhos.
+        </Typography>
         <CommandPalette
           open={open}
           onOpenChange={setOpen}
@@ -103,7 +107,7 @@ export const Default: Story = {
           description="Busque por uma ação ou navegue rapidamente."
           groups={[navigationGroup, actionsGroup]}
         />
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -120,7 +124,7 @@ export const WithIcons: Story = {
   render: () => {
     const [open, setOpen] = useState(false)
     return (
-      <div className="flex flex-col items-center gap-3">
+      <Stack align="center">
         <Button onClick={() => setOpen(true)}>Abrir paleta</Button>
         <CommandPalette
           open={open}
@@ -144,7 +148,7 @@ export const WithIcons: Story = {
             },
           ]}
         />
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -161,11 +165,11 @@ export const WithShortcuts: Story = {
   render: () => {
     const [open, setOpen] = useState(false)
     return (
-      <div className="flex flex-col items-center gap-3">
+      <Stack align="center">
         <Button onClick={() => setOpen(true)}>Abrir paleta</Button>
-        <p className="text-xs text-muted-foreground">
+        <Typography variant="caption" as="p">
           Use `shortcut` para sinalizar atalhos de teclado.
-        </p>
+        </Typography>
         <CommandPalette
           open={open}
           onOpenChange={setOpen}
@@ -182,7 +186,7 @@ export const WithShortcuts: Story = {
             },
           ]}
         />
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -211,12 +215,11 @@ export const WithKeyboardTrigger: Story = {
     }, [])
 
     return (
-      <div className="flex flex-col items-center gap-3">
+      <Stack align="center">
         <Button onClick={() => setOpen(true)}>Abrir paleta</Button>
-        <p className="text-xs text-muted-foreground">
-          Pressione <kbd className="rounded border bg-muted px-1.5 text-xs">⌘K</kbd> /{" "}
-          <kbd className="rounded border bg-muted px-1.5 text-xs">Ctrl+K</kbd> para abrir.
-        </p>
+        <Typography variant="caption" as="p">
+          Pressione <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd> para abrir.
+        </Typography>
         <CommandPalette
           open={open}
           onOpenChange={setOpen}
@@ -241,7 +244,7 @@ export const WithKeyboardTrigger: Story = {
             },
           ]}
         />
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -258,10 +261,10 @@ export const Loading: Story = {
   render: () => {
     const [open, setOpen] = useState(false)
     return (
-      <div className="flex flex-col items-center gap-3">
+      <Stack align="center">
         <Button onClick={() => setOpen(true)}>Abrir paleta</Button>
         <CommandPalette open={open} onOpenChange={setOpen} loading title="Comandos" groups={[]} />
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -300,7 +303,7 @@ function ServerSearchDemo() {
   }, [search])
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <Stack align="center">
       <Button onClick={() => setOpen(true)}>Buscar lead por CPF</Button>
       <CommandPalette
         open={open}
@@ -322,7 +325,7 @@ function ServerSearchDemo() {
           },
         ]}
       />
-    </div>
+    </Stack>
   )
 }
 
@@ -342,11 +345,11 @@ export const Empty: Story = {
   render: () => {
     const [open, setOpen] = useState(false)
     return (
-      <div className="flex flex-col items-center gap-3">
+      <Stack align="center">
         <Button onClick={() => setOpen(true)}>Abrir paleta</Button>
-        <p className="text-xs text-muted-foreground">
+        <Typography variant="caption" as="p">
           Abra e digite "xyz" para ver o estado vazio.
-        </p>
+        </Typography>
         <CommandPalette
           open={open}
           onOpenChange={setOpen}
@@ -362,7 +365,7 @@ export const Empty: Story = {
             },
           ]}
         />
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -379,9 +382,11 @@ export const English: Story = {
   render: () => {
     const [open, setOpen] = useState(false)
     return (
-      <div className="flex flex-col items-center gap-3">
+      <Stack align="center">
         <Button onClick={() => setOpen(true)}>Open palette</Button>
-        <p className="text-xs text-muted-foreground">Type "xyz" to trigger the empty state.</p>
+        <Typography variant="caption" as="p">
+          Type "xyz" to trigger the empty state.
+        </Typography>
         <CommandPalette
           open={open}
           onOpenChange={setOpen}
@@ -410,7 +415,7 @@ export const English: Story = {
             },
           ]}
         />
-      </div>
+      </Stack>
     )
   },
   parameters: {

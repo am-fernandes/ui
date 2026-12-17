@@ -7,7 +7,7 @@
  * quebrava. A regra aqui é simples: um arquivo de saída é de cliente quando
  * algum módulo de origem dentro dele declara "use client".
  *
- * Um módulo público sem a diretiva (helpers de `src/lib`, `Breadcrumb`,
+ * Um módulo público sem a diretiva (helpers de `src/lib`, `Timeline`,
  * `Badge`...) deve continuar utilizável no servidor. Se ele cair no mesmo
  * arquivo de saída que um módulo de cliente, o build falha em vez de
  * transformá-lo em cliente sem aviso.

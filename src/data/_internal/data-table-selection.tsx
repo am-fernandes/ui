@@ -24,9 +24,6 @@ const SelectionContext = React.createContext<SelectionContextValue | null>(null)
 
 export const SelectionProvider = SelectionContext.Provider
 
-/** The box stays 16px; the target grows to 24 × 24 (WCAG 2.5.8). */
-const HIT_AREA = "relative before:absolute before:-inset-1"
-
 function PageCheckbox() {
   const selection = React.useContext(SelectionContext)
   if (!selection) return null
@@ -44,7 +41,6 @@ function PageCheckbox() {
       checked={checked}
       disabled={selection.pageIds.length === 0}
       onCheckedChange={(next) => selection.setSelected(selection.pageIds, next)}
-      className={HIT_AREA}
     />
   )
 }
@@ -58,7 +54,6 @@ function RowCheckbox({ rowId }: { rowId: string }) {
       aria-label={selection.rowCheckboxLabel(rowId)}
       checked={selection.isSelected(rowId)}
       onCheckedChange={(next) => selection.setSelected([rowId], next)}
-      className={HIT_AREA}
     />
   )
 }

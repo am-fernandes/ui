@@ -7,6 +7,7 @@ import type { DateRange } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 import { useIsMobile } from "../hooks/use-is-mobile"
+import { libraryClass } from "../overlays/_internal/library-class"
 import { Popover } from "../overlays/popover"
 import type { ControlSize } from "../primitives/_internal/control-size"
 import {
@@ -14,7 +15,10 @@ import {
   type LabelPosition,
   fieldTriggerSizeClass,
 } from "../primitives/_internal/field-shell"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
+import { RequiredProxy } from "../primitives/_internal/required-proxy"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { useNativeError } from "../primitives/_internal/use-native-error"
 import { Button } from "../primitives/button"
 import { assignRef } from "./_internal/assign-ref"
 import { dateToIso, isoToDate, toIsoDate } from "./_internal/date-only"
@@ -33,6 +37,8 @@ export interface DateRangePickerLabels {
   confirm: string
   /** Name of the trigger when it has neither `label` nor `aria-label`. */
   field: string
+  /** The trigger with no period chosen. `placeholder` wins over it. */
+  placeholder: string
   /**
    * Read with the label of a required field: the control cannot say it
    * itself, so the label does.
@@ -44,6 +50,7 @@ export const defaultDateRangePickerLabels: DateRangePickerLabels = {
   clear: "Limpar",
   confirm: "Confirmar",
   field: "Período",
+  placeholder: "Selecione um período",
   required: "obrigatório",
 }
 
@@ -63,12 +70,13 @@ export interface DateRangePickerProps {
   defaultValue?: DateRangeValue
   /** Called when the period is confirmed or cleared. */
   onValueChange?: (value: DateRangeValue) => void
+  /** The trigger with no period chosen. Defaults to `labels.placeholder`. */
   placeholder?: string
-  className?: string
   numberOfMonths?: number
   /**
    * Days that cannot be picked: a preset ("past" | "future" | "weekends" |
-   * "weekdays" | "today"), a Date / Date[], or a predicate. For example,
+   * "weekdays" | "today"), a Date, a list mixing dates and presets, or a
+   * predicate. For example,
    * `disabledDays="future"` for a period that already happened.
    */
   disabledDays?: DisabledDays
@@ -82,6 +90,8 @@ export interface DateRangePickerProps {
    * and `<name>-to`, with the ISO dates (`""` for an open end).
    */
   name?: string
+  /** Id of a `<form>` elsewhere in the page that the value belongs to. */
+  form?: string
   /**
    * Shows the period without letting it change: the trigger stays readable
    * and focusable, the calendar does not open, and the period is submitted
@@ -110,29 +120,35 @@ function DateRangePicker({
   id,
   label,
   description,
-  error,
+  error: errorProp,
   labelPosition,
   required,
   disabled,
   value,
   defaultValue,
   onValueChange,
-  placeholder = "Selecione um período",
-  className,
+  placeholder: placeholderProp,
   numberOfMonths = 2,
   disabledDays,
   min,
   max,
   labels,
   name,
+  form,
   readOnly = false,
   size = "md",
   onBlur,
   "aria-label": ariaLabel,
   ref,
 }: DateRangePickerProps) {
-  const l: DateRangePickerLabels = { ...defaultDateRangePickerLabels, ...labels }
+  const l: DateRangePickerLabels = mergeLabels(
+    defaultDateRangePickerLabels,
+    useLibraryLabels("dateRangePicker"),
+    labels,
+  )
+  const placeholder = placeholderProp ?? l.placeholder
   const ids = useFieldIds(id)
+  const [error, nativeErrorRef] = useNativeError(errorProp, ids.controlId)
   const [open, setOpen] = React.useState(false)
   // Two months side by side do not fit a phone: one month below `md`.
   const isMobile = useIsMobile()
@@ -181,12 +197,12 @@ function DateRangePicker({
     if (!isControlled) setInternalValue(initialValue())
   }
   React.useEffect(() => {
-    const form = triggerRef.current?.form
-    if (form == null) return
+    const owner = form ? document.getElementById(form) : triggerRef.current?.form
+    if (!(owner instanceof HTMLFormElement)) return
     const reset = () => onFormReset.current()
-    form.addEventListener("reset", reset)
-    return () => form.removeEventListener("reset", reset)
-  }, [])
+    owner.addEventListener("reset", reset)
+    return () => owner.removeEventListener("reset", reset)
+  }, [form])
 
   const fromDate = isoToDate(current.from)
   const toDate = isoToDate(current.to)
@@ -237,17 +253,14 @@ function DateRangePicker({
           : placeholder
 
   // The name is the label (or aria-label) and then the period, so a screen
-  // reader says what the field is and what it holds. An aria-label made of the
-  // label alone hid the period, the "obrigatório" of the label, and any label
-  // that is not plain text. The placeholder is left out.
+  // reader says what the field is and what it holds. The placeholder is left
+  // out (and hidden from the name) to avoid reading "Período Selecione…".
   const hasLabel = label != null && label !== ""
   const nameId = `${ids.controlId}-name`
   const valueId = `${ids.controlId}-value`
   // A consumer aria-label still wins over the label, as before.
   const ownName = ariaLabel != null || !hasLabel
-  const labelledBy = [ownName ? nameId : ids.labelId, hasPeriod ? valueId : null]
-    .filter(Boolean)
-    .join(" ")
+  const labelledBy = [ownName ? nameId : ids.labelId, valueId].filter(Boolean).join(" ")
 
   const trigger = (
     <button
@@ -269,7 +282,6 @@ function DateRangePicker({
         // Read-only: a muted box that does not answer to hover; the focus
         // look stays, because the trigger still takes focus.
         readOnly && "cursor-default bg-muted [--field-hover-ring:transparent]!",
-        className,
       )}
     >
       <CalendarIcon className="size-4" aria-hidden="true" />
@@ -286,6 +298,7 @@ function DateRangePicker({
 
   return (
     <FieldShell
+      ref={nativeErrorRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
@@ -297,6 +310,7 @@ function DateRangePicker({
       required={required}
       requiredLabel={l.required}
       disabled={disabled}
+      size={size}
     >
       <div
         ref={fieldRef}
@@ -322,8 +336,10 @@ function DateRangePicker({
             aria-labelledby={label != null && label !== "" ? ids.labelId : undefined}
             // Never taller than the room the popover has on its side of the
             // trigger: the calendar scrolls inside it, the actions stay in view.
-            collisionPadding={8}
-            className="flex max-h-(--radix-popover-content-available-height) w-auto max-w-(--radix-popover-content-available-width) flex-col p-0"
+            {...{
+              [libraryClass]:
+                "flex max-h-(--radix-popover-content-available-height) w-auto max-w-(--radix-popover-content-available-width) flex-col p-0",
+            }}
             onPointerDownOutside={(event) => {
               const target = event.target as HTMLElement | null
               if (target?.closest('[role="grid"], .rdp, .rdp-root')) {
@@ -335,7 +351,20 @@ function DateRangePicker({
             <div ref={popoverBodyRef} className="flex min-h-0 flex-col">
               <div
                 data-slot="date-range-picker-calendar"
-                className="min-h-0 overflow-y-auto overscroll-contain"
+                className={cn(
+                  "min-h-0 overflow-y-auto overscroll-contain",
+                  // With a mouse on a short screen, the days go from 40px to
+                  // 28px, the caption row from 28px to 24px (the smallest
+                  // target, WCAG 2.5.8) and the gaps close up, so both months
+                  // and the actions fit the popover without hiding weeks.
+                  // Under 28px the month name no longer fits between the
+                  // arrows. A finger keeps 40px and scrolls the calendar.
+                  "pointer-fine:[@media(max-height:900px)]:[&_[data-slot=calendar]]:[--day-size:--spacing(7)]",
+                  "pointer-fine:[@media(max-height:900px)]:[&_[data-slot=calendar]]:[--cell-size:--spacing(6)]",
+                  "pointer-fine:[@media(max-height:900px)]:[&_[data-slot=calendar]]:[--week-gap:--spacing(0.5)]",
+                  "pointer-fine:[@media(max-height:900px)]:[&_[data-slot=calendar]]:[--month-gap:--spacing(1)]",
+                  "pointer-fine:[@media(max-height:900px)]:[&_[data-slot=calendar]]:p-1",
+                )}
               >
                 <Calendar
                   mode="range"
@@ -354,7 +383,10 @@ function DateRangePicker({
                   endMonth={maxDate}
                 />
               </div>
-              <div className="flex shrink-0 justify-end gap-2 border-t p-3">
+              <div
+                data-slot="date-range-picker-actions"
+                className="flex shrink-0 justify-end gap-2 border-t p-3 pointer-fine:[@media(max-height:900px)]:px-2 pointer-fine:[@media(max-height:900px)]:py-1.5"
+              >
                 <Button variant="ghost" onClick={handleClear}>
                   {l.clear}
                 </Button>
@@ -368,17 +400,24 @@ function DateRangePicker({
             <input
               type="hidden"
               name={`${name}-from`}
+              form={form}
               value={toIsoDate(current.from)}
               disabled={disabled}
             />
             <input
               type="hidden"
               name={`${name}-to`}
+              form={form}
               value={toIsoDate(current.to)}
               disabled={disabled}
             />
           </>
         ) : null}
+        {/* Hidden inputs are out of the validation: an empty required period
+            stops the submit through this one. Empty is no start date; an open
+            end is a period (`to` "" is allowed). Read-only and disabled
+            fields are out of the validation, as native ones are. */}
+        {required && !disabled && !readOnly && !hasPeriod ? <RequiredProxy form={form} /> : null}
       </div>
     </FieldShell>
   )

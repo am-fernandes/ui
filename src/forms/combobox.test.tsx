@@ -109,6 +109,18 @@ describe("Combobox", () => {
     expect(remove.className).toContain("before:-inset-1.5")
   })
 
+  it("renders the chip row below the trigger, so the field does not move", () => {
+    const { container } = render(
+      <Combobox multiple options={options} value={["a", "b"]} placeholder="Pick" />,
+    )
+    const control = container.querySelector('[data-slot="combobox-control"]')
+    const badges = container.querySelector('[data-slot="combobox-badges"]')
+    expect(badges).not.toBeNull()
+    expect(
+      (control as Node).compareDocumentPosition(badges as Node) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it("removes a multi value via the X button on the badge", async () => {
     render(<MultiControlled initial={["a", "b"]} />)
     const removeBtn = screen.getByRole("button", { name: "Remover Alpha" })

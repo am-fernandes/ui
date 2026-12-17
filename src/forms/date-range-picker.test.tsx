@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 
-import { MOBILE_QUERY } from "../hooks/use-is-mobile"
+import { MOBILE_QUERY } from "../hooks/_internal/mobile-query"
 import { DateRangePicker, type DateRangeValue } from "./date-range-picker"
 
 function Controlled({
@@ -156,11 +156,11 @@ describe("DateRangePicker", () => {
     expect(trigger).not.toHaveAttribute("aria-label")
   })
 
-  it("without a period, the name is the label and leaves the placeholder out", () => {
+  it("without a period, the name includes the visible placeholder", () => {
     render(
       <DateRangePicker label="Período" value={{ from: "", to: "" }} onValueChange={() => {}} />,
     )
-    expect(screen.getByRole("button")).toHaveAccessibleName("Período")
+    expect(screen.getByRole("button")).toHaveAccessibleName("Período Selecione um período")
   })
 
   it("a consumer aria-label or the fallback names the trigger, with the period", () => {
@@ -173,7 +173,7 @@ describe("DateRangePicker", () => {
     )
     expect(screen.getByRole("button")).toHaveAccessibleName(/^Vigência 01\/01\/2025/)
     rerender(<DateRangePicker value={{ from: "", to: "" }} onValueChange={() => {}} />)
-    expect(screen.getByRole("button")).toHaveAccessibleName("Período")
+    expect(screen.getByRole("button")).toHaveAccessibleName("Período Selecione um período")
     rerender(
       <DateRangePicker
         label="Outro rótulo"
@@ -182,7 +182,7 @@ describe("DateRangePicker", () => {
         onValueChange={() => {}}
       />,
     )
-    expect(screen.getByRole("button")).toHaveAccessibleName("Vigência")
+    expect(screen.getByRole("button")).toHaveAccessibleName("Vigência Selecione um período")
   })
 
   it("min, max and disabledDays turn days off in the calendar", async () => {

@@ -4,9 +4,11 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 import { Check, ChevronRight, Circle } from "lucide-react"
 import * as React from "react"
 
-import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
+import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import { isBlockedLink, isSafeLink } from "../primitives/_internal/safe-link"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { motionMenu } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
@@ -115,12 +117,13 @@ export interface DropdownMenuProps {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** @default "bottom" */
+  /**
+   * Where the menu opens. The gap to the trigger (4px) is the library's.
+   * @default "bottom"
+   */
   side?: "top" | "right" | "bottom" | "left"
   /** @default "start" */
   align?: "start" | "center" | "end"
-  /** @default 4 */
-  sideOffset?: number
   /**
    * When `true` (default) the rest of the page is inert while the menu is
    * open: a click outside only closes it.
@@ -132,8 +135,6 @@ export interface DropdownMenuProps {
    * @default true
    */
   modal?: boolean
-  /** Classes for the menu panel (e.g. a fixed width). */
-  className?: string
   /** The menu panel (`[data-slot="dropdown-menu-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -216,7 +217,19 @@ function entryKey(entry: DropdownMenuEntry, index: number) {
   return entry.id ?? `${entry.type ?? "item"}-${index}`
 }
 
-function ActionRow({ item }: { item: DropdownMenuActionItem }) {
+/**
+ * Library-only: a link row that also runs a click handler of its own with the
+ * click event (the `onClick` of a Breadcrumb step folded into the "…" menu).
+ * Not part of the public `DropdownMenuActionItem`.
+ */
+export interface LinkRowWithClick extends DropdownMenuActionItem {
+  onLinkClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void
+}
+
+function ActionRow({ item }: { item: LinkRowWithClick }) {
+  // A link item goes through the app's router link, as every link of the
+  // library does (a hidden Breadcrumb step is one of these).
+  const renderLink = useRenderLink()
   const Icon = item.icon
   const destructive = item.variant === "destructive"
   const className = cn(rowClass, destructive && "text-destructive-text")
@@ -228,19 +241,15 @@ function ActionRow({ item }: { item: DropdownMenuActionItem }) {
     </>
   )
 
-  const hrefIsSafe = item.href != null && isAllowedUrl(item.href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
-  if (
-    process.env.NODE_ENV !== "production" &&
-    item.href != null &&
-    item.href !== "" &&
-    !hrefIsSafe
-  ) {
+  const hrefIsSafe = isSafeLink(item.href)
+  const safeHref = hrefIsSafe ? item.href : undefined
+  if (process.env.NODE_ENV !== "production" && isBlockedLink(item.href)) {
     console.warn(
       `[DropdownMenu] href "${item.href}" was blocked because its protocol is not on the allowlist. Rendering the item as an action.`,
     )
   }
 
-  if (hrefIsSafe) {
+  if (safeHref !== undefined) {
     return (
       <DropdownMenuPrimitive.Item
         asChild
@@ -250,13 +259,13 @@ function ActionRow({ item }: { item: DropdownMenuActionItem }) {
         className={className}
         onSelect={keepOpenHandler(item.keepOpen, item.onSelect)}
       >
-        <a
-          href={item.href}
-          target={item.target}
-          rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
-        >
-          {content}
-        </a>
+        {renderLinkElement(renderLink, {
+          href: safeHref,
+          onClick: item.onLinkClick,
+          target: item.target,
+          rel: item.target === "_blank" ? "noopener noreferrer" : undefined,
+          children: content,
+        })}
       </DropdownMenuPrimitive.Item>
     )
   }
@@ -443,9 +452,7 @@ function DropdownMenu({
   onOpenChange,
   side = "bottom",
   align = "start",
-  sideOffset = 4,
   modal = true,
-  className,
   ref,
   contentProps,
 }: DropdownMenuProps) {
@@ -486,8 +493,7 @@ function DropdownMenu({
             <MenuContent
               side={side}
               align={align}
-              sideOffset={sideOffset}
-              className={cn(theme.className, className)}
+              className={theme.className}
               items={items}
               contentRef={contentRef}
               contentProps={contentProps}
@@ -502,27 +508,24 @@ function DropdownMenu({
 function MenuContent({
   side,
   align,
-  sideOffset,
   className,
   items,
   contentRef,
   contentProps,
-}: Pick<
-  DropdownMenuProps,
-  "side" | "align" | "sideOffset" | "className" | "items" | "contentProps"
-> & {
+}: Pick<DropdownMenuProps, "side" | "align" | "items" | "contentProps"> & {
+  className?: string
   contentRef?: React.Ref<HTMLDivElement>
 }) {
   const modality = useMenuModality()
   return (
     <DropdownMenuPrimitive.Content
-      {...contentProps}
+      {...omitStyleProps(contentProps ?? {})}
       ref={contentRef}
       {...modality}
       data-slot="dropdown-menu-content"
       side={side}
       align={align}
-      sideOffset={sideOffset}
+      sideOffset={4}
       collisionPadding={8}
       loop
       className={cn(

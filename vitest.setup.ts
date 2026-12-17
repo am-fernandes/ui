@@ -1,5 +1,41 @@
 import "@testing-library/jest-dom/vitest"
 
+// Always the same in-memory Storage, whatever the machine. Node 26 ships an
+// experimental global `localStorage` that is `undefined` unless
+// `--localstorage-file` is passed, and it shadows jsdom's; older Node keeps
+// jsdom's real `Storage`. On a real `Storage`, `vi.spyOn(localStorage,
+// "setItem")` stores a key named "setItem" instead of replacing the method, so
+// a test that passes on one machine fails on the other. Own methods here make
+// every spy work, on a developer's Node and in CI alike.
+if (typeof window !== "undefined") {
+  const store = new Map<string, string>()
+  const memoryStorage = {
+    get length() {
+      return store.size
+    },
+    clear() {
+      store.clear()
+    },
+    getItem(key: string) {
+      return store.has(key) ? (store.get(key) ?? null) : null
+    },
+    key(index: number) {
+      return [...store.keys()][index] ?? null
+    },
+    removeItem(key: string) {
+      store.delete(key)
+    },
+    setItem(key: string, value: string) {
+      store.set(String(key), String(value))
+    },
+  } satisfies Storage
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    enumerable: true,
+    value: memoryStorage,
+  })
+}
+
 // jsdom does not implement matchMedia. Stub it for components that rely on
 // media-query hooks (e.g. useIsMobile -> AppShell).
 if (typeof window !== "undefined" && !window.matchMedia) {

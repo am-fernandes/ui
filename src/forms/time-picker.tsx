@@ -9,7 +9,10 @@ import {
   controlPaddingX,
 } from "../primitives/_internal/control-size"
 import { FieldShell, type LabelPosition } from "../primitives/_internal/field-shell"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
+import { RequiredProxy } from "../primitives/_internal/required-proxy"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import { isSubmitInProgress, useNativeError } from "../primitives/_internal/use-native-error"
 import { assignRef } from "./_internal/assign-ref"
 
 const MIN_HOUR = 0
@@ -38,6 +41,8 @@ export interface TimePickerLabels {
    * itself, so the label does.
    */
   required: string
+  /** Shown when the field is left with an hour or minute out of range. */
+  invalidTime: string
 }
 
 export const defaultTimePickerLabels: TimePickerLabels = {
@@ -45,6 +50,7 @@ export const defaultTimePickerLabels: TimePickerLabels = {
   minutes: "Minutos",
   group: "Horário",
   required: "obrigatório",
+  invalidTime: "Horário inválido. Use o formato HH:MM.",
 }
 
 export interface TimePickerProps {
@@ -58,11 +64,8 @@ export interface TimePickerProps {
    * or out of range (the digits stay on screen to be fixed).
    */
   onValueChange?: (value: string) => void
-  /** @deprecated Use `onValueChange`; it receives the same value. */
-  onChange?: (value: string) => void
   disabled?: boolean
   id?: string
-  className?: string
   "aria-label"?: string
   label?: React.ReactNode
   description?: React.ReactNode
@@ -91,8 +94,12 @@ export interface TimePickerProps {
   /**
    * Name of the field in a native form. A hidden input sends `"HH:MM"`, or
    * `""` while the time is incomplete; the two visible fields have no name.
+   * An hour or minute out of range makes the picker invalid for the browser,
+   * so a native submit (Enter included) stops on it with the field's message.
    */
   name?: string
+  /** Id of a `<form>` elsewhere in the page that the value belongs to. */
+  form?: string
   /** Texts of the picker. Defaults in `defaultTimePickerLabels`. */
   labels?: Partial<TimePickerLabels>
   /** Forwarded to the hour input. */
@@ -167,6 +174,9 @@ interface TimeFieldProps {
   onBlur: () => void
   onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void
   onPaste: (e: React.ClipboardEvent<HTMLInputElement>) => void
+  onInvalid?: () => void
+  /** The picker's `form`: the fields go with it, for Enter and validation. */
+  form?: string
   disabled?: boolean
   readOnly?: boolean
   ref?: React.Ref<HTMLInputElement>
@@ -184,14 +194,22 @@ function TimeField({
   onBlur,
   onKeyDown,
   onPaste,
+  onInvalid,
+  form,
   disabled,
   readOnly,
   ref,
 }: TimeFieldProps) {
+  // A click that focuses the box selects its two digits, so typing replaces
+  // them. Safari puts the caret where the mouse went up, after the focus:
+  // the selection went, and "3" on "09" left "09". The mouseup of that click
+  // keeps it.
+  const focusedByPress = React.useRef(false)
   return (
     <input
       ref={ref}
       id={id}
+      form={form}
       type="text"
       inputMode={inputMode}
       aria-label={ariaLabel}
@@ -207,7 +225,15 @@ function TimeField({
       onBlur={onBlur}
       onKeyDown={onKeyDown}
       onPaste={onPaste}
+      onInvalid={onInvalid}
+      onMouseDown={(e) => {
+        focusedByPress.current = e.currentTarget.ownerDocument.activeElement !== e.currentTarget
+      }}
       onFocus={(e) => e.target.select()}
+      onMouseUp={(e) => {
+        if (focusedByPress.current) e.preventDefault()
+        focusedByPress.current = false
+      }}
       disabled={disabled}
       readOnly={readOnly}
       className={fieldClasses}
@@ -220,25 +246,30 @@ function TimePicker({
   value,
   defaultValue,
   onValueChange,
-  onChange,
   disabled,
   id,
-  className,
   "aria-label": ariaLabel,
   label,
   description,
-  error,
+  error: errorProp,
   labelPosition,
   required,
   size = "md",
   labels,
   name,
+  form,
   readOnly = false,
   onBlur,
   ref,
 }: TimePickerProps) {
-  const l: TimePickerLabels = { ...defaultTimePickerLabels, ...labels }
+  const l: TimePickerLabels = mergeLabels(
+    defaultTimePickerLabels,
+    useLibraryLabels("timePicker"),
+    labels,
+  )
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
+  const [ownError, setOwnError] = React.useState<string | null>(null)
   const minuteRef = React.useRef<HTMLInputElement>(null)
   const hourRef = React.useRef<HTMLInputElement | null>(null)
   const setHourRef = React.useCallback(
@@ -250,7 +281,8 @@ function TimePicker({
   )
   const skipHourBlurRef = React.useRef(false)
   const hasLabel = label != null && label !== ""
-  const hasError = error != null && error !== ""
+  const shownError = error != null && error !== "" ? error : (ownError ?? undefined)
+  const hasError = shownError != null
   const hasDescription = description != null && description !== ""
   const describedBy = ids.describedBy({ description: hasDescription, error: hasError })
 
@@ -258,10 +290,19 @@ function TimePicker({
   const [minute, setMinute] = React.useState(() => parseValue(value ?? defaultValue).minute)
 
   // An uncontrolled picker goes back to `defaultValue` when its form is
-  // reset. Read through a ref, so the listener is attached once.
+  // reset. A controlled one shows its `value` again, as a native input does:
+  // digits that never became the value go, and the app's own reset brings
+  // any new one. The warning goes in both. Read through a ref, so the
+  // listener is attached once.
   const onFormReset = React.useRef(() => {})
   onFormReset.current = () => {
-    if (value !== undefined) return
+    setOwnError(null)
+    if (value !== undefined) {
+      const shown = parseValue(value)
+      setHour(shown.hour)
+      setMinute(shown.minute)
+      return
+    }
     const initial = parseValue(defaultValue)
     setHour(initial.hour)
     setMinute(initial.minute)
@@ -269,28 +310,29 @@ function TimePicker({
     emit(initial.hour, initial.minute)
   }
   React.useEffect(() => {
-    const form = hourRef.current?.form
-    if (form == null) return
+    const owner = form ? document.getElementById(form) : hourRef.current?.form
+    if (!(owner instanceof HTMLFormElement)) return
     const reset = () => onFormReset.current()
-    form.addEventListener("reset", reset)
-    return () => form.removeEventListener("reset", reset)
-  }, [])
+    owner.addEventListener("reset", reset)
+    return () => owner.removeEventListener("reset", reset)
+  }, [form])
 
   // The fields follow `value` when it changes from outside, but not when it
   // changes because this picker reported it: an invalid hour reported as ""
-  // must not take the minutes with it.
+  // must not take the minutes with it. A time from outside replaces the
+  // digits the warning was about, so the warning goes too.
   const [synced, setSynced] = React.useState(value)
   if (value !== undefined && value !== synced) {
     setSynced(value)
     const next = parseValue(value)
     setHour(next.hour)
     setMinute(next.minute)
+    setOwnError(null)
   }
   const report = (next: string) => {
     setSynced(next)
     reported.current = next
     onValueChange?.(next)
-    onChange?.(next)
   }
   // The time last reported (or received): every edit reports what the two
   // fields now hold, once it differs. An hour left incomplete or out of range
@@ -307,14 +349,33 @@ function TimePicker({
     if (next !== reported.current) report(next)
   }
 
+  // An hour or minute out of range, on screen or cleared with the warning,
+  // makes the picker invalid for the browser: a native submit (Enter
+  // included, which leaves no blur behind) stops here with the field's
+  // message, instead of sending "" for the time on screen. An incomplete
+  // time is not out of range: it is sent as "", and `required` checks it.
+  const outOfRange = (raw: string, min: number, max: number) =>
+    raw !== "" && normalizeSegment(raw, min, max) === ""
+  const typedProblem =
+    ownError ??
+    (outOfRange(hour, MIN_HOUR, MAX_HOUR) || outOfRange(minute, MIN_MINUTE, MAX_MINUTE)
+      ? l.invalidTime
+      : null)
+  React.useEffect(() => {
+    hourRef.current?.setCustomValidity(typedProblem ?? "")
+  }, [typedProblem])
+
   const focusMinute = () => {
     skipHourBlurRef.current = true
     minuteRef.current?.focus()
     minuteRef.current?.select()
   }
 
+  // The warning goes with a whole valid time, or with both fields empty: an
+  // empty time is not an invalid one.
   const handleHourChange = (raw: string) => {
     setHour(raw)
+    if (timeOf(raw, minute) !== "" || (raw === "" && minute === "")) setOwnError(null)
     emit(raw, minute)
     if (raw.length !== 2) return
     const hNum = Number.parseInt(raw, 10)
@@ -324,6 +385,7 @@ function TimePicker({
 
   const handleMinuteChange = (raw: string) => {
     setMinute(raw)
+    if (timeOf(hour, raw) !== "" || (hour === "" && raw === "")) setOwnError(null)
     emit(hour, raw)
   }
 
@@ -335,6 +397,8 @@ function TimePicker({
     }
     const nextHour = normalizeSegment(hour, MIN_HOUR, MAX_HOUR)
     setHour(nextHour)
+    if (hour !== "" && nextHour === "") setOwnError(l.invalidTime)
+    else if (timeOf(nextHour, minute) !== "") setOwnError(null)
     emit(nextHour, minute)
   }
 
@@ -342,6 +406,8 @@ function TimePicker({
     if (readOnly) return
     const nextMinute = normalizeSegment(minute, MIN_MINUTE, MAX_MINUTE)
     setMinute(nextMinute)
+    if (minute !== "" && nextMinute === "") setOwnError(l.invalidTime)
+    else if (timeOf(hour, nextMinute) !== "") setOwnError(null)
     emit(hour, nextMinute)
   }
 
@@ -357,6 +423,7 @@ function TimePicker({
       e.preventDefault()
       setHour(time.hour)
       setMinute(time.minute)
+      setOwnError(null)
       emit(time.hour, time.minute)
     } else if (/[:hH]/.test(text)) {
       e.preventDefault()
@@ -389,6 +456,7 @@ function TimePicker({
       const wrapped = ((((current - MIN_HOUR + delta) % span) + span) % span) + MIN_HOUR
       const next = pad(wrapped)
       setHour(next)
+      if (timeOf(next, minute) !== "") setOwnError(null)
       emit(next, minute)
     }
   }
@@ -407,6 +475,7 @@ function TimePicker({
       const wrapped = ((((current - MIN_MINUTE + delta) % span) + span) % span) + MIN_MINUTE
       const next = pad(wrapped)
       setMinute(next)
+      if (timeOf(hour, next) !== "") setOwnError(null)
       emit(hour, next)
       return
     }
@@ -419,17 +488,19 @@ function TimePicker({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
       errorId={ids.errorId}
       label={label}
       description={description}
-      error={error}
+      error={shownError}
       labelPosition={labelPosition}
       required={required}
       requiredLabel={l.required}
       disabled={disabled}
+      size={size}
     >
       <div
         // biome-ignore lint/a11y/useSemanticElements: a <fieldset> would force a <legend>, breaking the inline flex layout intended.
@@ -445,16 +516,43 @@ function TimePicker({
           if (next && e.currentTarget.contains(next)) return
           onBlur?.(e)
         }}
+        // A press on the box outside the digits (the ":", the padding) keeps
+        // the focus where it is: the browser would drop it on the page before
+        // the click below brings it back, and the app's onBlur would run in
+        // the middle of the edit. The digits keep their own press.
+        onMouseDown={(e) => {
+          if (disabled) return
+          const target = e.target as Node
+          if (target === hourRef.current || target === minuteRef.current) return
+          e.preventDefault()
+        }}
+        onClickCapture={(e) => {
+          if (disabled) return
+          const target = e.target as Node
+          if (target === hourRef.current || target === minuteRef.current) return
+          const hourInput = hourRef.current
+          const minuteInput = minuteRef.current
+          if (!hourInput || !minuteInput) return
+          const hourRect = hourInput.getBoundingClientRect()
+          const minuteRect = minuteInput.getBoundingClientRect()
+          if (hourRect.width === 0 && minuteRect.width === 0) {
+            hourInput.focus()
+            return
+          }
+          const middle = (hourRect.right + minuteRect.left) / 2
+          const field = e.clientX < middle ? hourInput : minuteInput
+          field.focus()
+        }}
         data-disabled={disabled ? "true" : undefined}
         className={cn(
           containerClasses,
           controlHeight[size],
           controlPaddingX[size],
+          hasError && "border-destructive-text field-error",
           disabled && "cursor-default",
           // Read-only: a muted box that does not answer to hover; the focus
           // look stays, because the fields still take focus.
           readOnly && "bg-muted [--field-hover-ring:transparent]!",
-          className,
         )}
       >
         <TimeField
@@ -471,6 +569,13 @@ function TimePicker({
           onBlur={handleHourBlur}
           onKeyDown={handleHourKeyDown}
           onPaste={handlePaste}
+          // A native submit stopped on a time out of range: the field shows
+          // why, as it does when it is left. `checkValidity()` by the app
+          // shows nothing.
+          onInvalid={() => {
+            if (typedProblem != null && isSubmitInProgress()) setOwnError(typedProblem)
+          }}
+          form={form}
           disabled={disabled}
           readOnly={readOnly}
         />
@@ -490,11 +595,27 @@ function TimePicker({
           onBlur={handleMinuteBlur}
           onKeyDown={handleMinuteKeyDown}
           onPaste={handlePaste}
+          form={form}
           disabled={disabled}
           readOnly={readOnly}
         />
         {name != null && name !== "" ? (
-          <input type="hidden" name={name} value={timeOf(hour, minute)} disabled={disabled} />
+          <input
+            type="hidden"
+            name={name}
+            form={form}
+            value={timeOf(hour, minute)}
+            disabled={disabled}
+          />
+        ) : null}
+        {/* Empty and required: the browser stops on the proxy. A time out of
+            range stops on the hour instead, with its own message. */}
+        {required &&
+        !disabled &&
+        !readOnly &&
+        timeOf(hour, minute) === "" &&
+        typedProblem == null ? (
+          <RequiredProxy form={form} />
         ) : null}
       </div>
     </FieldShell>

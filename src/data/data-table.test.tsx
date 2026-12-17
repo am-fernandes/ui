@@ -28,9 +28,18 @@ function exportCall(n = 0): [Record<string, unknown>[], string, string, ExportSh
   return [records, filename, sheetName, sheet]
 }
 
+import { UIProvider } from "../overlays/ui-provider"
 import type { ExportSheet } from "./_xlsx-export"
 import { dateColumn, formattedColumn } from "./columns"
 import { DataTable } from "./data-table"
+
+// Radix Select (page-size control) uses pointer capture, which jsdom lacks.
+beforeAll(() => {
+  const proto = Element.prototype as unknown as Record<string, unknown>
+  proto.hasPointerCapture ??= () => false
+  proto.setPointerCapture ??= () => {}
+  proto.releasePointerCapture ??= () => {}
+})
 
 /** The page the pager marks as current and the last page it offers. */
 function pager() {
@@ -287,7 +296,7 @@ describe("DataTable", () => {
           loading: "Loading data…",
           paginationPrevious: "Previous page",
           paginationNext: "Next page",
-          pageIndicator: (idx, total) => `Page ${idx + 1} / ${total}`,
+          pagination: { pageOf: (page, total) => `Page ${page} / ${total}` },
           sortBy: (h) => `Sort by ${h}`,
           exportTrigger: "Export to Excel",
         }}
@@ -536,22 +545,22 @@ describe("DataTable", () => {
   })
 
   describe("sticky header", () => {
-    it("caps the body at maxHeight and keeps the header in place", () => {
+    it("caps the body at maxHeight, on the closed scale, and keeps the header in place", () => {
       const { container } = render(
-        <DataTable columns={columns} data={data} maxHeight={240} stickyHeader />,
+        <DataTable columns={columns} data={data} maxHeight="sm" stickyHeader />,
       )
       const scroller = container.querySelector('[data-slot="data-table-scroll"]') as HTMLElement
-      expect(scroller.style.maxHeight).toBe("240px")
+      expect(scroller.style.maxHeight).toBe("20rem")
       expect(container.querySelector("thead")).toHaveClass("sticky", "top-0")
     })
 
     it("sticks the header by default once maxHeight is set, and not without it", () => {
       const { container, rerender } = render(
-        <DataTable columns={columns} data={data} maxHeight="50vh" />,
+        <DataTable columns={columns} data={data} maxHeight="lg" />,
       )
       expect(
         (container.querySelector('[data-slot="data-table-scroll"]') as HTMLElement).style.maxHeight,
-      ).toBe("50vh")
+      ).toBe("48rem")
       expect(container.querySelector("thead")).toHaveClass("sticky")
       rerender(<DataTable columns={columns} data={data} />)
       expect(container.querySelector("thead")).not.toHaveClass("sticky")
@@ -699,6 +708,49 @@ describe("DataTable", () => {
     })
   })
 
+  describe("rowTone", () => {
+    type Cliente = { id: string; nome: string; ativo: boolean }
+    const cols: ColumnDef<Cliente>[] = [{ accessorKey: "nome", header: "Nome" }]
+    const data: Cliente[] = [
+      { id: "a", nome: "Ana", ativo: true },
+      { id: "b", nome: "Bia", ativo: false },
+      { id: "c", nome: "Caio", ativo: true },
+    ]
+    const rowOf = (name: string) => screen.getByRole("cell", { name }).closest("tr") as HTMLElement
+
+    it("marks each row with its tone, and none for default or undefined", () => {
+      render(
+        <DataTable
+          columns={cols}
+          data={data}
+          rowTone={(row, index) => (index === 0 ? "accent" : row.ativo ? "default" : "muted")}
+        />,
+      )
+      expect(rowOf("Ana")).toHaveAttribute("data-tone", "accent")
+      expect(rowOf("Bia")).toHaveAttribute("data-tone", "muted")
+      expect(rowOf("Caio")).not.toHaveAttribute("data-tone")
+    })
+
+    // A highlighted row must not look selected: the selection bar's count
+    // would not match what the person sees.
+    it("an accent row does not use the selected row's fill, and a row can be both", async () => {
+      render(
+        <DataTable
+          columns={cols}
+          data={data}
+          getRowId={(row) => row.id}
+          selectable
+          rowTone={(row) => (row.id === "a" ? "accent" : undefined)}
+        />,
+      )
+      const ana = rowOf("Ana")
+      expect(ana).not.toHaveClass("bg-accent")
+      await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar Ana" }))
+      expect(ana).toHaveAttribute("data-state", "selected")
+      expect(ana).toHaveAttribute("data-tone", "accent")
+    })
+  })
+
   describe("pinned columns", () => {
     interface Pedido {
       numero: string
@@ -731,11 +783,34 @@ describe("DataTable", () => {
       expect(headers[2]).not.toHaveAttribute("data-pinned")
       expect(cells[2]).not.toHaveAttribute("data-pinned")
     })
+
+    // A skeleton row has no colour of its own and no hover: its pinned cells
+    // took the row's (none, so the scrolled bars showed through) and lit up
+    // alone under the pointer.
+    it("paints the pinned cells of a skeleton row opaque, with no hover", () => {
+      const { container } = render(
+        <DataTable columns={cols} data={[]} loading pinnedColumns={{ left: ["numero"] }} />,
+      )
+      const pinned = container.querySelectorAll(
+        '[data-slot="data-table-skeleton-row"] td[data-pinned="left"]',
+      )
+      expect(pinned.length).toBeGreaterThan(0)
+      for (const cell of pinned) {
+        expect(cell).toHaveClass("bg-card")
+        expect(cell.className).not.toContain("hover")
+      }
+    })
   })
 
   describe("shared table styles", () => {
+    it("highlights body rows on hover, not the header", () => {
+      const { container } = render(<DataTable columns={columns} data={data} />)
+      expect(container.querySelector("thead tr")).not.toHaveClass("hover:state-hover")
+      expect(container.querySelector("tbody tr")).toHaveClass("hover:state-hover")
+    })
+
     it("draws rows, headers and cells with tableStyles(), so both stay alike", async () => {
-      const { tableStyles } = await import("./table-styles")
+      const { tableStyles } = await import("./_internal/table-styles")
       const t = tableStyles()
       render(<DataTable columns={columns} data={data} />)
       const cell = screen.getByRole("cell", { name: "Bravo" })
@@ -946,6 +1021,28 @@ describe("DataTable", () => {
       expect(pager()).toEqual({ current: "1", last: "3" })
     })
 
+    it("does not repeat the count as a range summary when showRowCount is on", () => {
+      render(<DataTable columns={columns} data={many} pagination={{ pageSize: 5 }} showRowCount />)
+      const count = screen.getByText("12 registros")
+      expect(count).toBeInTheDocument()
+      expect(document.querySelector('[data-slot="pagination-range"]')).toBeNull()
+      expect(pager()).toEqual({ current: "1", last: "3" })
+    })
+
+    it("aligns the pager to the end when it has no range summary", () => {
+      render(
+        <DataTable
+          columns={columns}
+          data={data}
+          manualPagination
+          pageCount={2}
+          pagination={{ pageSize: 5 }}
+        />,
+      )
+      const nav = screen.getByRole("navigation", { name: "Paginação" })
+      expect(nav.parentElement).toHaveClass("flex-1", "[&>[data-slot=pagination]]:justify-end")
+    })
+
     it("goes straight to a page", async () => {
       render(<DataTable columns={columns} data={many} pagination={{ pageSize: 5 }} />)
       await userEvent.click(screen.getByRole("button", { name: "Página 3" }))
@@ -1041,6 +1138,64 @@ describe("DataTable", () => {
       expect(screen.getByText("1 a 5 de 12")).toBeInTheDocument()
     })
 
+    it("uses the app's labels.pagination from UIProvider, below the table's own labels", () => {
+      const { unmount } = render(
+        <UIProvider
+          theme={false}
+          labels={{
+            pagination: { previous: "Previous", next: "Next", pageSize: "Rows per page" },
+          }}
+        >
+          <DataTable
+            columns={columns}
+            data={many}
+            pagination={{ pageSize: 5, pageSizeOptions: [5, 10] }}
+          />
+        </UIProvider>,
+      )
+      expect(screen.getByRole("button", { name: "Previous" })).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument()
+      expect(screen.getByRole("combobox", { name: "Rows per page" })).toBeInTheDocument()
+      unmount()
+
+      // labels.dataTable in the provider and the table's labels come on top,
+      // and each nested `pagination` adds to the one before it.
+      render(
+        <UIProvider
+          theme={false}
+          labels={{
+            pagination: { previous: "Previous", next: "Next" },
+            dataTable: {
+              paginationNext: "Seguinte",
+              pagination: { range: (from, to, total) => `${from}-${to} of ${total}` },
+            },
+          }}
+        >
+          <DataTable
+            columns={columns}
+            data={many}
+            pagination={{ pageSize: 5 }}
+            labels={{ pagination: { navigation: "Páginas da tabela" } }}
+          />
+        </UIProvider>,
+      )
+      expect(screen.getByRole("button", { name: "Previous" })).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Seguinte" })).toBeInTheDocument()
+      expect(screen.getByRole("navigation", { name: "Páginas da tabela" })).toBeInTheDocument()
+      expect(screen.getByText("1-5 of 12")).toBeInTheDocument()
+    })
+
+    it("keeps its own name for the page-size select when nobody names it", () => {
+      render(
+        <DataTable
+          columns={columns}
+          data={many}
+          pagination={{ pageSize: 5, pageSizeOptions: [5, 10] }}
+        />,
+      )
+      expect(screen.getByRole("combobox", { name: "Linhas por página" })).toBeInTheDocument()
+    })
+
     it("keeps the focus on next when the page changes", async () => {
       render(<DataTable columns={columns} data={many} pagination={{ pageSize: 5 }} />)
       const next = screen.getByRole("button", { name: "Próxima página" })
@@ -1081,10 +1236,9 @@ describe("DataTable", () => {
         pagination: { pageSize: 5, pageSizeOptions: [5, 10] },
       }
       const { container, rerender } = render(<DataTable {...props} />)
-      await userEvent.selectOptions(
-        screen.getByRole("combobox", { name: "Linhas por página" }),
-        "10",
-      )
+      const sizeTrigger = screen.getByRole("combobox", { name: "Linhas por página" })
+      await userEvent.click(sizeTrigger)
+      await userEvent.click(await screen.findByRole("option", { name: "10" }))
       rerender(<DataTable {...props} loading />)
       expect(container.querySelectorAll('[data-slot="data-table-skeleton-row"]')).toHaveLength(10)
     })
@@ -1987,6 +2141,14 @@ describe("DataTable", () => {
       expect(skeletonRows).toHaveLength(8)
     })
 
+    it("draws the library Skeleton, which keeps its shape in forced colours", () => {
+      const { container } = render(<DataTable columns={columns} data={[]} loading />)
+      const cell = container.querySelector('[data-slot="data-table-skeleton-row"] td > *')
+      expect(cell).toHaveAttribute("data-slot", "skeleton")
+      expect(cell).toHaveAttribute("aria-hidden", "true")
+      expect(cell?.getAttribute("class")).toContain("forced-colors:bg-[GrayText]")
+    })
+
     it("renders one skeleton cell per column", () => {
       const { container } = render(<DataTable columns={columns} data={[]} loading />)
       const firstRow = container.querySelector('[data-slot="data-table-skeleton-row"]')
@@ -2074,7 +2236,7 @@ describe("DataTable", () => {
       expect(screen.queryByRole("combobox", { name: /Linhas por página/i })).not.toBeInTheDocument()
     })
 
-    it("renders the select with the configured options when pageSizeOptions is set", () => {
+    it("renders the select with the configured options when pageSizeOptions is set", async () => {
       render(
         <DataTable
           columns={columns}
@@ -2083,16 +2245,15 @@ describe("DataTable", () => {
         />,
       )
       const select = screen.getByRole("combobox", { name: /Linhas por página/i })
-      expect(select).toBeInTheDocument()
-      const options = Array.from((select as HTMLSelectElement).options).map((o) => o.value)
-      expect(options).toEqual(["10", "20", "50"])
-      expect((select as HTMLSelectElement).value).toBe("10")
+      expect(select).toHaveTextContent("10")
+      await userEvent.click(select)
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["10", "20", "50"])
     })
 
     it("falls back to the first pageSizeOptions entry when pagination.pageSize is omitted", () => {
-      // Default pageSize is 10; if 10 isn't in pageSizeOptions, the <select>
-      // would otherwise have a value matching no option (React warning + no
-      // visible selection). The component should default to options[0].
+      // Default pageSize is 10; if 10 isn't in pageSizeOptions, the select
+      // would otherwise have a value matching no option. The component should
+      // default to options[0].
       render(
         <DataTable
           columns={columns}
@@ -2100,10 +2261,7 @@ describe("DataTable", () => {
           pagination={{ pageSizeOptions: [20, 50, 100] }}
         />,
       )
-      const select = screen.getByRole("combobox", {
-        name: /Linhas por página/i,
-      }) as HTMLSelectElement
-      expect(select.value).toBe("20")
+      expect(screen.getByRole("combobox", { name: /Linhas por página/i })).toHaveTextContent("20")
       // First page renders the first 20 rows.
       expect(screen.getByText("Row 1")).toBeInTheDocument()
       expect(screen.getByText("Row 20")).toBeInTheDocument()
@@ -2125,7 +2283,8 @@ describe("DataTable", () => {
       expect(pager()).toEqual({ current: "3", last: "6" })
 
       const select = screen.getByRole("combobox", { name: /Linhas por página/i })
-      await userEvent.selectOptions(select, "20")
+      await userEvent.click(select)
+      await userEvent.click(await screen.findByRole("option", { name: "20" }))
 
       // After resize, cursor MUST be back on page 1 (not preserved at row 21).
       expect(pager()).toEqual({ current: "1", last: "3" })
@@ -2168,37 +2327,26 @@ describe("DataTable", () => {
       onPaginationChange.mockClear()
 
       const select = screen.getByRole("combobox", { name: /Linhas por página/i })
-      await userEvent.selectOptions(select, "20")
+      await userEvent.click(select)
+      await userEvent.click(await screen.findByRole("option", { name: "20" }))
 
       expect(onPaginationChange).toHaveBeenCalled()
       const lastCall = onPaginationChange.mock.calls.at(-1)?.[0] as PaginationState
       expect(lastCall).toEqual({ pageIndex: 0, pageSize: 20 })
     })
 
-    it("rejects non-finite / non-positive option values without firing onPaginationChange", async () => {
-      // Guard test for the input-validation branch in the onChange handler.
-      // We force an invalid value by injecting an extra option, then changing
-      // to it via the underlying DOM (userEvent.selectOptions enforces presence).
-      const onPaginationChange = vi.fn()
+    it("only offers the configured pageSizeOptions (no free-form values)", async () => {
+      // The library Select cannot emit values outside `pageSizeOptions`, so the
+      // old native-<select> injection guard is replaced by this contract.
       render(
         <DataTable
           columns={columns}
           data={makeMany(20)}
           pagination={{ pageSize: 10, pageSizeOptions: [10, 20] }}
-          onPaginationChange={onPaginationChange}
         />,
       )
-      const select = screen.getByRole("combobox", {
-        name: /Linhas por página/i,
-      }) as HTMLSelectElement
-      // Append a malformed option and dispatch change to exercise the guard.
-      const bogus = document.createElement("option")
-      bogus.value = "not-a-number"
-      select.appendChild(bogus)
-      onPaginationChange.mockClear()
-      select.value = "not-a-number"
-      select.dispatchEvent(new Event("change", { bubbles: true }))
-      expect(onPaginationChange).not.toHaveBeenCalled()
+      await userEvent.click(screen.getByRole("combobox", { name: /Linhas por página/i }))
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["10", "20"])
     })
 
     it("keeps the select in place but unavailable while loading", () => {
@@ -2222,12 +2370,11 @@ describe("DataTable", () => {
           labels={{ pageSize: "Rows per page" }}
         />,
       )
-      // Visible text and accessible name both come from the wrapping <label>,
-      // so they match by construction — WCAG 2.5.3 (Label in Name).
+      // Visible text and Select `aria-label` share the same string — WCAG 2.5.3
+      // (Label in Name).
       expect(screen.getByText("Rows per page")).toBeInTheDocument()
       const select = screen.getByRole("combobox", { name: "Rows per page" })
-      expect(select).toBeInTheDocument()
-      expect(select.getAttribute("aria-label")).toBeNull()
+      expect(select).toHaveAttribute("aria-label", "Rows per page")
     })
   })
 })
@@ -2303,6 +2450,33 @@ describe("DataTable: a controlled page and rows still on their way", () => {
     const { rerender } = render(<FromUrl data={rows} />)
     rerender(<FromUrl data={rows.slice(0, 12)} />)
     expect(pager()).toEqual({ current: "3", last: "3" })
+  })
+
+  // No pages yet: the footer showed page 1 already, but handed Pagination the
+  // kept page, which warned on every render.
+  it("does not warn while there are no rows to page", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    try {
+      const { rerender } = render(<FromUrl data={[]} />)
+      rerender(<FromUrl data={rows} />)
+      expect(pager().current).toBe("4")
+      render(
+        <DataTable
+          columns={columns}
+          data={[]}
+          pagination={{ pageSize: 5 }}
+          manualPagination
+          rowCount={0}
+          pageIndex={2}
+        />,
+      )
+      const paginationWarnings = warn.mock.calls.filter((call) =>
+        String(call[0]).startsWith("[Pagination]"),
+      )
+      expect(paginationWarnings).toEqual([])
+    } finally {
+      warn.mockRestore()
+    }
   })
 })
 

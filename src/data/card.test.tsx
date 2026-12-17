@@ -82,14 +82,6 @@ describe("Card", () => {
     expect(card.getAttribute("data-foo")).toBe("bar")
   })
 
-  it("merges custom className with the base styles", () => {
-    const { container } = render(<Card className="custom-class">x</Card>)
-    const card = container.querySelector('[data-slot="card"]') as HTMLElement
-    expect(card.className).toContain("custom-class")
-    // Default styles still applied.
-    expect(card.className).toContain("rounded-container")
-  })
-
   it("forwards ref", () => {
     let captured: HTMLDivElement | null = null
     render(
@@ -121,6 +113,30 @@ describe("Card", () => {
     )
     expect(content().className).toBe("")
     expect(content()).toHaveAttribute("data-padding", "none")
+  })
+
+  // `padding="none"` is for content with its own edges (a table, a list): the
+  // skeleton lines have none, and touched the card's border.
+  it("keeps the default room around the loading skeleton with padding none", () => {
+    const { container, rerender } = render(
+      <Card title="Contratos" padding="none" loading>
+        conteúdo
+      </Card>,
+    )
+    const content = () => container.querySelector('[data-slot="card-content"]') as HTMLElement
+    expect(content()).toHaveClass("px-6", "pb-6")
+    rerender(
+      <Card padding="none" loading>
+        conteúdo
+      </Card>,
+    )
+    expect(content()).toHaveClass("p-6")
+    rerender(
+      <Card title="Contratos" padding="none">
+        conteúdo
+      </Card>,
+    )
+    expect(content().className).toBe("")
   })
 
   it("titles with an h3 by default and with the heading level given", () => {

@@ -4,11 +4,14 @@ import { describe, expect, it } from "vitest"
 import { Sparkline } from "./sparkline"
 
 describe("Sparkline", () => {
-  it("is an image named by its label, at the size given", () => {
-    render(<Sparkline data={[14, 18, 22]} label="Vendas de 14 para 22" width={120} height={32} />)
+  it("is an image named by its label, at the size of the closed scale", () => {
+    const { rerender } = render(<Sparkline data={[14, 18, 22]} label="Vendas de 14 para 22" />)
     const spark = screen.getByRole("img", { name: "Vendas de 14 para 22" })
-    expect(spark).toHaveAttribute("width", "120")
-    expect(spark).toHaveAttribute("height", "32")
+    expect(spark).toHaveAttribute("width", "96")
+    expect(spark).toHaveAttribute("height", "28")
+    rerender(<Sparkline data={[14, 18, 22]} label="Vendas de 14 para 22" size="sm" />)
+    expect(spark).toHaveAttribute("width", "64")
+    expect(spark).toHaveAttribute("height", "20")
   })
 
   it("draws the line in the de-emphasis colour and the latest point in the accent", () => {
@@ -25,7 +28,7 @@ describe("Sparkline", () => {
   })
 
   it("puts a flat series in the middle", () => {
-    const { container } = render(<Sparkline data={[5, 5, 5]} label="Estável" height={28} />)
+    const { container } = render(<Sparkline data={[5, 5, 5]} label="Estável" />)
     expect(container.querySelector('[data-slot="sparkline-end"]')).toHaveAttribute("cy", "14")
   })
 
@@ -42,5 +45,12 @@ describe("Sparkline", () => {
     const { container } = render(<Sparkline data={[1, 2, 3]} label="Tendência" />)
     expect(container.querySelector("text")).toBeNull()
     expect(container.querySelector("[tabindex]")).toBeNull()
+  })
+
+  it("keeps its size in a row: only a component that allows it lets it shrink", () => {
+    render(<Sparkline data={[1, 2, 3]} label="Tendência" />)
+    const svg = screen.getByRole("img", { name: "Tendência" })
+    expect(svg).toHaveClass("shrink-0")
+    expect(svg).not.toHaveClass("min-w-0")
   })
 })

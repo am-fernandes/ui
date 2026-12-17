@@ -108,16 +108,20 @@ test.describe("DataTable: exportação em outro fuso", () => {
 })
 
 test.describe("DataTable: paginação", () => {
-  test("o rodapé usa a Pagination da lib, com páginas, faixa e foco estável", async ({ page }) => {
+  test("o rodapé usa a Pagination da lib, com páginas, contagem única e foco estável", async ({
+    page,
+  }) => {
     await gotoTable(page, "data-datatable--paginated-with-page-size-selector")
+    const footer = page.locator('[data-slot="data-table-footer"]')
     const nav = page.getByRole("navigation", { name: "Paginação" })
-    await expect(nav.getByText("1–5 de 15")).toBeVisible()
+    await expect(footer).toContainText("15 registros")
+    await expect(nav.locator('[data-slot="pagination-range"]')).toHaveCount(0)
     await nav.getByRole("button", { name: "Página 3" }).click()
     await expect(page.getByRole("cell", { name: "C-2026-011" })).toBeVisible()
-    await expect(nav.getByText("11–15 de 15")).toBeVisible()
+    await expect(footer).toContainText("15 registros")
 
     await nav.getByRole("button", { name: "Página 1" }).click()
-    const next = nav.getByRole("button", { name: "Próxima página" })
+    const next = page.getByRole("button", { name: "Próxima página" })
     await next.focus()
     await page.keyboard.press("Enter")
     await expect(nav.getByRole("button", { name: "Página 2" })).toHaveAttribute(
@@ -126,12 +130,14 @@ test.describe("DataTable: paginação", () => {
     )
     await expect(next).toBeFocused()
 
-    await nav.getByRole("combobox", { name: "Linhas por página" }).selectOption("10")
+    await nav.getByRole("combobox", { name: "Linhas por página" }).click()
+    await page.getByRole("option", { name: "10", exact: true }).click()
+    await expect(page.getByRole("listbox")).toHaveCount(0)
     await expect(nav.getByRole("button", { name: "Página 1" })).toHaveAttribute(
       "aria-current",
       "page",
     )
-    await expect(nav.getByText("1–10 de 15")).toBeVisible()
+    await expect(footer).toContainText("15 registros")
   })
 })
 
@@ -250,7 +256,7 @@ test.describe("DataTable: cabeçalho fixo", () => {
     await gotoTable(page, "data-datatable--sticky-header")
     const scroller = page.locator('[data-slot="data-table-scroll"]')
     const box = await scroller.boundingBox()
-    expect(box?.height).toBeLessThanOrEqual(280)
+    expect(box?.height).toBeLessThanOrEqual(320) // maxHeight="sm"
     await scroller.evaluate((el) => {
       el.scrollTop = 200
     })
@@ -260,7 +266,7 @@ test.describe("DataTable: cabeçalho fixo", () => {
     expect(Math.abs((headerBox?.y ?? 0) - (box?.y ?? 0))).toBeLessThanOrEqual(2)
     const hit = await page.evaluate(
       ([x, y]) => document.elementFromPoint(x, y)?.closest("th, td")?.tagName,
-      [(headerBox?.x ?? 0) + 4, (headerBox?.y ?? 0) + (headerBox?.height ?? 0) / 2],
+      [(headerBox?.x ?? 0) + 4, (headerBox?.y ?? 0) + (headerBox?.height ?? 0) / 2] as const,
     )
     expect(hit).toBe("TH")
     await expect(page.getByRole("cell", { name: "C-2026-001" })).not.toBeInViewport()
@@ -291,10 +297,10 @@ test.describe("DataTable: colunas fixas", () => {
     // An unpinned column moved, and went under the pinned ones.
     const after = await vencimento.boundingBox()
     expect((before?.x ?? 0) - (after?.x ?? 0)).toBeCloseTo(scrolled, 0)
-    const hit = await page.evaluate(
-      ([x, y]) => document.elementFromPoint(x, y)?.textContent,
-      [(clienteBox?.x ?? 0) + 4, (clienteBox?.y ?? 0) + (clienteBox?.height ?? 0) / 2],
-    )
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.textContent, [
+      (clienteBox?.x ?? 0) + 4,
+      (clienteBox?.y ?? 0) + (clienteBox?.height ?? 0) / 2,
+    ] as const)
     expect(hit).toBe("Empresa A")
   })
 })
@@ -424,21 +430,5 @@ test.describe("DataTable: texto cortado no toque", () => {
     await page.keyboard.press("Tab")
     await expect(page.locator('[data-slot="tooltip-trigger"]').first()).toBeFocused()
     await expect(page.getByRole("tooltip")).toContainText("Itaim Bibi, São Paulo")
-  })
-})
-
-test.describe("tableStyles", () => {
-  test("uma <table> com tableStyles() tem a densidade do DataTable", async ({ page }) => {
-    await page.goto(story("data-table--basic"))
-    const cell = page.getByRole("cell", { name: "Caderno universitário" })
-    await expect(cell).toBeVisible({ timeout: 15_000 })
-    const padding = await cell.evaluate((el) => {
-      const style = getComputedStyle(el)
-      return [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft]
-    })
-    expect(padding).toEqual(["10px", "12px", "10px", "12px"])
-    const row = await cell.locator("xpath=..").boundingBox()
-    expect(row?.height).toBeGreaterThanOrEqual(40)
-    expect(row?.height).toBeLessThanOrEqual(41)
   })
 })

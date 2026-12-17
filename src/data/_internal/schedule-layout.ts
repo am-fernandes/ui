@@ -209,6 +209,11 @@ export interface ColumnOverflow<E extends ScheduleEventInput> {
   events: E[]
   /** Top of the cluster, in px. */
   top: number
+  /**
+   * Height of the cluster, in px, down to its lowest block: the "+N" grows
+   * no taller, since the next event can start right below it.
+   */
+  height: number
   column: number
   columns: number
 }
@@ -237,16 +242,23 @@ export function limitColumns<E extends ScheduleEventInput>(
     const overflow = overflowByCluster.get(p.cluster) ?? {
       events: [],
       top: Number.POSITIVE_INFINITY,
+      height: 0,
       column: max - 1,
       columns: max,
     }
     overflow.events.push(p.event)
     overflowByCluster.set(p.cluster, overflow)
   }
-  // The "+N" sits at the top of its cluster.
+  // The "+N" sits at the top of its cluster, and ends at its bottom.
+  const bottoms = new Map<number, number>()
   for (const p of placements) {
     const overflow = overflowByCluster.get(p.cluster)
-    if (overflow) overflow.top = Math.min(overflow.top, p.top)
+    if (!overflow) continue
+    overflow.top = Math.min(overflow.top, p.top)
+    bottoms.set(p.cluster, Math.max(bottoms.get(p.cluster) ?? 0, p.top + p.height))
+  }
+  for (const [cluster, overflow] of overflowByCluster) {
+    overflow.height = (bottoms.get(cluster) ?? overflow.top) - overflow.top
   }
   return { placements: shown, overflows: [...overflowByCluster.values()] }
 }

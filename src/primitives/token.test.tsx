@@ -5,6 +5,7 @@ import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import type { RenderLinkProps } from "@/lib/render-link"
+import { LinkProvider } from "@/lib/render-link"
 import { Token, type TokenColor, defaultTokenLabels } from "./token"
 
 const COLORS: TokenColor[] = [
@@ -69,6 +70,7 @@ describe("Token", () => {
 
   it("passes other attributes to the chip: id, data-*, aria-*, handlers", () => {
     const onPointerEnter = vi.fn()
+    const onFocus = vi.fn()
     const { container } = render(
       <Token
         label="X"
@@ -76,6 +78,7 @@ describe("Token", () => {
         data-testid="filtro"
         aria-describedby="dica"
         onPointerEnter={onPointerEnter}
+        onFocus={onFocus}
       />,
     )
     const chip = root(container)
@@ -86,14 +89,17 @@ describe("Token", () => {
     expect(chip).toHaveAttribute("data-slot", "token")
     fireEvent.pointerEnter(chip)
     expect(onPointerEnter).toHaveBeenCalledTimes(1)
+    // The chip measures its label on focus, and the app's handler still runs.
+    fireEvent.focus(chip)
+    expect(onFocus).toHaveBeenCalledTimes(1)
     // A label that fits gets no title (truncation is measured in tests/e2e/token.spec.ts).
     expect(screen.getByText("X")).not.toHaveAttribute("title")
   })
 
-  it("merges className and forwards the ref", () => {
+  it("forwards the ref", () => {
     const ref = React.createRef<HTMLSpanElement>()
-    const { container } = render(<Token label="X" className="ml-2" ref={ref} />)
-    expect(root(container)).toHaveClass("ml-2", "rounded-inner")
+    const { container } = render(<Token label="X" ref={ref} />)
+    expect(root(container)).toHaveClass("rounded-inner")
     expect(ref.current).toBe(root(container))
   })
 
@@ -188,12 +194,9 @@ describe("Token", () => {
         <a data-router-link="" data-to={href} href={href} {...props} />
       ))
       render(
-        <Token
-          label="Proposta 1042"
-          href="/propostas/1042"
-          target="_blank"
-          renderLink={renderLink}
-        />,
+        <LinkProvider renderLink={renderLink}>
+          <Token label="Proposta 1042" href="/propostas/1042" target="_blank" />
+        </LinkProvider>,
       )
       const link = screen.getByRole("link", { name: "Proposta 1042" })
       expect(link).toHaveAttribute("data-router-link")
@@ -206,7 +209,11 @@ describe("Token", () => {
 
     it("does not render a disabled link through renderLink: there is nowhere to go", () => {
       const renderLink = vi.fn((props: RenderLinkProps) => <a {...props} />)
-      render(<Token label="Proposta" href="/propostas/1" disabled renderLink={renderLink} />)
+      render(
+        <LinkProvider renderLink={renderLink}>
+          <Token label="Proposta" href="/propostas/1" disabled />
+        </LinkProvider>,
+      )
       expect(renderLink).not.toHaveBeenCalled()
       expect(screen.getByRole("link", { name: "Proposta" })).not.toHaveAttribute("href")
     })

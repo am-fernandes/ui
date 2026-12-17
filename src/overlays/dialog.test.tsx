@@ -1,7 +1,10 @@
-import { act, fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import type * as React from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { ButtonGroup } from "../primitives/button-group"
+import { mockBodyScroll } from "./_internal/testing"
 import { Dialog } from "./dialog"
 import { DropdownMenu } from "./dropdown-menu"
 import { Popover } from "./popover"
@@ -239,15 +242,6 @@ describe("Dialog", () => {
     expect(document.querySelector('[data-slot="dialog-content"]')).toHaveClass(cls)
   })
 
-  it("applies custom className on the content", () => {
-    render(
-      <Dialog open title="X" className="my-dialog-cls">
-        body
-      </Dialog>,
-    )
-    expect(document.querySelector('[data-slot="dialog-content"]')).toHaveClass("my-dialog-cls")
-  })
-
   it("renders without children body wrapper when children is omitted", () => {
     render(<Dialog open title="só título" />)
     expect(document.querySelector('[data-slot="dialog-body"]')).toBeNull()
@@ -289,6 +283,19 @@ describe("Dialog", () => {
       }
     })
 
+    it("padding compact is 16px, the Card's compact, with the X moved in to match", () => {
+      render(
+        <Dialog open title="Arquivar lead" padding="compact">
+          body
+        </Dialog>,
+      )
+      expect(document.querySelector('[data-slot="dialog-content"]')).toHaveClass("p-4", "gap-3")
+      expect(screen.getByRole("button", { name: "Fechar" }).parentElement).toHaveClass(
+        "right-2",
+        "top-3",
+      )
+    })
+
     it("lets the scrollbar reach the edge of the dialog with the default padding", () => {
       render(
         <Dialog open title="X">
@@ -298,33 +305,29 @@ describe("Dialog", () => {
       expect(document.querySelector('[data-slot="dialog-body"]')).toHaveClass("-mx-6", "px-6")
     })
 
-    it.each(["p-0", "overflow-hidden p-0", "px-8", "sm:p-8"])(
-      "keeps the body inside a dialog with its own padding (className=%s)",
-      (className) => {
-        render(
-          <Dialog open title="X" className={className}>
-            body
-          </Dialog>,
-        )
-        const body = document.querySelector('[data-slot="dialog-body"]')
-        expect(body).not.toHaveClass("-mx-6")
-        expect(body).not.toHaveClass("px-6")
-        // Still room for a focus ring (2px, 3px away) on every side.
-        expect(body).toHaveClass("-mx-1.5", "px-1.5", "-my-1.5", "py-1.5")
-      },
-    )
+    // The body took back 24px of a 16px padding: it stuck 7px out of the
+    // dialog on each side, scrollbar included, over the backdrop.
+    it("takes back only the 16px of the compact padding", () => {
+      render(
+        <Dialog open title="Arquivar lead" padding="compact">
+          body
+        </Dialog>,
+      )
+      const body = document.querySelector('[data-slot="dialog-body"]')
+      expect(body).toHaveClass("-mx-4", "px-4")
+      expect(body).not.toHaveClass("-mx-6")
+    })
 
-    it.each(["py-2", "max-w-3xl", "gap-0", "placeholder-shown:opacity-50 peer-focus:block"])(
-      "does not take className=%s for a padding override",
-      (className) => {
-        render(
-          <Dialog open title="X" className={className}>
-            body
-          </Dialog>,
-        )
-        expect(document.querySelector('[data-slot="dialog-body"]')).toHaveClass("-mx-6", "px-6")
-      },
-    )
+    it("keeps room for the focus ring with no padding", () => {
+      render(
+        <Dialog open title="Foto" padding="none">
+          body
+        </Dialog>,
+      )
+      const body = document.querySelector('[data-slot="dialog-body"]')
+      expect(body).toHaveClass("-mx-1.5", "px-1.5")
+      expect(body).not.toHaveClass("-mx-6")
+    })
   })
 })
 
@@ -376,6 +379,48 @@ describe("Dialog footer as a function", () => {
     render(<Dialog open title="X" footer={<span>rodapé</span>} />)
     expect(screen.getByText("rodapé")).toBeInTheDocument()
   })
+
+  it("aligns a footer ButtonGroup to the end, unless the app picks its align", () => {
+    const { rerender } = render(
+      <Dialog
+        open
+        title="X"
+        footer={
+          <ButtonGroup aria-label="Ações">
+            <button type="button">Cancelar</button>
+            <ButtonGroup aria-label="Aninhado" width="fit">
+              <button type="button">Salvar</button>
+            </ButtonGroup>
+          </ButtonGroup>
+        }
+      />,
+    )
+    const group = screen.getByRole("group", { name: "Ações" })
+    expect(group).toHaveAttribute("data-align", "end")
+    expect(group).toHaveClass("justify-end")
+    // A group nested in the footer's group starts over from its own default.
+    expect(screen.getByRole("group", { name: "Aninhado" })).toHaveAttribute("data-align", "start")
+
+    rerender(
+      <Dialog
+        open
+        title="X"
+        footer={
+          <ButtonGroup aria-label="Ações" align="between">
+            <button type="button">Excluir</button>
+            <button type="button">Salvar</button>
+          </ButtonGroup>
+        }
+      />,
+    )
+    const between = screen.getByRole("group", { name: "Ações" })
+    expect(between).toHaveAttribute("data-align", "between")
+    expect(between).toHaveClass("justify-between")
+    expect(between).not.toHaveClass("justify-end")
+    expect(document.querySelector('[data-slot="dialog-footer"]')?.className).not.toContain(
+      "button-group",
+    )
+  })
 })
 
 // The X was 16×16px, hovered by opacity, and named "Close" in English.
@@ -398,5 +443,108 @@ describe("Dialog close button", () => {
     render(<Dialog open onOpenChange={onOpenChange} title="X" />)
     await userEvent.click(screen.getByRole("button", { name: "Fechar" }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+})
+
+// A body that scrolls with nothing to focus inside (terms, a history) only
+// scrolled with the mouse: Tab went from the title straight to the footer,
+// and Radix's focus trap wraps around its own list of stops.
+describe("Dialog body that scrolls", () => {
+  let sizes: ReturnType<typeof mockBodyScroll> | undefined
+  afterEach(() => {
+    sizes?.restore()
+    sizes = undefined
+  })
+
+  const terms = (children: React.ReactNode) => (
+    <Dialog
+      trigger={<button type="button">Abrir</button>}
+      title="Termos de uso"
+      secondaryAction={{ label: "Cancelar" }}
+      primaryAction={{ label: "Aceitar" }}
+    >
+      {children}
+    </Dialog>
+  )
+  const body = () => document.querySelector('[data-slot="dialog-body"]') as HTMLElement
+
+  it("takes a place in the Tab order when it holds only text", async () => {
+    sizes = mockBodyScroll({ content: 900, box: 300 })
+    render(terms(<p>Cláusula 1. O contrato vale por doze meses.</p>))
+    await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+    expect(body()).toHaveAttribute("tabindex", "0")
+    // The focus still opens on the first footer button…
+    expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus()
+    // …and the body is the stop right before it, where the arrows scroll it.
+    await userEvent.tab({ shift: true })
+    expect(body()).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus()
+  })
+
+  it("does not count an anchor without href (a section of the terms) as a stop", async () => {
+    sizes = mockBodyScroll({ content: 900, box: 300 })
+    render(
+      terms(
+        <p>
+          {/* biome-ignore lint/a11y/useValidAnchor: the anchor a link elsewhere points to */}
+          <a id="clausula-1">Cláusula 1.</a> O contrato vale por doze meses.
+        </p>,
+      ),
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+    expect(body()).toHaveAttribute("tabindex", "0")
+  })
+
+  it("keeps the fields of a form as the only stops", async () => {
+    sizes = mockBodyScroll({ content: 900, box: 300 })
+    render(terms(<input aria-label="Nome" />))
+    await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+    expect(body()).not.toHaveAttribute("tabindex")
+  })
+
+  it("gets no stop when the text fits", async () => {
+    sizes = mockBodyScroll({ content: 300, box: 300 })
+    render(terms(<p>Cláusula 1.</p>))
+    await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+    expect(body()).not.toHaveAttribute("tabindex")
+  })
+
+  it("keeps the stop while it has the focus, and lets it go once the focus moves on", async () => {
+    sizes = mockBodyScroll({ content: 900, box: 300 })
+    const view = render(terms(<p>Cláusula 1.</p>))
+    await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+    await userEvent.tab({ shift: true })
+    expect(body()).toHaveFocus()
+    // The window grows and the text fits: the focus would fall out of the
+    // dialog if the body stopped taking it now.
+    sizes.set({ content: 300, box: 300 })
+    view.rerender(terms(<p>Cláusula 1, revista.</p>))
+    await act(async () => {})
+    expect(body()).toHaveAttribute("tabindex", "0")
+    expect(body()).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus()
+    await waitFor(() => expect(body()).not.toHaveAttribute("tabindex"))
+  })
+
+  it("follows the content: a disabled button does not count, an enabled one does", async () => {
+    sizes = mockBodyScroll({ content: 900, box: 300 })
+    const view = render(
+      <Dialog open title="Histórico">
+        <p>Contato 1.</p>
+        <button type="button" disabled>
+          Ver mais
+        </button>
+      </Dialog>,
+    )
+    await waitFor(() => expect(body()).toHaveAttribute("tabindex", "0"))
+    view.rerender(
+      <Dialog open title="Histórico">
+        <p>Contato 1.</p>
+        <button type="button">Ver mais</button>
+      </Dialog>,
+    )
+    await waitFor(() => expect(body()).not.toHaveAttribute("tabindex"))
   })
 })

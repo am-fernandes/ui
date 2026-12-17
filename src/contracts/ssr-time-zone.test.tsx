@@ -248,6 +248,7 @@ const CLOCK_READS: Record<string, string> = {
   "src/forms/_internal/date-only.ts": "todayIn: today in a fixed zone",
   "src/forms/calendar-quick-nav.tsx": "fallback of currentYear; the Calendar passes São Paulo's",
   "src/lib/date.ts": "isPast/isFuture, called by the app, in a fixed zone",
+  "src/overlays/title-tooltips.tsx": "when the last tooltip closed, in event handlers (skip delay)",
 }
 
 describe("clock reads and printed dates", () => {

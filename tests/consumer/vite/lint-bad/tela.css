@@ -1,0 +1,11 @@
+:root {
+  --primary: #ff0000;
+}
+
+[data-slot="button"] {
+  border-radius: 0;
+}
+
+[data-text-action] {
+  border-radius: 0;
+}

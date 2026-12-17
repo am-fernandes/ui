@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
+import { Button } from "../primitives/button"
+import { IconButton } from "../primitives/icon-button"
 import { Tooltip } from "./tooltip"
 
 describe("Tooltip", () => {
@@ -17,7 +19,7 @@ describe("Tooltip", () => {
   it("fires onOpenChange on focus and Escape closes", () => {
     const onOpenChange = vi.fn()
     render(
-      <Tooltip content="ajuda" onOpenChange={onOpenChange} delayDuration={0}>
+      <Tooltip content="ajuda" onOpenChange={onOpenChange}>
         <button type="button">Hover</button>
       </Tooltip>,
     )
@@ -39,7 +41,7 @@ describe("Tooltip", () => {
 
   it("opens on keyboard focus when delayDuration=0", async () => {
     render(
-      <Tooltip content="tip-focus" delayDuration={0}>
+      <Tooltip content="tip-focus">
         <button type="button">F</button>
       </Tooltip>,
     )
@@ -54,7 +56,7 @@ describe("Tooltip", () => {
   it("hides on blur (closes after focus leaves the trigger)", async () => {
     const onOpenChange = vi.fn()
     render(
-      <Tooltip content="tip-blur" delayDuration={0} onOpenChange={onOpenChange}>
+      <Tooltip content="tip-blur" onOpenChange={onOpenChange}>
         <button type="button">B</button>
       </Tooltip>,
     )
@@ -67,12 +69,30 @@ describe("Tooltip", () => {
     })
   })
 
-  it("delays hover-open by delayDuration milliseconds (does not open instantly)", async () => {
+  it("waits the library's 200ms on hover before opening (no prop changes it)", async () => {
+    void (
+      <Tooltip
+        content="x"
+        // @ts-expect-error the wait is the library's
+        delayDuration={500}
+      >
+        x
+      </Tooltip>
+    )
+    void (
+      <Tooltip
+        content="x"
+        // @ts-expect-error the gap to the trigger is the library's
+        sideOffset={12}
+      >
+        x
+      </Tooltip>
+    )
     vi.useFakeTimers()
     try {
       const onOpenChange = vi.fn()
       render(
-        <Tooltip content="tip-delay" delayDuration={500} onOpenChange={onOpenChange}>
+        <Tooltip content="tip-delay" onOpenChange={onOpenChange}>
           <button type="button">D</button>
         </Tooltip>,
       )
@@ -82,12 +102,15 @@ describe("Tooltip", () => {
       act(() => {
         fireEvent.pointerMove(screen.getByRole("button", { name: "D" }), { pointerType: "mouse" })
       })
+      act(() => {
+        vi.advanceTimersByTime(150)
+      })
       // Before the delay elapses, no open should have fired.
       expect(onOpenChange).not.toHaveBeenCalledWith(true)
       // Advance past the delay — wrap in act so React processes the resulting
       // state update inside the assertion.
       act(() => {
-        vi.advanceTimersByTime(600)
+        vi.advanceTimersByTime(60)
       })
       expect(onOpenChange).toHaveBeenCalledWith(true)
     } finally {
@@ -116,7 +139,7 @@ describe("Tooltip", () => {
 
   it("respects controlled open=false (does not render content even on focus)", () => {
     render(
-      <Tooltip content="tip-locked" open={false} delayDuration={0}>
+      <Tooltip content="tip-locked" open={false}>
         <button type="button">L</button>
       </Tooltip>,
     )
@@ -159,7 +182,7 @@ describe("Tooltip", () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()
     render(
-      <Tooltip content="tip-esc" delayDuration={0} onOpenChange={onOpenChange}>
+      <Tooltip content="tip-esc" onOpenChange={onOpenChange}>
         <button type="button">E</button>
       </Tooltip>,
     )
@@ -167,16 +190,6 @@ describe("Tooltip", () => {
     expect(onOpenChange).toHaveBeenCalledWith(true)
     await user.keyboard("{Escape}")
     expect(onOpenChange).toHaveBeenLastCalledWith(false)
-  })
-
-  it("applies a custom className to the content", () => {
-    render(
-      <Tooltip content="tip-cls" open className="custom-tooltip">
-        <button type="button">Cls</button>
-      </Tooltip>,
-    )
-    const content = document.querySelector('[data-slot="tooltip-content"]')
-    expect(content).toHaveClass("custom-tooltip")
   })
 })
 
@@ -202,6 +215,27 @@ describe("Tooltip on a disabled control", () => {
     expect(await screen.findByRole("tooltip")).toHaveTextContent("Só o gestor pode excluir")
     // The explanation is the description of what has the focus.
     expect(wrapper).toHaveAttribute("aria-describedby")
+  })
+
+  // ButtonGroup and FilterBar count text actions: the span around a disabled
+  // Button is one, the span around a disabled IconButton is not.
+  it("marks the span as a text action around a Button, not around an IconButton", () => {
+    render(
+      <>
+        <Tooltip content="Só o gestor aprova">
+          <Button disabled>Aprovar</Button>
+        </Tooltip>
+        <Tooltip content="Só o gestor pode excluir">
+          <IconButton icon={<svg />} label="Excluir" tooltip={false} disabled />
+        </Tooltip>
+      </>,
+    )
+    const approve = screen.getByRole("button", { name: "Aprovar" }).parentElement
+    expect(approve).toHaveAttribute("data-slot", "tooltip-trigger")
+    expect(approve).toHaveAttribute("data-text-action", "")
+    const remove = screen.getByRole("button", { name: "Excluir" }).parentElement
+    expect(remove).toHaveAttribute("data-slot", "tooltip-trigger")
+    expect(remove).not.toHaveAttribute("data-text-action")
   })
 
   it("leaves an enabled control as the trigger itself", () => {

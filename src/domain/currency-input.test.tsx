@@ -22,6 +22,23 @@ describe("CurrencyInput", () => {
     expect(screen.getByDisplayValue("0,00")).toBeInTheDocument()
   })
 
+  it("shows a half cent of the app's value rounded up, as it was written", () => {
+    // 10.075 is stored as 10.07499999…: Math.round(10.075 * 100) gives 1007.
+    render(<CurrencyInput value={10.075} onValueChange={vi.fn()} />)
+    expect(screen.getByDisplayValue("10,08")).toBeInTheDocument()
+  })
+
+  it("rounds a pasted half cent up", async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<CurrencyInput value={0} onValueChange={onValueChange} />)
+    const input = screen.getByDisplayValue("0,00")
+    await user.click(input)
+    await user.keyboard("{Control>}a{/Control}")
+    await user.paste("1,005")
+    expect(onValueChange).toHaveBeenLastCalledWith(1.01)
+  })
+
   it("emits the new float value when digits are typed", () => {
     const onValueChange = vi.fn()
     render(<CurrencyInput value={0} onValueChange={onValueChange} />)
@@ -547,6 +564,21 @@ describe("CurrencyInput", () => {
       await user.paste("R$ -1.234,56")
       expect(input).toHaveValue("-1.234,56")
       expect(screen.getByTestId("value")).toHaveTextContent("-1234.56")
+    })
+
+    // A colagem é a mesma do NumberInput e do PercentageInput: o meio centavo
+    // arredonda para longe do zero nos dois sentidos.
+    it.each([
+      ["-0,125", "-0,13", "-0.13"],
+      ["0,125", "0,13", "0.13"],
+    ])("%s colado arredonda para longe do zero (%s)", async (text, shown, value) => {
+      const user = userEvent.setup()
+      render(<Negative />)
+      const input = screen.getByRole("textbox") as HTMLInputElement
+      await user.click(input)
+      await user.paste(text)
+      expect(input).toHaveValue(shown)
+      expect(screen.getByTestId("value")).toHaveTextContent(value)
     })
 
     it("o form recebe o número com o sinal", () => {

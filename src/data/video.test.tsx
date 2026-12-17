@@ -12,6 +12,13 @@ describe("Video", () => {
     expect(video?.getAttribute("aria-label")).toBe("Demo")
   })
 
+  it("a new src replaces the element, so the previous video stops", () => {
+    const { container, rerender } = render(<Video src="/primeiro.mp4" aria-label="Demo" />)
+    const first = container.querySelector("video")
+    rerender(<Video src="/segundo.mp4" aria-label="Demo" />)
+    expect(container.querySelector("video")).not.toBe(first)
+  })
+
   it("accepts aria-labelledby as an alternative accessible name", () => {
     const { container } = render(
       <>
@@ -74,6 +81,33 @@ describe("Video", () => {
     // biome-ignore lint/suspicious/noExplicitAny: testing forbidden input
     render(<Video src={"javascript:alert(1)" as any} aria-label="Demo" />)
     expect(screen.getByText(/Fonte de vídeo inválida/i)).toBeInTheDocument()
+  })
+
+  it("clears the video when src becomes empty", () => {
+    const { container, rerender } = render(
+      <Video src="https://cdn.example.com/a.mp4" aria-label="Demo" />,
+    )
+    expect(container.querySelector("video")).toBeTruthy()
+    rerender(<Video src="" aria-label="Demo" />)
+    expect(container.querySelector("video")).toBeNull()
+    // No video is not a wrong video: the same words as Image's "Sem imagem".
+    expect(screen.getByText("Sem vídeo")).toBeInTheDocument()
+    expect(screen.queryByText(/Fonte de vídeo inválida/i)).not.toBeInTheDocument()
+    expect(container.querySelector('[data-slot="video"]')).toHaveAttribute("data-state", "empty")
+    rerender(<Video src="   " aria-label="Demo" labels={{ empty: "Imóvel sem vídeo" }} />)
+    expect(screen.getByText("Imóvel sem vídeo")).toBeInTheDocument()
+  })
+
+  // A record without a video comes from the API as null, or without the
+  // field: "Sem vídeo", as Image shows "Sem imagem", not a crash.
+  it.each([
+    ["null", null],
+    ["undefined", undefined],
+  ])("shows the empty state when src is %s", (_, src) => {
+    const { container } = render(<Video src={src} aria-label="Tour" />)
+    expect(screen.getByRole("group", { name: "Tour" })).toHaveTextContent("Sem vídeo")
+    expect(container.querySelector('[data-slot="video"]')).toHaveAttribute("data-state", "empty")
+    expect(container.querySelector("video")).toBeNull()
   })
 
   it("rejects data: video sources unless explicitly allowed", () => {

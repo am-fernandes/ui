@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { frame } from "../../.storybook/frame"
 import { LineChart } from "./line-chart"
 
 const meses2026 = Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, "0")}`)
@@ -57,6 +58,7 @@ const meta = {
           "- Com duas a quatro séries, o nome vai no fim de cada linha (quando os fins não se encostam); a legenda está sempre lá e mostra ou oculta séries.",
           "- Uma linha vertical acompanha o ponteiro até o x mais próximo, com um tooltip de todas as séries naquele ponto; as setas fazem o mesmo pelo teclado.",
           '- `formatValue` e `formatX` formatam valores e o eixo x (meses ISO viram `"mar."`). A tabela com os números está sempre lá para o leitor de tela; `showTable` a mostra.',
+          "- `height` — escala fechada: `'sm'` 200 · `'md'` 280 · `'lg'` 360px. Sem `className`: o gráfico não estica por utility Tailwind.",
         ].join("\n"),
       },
     },
@@ -68,13 +70,7 @@ const meta = {
     x: "mes",
     series: [{ key: "unidades", label: "Unidades" }],
   },
-  decorators: [
-    (Story) => (
-      <div className="max-w-3xl">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ maxWidth: 768 })],
 } satisfies Meta<typeof LineChart>
 export default meta
 type Story = StoryObj<typeof meta>

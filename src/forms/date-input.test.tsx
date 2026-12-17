@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 
+import { submitForm } from "../lib/form"
 import { DateInput } from "./date-input"
 
 vi.setConfig({ testTimeout: 20000 })
@@ -79,6 +80,125 @@ describe("DateInput", () => {
     expect(input()).toHaveValue("15/03/1990")
     expect(spy).toHaveBeenCalledTimes(1)
     expect(spy).toHaveBeenLastCalledWith("1990-03-15")
+  })
+
+  it("typing the separators and a short year fills the date", async () => {
+    const spy = vi.fn()
+    render(<Controlled onChangeSpy={spy} />)
+    await userEvent.type(input(), "1/1/26")
+    expect(input()).toHaveValue("01/01/26")
+    await userEvent.click(screen.getByRole("button", { name: "Fora" }))
+    expect(input()).toHaveValue("01/01/2026")
+    expect(spy).toHaveBeenLastCalledWith("2026-01-01")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("Enter completes the two-digit year and keeps the value", async () => {
+    const spy = vi.fn()
+    render(<Controlled onChangeSpy={spy} />)
+    await userEvent.type(input(), "1/1/26{Enter}")
+    expect(input()).toHaveValue("01/01/2026")
+    expect(spy).toHaveBeenLastCalledWith("2026-01-01")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("reads a two-digit year past the pivot (20 years ahead) as the 1900s", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-06-15T12:00:00-03:00"))
+    try {
+      render(<Controlled onChangeSpy={vi.fn()} />)
+      await userEvent.type(input(), "15/03/85{Enter}")
+      expect(input()).toHaveValue("15/03/1985")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  // A birth date (no future days) took "15/03/40" as 2040 and refused it.
+  describe("a two-digit year the range rules out takes the other century", () => {
+    async function typeOn(props: Partial<React.ComponentProps<typeof DateInput>>, text: string) {
+      vi.useFakeTimers({ toFake: ["Date"] })
+      vi.setSystemTime(new Date("2026-06-15T12:00:00-03:00"))
+      try {
+        render(<Controlled onChangeSpy={vi.fn()} {...props} />)
+        await userEvent.type(input(), `${text}{Enter}`)
+      } finally {
+        vi.useRealTimers()
+      }
+    }
+
+    it('no future days: "15/03/40" is 1940', async () => {
+      await typeOn({ disabledDays: "future" }, "15/03/40")
+      expect(input()).toHaveValue("15/03/1940")
+      expect(screen.getByTestId("iso")).toHaveTextContent("1940-03-15")
+      expect(screen.queryByRole("alert")).toBeNull()
+    })
+
+    it('max in this year: "15/03/30" is 1930', async () => {
+      await typeOn({ max: "2026-12-31" }, "15/03/30")
+      expect(input()).toHaveValue("15/03/1930")
+      expect(screen.queryByRole("alert")).toBeNull()
+    })
+
+    it("a weekday rule does not move the year: a Sunday in 2030 stays, with the error", async () => {
+      await typeOn({ disabledDays: "weekends" }, "17/03/30")
+      expect(input()).toHaveValue("17/03/2030")
+      expect(screen.getByRole("alert")).toHaveTextContent("Esta data não está disponível.")
+    })
+
+    it("a day ahead in this year stays a typo, not 1926", async () => {
+      await typeOn({ disabledDays: "future" }, "16/07/26")
+      expect(input()).toHaveValue("16/07/2026")
+      expect(screen.getByRole("alert")).toHaveTextContent("Esta data não está disponível.")
+    })
+  })
+
+  it("Tab to the calendar button completes the two-digit year without an error", async () => {
+    const spy = vi.fn()
+    render(<Controlled onChangeSpy={spy} />)
+    await userEvent.type(input(), "1/1/26")
+    await userEvent.tab()
+    expect(screen.getByRole("button", { name: "Abrir calendário" })).toHaveFocus()
+    expect(input()).toHaveValue("01/01/2026")
+    expect(spy).toHaveBeenLastCalledWith("2026-01-01")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  // A ⌘S shortcut (submitForm) with the focus still on "15/03/90" said
+  // "Data inválida": the year was completed only on leaving the field.
+  it("submitForm with the focus on a two-digit year sends the full year", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date("2026-06-15T12:00:00-03:00"))
+    try {
+      const onSubmit = vi.fn()
+      const { container } = render(
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            onSubmit(new FormData(e.currentTarget).get("nascimento"))
+          }}
+        >
+          <DateInput label="Data" name="nascimento" />
+        </form>,
+      )
+      await userEvent.type(input(), "150390")
+      expect(input()).toHaveFocus()
+      act(() => submitForm(container.querySelector("form")))
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+      expect(onSubmit).toHaveBeenCalledWith("1990-03-15")
+      expect(input()).toHaveValue("15/03/1990")
+      expect(screen.queryByRole("alert")).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("typing the separators with a four-digit year fills the date", async () => {
+    const spy = vi.fn()
+    render(<Controlled onChangeSpy={spy} />)
+    await userEvent.type(input(), "1/1/2026")
+    expect(input()).toHaveValue("01/01/2026")
+    expect(spy).toHaveBeenLastCalledWith("2026-01-01")
   })
 
   it("the accessible name comes from the label and the value is read from the field", () => {
@@ -178,6 +298,23 @@ describe("DateInput", () => {
     expect(spy).toHaveBeenLastCalledWith("2001-02-14")
   })
 
+  it("pasting a date without leading zeros fills it as typing does", async () => {
+    const spy = vi.fn()
+    render(<Controlled onChangeSpy={spy} />)
+    const field = input()
+    field.focus()
+    fireEvent.paste(field, { clipboardData: { getData: () => "Vencimento: 5/3/2024" } })
+    expect(field).toHaveValue("05/03/2024")
+    expect(spy).toHaveBeenLastCalledWith("2024-03-05")
+    // A two-digit year is completed when the field is left, as when typed.
+    fireEvent.paste(field, { clipboardData: { getData: () => "1/1/26" } })
+    expect(field).toHaveValue("01/01/26")
+    await userEvent.click(screen.getByRole("button", { name: "Fora" }))
+    expect(field).toHaveValue("01/01/2026")
+    expect(spy).toHaveBeenLastCalledWith("2026-01-01")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
   it("the calendar button opens a dialog named after the label", async () => {
     render(<DateInput label="Data de entrega" value="" />)
     await userEvent.click(screen.getByRole("button", { name: "Abrir calendário" }))
@@ -230,13 +367,11 @@ describe("DateInput", () => {
     expect(screen.queryByRole("grid")).toBeNull()
   })
 
-  it("reports through onValueChange, and still through the deprecated onChange", async () => {
+  it("reports the ISO date through onValueChange", async () => {
     const onValueChange = vi.fn()
-    const onChange = vi.fn()
-    render(<DateInput label="Data" value="" onValueChange={onValueChange} onChange={onChange} />)
+    render(<DateInput label="Data" value="" onValueChange={onValueChange} />)
     await userEvent.type(input(), "01022024")
     expect(onValueChange).toHaveBeenCalledWith("2024-02-01")
-    expect(onChange).toHaveBeenCalledWith("2024-02-01")
   })
 
   it("without value, it keeps its own date, starting from defaultValue", async () => {
@@ -253,16 +388,20 @@ describe("DateInput", () => {
     expect(input()).toHaveValue("10/04/2025")
   })
 
-  it("an uncontrolled field goes back to defaultValue when its form is reset", async () => {
+  it("an uncontrolled field goes back to defaultValue when its form is reset, and says so", async () => {
+    const onValueChange = vi.fn()
     const { container } = render(
       <form>
-        <DateInput label="Data" defaultValue="2025-03-14" />
+        <DateInput label="Data" defaultValue="2025-03-14" onValueChange={onValueChange} />
       </form>,
     )
     await userEvent.clear(input())
-    await userEvent.type(input(), "15")
-    ;(container.querySelector("form") as HTMLFormElement).reset()
+    await userEvent.type(input(), "01042025")
+    expect(onValueChange).toHaveBeenLastCalledWith("2025-04-01")
+    act(() => (container.querySelector("form") as HTMLFormElement).reset())
     await waitFor(() => expect(input()).toHaveValue("14/03/2025"))
+    // Told, like the other fields: the date it reports is the default again.
+    expect(onValueChange).toHaveBeenLastCalledWith("2025-03-14")
   })
 
   it("name: a native form receives the ISO date, not the typed text", async () => {
@@ -405,5 +544,47 @@ describe("DateInput", () => {
   it("puts the consumer's id on the text field", () => {
     render(<DateInput id="my-date" value="" />)
     expect(input()).toHaveAttribute("id", "my-date")
+  })
+})
+
+// "Data inválida" stayed under a date that came from outside (a reset of
+// react-hook-form, a setValue) or after a native reset of a controlled field.
+describe("DateInput: the field's own warning goes with the text it was about", () => {
+  it("a date set from outside replaces the text and the warning", async () => {
+    function Host() {
+      const [value, setValue] = React.useState("")
+      return (
+        <>
+          <DateInput label="Data" value={value} onValueChange={setValue} />
+          <button type="button">Fora</button>
+          <button type="button" onClick={() => setValue("2024-01-10")}>
+            Dez de janeiro
+          </button>
+        </>
+      )
+    }
+    render(<Host />)
+    await userEvent.type(input(), "31022024")
+    await userEvent.click(screen.getByRole("button", { name: "Fora" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("Data inválida")
+    await userEvent.click(screen.getByRole("button", { name: "Dez de janeiro" }))
+    expect(input()).toHaveValue("10/01/2024")
+    expect(screen.queryByRole("alert")).toBeNull()
+    expect(input()).not.toHaveAttribute("aria-invalid")
+  })
+
+  it("a controlled field's native reset drops the text that never became its value", async () => {
+    render(
+      <form>
+        <Controlled />
+        <button type="reset">Limpar</button>
+      </form>,
+    )
+    await userEvent.type(input(), "1503")
+    await userEvent.click(screen.getByRole("button", { name: "Fora" }))
+    expect(screen.getByRole("alert")).toHaveTextContent("Data inválida")
+    await userEvent.click(screen.getByRole("button", { name: "Limpar" }))
+    expect(input()).toHaveValue("")
+    expect(screen.queryByRole("alert")).toBeNull()
   })
 })

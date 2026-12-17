@@ -1,18 +1,23 @@
 "use client"
 
 import * as DialogPrimitive from "@radix-ui/react-dialog"
-import type * as React from "react"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ActionSpec, PrimaryActionSpec } from "../primitives/_internal/actions"
+import { ButtonGroupAlignContext } from "../primitives/_internal/button-group-align"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
+import { TYPE_SCALE } from "../primitives/_internal/type-scale"
 import { dialogContentBase, overlayBase } from "./_internal/animations"
 import type { OverlayContentProps } from "./_internal/content-props"
 import { useLayerTheme } from "./_internal/layer-theme"
-import { modalBodyClass } from "./_internal/modal-body"
-import { DEFAULT_CLOSE_LABEL, ModalCloseButton, titleBesideClose } from "./_internal/modal-close"
+import { readLibraryClass } from "./_internal/library-class"
+import { keepFocusRingInView, modalBodyClass, useBodyTabStop } from "./_internal/modal-body"
+import { ModalCloseButton, titleBesideClose, useCloseLabel } from "./_internal/modal-close"
 import {
   type ModalFooter,
-  renderModalFooter,
+  useModalFooter,
   useModalOpen,
   useReturnFocus,
 } from "./_internal/modal-state"
@@ -49,6 +54,21 @@ export interface DialogProps {
    * ```
    */
   footer?: ModalFooter
+  /**
+   * The main action, as data: the library draws the filled button (red with
+   * `tone: "destructive"`) at the right of the footer. It closes the modal
+   * when its `onClick` returns or its Promise resolves (with a spinner
+   * meanwhile), and stays open when it throws or rejects. With `form`, it
+   * submits the form in the body and your `onSubmit` decides. Prefer this to
+   * `footer`.
+   */
+  primaryAction?: PrimaryActionSpec
+  /**
+   * The second action, outlined, before the main one. Without `onClick`,
+   * `href` or `form`, it only closes the modal: `{ label: "Cancelar" }`.
+   * With an `onClick` ("Limpar"), it runs it and the modal stays open.
+   */
+  secondaryAction?: ActionSpec
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -59,7 +79,10 @@ export interface DialogProps {
    */
   dismissible?: boolean
   hideCloseButton?: boolean
-  /** Name of the X. @default "Fechar" */
+  /**
+   * Name of the X. Defaults to the `UIProvider`'s `labels.dialog.close`, or
+   * `defaultDialogLabels.close` ("Fechar").
+   */
   closeLabel?: string
   /** Handler do auto-focus do Radix ao abrir (ex.: direcionar o foco inicial). */
   onOpenAutoFocus?: (event: Event) => void
@@ -72,8 +95,13 @@ export interface DialogProps {
   onCloseAutoFocus?: (event: Event) => void
   /** Visual size of the modal. */
   size?: "sm" | "md" | "lg" | "xl"
-  /** Extra class on the content element. */
-  className?: string
+  /**
+   * Inner spacing of the panel, on the same scale as `Card` and `Popover`:
+   * `"default"` 24px, `"compact"` 16px (a short confirmation, a dense form),
+   * `"none"` for edge-to-edge content (command lists, media lightboxes).
+   * @default "default"
+   */
+  padding?: "default" | "compact" | "none"
   /** The content panel (`[data-slot="dialog-content"]`). */
   ref?: React.Ref<HTMLDivElement>
   /**
@@ -96,21 +124,32 @@ function Dialog({
   description,
   children,
   footer,
+  primaryAction,
+  secondaryAction,
   open,
   defaultOpen,
   onOpenChange,
   dismissible = true,
   hideCloseButton = false,
-  closeLabel = DEFAULT_CLOSE_LABEL,
+  closeLabel: closeLabelProp,
   onOpenAutoFocus,
   onCloseAutoFocus,
   size = "md",
-  className,
+  padding = "default",
   ref,
   contentProps,
+  ...libraryProps
 }: DialogProps) {
   const showCloseButton = dismissible && !hideCloseButton
   const [isOpen, setOpen] = useModalOpen({ open, defaultOpen, onOpenChange })
+  const closeLabel = useCloseLabel(closeLabelProp)
+  // While the main action works, the modal stays open: the X, Escape, a
+  // click outside and the secondary action wait for it, as in AlertDialog.
+  const [busy, setBusy] = React.useState(false)
+  const handleOpenChange = (next: boolean) => {
+    if (!next && busy) return
+    setOpen(next)
+  }
   // Without a `trigger`, focus goes back to where it was when the dialog opened.
   const returnFocus = useReturnFocus({
     open: isOpen,
@@ -123,10 +162,18 @@ function Dialog({
   // Opened from a dark part of the page, the modal and its backdrop are dark too.
   const theme = useLayerTheme()
   const composedContentRef = useComposedRefs(contentRef, theme.contentRef, ref)
-  const footerContent = renderModalFooter(footer, () => setOpen(false))
+  // A long text with nothing to focus is still reachable by keyboard.
+  const bodyTabStop = useBodyTabStop()
+  const footerContent = useModalFooter(
+    "Dialog",
+    { footer, primaryAction, secondaryAction },
+    () => setOpen(false),
+    setBusy,
+  )
+  const painted = readLibraryClass(libraryProps)
 
   return (
-    <DialogPrimitive.Root open={isOpen} onOpenChange={setOpen}>
+    <DialogPrimitive.Root open={isOpen} onOpenChange={handleOpenChange}>
       {trigger ? (
         <DialogPrimitive.Trigger asChild data-slot="dialog-trigger" ref={theme.anchorRef}>
           {asTriggerElement(trigger)}
@@ -138,13 +185,20 @@ function Dialog({
           className={cn(overlayBase, theme.className)}
         />
         <DialogPrimitive.Content
-          {...contentProps}
+          {...omitStyleProps(contentProps ?? {})}
           ref={composedContentRef}
           data-slot="dialog-content"
-          // Without a description Radix still points here, at an id no element
-          // has: leave the attribute out.
-          {...(description ? {} : { "aria-describedby": undefined })}
-          className={cn(dialogContentBase, SIZE_CLASSES[size], theme.className, className)}
+          // Without a description Radix may still point at an id no element
+          // has: keep only the app's own description, if it gave one.
+          {...(description ? {} : { "aria-describedby": contentProps?.["aria-describedby"] })}
+          className={cn(
+            dialogContentBase,
+            SIZE_CLASSES[size],
+            padding === "compact" && "gap-3 p-4",
+            padding === "none" && "gap-0 p-0",
+            theme.className,
+            painted,
+          )}
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={returnFocus}
           onEscapeKeyDown={(e) => {
@@ -167,7 +221,7 @@ function Dialog({
           <OverlayContainerProvider container={overlayContainer}>
             <DialogPrimitive.Title
               data-slot="dialog-title"
-              className={cn("shrink-0 text-lg font-semibold", showCloseButton && titleBesideClose)}
+              className={cn("shrink-0", TYPE_SCALE.section, showCloseButton && titleBesideClose)}
             >
               {title}
             </DialogPrimitive.Title>
@@ -180,16 +234,31 @@ function Dialog({
               </DialogPrimitive.Description>
             ) : null}
             {children ? (
-              <div data-slot="dialog-body" className={modalBodyClass(className)}>
+              <div
+                data-slot="dialog-body"
+                ref={bodyTabStop.ref}
+                tabIndex={bodyTabStop.tabIndex}
+                className={modalBodyClass(padding)}
+                onFocus={keepFocusRingInView}
+              >
                 {children}
               </div>
             ) : null}
             {footerContent ? (
               <div data-slot="dialog-footer" className="flex shrink-0 justify-end gap-2">
-                {footerContent}
+                <ButtonGroupAlignContext.Provider value="end">
+                  {footerContent}
+                </ButtonGroupAlignContext.Provider>
               </div>
             ) : null}
-            {showCloseButton ? <ModalCloseButton label={closeLabel} slot="dialog-close" /> : null}
+            {showCloseButton ? (
+              <ModalCloseButton
+                label={closeLabel}
+                disabled={busy}
+                slot="dialog-close"
+                compact={padding === "compact"}
+              />
+            ) : null}
           </OverlayContainerProvider>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
@@ -200,3 +269,6 @@ function Dialog({
 Dialog.displayName = "Dialog"
 
 export { Dialog }
+export { type DialogLabels, defaultDialogLabels } from "./_internal/modal-close"
+export type { OverlayContentProps } from "./_internal/content-props"
+export type { ModalFooter, ModalFooterHelpers } from "./_internal/modal-state"

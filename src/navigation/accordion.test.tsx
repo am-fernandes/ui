@@ -25,6 +25,18 @@ describe("Accordion", () => {
     expect(screen.getByText("Resposta 2")).toBeVisible()
   })
 
+  it("draws the trigger focus ring inside, so it does not touch the answer", () => {
+    render(
+      <Accordion
+        type="single"
+        defaultValue="a"
+        items={[{ value: "a", title: "Pergunta", content: "Resposta" }]}
+      />,
+    )
+    const trigger = screen.getByRole("button", { name: "Pergunta" })
+    expect(trigger).toHaveClass("focus-visible:focus-outline-inset", "rounded-inner")
+  })
+
   it('supports type="multiple" — multiple items can be open at once', async () => {
     render(
       <Accordion

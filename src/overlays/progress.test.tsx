@@ -85,3 +85,12 @@ describe("Progress max and indeterminate", () => {
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0")
   })
 })
+
+describe("Progress label", () => {
+  it("shows what is running above the bar and names the bar with it", () => {
+    render(<Progress value={40} label="Enviando documentos" />)
+    const bar = screen.getByRole("progressbar", { name: "Enviando documentos" })
+    expect(bar).toHaveAttribute("aria-valuenow", "40")
+    expect(screen.getByText("Enviando documentos")).toHaveAttribute("data-slot", "progress-label")
+  })
+})

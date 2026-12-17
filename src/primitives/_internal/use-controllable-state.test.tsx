@@ -41,4 +41,14 @@ describe("useControllableState", () => {
     expect(onChange.mock.calls).toEqual([["b"], ["b"]])
     expect(result.current[0]).toBe("a")
   })
+
+  it("controlled: a parent that refuses without rendering again hears the next attempt", async () => {
+    const onChange = vi.fn()
+    const { result } = renderHook(() => useControllableState<boolean>(false, false, onChange))
+    act(() => result.current[1](true))
+    // Nothing rendered: the parent kept `false`. The next event compares with it.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+    act(() => result.current[1](true))
+    expect(onChange.mock.calls).toEqual([[true], [true]])
+  })
 })

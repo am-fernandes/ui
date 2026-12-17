@@ -6,7 +6,10 @@ import { Alert } from "./alert"
 describe("Alert", () => {
   it("renders title and description", () => {
     render(<Alert title="Aviso" description="Conteúdo" />)
-    expect(screen.getByText("Aviso")).toBeInTheDocument()
+    const title = screen.getByText("Aviso")
+    expect(title).toBeInTheDocument()
+    expect(title).toHaveClass("leading-normal")
+    expect(title).not.toHaveClass("leading-none")
     expect(screen.getByText("Conteúdo")).toBeInTheDocument()
   })
 
@@ -91,11 +94,6 @@ describe("Alert", () => {
     render(<Alert title="X" data-testid="al" aria-label="aviso" />)
     const el = screen.getByTestId("al")
     expect(el).toHaveAttribute("aria-label", "aviso")
-  })
-
-  it("forwards className", () => {
-    const { container } = render(<Alert title="X" className="custom-cls" />)
-    expect(container.querySelector('[data-slot="alert"]')).toHaveClass("custom-cls")
   })
 
   it("forwards ref to the root div", () => {

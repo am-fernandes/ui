@@ -8,19 +8,15 @@ import { describe, expect, it } from "vitest"
  * the migration page and in the agents' skill, not only as one loose line
  * among ~300 in the CHANGELOG.
  *
- * The 0.6 table of breaking changes missed the removed status tokens, the
- * new `--accent`, the two backgrounds, the dates in São Paulo and the typed
- * DateInput; the border changesets said what changed and not what to do.
- *
+ * The current migration page is 0.9 → 1.0. The old 0.6 page stays as history.
  * A changeset that breaks says what to do with one of the markers below
  * (`**Como migrar:**`, `**Quebra:**`, `**Telas do app mudam:**`…). Each such
- * changeset is cited by name on src/docs/Migration.mdx. Changesets are
- * consumed by a release, so only those still in `.changeset/` are checked.
+ * changeset is cited by name on the current migration page and in the skill.
  */
 
 const root = path.join(__dirname, "..", "..")
 const changesetDir = path.join(root, ".changeset")
-const migration = readFileSync(path.join(root, "src/docs/Migration.mdx"), "utf8")
+const migration = readFileSync(path.join(root, "src/docs/Migration1.mdx"), "utf8")
 const skill = readFileSync(
   path.join(root, "skills/designing-with-amfernandesinc-ui/reference/anti-patterns.md"),
   "utf8",
@@ -40,49 +36,49 @@ const changesets = existsSync(changesetDir)
 
 /** What each breaking change is called in the skill's migration table. */
 const SKILL_TERMS: Record<string, string> = {
-  "status-solid": "status-",
-  "app-shell-replaces-sidebar": "AppShell",
-  "button-type-button": 'type="button"',
-  "badge-span": "<span>",
-  "radius-levels": "Raio em três níveis",
-  "translucent-border": "Borda translúcida",
-  "border-strong": "border-border-strong",
-  "two-backgrounds": "bg-background",
-  "group-palette": "--accent",
-  "date-time-zone": "America/Sao_Paulo",
-  "date-input-typeable": "DateInput",
-  "video-states": "objectFit",
-  "image-fallback": "Sem imagem",
-  "add-months-month-end": "addMonths",
-  "data-table-write-excel-file": "xlsx",
-  "tailwind-peer": "Tailwind 4.1",
+  "opinionated-classname": "className",
+  "toast-closed-options": "ToastAction",
+  "input-text-types-only": "InputType",
+  "closed-dom-attributes": "Atributos HTML numa lista fechada",
+  "calendar-closed-props": "`Calendar` com props fechadas",
+  "button-text-children": "ButtonText",
+  "render-link-provider": "`renderLink` só no `UIProvider`",
+  "empty-state-density": '`density="compact"` no `EmptyState`',
+  "alert-dialog-tone": "`tone` no `AlertDialog`",
+  "closed-sizes": "Tamanhos em escalas fechadas",
+  "cn-private": "Sem `cn` na lib",
+  "app-lint-sem-classe": "Lint do app sem classe",
+  "closed-overlay-placement": "Proporção, distância e espera fechadas",
+  "subpath-internals-server-modules": "Subpaths só com o que a raiz exporta",
+  "sem-apis-obsoletas": "Sem APIs obsoletas",
+  "lint-register-checkbox": "`register` em `Checkbox`/`Switch`",
+  "scale-types": "Escalas sem `null`",
 }
 
-const SUMMARY = "0-migracao-0-6"
+const SUMMARY = "0-migracao-1-0"
 
 describe("migration notes", () => {
   const breaking = changesets.filter(({ slug, text }) => slug !== SUMMARY && MARKER.test(text))
 
-  it("every changeset that breaks is cited on the migration page", () => {
+  it("every changeset that breaks is cited on the current migration page", () => {
     const missing = breaking
       .map(({ slug }) => slug)
       .filter((slug) => !migration.includes(`\`${slug}\``))
     expect(missing).toEqual([])
   })
 
-  it("every changeset the migration page cites exists, until 0.6 is released", () => {
-    // The release consumes the changesets: after it, the page is history.
+  it("every changeset the current migration page cites exists", () => {
     if (!changesets.some((c) => c.slug === SUMMARY)) return
     const cited = [...migration.matchAll(/<br\/>`([a-z0-9-]+)`(?:, `([a-z0-9-]+)`)?/g)].flatMap(
       (match) => [match[1], match[2]].filter((slug): slug is string => slug != null),
     )
-    expect(cited.length).toBeGreaterThan(10)
+    expect(cited.length).toBeGreaterThan(0)
     const slugs = new Set(changesets.map((c) => c.slug))
     expect(cited.filter((slug) => !slugs.has(slug))).toEqual([])
   })
 
   it("every breaking change is in the agents' skill migration table", () => {
-    const section = skill.slice(skill.indexOf("### Migrar de 0.5.x para 0.6"))
+    const section = skill.slice(skill.indexOf("### Migrar de 0.9.x para 1.0"))
     const missing = Object.entries(SKILL_TERMS)
       .filter(([, term]) => !section.includes(term))
       .map(([slug, term]) => `${slug}: ${term}`)
@@ -92,13 +88,83 @@ describe("migration notes", () => {
     expect(unmapped).toEqual([])
   })
 
-  it("the release opens with the summary (a minor changeset that sorts first)", () => {
+  // CONTRIBUTING: `major` for what breaks an app. A breaking change filed as
+  // minor lands under "Minor Changes" in the CHANGELOG.
+  it("every changeset that breaks is a major", () => {
+    const notMajor = breaking
+      .filter(({ text }) => !text.includes('"@amfernandesinc/ui": major'))
+      .map(({ slug }) => slug)
+    expect(notMajor).toEqual([])
+  })
+
+  // "Deixa de aceitar" is a break in other words: without a marker it lands
+  // under Minor Changes and off the migration page (`scale-types` did).
+  it("a changeset that takes a value away carries a marker", () => {
+    const unmarked = changesets
+      .filter(({ slug }) => slug !== SUMMARY)
+      .filter(({ text }) => /deixa(?:m)? de aceitar|não aceita(?:m)? mais/.test(text))
+      .filter(({ text }) => !MARKER.test(text))
+      .map(({ slug }) => slug)
+    expect(unmarked).toEqual([])
+  })
+
+  // Breaks filed inside another entry, or as a behaviour change, that the
+  // marker alone does not bring to the page.
+  it("the breaks inside other entries are on the page and in the skill", () => {
+    const row = (text: string, start: string) =>
+      text.split("\n").find((line) => line.startsWith(start)) ?? ""
+    const closedDom = changesets.find((c) => c.slug === "closed-dom-attributes")?.text ?? ""
+    const quebra = closedDom.slice(closedDom.indexOf("**Quebra:**"))
+    expect({
+      // The overlays' `contentProps` went from every div attribute to the list.
+      changeset: quebra.includes("`contentProps`"),
+      page: row(migration, "| **Atributos HTML numa lista fechada**").includes("`contentProps`"),
+      skill: row(skill, "| Atributos HTML numa lista fechada |").includes("`contentProps`"),
+      // `dateColumn`/`formattedColumn` swapped `className` for `tone` and `mono`.
+      columnsChangeset: /`dateColumn`[^\n]*`tone`/.test(
+        changesets.find((c) => c.slug === "opinionated-classname")?.text ?? "",
+      ),
+      columnsPage: /`dateColumn`[^\n]*`tone`/.test(
+        row(migration, "| **Sem escape hatch de estilo**"),
+      ),
+      columnsSkill: /`dateColumn`[^\n]*`tone`/.test(row(skill, "| Sem `className`")),
+      // A toast with `dismissible: false` no longer goes away after 4 s.
+      toast: migration.includes("<br/>`toast-not-dismissible`"),
+    }).toEqual({
+      changeset: true,
+      page: true,
+      skill: true,
+      columnsChangeset: true,
+      columnsPage: true,
+      columnsSkill: true,
+      toast: true,
+    })
+  })
+
+  // `pageIndicator` took the page index from 0; `pageOf` takes the page from
+  // 1. Both are `(number, number) => string`, so tsc accepts the old function
+  // moved as it was, and page 1 then reads "Página 2 de 3". A rename alone
+  // would teach that bug.
+  it("pageIndicator → pageOf says the page now starts at 1", () => {
+    const startsAtOne = /pageOf[^|\n]*a partir de 1/
+    const texts = {
+      migration: migration.split("\n").find((line) => line.includes("`sem-apis-obsoletas`")),
+      changeset: changesets.find((c) => c.slug === "sem-apis-obsoletas")?.text,
+      skill: skill.split("\n").find((line) => line.startsWith("| Sem APIs obsoletas |")),
+    }
+    expect(
+      Object.entries(texts)
+        .filter(([, text]) => !startsAtOne.test(text ?? ""))
+        .map(([where]) => where),
+    ).toEqual([])
+  })
+
+  it("the release opens with the summary (the major changeset, sorted first)", () => {
     const first = changesets.map((c) => c.slug).sort()[0]
-    if (first === undefined) return
     const summary = changesets.find((c) => c.slug === SUMMARY)
     if (!summary) return
     expect(first).toBe(SUMMARY)
-    expect(summary.text).toContain('"@amfernandesinc/ui": minor')
-    expect(summary.text).toContain("Migração 0.6")
+    expect(summary.text).toContain('"@amfernandesinc/ui": major')
+    expect(summary.text).toContain("Migração 1.0")
   })
 })

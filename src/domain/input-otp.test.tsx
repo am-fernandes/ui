@@ -1,11 +1,19 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import * as React from "react"
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest"
+import { Controller, useForm } from "react-hook-form"
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
+import { reportFormValidity, submitForm } from "../lib/form"
 import { InputOTP, REGEXP_ONLY_DIGITS } from "./input-otp"
 
 afterEach(() => {
   cleanup()
+})
+
+// A focused input-otp looks for a password manager's badge on a timer, with
+// elementFromPoint, which jsdom lacks. The validation tests focus the field.
+beforeAll(() => {
+  document.elementFromPoint ??= () => null
 })
 
 // input-otp syncs the selection after every change with timers of 0, 10 and
@@ -229,6 +237,209 @@ describe("InputOTP", () => {
       expect((screen.getByTestId("form") as HTMLFormElement).checkValidity()).toBe(false)
     })
 
+    // Regressão: o input só tinha maxLength, e o pattern ^\d+$ aceita "123":
+    // um envio nativo mandava três dígitos num campo de seis.
+    it("um código incompleto barra o envio nativo, com a mensagem de tamanho", () => {
+      render(
+        <form data-testid="form">
+          <InputOTP length={6} label="Código" required defaultValue="123" />
+        </form>,
+      )
+      const form = screen.getByTestId("form") as HTMLFormElement
+      const input = screen.getByRole("textbox", { name: /Código/ }) as HTMLInputElement
+      expect(input.validity.valid).toBe(false)
+      expect(input.validationMessage).toBe("Use pelo menos 6 caracteres (agora são 3).")
+      act(() => {
+        reportFormValidity(form)
+      })
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Use pelo menos 6 caracteres (agora são 3).",
+      )
+      fireEvent.change(input, { target: { value: "123456" } })
+      expect(input.validity.valid).toBe(true)
+      expect(form.checkValidity()).toBe(true)
+    })
+
+    // Regressão: o aviso só mudava depois do re-render. Um app que envia o
+    // form em onValueChange, no último dígito, era barrado pelo aviso de
+    // "agora são 5" com o campo já cheio.
+    it.each(["onValueChange", "onComplete"] as const)(
+      "um envio automático no último dígito, em %s, não é barrado",
+      (from) => {
+        const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault())
+        function AutoSubmit() {
+          const [code, setCode] = React.useState("")
+          const formRef = React.useRef<HTMLFormElement>(null)
+          return (
+            <form ref={formRef} onSubmit={onSubmit}>
+              <InputOTP
+                length={6}
+                label="Código"
+                required
+                value={code}
+                onValueChange={(next) => {
+                  setCode(next)
+                  if (from === "onValueChange" && next.length === 6)
+                    formRef.current?.requestSubmit()
+                }}
+                onComplete={() => {
+                  if (from === "onComplete") formRef.current?.requestSubmit()
+                }}
+              />
+            </form>
+          )
+        }
+        render(<AutoSubmit />)
+        const input = screen.getByRole("textbox", { name: /Código/ }) as HTMLInputElement
+        fireEvent.change(input, { target: { value: "12345" } })
+        expect(input.validationMessage).toBe("Use pelo menos 6 caracteres (agora são 5).")
+        fireEvent.change(input, { target: { value: "123456" } })
+        expect(onSubmit).toHaveBeenCalledTimes(1)
+        expect(input.validity.valid).toBe(true)
+      },
+    )
+
+    // O aviso vale para o código que fica no campo: um sexto dígito que o app
+    // não aceita não deixa passar os cinco que estão lá.
+    it("um código que o app recusa mantém o aviso do código que está no campo", () => {
+      render(
+        <form data-testid="form">
+          <InputOTP length={6} label="Código" value="12345" onValueChange={() => {}} />
+        </form>,
+      )
+      const input = screen.getByRole("textbox", { name: /Código/ }) as HTMLInputElement
+      fireEvent.change(input, { target: { value: "123456" } })
+      expect(input.value).toBe("12345")
+      expect(input.validationMessage).toBe("Use pelo menos 6 caracteres (agora são 5).")
+      expect((screen.getByTestId("form") as HTMLFormElement).checkValidity()).toBe(false)
+    })
+
+    // Regressão: o aviso de tamanho era escrito a cada render. Com o código
+    // completo, ele apagava a mensagem que o app pôs no input pela ref
+    // (setCustomValidity, como no Migration1 e no react-hook-form). Um
+    // re-render qualquer, ou o próprio aviso do envio, deixava o form válido.
+    it("uma mensagem do app (setCustomValidity) num código completo sobrevive a um re-render e ao envio", () => {
+      const ref = React.createRef<HTMLInputElement>()
+      function App({ label }: { label: string }) {
+        React.useEffect(() => {
+          ref.current?.setCustomValidity("Código expirado")
+        }, [])
+        return (
+          <form data-testid="form">
+            <InputOTP ref={ref} length={6} label={label} defaultValue="123456" />
+          </form>
+        )
+      }
+      const { rerender } = render(<App label="Código" />)
+      rerender(<App label="Código de acesso" />)
+      expect(ref.current?.validationMessage).toBe("Código expirado")
+      const form = screen.getByTestId("form") as HTMLFormElement
+      act(() => {
+        reportFormValidity(form)
+      })
+      expect(screen.getByRole("alert")).toHaveTextContent("Código expirado")
+      expect(ref.current?.validationMessage).toBe("Código expirado")
+      expect(form.checkValidity()).toBe(false)
+    })
+
+    // Regressão: o aviso de tamanho só era escrito quando mudava. Um app
+    // que limpa a própria mensagem a cada edição (setCustomValidity(""),
+    // como no MDN) apagava o aviso que a lib tinha acabado de pôr, e um
+    // código de cinco dígitos passava no envio nativo de novo.
+    it("um app que limpa a própria mensagem em onValueChange não apaga o aviso de tamanho", () => {
+      const ref = React.createRef<HTMLInputElement>()
+      function App() {
+        const [code, setCode] = React.useState("123456")
+        React.useEffect(() => {
+          ref.current?.setCustomValidity("Código expirado")
+        }, [])
+        return (
+          <form data-testid="form">
+            <InputOTP
+              ref={ref}
+              length={6}
+              label="Código"
+              value={code}
+              onValueChange={(next) => {
+                setCode(next)
+                ref.current?.setCustomValidity("")
+              }}
+            />
+          </form>
+        )
+      }
+      render(<App />)
+      const form = screen.getByTestId("form") as HTMLFormElement
+      const input = screen.getByRole("textbox", { name: /Código/ }) as HTMLInputElement
+      expect(input.validationMessage).toBe("Código expirado")
+      fireEvent.change(input, { target: { value: "12345" } })
+      expect(input.validationMessage).toBe("Use pelo menos 6 caracteres (agora são 5).")
+      expect(form.checkValidity()).toBe(false)
+      act(() => {
+        reportFormValidity(form)
+      })
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Use pelo menos 6 caracteres (agora são 5).",
+      )
+      fireEvent.change(input, { target: { value: "123456" } })
+      expect(form.checkValidity()).toBe(true)
+    })
+
+    // O react-hook-form com shouldUseNativeValidation termina a validação de
+    // um campo válido com setCustomValidity(""). Depois de um envio com o
+    // código inteiro, apagar um dígito não pode deixar o código curto passar.
+    it("com o react-hook-form (shouldUseNativeValidation), apagar um dígito depois de enviar barra o envio", async () => {
+      const onSubmit = vi.fn()
+      function App() {
+        const { control, handleSubmit } = useForm<{ code: string }>({
+          defaultValues: { code: "" },
+          shouldUseNativeValidation: true,
+        })
+        return (
+          <form data-testid="form" onSubmit={handleSubmit((data) => onSubmit(data.code))}>
+            <Controller
+              control={control}
+              name="code"
+              rules={{ required: "Informe o código" }}
+              render={({ field }) => (
+                <InputOTP
+                  ref={field.ref}
+                  length={6}
+                  label="Código"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  onBlur={field.onBlur}
+                />
+              )}
+            />
+          </form>
+        )
+      }
+      render(<App />)
+      const form = screen.getByTestId("form") as HTMLFormElement
+      const input = screen.getByRole("textbox", { name: /Código/ }) as HTMLInputElement
+      const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+      fireEvent.change(input, { target: { value: "123456" } })
+      act(() => submitForm(form))
+      await settle()
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+      fireEvent.change(input, { target: { value: "12345" } })
+      await settle()
+      expect(input.validationMessage).toBe("Use pelo menos 6 caracteres (agora são 5).")
+      act(() => submitForm(form))
+      await settle()
+      expect(onSubmit.mock.calls).toEqual([["123456"]])
+    })
+
+    it("vazio e sem required, o campo não barra o envio", () => {
+      render(
+        <form data-testid="form">
+          <InputOTP length={6} label="Código" />
+        </form>,
+      )
+      expect((screen.getByTestId("form") as HTMLFormElement).checkValidity()).toBe(true)
+    })
+
     it("sem value, guarda o que foi digitado a partir de defaultValue", () => {
       const onValueChange = vi.fn()
       render(<InputOTP length={4} defaultValue="12" onValueChange={onValueChange} />)
@@ -239,6 +450,108 @@ describe("InputOTP", () => {
       expect(onValueChange).toHaveBeenLastCalledWith("123")
     })
   })
+  describe("colar código", () => {
+    function pasteInto(input: HTMLElement, text: string) {
+      fireEvent.paste(input, { clipboardData: { getData: () => text } })
+    }
+
+    it.each(["123 456", "123-456", "Seu código é 123-456"])("extrai os dígitos de %s", (paste) => {
+      const onValueChange = vi.fn()
+      function Wrapper() {
+        const [v, setV] = React.useState("")
+        return (
+          <InputOTP
+            length={6}
+            value={v}
+            onValueChange={(next) => {
+              setV(next)
+              onValueChange(next)
+            }}
+          />
+        )
+      }
+      render(<Wrapper />)
+      const input = screen.getByRole("textbox") as HTMLInputElement
+      pasteInto(input, paste)
+      expect(onValueChange).toHaveBeenLastCalledWith("123456")
+      expect(input.value).toBe("123456")
+    })
+
+    it("keeps letters that a custom pattern allows", () => {
+      const onValueChange = vi.fn()
+      function Wrapper() {
+        const [v, setV] = React.useState("")
+        return (
+          <InputOTP
+            length={6}
+            value={v}
+            onValueChange={(next) => {
+              setV(next)
+              onValueChange(next)
+            }}
+            pattern="^[a-zA-Z0-9]+$"
+          />
+        )
+      }
+      render(<Wrapper />)
+      pasteInto(screen.getByRole("textbox"), "AB-12 34")
+      expect(onValueChange).toHaveBeenLastCalledWith("AB1234")
+    })
+
+    function Controlled({ initial, onValueChange }: { initial: string; onValueChange: Reported }) {
+      const [v, setV] = React.useState(initial)
+      return (
+        <InputOTP
+          length={6}
+          value={v}
+          onValueChange={(next) => {
+            setV(next)
+            onValueChange(next)
+          }}
+        />
+      )
+    }
+    type Reported = (value: string) => void
+
+    // Regressão: cada dígito aceito do texto entrava, e o input-otp cortava
+    // em seis. O número do texto ia junto e o código saía errado.
+    it.each([
+      "Código de 6 dígitos: 482913",
+      "2FA: 482913",
+      "Em 15/12, use 482913",
+      // Com o espaço que não quebra de um código formatado.
+      "Em 15/12: 482\u00a0913",
+    ])("pega o código inteiro de %s, sem os números em volta", (paste) => {
+      const onValueChange = vi.fn()
+      render(<Controlled initial="" onValueChange={onValueChange} />)
+      const input = screen.getByRole("textbox") as HTMLInputElement
+      pasteInto(input, paste)
+      expect(onValueChange).toHaveBeenLastCalledWith("482913")
+      expect(input.value).toBe("482913")
+    })
+
+    // Regressão: o foco seleciona a última casa, e o código colado entrava
+    // no lugar dela: "123456" com "987654" colado virava "123459".
+    it("um código inteiro colado num campo cheio substitui o campo", () => {
+      const onValueChange = vi.fn()
+      render(<Controlled initial="123456" onValueChange={onValueChange} />)
+      const input = screen.getByRole("textbox") as HTMLInputElement
+      fireEvent.focus(input)
+      pasteInto(input, "987654")
+      expect(onValueChange).toHaveBeenLastCalledWith("987654")
+      expect(input.value).toBe("987654")
+    })
+
+    it("um pedaço do código entra onde está o cursor", () => {
+      const onValueChange = vi.fn()
+      render(<Controlled initial="123" onValueChange={onValueChange} />)
+      const input = screen.getByRole("textbox") as HTMLInputElement
+      fireEvent.focus(input)
+      pasteInto(input, "45")
+      expect(onValueChange).toHaveBeenLastCalledWith("12345")
+    })
+  })
+
   it("onBlur é chamado quando o foco sai do código", () => {
     const onBlur = vi.fn()
     render(<InputOTP length={4} value="" onValueChange={() => {}} onBlur={onBlur} />)

@@ -347,6 +347,12 @@ describe("Schedule", () => {
       expect(blocks).toHaveLength(2)
       expect((blocks[0] as HTMLElement).style.width).toMatch(/^calc\(33\.333\d*% - 4px\)$/)
       const more = within(column).getByRole("button", { name: /^\+3 mais/ })
+      expect(more).toHaveTextContent("+3 mais")
+      expect(more).not.toHaveClass("truncate")
+      // As tall as the whole lines of 22px that fit in the hour (48px), and
+      // no taller: the next event can start right below.
+      expect(more).toHaveClass("min-h-6", "overflow-hidden", "leading-5.5")
+      expect(more.style.maxHeight).toBe("46px")
       await userEvent.click(more)
       // 2 blocks in the column ("Visita…, 10:00 – 11:00, …") and 3 chips in the list ("10:00 Visita…").
       expect(await screen.findAllByRole("button", { name: /Visita/ })).toHaveLength(5)
@@ -398,12 +404,16 @@ describe("Schedule", () => {
       expect(container.querySelectorAll('[data-slot="schedule-day-column"]')).toHaveLength(1)
     })
 
-    it("scrolls to scrollToHour and labels the hours", () => {
-      const { container } = renderSchedule({ defaultView: "week", scrollToHour: 7, hourHeight: 40 })
+    it("scrolls to scrollToHour and labels the hours; compact makes an hour 36px", () => {
+      const { container } = renderSchedule({
+        defaultView: "week",
+        scrollToHour: 7,
+        density: "compact",
+      })
       const scroll = container.querySelector('[data-slot="schedule-scroll"]') as HTMLElement
-      expect(scroll.scrollTop).toBe(7 * 40 - 8)
+      expect(scroll.scrollTop).toBe(7 * 36 - 8)
       const grid = scroll.firstElementChild as HTMLElement
-      expect(grid.style.height).toBe(`${24 * 40}px`)
+      expect(grid.style.height).toBe(`${24 * 36}px`)
       expect(within(scroll).getByText("07:00")).toBeInTheDocument()
       // The first hour has no label (it would sit on the top edge).
       expect(within(scroll).queryByText("00:00")).not.toBeInTheDocument()
@@ -709,10 +719,17 @@ describe("Schedule", () => {
       expect(screen.getByRole("button", { name: /^\+1 mais/ })).toBeInTheDocument()
     })
 
-    it("timeGridMaxHeight sets the height of the scrolling grid", () => {
-      const { container } = renderSchedule({ defaultView: "week", timeGridMaxHeight: 400 })
-      const grid = container.querySelector('[data-slot="schedule-scroll"]') as HTMLElement
-      expect(grid.style.maxHeight).toBe("400px")
+    it("timeGridMaxHeight sets the height of the scrolling grid, on the closed scale", () => {
+      const grid = (props: Partial<ScheduleProps>) => {
+        const { container, unmount } = renderSchedule({ defaultView: "week", ...props })
+        const value = (container.querySelector('[data-slot="schedule-scroll"]') as HTMLElement)
+          .style.maxHeight
+        unmount()
+        return value
+      }
+      expect(grid({})).toBe("36rem")
+      expect(grid({ timeGridMaxHeight: "sm" })).toBe("20rem")
+      expect(grid({ timeGridMaxHeight: "none" })).toBe("none")
     })
   })
 })

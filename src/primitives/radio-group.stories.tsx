@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, fn, userEvent, within } from "@storybook/test"
 import { BuildingIcon, CrownIcon, ZapIcon } from "lucide-react"
 import { useState } from "react"
+import { expect, fn, userEvent, within } from "storybook/test"
 
 import { Button } from "./button"
 import { RadioGroup } from "./radio-group"
+import { Stack } from "./stack"
+import { Typography } from "./typography"
 
 const meta: Meta<typeof RadioGroup> = {
   title: "Primitives/RadioGroup",
@@ -15,7 +17,7 @@ const meta: Meta<typeof RadioGroup> = {
     docs: {
       description: {
         component: [
-          "RadioGroup data-driven. Passe `options: RadioGroupItemData[]` (o nome antigo, `values`, ainda funciona e está obsoleto).",
+          "RadioGroup data-driven. Passe `options: RadioGroupOption[]`, o mesmo nome do `SegmentedControl` e do `CheckboxGroup`.",
           "",
           "Cada item: `value`, `label`, opcional `icon`, `disabled`.",
           "",
@@ -90,15 +92,20 @@ export const InForm: Story = {
     const [sent, setSent] = useState<string | null>(null)
     return (
       <form
-        className="flex flex-col items-start gap-4"
         onSubmit={(event) => {
           event.preventDefault()
           setSent(String(new FormData(event.currentTarget).get("plano")))
         }}
       >
-        <RadioGroup label="Plano" name="plano" required options={PLANS} />
-        <Button type="submit">Enviar</Button>
-        {sent ? <output className="text-sm">Enviado: {sent}</output> : null}
+        <Stack align="start">
+          <RadioGroup label="Plano" name="plano" required options={PLANS} />
+          <Button type="submit">Enviar</Button>
+          {sent ? (
+            <output>
+              <Typography as="span">Enviado: {sent}</Typography>
+            </output>
+          ) : null}
+        </Stack>
       </form>
     )
   },
@@ -116,10 +123,10 @@ export const Controlled: Story = {
   render: () => {
     const [value, setValue] = useState("free")
     return (
-      <div className="flex flex-col gap-4">
+      <Stack>
         <RadioGroup label="Plano" options={PLANS_RICH} value={value} onValueChange={setValue} />
-        <p className="text-sm text-muted-foreground">Selecionado: {value}</p>
-      </div>
+        <Typography tone="muted">Selecionado: {value}</Typography>
+      </Stack>
     )
   },
 }

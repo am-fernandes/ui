@@ -1,10 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, waitFor, within } from "@storybook/test"
 import { Download, Filter, Plus, Search } from "lucide-react"
 import * as React from "react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 
+import { frame } from "../../.storybook/frame"
+import { List } from "../data/list"
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
+import { Inline } from "../primitives/inline"
 import { Input } from "../primitives/input"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { Dialog } from "./dialog"
 import { Sheet } from "./sheet"
 import { Tour, type TourCloseReason, type TourProps, type TourStep } from "./tour"
@@ -38,31 +44,40 @@ const steps: TourStep[] = [
 
 function LeadsScreen({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button id="tour-novo-lead">
-          <Plus /> Novo lead
-        </Button>
-        <div id="tour-busca" className="w-64">
-          <Input
-            label="Buscar lead"
-            labelPosition="hidden"
-            placeholder="Buscar lead"
-            leadingIcon={<Search className="size-4" />}
-          />
-        </div>
-        <div className="ml-auto flex gap-2">
-          <Button id="tour-filtros" variant="outline">
-            <Filter /> Filtros
+    <Stack>
+      <Inline align="between">
+        <Inline>
+          <Button id="tour-novo-lead" icon={<Plus />}>
+            Novo lead
           </Button>
-          <Button id="tour-exportar" variant="outline">
-            <Download /> Exportar
+          <div id="tour-busca">
+            <Input
+              label="Buscar lead"
+              labelPosition="hidden"
+              placeholder="Buscar lead"
+              leadingIcon={<Search />}
+            />
+          </div>
+        </Inline>
+        <ButtonGroup aria-label="Ações da lista" width="fit">
+          <Button id="tour-filtros" variant="outline" icon={<Filter />}>
+            Filtros
           </Button>
-        </div>
-      </div>
-      <div className="h-48 rounded-md border bg-muted/40" />
+          <Button id="tour-exportar" variant="outline" icon={<Download />}>
+            Exportar
+          </Button>
+        </ButtonGroup>
+      </Inline>
+      <List
+        aria-label="Leads"
+        items={[
+          { id: "1", title: "Ana Souza", description: "Portal · Residencial Bosque" },
+          { id: "2", title: "Bruno Lima", description: "Site · Jardins do Lago" },
+          { id: "3", title: "Carla Dias", description: "Plantão · Residencial Bosque" },
+        ]}
+      />
       {children}
-    </div>
+    </Stack>
   )
 }
 
@@ -71,7 +86,7 @@ function TourDemo(props: Partial<TourProps>) {
   const [result, setResult] = React.useState<TourCloseReason | null>(null)
   return (
     <LeadsScreen>
-      <div className="flex items-center gap-3">
+      <Inline>
         <Button
           variant="secondary"
           onClick={() => {
@@ -82,11 +97,11 @@ function TourDemo(props: Partial<TourProps>) {
           Iniciar tour
         </Button>
         {result ? (
-          <p className="text-sm text-muted-foreground" data-testid="tour-result">
+          <Typography tone="muted" data-testid="tour-result">
             {result === "completed" ? "Tour concluído" : "Tour fechado antes do fim"}
-          </p>
+          </Typography>
         ) : null}
-      </div>
+      </Inline>
       <Tour
         steps={steps}
         open={open}
@@ -104,6 +119,7 @@ const meta = {
   title: "Overlays/Tour",
   component: Tour,
   tags: ["autodocs"],
+  decorators: [frame({ maxWidth: 768 })],
   parameters: {
     docs: {
       description: {
@@ -113,6 +129,8 @@ const meta = {
           "- `steps` — `{ target, title, content?, side?, align? }`. O `target` pode ser um ref, um seletor CSS ou uma função que devolve o elemento.",
           '- `open` controla quando o tour roda; `onClose(reason, dontShowAgain)` avisa como terminou: `"completed"` (Concluir na última etapa) ou `"dismissed"` (X ou Esc). `dontShowAgain` é o estado do checkbox. Salve a conclusão ali para não repetir o tour.',
           "- `spotlight` escurece a página em volta do alvo (padrão ligado). `showProgress` mostra “2 de 5”. `hideCloseButton` esconde o X. `withDontShowAgain` adiciona o checkbox “Não mostrar novamente” na última etapa.",
+          "- `labels` — textos trocáveis (próximo, concluir, fechar, progresso…); padrão em pt-BR (`defaultTourLabels`).",
+          "- Não há `className` / `style`.",
           "",
           "Não é modal: a página continua usável e clicar fora não encerra o tour. O foco vai para o balão a cada etapa e volta para onde estava no fim; o Tab, passando dos botões do balão, vai para o alvo e segue pela página.",
           "Mantenha tours curtos e nunca deixe informação essencial só dentro deles.",
@@ -151,7 +169,7 @@ function TargetInsideSheetDemo() {
   const [sheetOpen, setSheetOpen] = React.useState(false)
   const [tourOpen, setTourOpen] = React.useState(false)
   return (
-    <div className="flex flex-col items-start gap-4">
+    <Stack align="start">
       <Button
         variant="secondary"
         onClick={() => {
@@ -167,17 +185,17 @@ function TargetInsideSheetDemo() {
         title="Filtros"
         description="Refine a lista de leads."
       >
-        <div className="flex flex-col items-start gap-2">
-          <Button id="tour-sheet-filtrar" variant="outline">
-            <Filter /> Filtrar
+        <Stack gap="sm" align="start">
+          <Button id="tour-sheet-filtrar" variant="outline" icon={<Filter />}>
+            Filtrar
           </Button>
-          <Button id="tour-sheet-buscar" variant="outline">
-            <Search /> Buscar
+          <Button id="tour-sheet-buscar" variant="outline" icon={<Search />}>
+            Buscar
           </Button>
-          <Button id="tour-sheet-exportar" variant="outline">
-            <Download /> Exportar
+          <Button id="tour-sheet-exportar" variant="outline" icon={<Download />}>
+            Exportar
           </Button>
-        </div>
+        </Stack>
       </Sheet>
       <Tour
         open={tourOpen}
@@ -203,7 +221,7 @@ function TargetInsideSheetDemo() {
           },
         ]}
       />
-    </div>
+    </Stack>
   )
 }
 
@@ -223,7 +241,7 @@ function LateTargetDemo() {
   const [open, setOpen] = React.useState(false)
   const [loaded, setLoaded] = React.useState(false)
   return (
-    <div className="flex flex-col items-start gap-4">
+    <Stack align="start">
       <Button
         variant="secondary"
         onClick={() => {
@@ -234,15 +252,13 @@ function LateTargetDemo() {
       >
         Iniciar tour
       </Button>
-      <div className="h-24">
-        {loaded ? (
-          <Button id="tour-relatorio" variant="outline">
-            <Download /> Baixar relatório
-          </Button>
-        ) : (
-          <p className="text-sm text-muted-foreground">Carregando relatório…</p>
-        )}
-      </div>
+      {loaded ? (
+        <Button id="tour-relatorio" variant="outline" icon={<Download />}>
+          Baixar relatório
+        </Button>
+      ) : (
+        <Typography tone="muted">Carregando relatório…</Typography>
+      )}
       <Tour
         open={open}
         onClose={() => setOpen(false)}
@@ -254,7 +270,7 @@ function LateTargetDemo() {
           },
         ]}
       />
-    </div>
+    </Stack>
   )
 }
 
@@ -273,14 +289,14 @@ export const LateTarget: Story = {
 function TargetOpensDialogDemo() {
   const [open, setOpen] = React.useState(false)
   return (
-    <div className="flex flex-col items-start gap-4">
+    <Stack align="start">
       <Button variant="secondary" onClick={() => setOpen(true)}>
         Iniciar tour
       </Button>
       <Dialog
         trigger={
-          <Button id="tour-nova-proposta">
-            <Plus /> Nova proposta
+          <Button id="tour-nova-proposta" icon={<Plus />}>
+            Nova proposta
           </Button>
         }
         title="Nova proposta"
@@ -299,7 +315,7 @@ function TargetOpensDialogDemo() {
           },
         ]}
       />
-    </div>
+    </Stack>
   )
 }
 

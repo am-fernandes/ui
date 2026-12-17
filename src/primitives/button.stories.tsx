@@ -1,11 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, fn, userEvent, within } from "@storybook/test"
 import { ArrowRightIcon, DownloadIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
+import { expect, fn, userEvent, within } from "storybook/test"
 
+import { frame } from "../../.storybook/frame"
+import { Table } from "../data/table"
 import { Button } from "./button"
+import { ButtonGroup } from "./button-group"
 import { IconButton } from "./icon-button"
+import { Inline } from "./inline"
 import { Input } from "./input"
+import { Stack } from "./stack"
+import { Typography } from "./typography"
 
 const meta: Meta<typeof Button> = {
   title: "Primitives/Button",
@@ -16,17 +22,24 @@ const meta: Meta<typeof Button> = {
     docs: {
       description: {
         component: [
-          "Botão base do design system. 6 variantes, 3 tamanhos, estados (`loading`, `disabled`) e composição via `asChild`. Para um botão quadrado só de ícone use o `IconButton`.",
+          "Botão base do design system. 6 variantes, 3 tamanhos, estados (`loading`, `disabled`) e link via `href`. Para um botão quadrado só de ícone use o `IconButton`.",
+          "",
+          "**Agrupar ações:** vários botões no rodapé, toolbar ou grid → use `ButtonGroup` (`align` / `orientation`) em vez de `ml-auto`, `justify-self-start` ou `flex gap-2`. Ver **Primitives / ButtonGroup** (inclui a discussão Polaris / Braid).",
           "",
           "**API:**",
           "- `variant` — `default | destructive | outline | secondary | ghost | link`.",
           "- `size` — `sm` (32px), `md` (40px, padrão) ou `lg` (44px). É a altura da caixa inteira, igual à de um `Input`, `IconButton` ou `Toggle` do mesmo tamanho.",
+          "- `children` — o rótulo, só texto (ou números, como em `Cliques: {n}`).",
+          "- `icon` — ícone ao lado do rótulo (ex.: `<PlusIcon />` do `lucide-react`), com tamanho, espaço e `aria-hidden` da lib.",
+          '- `iconPosition` — `start` (padrão) ou `end`, para "Continuar →" e gatilhos de menu.',
+          "- `width` — `fit` (padrão) abraça o rótulo; `full` ocupa a largura do container (`w-full min-w-0`), sem `flex-1`.",
+          "- `truncate` — uma linha só com reticências; o texto completo aparece no tooltip da lib quando está cortado. Botões nunca quebram em várias linhas.",
           "- `loading` — spinner no lugar do rótulo, sem mudar a largura; o botão mantém o foco, ignora cliques e é anunciado como ocupado.",
           '- `labels` — textos para o leitor de tela (`loading`: "Carregando…").',
           "- `disabled` — desabilita o botão.",
-          "- `asChild` — renderiza o filho como elemento raiz (use com `<a>` ou `<Link>`).",
+          "- `href` — o botão vira link (`<a>`, ou o `Link` do roteador com o `renderLink` do `UIProvider`). Não existe `asChild` nem `className`.",
           '- `type` — `"button"` por padrão: dentro de um `<form>` o botão não envia nada. Use `type="submit"` no botão que envia.',
-          "- Repassa os demais atributos HTML de `<button>` (`onClick`, `aria-*`, etc).",
+          "- Do `<button>`, aceita só uma lista fechada: os atributos globais (`id`, `aria-*`, `data-*`, eventos `on*` como `onClick`) e os de formulário (`name`, `value`, `form*`); com `href`, também `target` e `rel`.",
           "",
           "**Exemplo:**",
           "",
@@ -36,7 +49,8 @@ const meta: Meta<typeof Button> = {
           '<Button variant="default">Confirmar</Button>',
           '<Button variant="outline" onClick={handleCancel}>Cancelar</Button>',
           '<Button type="submit" loading={isSaving}>Salvar</Button>',
-          '<Button asChild><a href="/docs">Docs</a></Button>',
+          '<Button href="/docs">Docs</Button>',
+          '<Button width="full" truncate>Enviar proposta comercial para análise</Button>',
           "```",
         ].join("\n"),
       },
@@ -84,20 +98,26 @@ const meta: Meta<typeof Button> = {
         defaultValue: { summary: "'button'" },
       },
     },
-    asChild: {
-      control: "boolean",
-      description:
-        "Renderiza o filho como elemento raiz (mantém estilos via Radix Slot). Use com `<a>` ou `<Link>`.",
-      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
-    },
     children: {
       control: "text",
-      description: "Conteúdo (texto, ícone ou ambos).",
-      table: { type: { summary: "ReactNode" } },
+      description: "Rótulo: só texto ou números. O ícone vai em `icon`.",
+      table: { type: { summary: "ButtonText" } },
     },
-    className: {
+    width: {
+      control: "select",
+      options: ["fit", "full"],
+      description: "fit abraça o rótulo. full ocupa a largura do container, sem flex-1.",
+      table: { type: { summary: '"fit" | "full"' }, defaultValue: { summary: "fit" } },
+    },
+    truncate: {
+      control: "boolean",
+      description:
+        "Uma linha só com reticências. O texto completo vai no tooltip da lib quando está cortado.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    href: {
       control: "text",
-      description: "Classes Tailwind extras.",
+      description: "Quando definido, o botão renderiza como link.",
       table: { type: { summary: "string" } },
     },
     onClick: {
@@ -143,14 +163,14 @@ export const Link: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <Inline>
       <Button variant="default">default</Button>
       <Button variant="destructive">destructive</Button>
       <Button variant="outline">outline</Button>
       <Button variant="secondary">secondary</Button>
       <Button variant="ghost">ghost</Button>
       <Button variant="link">link</Button>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: { description: { story: "Galeria com as 6 variantes lado a lado." } },
@@ -159,7 +179,7 @@ export const AllVariants: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <Inline>
       <Button size="sm">sm · 32px</Button>
       <Button size="md">md · 40px</Button>
       <Button size="lg">lg · 44px</Button>
@@ -172,7 +192,7 @@ export const Sizes: Story = {
       <Button size="lg" variant="outline">
         lg · 44px
       </Button>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
@@ -187,32 +207,19 @@ export const Sizes: Story = {
 const LONG_LABEL = "Enviar proposta comercial para análise"
 
 export const LongLabel: Story = {
+  decorators: [frame({ width: 176 })],
   render: () => (
-    <div
-      data-testid="narrow"
-      className="flex w-44 flex-col items-start gap-3 rounded-element border border-dashed border-border-strong p-2"
-    >
-      <Button variant="outline" className="max-w-full" title={LONG_LABEL}>
-        <span className="min-w-0 truncate">{LONG_LABEL}</span>
-      </Button>
-      <Button
-        variant="outline"
-        className="h-auto min-h-control-md py-2 text-left whitespace-normal"
-      >
+    <Stack data-testid="narrow">
+      <Button variant="outline" width="full" truncate>
         {LONG_LABEL}
       </Button>
-    </div>
+    </Stack>
   ),
   parameters: {
     docs: {
       description: {
         story: [
-          "O rótulo de um botão fica numa linha só: a altura é a do controle e não cresce. Rótulo curto é a regra. Quando o texto pode ser maior que o espaço (um dado do usuário, uma tela estreita), escolha um dos dois:",
-          "",
-          '- **truncar**: `className="max-w-full"` no botão e o texto num `<span className="min-w-0 truncate">`, com `title` para o texto inteiro;',
-          '- **quebrar**: `className="h-auto min-h-control-md py-2 whitespace-normal"`, e o botão cresce em altura.',
-          "",
-          "Sem um dos dois, o botão não quebra o texto e passa da largura do contêiner.",
+          'O rótulo de um botão fica numa linha só: a altura é a do controle e não cresce. Rótulo curto é a regra. Quando o texto pode ser maior que o espaço, use `width="full"` com `truncate` — o texto completo aparece no tooltip da lib quando está cortado.',
         ].join("\n"),
       },
     },
@@ -221,31 +228,25 @@ export const LongLabel: Story = {
 
 export const WithIcons: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button>
-        <PlusIcon />
-        Adicionar
-      </Button>
-      <Button variant="outline">
-        <DownloadIcon />
+    <Inline>
+      <Button icon={<PlusIcon />}>Adicionar</Button>
+      <Button variant="outline" icon={<DownloadIcon />}>
         Baixar
       </Button>
-      <Button>
+      <Button icon={<ArrowRightIcon />} iconPosition="end">
         Continuar
-        <ArrowRightIcon />
       </Button>
-      <Button variant="destructive">
-        <Trash2Icon />
+      <Button variant="destructive" icon={<Trash2Icon />}>
         Excluir
       </Button>
       <IconButton icon={<SearchIcon />} label="Buscar" variant="default" />
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
       description: {
         story:
-          "Ícones (leading ou trailing) recebem `size-4` automaticamente via CSS do componente. Use `lucide-react`. Só o ícone, sem texto: `IconButton`, que exige o nome acessível.",
+          'O ícone vai em `icon`, não nos `children` (que são só texto); a lib cuida do tamanho, do espaço e do `aria-hidden`. `iconPosition="end"` põe o ícone depois do rótulo. Use `lucide-react`. Só o ícone, sem texto: `IconButton`, que exige o nome acessível.',
       },
     },
   },
@@ -278,30 +279,32 @@ function PendingSubmitExample() {
   const [submits, setSubmits] = useState(0)
   return (
     <form
-      className="flex w-80 flex-col items-start gap-3"
       onSubmit={(event) => {
         event.preventDefault()
         setSubmits((count) => count + 1)
         setSaving(true)
       }}
     >
-      <Input label="Nome da proposta" defaultValue="Torre B · 1204" />
-      <div className="flex gap-2">
-        <Button type="submit" loading={saving}>
-          Salvar proposta
-        </Button>
-        <Button variant="outline" onClick={() => setSaving(false)}>
-          Concluir envio
-        </Button>
-      </div>
-      <output className="text-sm" data-testid="submits">
-        Envios: {submits}
-      </output>
+      <Stack>
+        <Input label="Nome da proposta" defaultValue="Torre B · 1204" />
+        <ButtonGroup>
+          <Button type="submit" loading={saving}>
+            Salvar proposta
+          </Button>
+          <Button variant="outline" onClick={() => setSaving(false)}>
+            Concluir envio
+          </Button>
+        </ButtonGroup>
+        <output data-testid="submits">
+          <Typography as="span">Envios: {submits}</Typography>
+        </output>
+      </Stack>
     </form>
   )
 }
 
 export const LoadingOnSubmit: Story = {
+  decorators: [frame({ width: 320 })],
   render: () => <PendingSubmitExample />,
   parameters: {
     docs: {
@@ -315,7 +318,7 @@ export const LoadingOnSubmit: Story = {
 
 export const LoadingVariants: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <Inline>
       <Button loading>default</Button>
       <Button loading variant="destructive">
         destructive
@@ -329,7 +332,7 @@ export const LoadingVariants: Story = {
       <Button loading variant="ghost">
         ghost
       </Button>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: { description: { story: "Spinner combinado com cada variant." } },
@@ -351,24 +354,32 @@ export const AllStates: Story = {
   render: () => {
     const variants = ["default", "destructive", "outline", "secondary", "ghost", "link"] as const
     return (
-      <div className="grid grid-cols-4 items-center gap-3">
-        <span className="text-xs text-muted-foreground">variant</span>
-        <span className="text-xs text-muted-foreground">normal</span>
-        <span className="text-xs text-muted-foreground">disabled</span>
-        <span className="text-xs text-muted-foreground">loading</span>
-        {variants.map((v) => (
-          <div key={v} className="contents">
-            <span className="text-xs font-medium">{v}</span>
-            <Button variant={v}>Action</Button>
-            <Button variant={v} disabled>
-              Action
-            </Button>
-            <Button variant={v} loading>
-              Action
-            </Button>
-          </div>
-        ))}
-      </div>
+      <Table
+        aria-label="Variantes e estados do botão"
+        density="compact"
+        columns={[
+          { header: "variant", cell: (v) => <Typography mono>{v}</Typography> },
+          { header: "normal", cell: (v) => <Button variant={v}>Action</Button> },
+          {
+            header: "disabled",
+            cell: (v) => (
+              <Button variant={v} disabled>
+                Action
+              </Button>
+            ),
+          },
+          {
+            header: "loading",
+            cell: (v) => (
+              <Button variant={v} loading>
+                Action
+              </Button>
+            ),
+          },
+        ]}
+        rows={[...variants]}
+        getRowId={(v) => v}
+      />
     )
   },
   parameters: {
@@ -381,27 +392,25 @@ export const AllStates: Story = {
   },
 }
 
-export const AsChild: Story = {
+export const Href: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button asChild>
-        <a href="https://am-fernandes.com.br" target="_blank" rel="noreferrer">
-          Link externo
-        </a>
+    <Inline>
+      <Button href="https://am-fernandes.com.br" target="_blank" rel="noreferrer">
+        Link externo
       </Button>
-      <Button asChild variant="outline">
-        <a href="/docs">Ir para docs</a>
+      <Button href="/docs" variant="outline">
+        Ir para docs
       </Button>
-      <Button asChild variant="outline" disabled>
-        <a href="#relatorio">Relatório indisponível</a>
+      <Button href="#relatorio" variant="outline" disabled>
+        Relatório indisponível
       </Button>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
       description: {
         story:
-          "`asChild` faz o botão renderizar como o filho (aqui um `<a>`), preservando estilos. Útil para integrar com bibliotecas de roteamento (Next.js `Link`, etc.). Com `disabled` ou `loading`, o filho recebe `aria-disabled` e `data-disabled` (um link não tem `disabled`), fica esmaecido, continua alcançável pelo teclado e o clique não navega nem chama os handlers. O spinner não é injetado no filho.",
+          "`href` faz o botão renderizar como `<a>`. Para o `Link` do roteador, use o `renderLink` do `UIProvider`. Com `disabled` ou `loading`, o link perde o `href`, recebe `aria-disabled` e `data-disabled`, fica esmaecido, continua alcançável pelo teclado e o clique não navega nem chama os handlers.",
       },
     },
   },
@@ -411,21 +420,22 @@ function FormExample() {
   const [log, setLog] = useState<string[]>([])
   return (
     <form
-      className="flex flex-col items-start gap-3"
       onSubmit={(event) => {
         event.preventDefault()
         setLog((current) => [...current, "enviado"])
       }}
     >
-      <div className="flex gap-2">
-        <Button variant="outline" onClick={() => setLog((current) => [...current, "cancelado"])}>
-          Cancelar
-        </Button>
-        <Button type="submit">Salvar</Button>
-      </div>
-      <output className="text-sm" data-testid="log">
-        {log.length ? log.join(", ") : "nada ainda"}
-      </output>
+      <Stack align="start">
+        <ButtonGroup>
+          <Button variant="outline" onClick={() => setLog((current) => [...current, "cancelado"])}>
+            Cancelar
+          </Button>
+          <Button type="submit">Salvar</Button>
+        </ButtonGroup>
+        <output data-testid="log">
+          <Typography as="span">{log.length ? log.join(", ") : "nada ainda"}</Typography>
+        </output>
+      </Stack>
     </form>
   )
 }
@@ -454,15 +464,14 @@ export const Controlled: Story = {
   render: () => {
     const [count, setCount] = useState(0)
     return (
-      <div className="flex flex-col items-center gap-3">
-        <Button onClick={() => setCount((n) => n + 1)}>
-          <PlusIcon />
+      <Stack align="center">
+        <Button onClick={() => setCount((n) => n + 1)} icon={<PlusIcon />}>
           Cliques: {count}
         </Button>
         <Button variant="ghost" onClick={() => setCount(0)}>
           Resetar
         </Button>
-      </div>
+      </Stack>
     )
   },
   parameters: {

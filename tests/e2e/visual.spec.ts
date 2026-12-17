@@ -166,6 +166,19 @@ test.describe("Visual: Primitives — Checkbox", () => {
   })
 })
 
+test.describe("Visual: Primitives — CheckboxGroup", () => {
+  test("select all, mixed, with the options under it", async ({ page }) => {
+    await snapshot(page, "primitives-checkboxgroup--controlled", "checkbox-group-select-all.png")
+  })
+  test("descriptions and a disabled option", async ({ page }) => {
+    await snapshot(
+      page,
+      "primitives-checkboxgroup--with-descriptions",
+      "checkbox-group-with-descriptions.png",
+    )
+  })
+})
+
 test.describe("Visual: Primitives — Switch", () => {
   test("default (off)", async ({ page }) => {
     await snapshot(page, "primitives-switch--default", "switch-default.png")

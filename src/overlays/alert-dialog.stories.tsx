@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, fn, userEvent, waitFor, within } from "@storybook/test"
 import { useRef, useState } from "react"
+import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 
+import { List } from "../data/list"
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
 import { Input } from "../primitives/input"
+import { Stack } from "../primitives/stack"
 import { Textarea } from "../primitives/textarea"
+import { Typography } from "../primitives/typography"
 import { AlertDialog } from "./alert-dialog"
 import { Dialog } from "./dialog"
 
@@ -17,7 +21,7 @@ const meta: Meta<typeof AlertDialog> = {
     docs: {
       description: {
         component: [
-          "Modal de confirmação destrutiva. Sempre tem dois botões (`Cancelar` + ação principal) e não fecha em clique fora — é intencional, garante decisão consciente.",
+          'Modal de confirmação: excluir, cancelar um contrato (`tone="destructive"`), mas também publicar ou enviar (`tone="default"`, o padrão). Sempre tem dois botões (`Cancelar` + ação principal) e não fecha em clique fora — é intencional, garante decisão consciente.',
           "",
           "**Props principais:**",
           "- `trigger?: ReactNode` — elemento que abre o modal. Omita para uso controlado.",
@@ -28,7 +32,7 @@ const meta: Meta<typeof AlertDialog> = {
           "- `onCancel?: () => void` — chamado em `Cancelar` e no Esc.",
           "- `confirmLabel?: string` — default `'Confirmar'`.",
           "- `cancelLabel?: string` — default `'Cancelar'`.",
-          "- `confirmVariant?: ButtonProps['variant']` — visual do botão de ação (use `destructive` para ações destrutivas).",
+          "- `tone?: 'default' | 'destructive'` — o que a confirmação faz: `destructive` (excluir, cancelar contrato) pinta o botão de vermelho. Nunca `ghost` nem `link`.",
           "- `open` / `onOpenChange` — controlled mode.",
           "",
           "**Exemplo:**",
@@ -41,7 +45,7 @@ const meta: Meta<typeof AlertDialog> = {
           '  title="Excluir documento?"',
           '  description="Esta ação não pode ser desfeita."',
           '  confirmLabel="Excluir"',
-          '  confirmVariant="destructive"',
+          '  tone="destructive"',
           "  onConfirm={() => handleDelete()}",
           "/>",
           "```",
@@ -54,9 +58,9 @@ const meta: Meta<typeof AlertDialog> = {
     description: { control: "text" },
     confirmLabel: { control: "text" },
     cancelLabel: { control: "text" },
-    confirmVariant: {
+    tone: {
       control: "inline-radio",
-      options: ["default", "destructive", "outline", "secondary", "ghost"],
+      options: ["default", "destructive"],
     },
     open: { control: "boolean" },
   },
@@ -71,7 +75,7 @@ export const Default: Story = {
     description: "Esta ação não pode ser desfeita. Tem certeza?",
     confirmLabel: "Excluir",
     cancelLabel: "Cancelar",
-    confirmVariant: "destructive",
+    tone: "destructive",
     onConfirm: fn(),
   },
   play: async ({ canvasElement, args }) => {
@@ -92,14 +96,14 @@ export const NonDestructive: Story = {
     title: "Publicar nova versão?",
     description: "Os usuários receberão a atualização imediatamente.",
     confirmLabel: "Publicar",
-    confirmVariant: "default",
+    tone: "default",
     onConfirm: () => console.log("published"),
   },
   parameters: {
     docs: {
       description: {
         story:
-          'Use `confirmVariant="default"` para confirmações não-destrutivas (publicar, enviar, ativar).',
+          'Use `tone="default"` (o padrão) para confirmações não-destrutivas (publicar, enviar, ativar).',
       },
     },
   },
@@ -110,7 +114,7 @@ export const ConfirmOnce: Story = {
     const [sent, setSent] = useState(0)
     const [cancelled, setCancelled] = useState(0)
     return (
-      <div className="flex flex-col items-start gap-3">
+      <Stack align="start">
         <AlertDialog
           trigger={<Button>Aprovar proposta</Button>}
           title="Aprovar a proposta #1042?"
@@ -119,13 +123,13 @@ export const ConfirmOnce: Story = {
           onConfirm={() => setSent((n) => n + 1)}
           onCancel={() => setCancelled((n) => n + 1)}
         />
-        <p className="text-sm text-muted-foreground" data-testid="confirm-count">
+        <Typography tone="muted" data-testid="confirm-count">
           Aprovações enviadas: {sent}
-        </p>
-        <p className="text-sm text-muted-foreground" data-testid="cancel-count">
+        </Typography>
+        <Typography tone="muted" data-testid="cancel-count">
           Cancelamentos: {cancelled}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -162,7 +166,7 @@ export const AsyncConfirm: Story = {
         }, 2000)
       })
     return (
-      <div className="flex flex-col items-start gap-3">
+      <Stack align="start">
         <AlertDialog
           trigger={<Button>Aprovar proposta</Button>}
           title="Aprovar a proposta #1042?"
@@ -171,18 +175,18 @@ export const AsyncConfirm: Story = {
           onConfirm={approve}
         >
           {error ? (
-            <p role="alert" className="text-sm text-destructive-text">
+            <Typography role="alert" tone="destructive">
               {error}
-            </p>
+            </Typography>
           ) : null}
         </AlertDialog>
-        <p className="text-sm text-muted-foreground" data-testid="request-count">
+        <Typography tone="muted" data-testid="request-count">
           Pedidos enviados: {requests}
-        </p>
-        <p className="text-sm text-muted-foreground" data-testid="approved-count">
+        </Typography>
+        <Typography tone="muted" data-testid="approved-count">
           Aprovações concluídas: {approved}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
   parameters: {
@@ -199,11 +203,11 @@ export const ControlledOpen: Story = {
   render: () => {
     const [open, setOpen] = useState(false)
     return (
-      <div className="flex flex-col items-start gap-3">
+      <Stack align="start">
         <Button variant="outline" onClick={() => setOpen(true)}>
           Abrir programaticamente
         </Button>
-        <p className="text-sm text-muted-foreground">open = {String(open)}</p>
+        <Typography tone="muted">open = {String(open)}</Typography>
         <AlertDialog
           open={open}
           onOpenChange={setOpen}
@@ -215,7 +219,7 @@ export const ControlledOpen: Story = {
             setOpen(false)
           }}
         />
-      </div>
+      </Stack>
     )
   },
   parameters: {
@@ -234,7 +238,7 @@ export const WithBody: Story = {
       title="Cancelar assinatura?"
       description="Conte-nos o motivo (opcional)."
       confirmLabel="Confirmar cancelamento"
-      confirmVariant="destructive"
+      tone="destructive"
       onConfirm={() => console.log("subscription canceled")}
     >
       <Textarea label="Motivo (opcional)" placeholder="Por que está cancelando?" autoResize />
@@ -259,14 +263,15 @@ export const LongBody: Story = {
       confirmLabel="Arquivar"
       onConfirm={() => console.log("archived")}
     >
-      <ul className="flex flex-col gap-1 text-sm">
-        {Array.from({ length: 40 }).map((_, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: static story content
-          <li key={i}>
-            Proposta #{1000 + i} · Unidade {101 + i}
-          </li>
-        ))}
-      </ul>
+      <List
+        aria-label="Propostas"
+        density="compact"
+        items={Array.from({ length: 40 }, (_, i) => ({
+          id: String(1000 + i),
+          title: `Proposta #${1000 + i}`,
+          meta: `Unidade ${101 + i}`,
+        }))}
+      />
     </AlertDialog>
   ),
   parameters: {
@@ -292,12 +297,12 @@ export const OverDialog: Story = {
           title="Editar proposta"
           description="Há alterações que ainda não foram salvas."
           footer={
-            <>
+            <ButtonGroup aria-label="Ações">
               <Button variant="outline" onClick={() => setConfirming(true)}>
                 Descartar
               </Button>
               <Button onClick={() => setEditing(false)}>Salvar</Button>
-            </>
+            </ButtonGroup>
           }
         >
           <Input label="Cliente" defaultValue="Ana Souza" />
@@ -308,7 +313,7 @@ export const OverDialog: Story = {
           title="Descartar alterações?"
           description="O que foi digitado na proposta se perde."
           confirmLabel="Descartar"
-          confirmVariant="destructive"
+          tone="destructive"
           onConfirm={() => setEditing(false)}
         />
       </>

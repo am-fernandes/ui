@@ -5,12 +5,25 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "./_internal/compose-refs"
+import type { ClosedDomProps } from "./_internal/dom-props"
 import { Label } from "./_internal/label"
+import { omitStyleProps } from "./_internal/strip-style-props"
 import { useControllableState } from "./_internal/use-controllable-state"
 import { useFieldIds } from "./_internal/use-field-ids"
 import { useFormReset } from "./_internal/use-form-reset"
+import { useNativeError } from "./_internal/use-native-error"
 
-export interface SwitchProps extends Omit<React.ComponentProps<typeof SwitchPrimitive.Root>, "id"> {
+export interface SwitchProps
+  extends Omit<
+    ClosedDomProps<
+      React.ComponentProps<typeof SwitchPrimitive.Root>,
+      "name" | "value" | "disabled" | "form" | "defaultChecked",
+      React.ButtonHTMLAttributes<HTMLButtonElement>
+    >,
+    // The control is a button: onChange/onInput never fire. The value comes
+    // through onCheckedChange (react-hook-form: a Controller, not register).
+    "id" | "asChild" | "onChange" | "onInput"
+  > {
   label?: React.ReactNode
   description?: React.ReactNode
   error?: string
@@ -22,10 +35,9 @@ function Switch({
   id,
   label,
   description,
-  error,
+  error: errorProp,
   required,
   disabled,
-  className,
   checked: checkedProp,
   defaultChecked,
   onCheckedChange,
@@ -34,6 +46,7 @@ function Switch({
   ...props
 }: SwitchProps) {
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const [checked, setChecked] = useControllableState(
     checkedProp,
     defaultChecked ?? false,
@@ -62,6 +75,7 @@ function Switch({
         { description: hasDescription, error: hasError },
         describedBy,
       )}
+      {...omitStyleProps(props)}
       className={cn(
         "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent",
         "focus-visible:focus-outline",
@@ -70,9 +84,7 @@ function Switch({
         // Forced colours: on is the system's selection colour, off an outline
         // with a solid thumb. On paper the fills are kept.
         "forced-colors:border-[ButtonText] forced-colors:data-[state=checked]:border-[Highlight] forced-colors:data-[state=checked]:bg-[Highlight] [print-color-adjust:exact]",
-        className,
       )}
-      {...props}
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
@@ -102,6 +114,7 @@ function Switch({
 
   return (
     <div
+      ref={fieldRef}
       data-slot="switch-field"
       data-disabled={disabled ? "" : undefined}
       // Disabled dims the whole field once, here: track, label and messages.

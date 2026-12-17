@@ -237,12 +237,13 @@ describe("formattedColumn", () => {
     expect(renderFormattedCell(col, undefined, sampleRow)).toBe("—")
   })
 
-  it("wraps the formatted output in a span when `className` is provided", () => {
+  it("applies tone and mono on the formatted output span", () => {
     const col = formattedColumn<PhoneRow, string>({
       accessorKey: "phone",
       header: "Telefone",
       format: (v) => v,
-      className: "font-mono text-xs",
+      tone: "muted",
+      mono: true,
     })
     const cell = (
       col as unknown as {
@@ -256,7 +257,7 @@ describe("formattedColumn", () => {
       <div>{cell({ getValue: () => "x", row: { original: sampleRow } })}</div>,
     )
     const span = container.querySelector("span")
-    expect(span?.className).toContain("font-mono")
+    expect(span).toHaveClass("font-mono", "text-muted-foreground", "tabular-nums")
   })
 
   it("truncates strings longer than `truncate.max` and exposes the full text via tooltip", () => {

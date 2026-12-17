@@ -102,10 +102,10 @@ type Trigger = { name: string; element: (busy: boolean) => React.ReactElement }
 const triggers: Trigger[] = [
   { name: "Button loading", element: (busy) => <Button loading={busy}>Abrir</Button> },
   {
-    name: "Button asChild disabled (a link)",
+    name: "Button href disabled (a link)",
     element: (busy) => (
-      <Button asChild disabled={busy}>
-        <a href="#abrir">Abrir</a>
+      <Button href="#abrir" disabled={busy}>
+        Abrir
       </Button>
     ),
   },

@@ -1,9 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { fn } from "@storybook/test"
 import { useState } from "react"
+import { fn } from "storybook/test"
 
+import { frame } from "../../.storybook/frame"
 import { Button } from "./button"
+import { ButtonGroup } from "./button-group"
 import { Slider } from "./slider"
+import { Stack } from "./stack"
+import { Typography } from "./typography"
 
 const brl = (value: number) =>
   new Intl.NumberFormat("pt-BR", {
@@ -53,13 +57,7 @@ const meta: Meta<typeof Slider> = {
     defaultValue: 120,
     onValueChange: fn(),
   },
-  decorators: [
-    (Story) => (
-      <div className="w-[320px] max-w-full">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 320, maxWidth: "100%" })],
 }
 export default meta
 type Story = StoryObj<typeof Slider>
@@ -118,7 +116,7 @@ export const Controlled: Story = {
   render: () => {
     const [value, setValue] = useState(10)
     return (
-      <div className="flex flex-col gap-2">
+      <Stack gap="sm">
         <Slider
           label="Desconto"
           max={30}
@@ -128,10 +126,10 @@ export const Controlled: Story = {
           showValue
           formatValue={(v) => `${v.toLocaleString("pt-BR")}%`}
         />
-        <p data-testid="value" className="text-xs text-muted-foreground">
+        <Typography variant="caption" as="p" data-testid="value">
           Valor: {value}
-        </p>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -142,35 +140,43 @@ export const InForm: Story = {
     const [sent, setSent] = useState<string | null>(null)
     return (
       <form
-        className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault()
           const data = new FormData(event.currentTarget)
           setSent(`area=${data.get("area")}; preco=${data.getAll("preco").join(",")}`)
         }}
       >
-        <Slider name="area" label="Área mínima" max={500} step={10} defaultValue={120} showValue />
-        <Slider
-          range
-          name="preco"
-          label="Preço"
-          max={2_000_000}
-          step={50_000}
-          defaultValue={[300_000, 800_000]}
-          showValue
-          formatValue={brl}
-        />
-        <div className="flex gap-2">
-          <Button type="submit">Enviar</Button>
-          <Button type="reset" variant="outline">
-            Restaurar
-          </Button>
-        </div>
-        {sent ? (
-          <p data-testid="sent" className="text-xs text-muted-foreground">
-            Enviado: {sent}
-          </p>
-        ) : null}
+        <Stack>
+          <Slider
+            name="area"
+            label="Área mínima"
+            max={500}
+            step={10}
+            defaultValue={120}
+            showValue
+          />
+          <Slider
+            range
+            name="preco"
+            label="Preço"
+            max={2_000_000}
+            step={50_000}
+            defaultValue={[300_000, 800_000]}
+            showValue
+            formatValue={brl}
+          />
+          <ButtonGroup>
+            <Button type="submit">Enviar</Button>
+            <Button type="reset" variant="outline">
+              Restaurar
+            </Button>
+          </ButtonGroup>
+          {sent ? (
+            <Typography variant="caption" as="p" data-testid="sent">
+              Enviado: {sent}
+            </Typography>
+          ) : null}
+        </Stack>
       </form>
     )
   },

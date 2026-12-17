@@ -1,3 +1,5 @@
+import { toDecimalUnits } from "@/lib/_internal/round-decimal"
+
 /**
  * Editing rules of the numeric fields (currency and percentage).
  *
@@ -16,10 +18,14 @@ const onlyDigits = (text: string) => text.replace(/\D/g, "")
 const isDigit = (char: string) => char >= "0" && char <= "9"
 const minusSigns = (text: string) => text.split(/[-−]/).length - 1
 
-/** `1234.56` with two decimals is `123456` units. Not a number: `null`. */
+/**
+ * `1234.56` with two decimals is `123456` units. A half unit goes away from
+ * zero, read from the written value: `1.005` is 101, not 100. Not a number:
+ * `null`.
+ */
 export function toUnits(value: number | null | undefined, decimals: Decimals): number | null {
   if (value == null || !Number.isFinite(value)) return null
-  return Math.round(value * 10 ** decimals)
+  return toDecimalUnits(value, decimals)
 }
 
 export function fromUnits(units: number, decimals: Decimals): number {

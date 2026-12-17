@@ -6,6 +6,10 @@ import * as React from "react"
 import { DEFAULT_ALLOWED_RESOURCE_PROTOCOLS, isAllowedUrl } from "@/lib/url"
 import { cn } from "@/lib/utils"
 import { useComposedRefs } from "../primitives/_internal/compose-refs"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
+import { type AspectRatio, aspectRatioValue } from "../primitives/_internal/scale"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 
 const LAZY_LOAD_ROOT_MARGIN = "200px"
@@ -26,6 +30,8 @@ export interface VideoCaptionTrack {
 }
 
 export interface VideoLabels {
+  /** Shown when there is no `src` (a record without a video), as `Image` does. */
+  empty: string
   /** Shown when the media fails to load (network, codec, missing file). */
   error: string
   /** Shown when `src` is refused by `allowedProtocols`. */
@@ -35,20 +41,34 @@ export interface VideoLabels {
 }
 
 export const defaultVideoLabels: VideoLabels = {
+  empty: "Sem vídeo",
   error: "Não foi possível carregar o vídeo",
   invalid: "Fonte de vídeo inválida",
   retry: "Tentar de novo",
 }
 
-export interface VideoProps extends Omit<React.VideoHTMLAttributes<HTMLVideoElement>, "src"> {
-  src: string
+export interface VideoProps
+  extends ClosedDomProps<
+    React.VideoHTMLAttributes<HTMLVideoElement>,
+    "controls" | "autoPlay" | "muted" | "loop" | "playsInline"
+  > {
+  /**
+   * Address of the video. Empty, `null` or `undefined` means "no video":
+   * `labels.empty` shows, as a normal state and not as an error.
+   */
+  src?: string | null
   /** Accessible label (required unless aria-labelledby is set). */
   "aria-label"?: string
   /** Override aria-labelledby instead. */
   "aria-labelledby"?: string
   poster?: string
   captions?: VideoCaptionTrack[]
-  aspectRatio?: number
+  /**
+   * Proportion of the box, on a closed set: `"16:9"` (default), `"9:16"` for
+   * a phone video, `"4:3"`, `"3:2"`, `"1:1"`, `"3:4"`.
+   * @default "16:9"
+   */
+  aspectRatio?: AspectRatio
   /**
    * How the video fills the box. `"contain"` shows the whole frame, so a
    * vertical phone video in a 16:9 box is not cropped.
@@ -69,7 +89,7 @@ export interface VideoProps extends Omit<React.VideoHTMLAttributes<HTMLVideoElem
    */
   allowedProtocols?: string[]
   labels?: Partial<VideoLabels>
-  /** The `<video>`; `null` while the address is refused. */
+  /** The `<video>`; `null` while there is no address or it is refused. */
   ref?: React.Ref<HTMLVideoElement>
 }
 
@@ -88,10 +108,9 @@ function crossOriginTracks(captions: VideoCaptionTrack[] | undefined): boolean {
 
 function Video({
   src,
-  className,
   poster,
   captions,
-  aspectRatio = 16 / 9,
+  aspectRatio = "16:9",
   objectFit = "contain",
   controls = true,
   autoPlay,
@@ -111,22 +130,23 @@ function Video({
   ref,
   ...rest
 }: VideoProps) {
-  const labels = { ...defaultVideoLabels, ...labelsProp }
+  const labels = mergeLabels(defaultVideoLabels, useLibraryLabels("video"), labelsProp)
   const wrapperRef = React.useRef<HTMLDivElement>(null)
   const videoRef = React.useRef<HTMLVideoElement>(null)
   const composedRef = useComposedRefs(videoRef, ref)
   const [inView, setInView] = React.useState(false)
 
   const allowed = allowedProtocols ?? DEFAULT_ALLOWED_RESOURCE_PROTOCOLS
-  const srcIsValid = isAllowedUrl(src, allowed)
+  const source = (src ?? "").trim()
+  const srcIsValid = source !== "" && isAllowedUrl(source, allowed)
 
   // The status belongs to one address: a new `src` starts over.
   const [state, setState] = React.useState<{ src: string; status: Status }>({
-    src,
+    src: source,
     status: "idle",
   })
-  const status: Status = state.src === src ? state.status : "idle"
-  const setStatus = (next: Status) => setState({ src, status: next })
+  const status: Status = state.src === source ? state.status : "idle"
+  const setStatus = (next: Status) => setState({ src: source, status: next })
 
   // Observes the wrapper, which is always there: a `src` that starts refused
   // (a `blob:` preview not yet allowed) and becomes valid still lazy-loads.
@@ -195,10 +215,10 @@ function Video({
     return (
       <div
         ref={wrapperRef}
-        className={cn("relative overflow-hidden rounded-container bg-muted", className)}
-        style={{ aspectRatio: String(aspectRatio) }}
+        className="relative overflow-hidden rounded-container bg-muted"
+        style={{ aspectRatio: aspectRatioValue[aspectRatio] }}
         data-slot="video"
-        data-state="invalid"
+        data-state={source === "" ? "empty" : "invalid"}
       >
         <div
           data-slot="video-fallback"
@@ -209,7 +229,7 @@ function Video({
           className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-xs text-muted-foreground"
         >
           <VideoOff aria-hidden="true" className="size-5" />
-          {labels.invalid}
+          {source === "" ? labels.empty : labels.invalid}
         </div>
       </div>
     )
@@ -223,15 +243,16 @@ function Video({
   return (
     <div
       ref={wrapperRef}
-      className={cn("relative overflow-hidden rounded-container bg-muted", className)}
-      style={{ aspectRatio: String(aspectRatio) }}
+      className="relative overflow-hidden rounded-container bg-muted"
+      style={{ aspectRatio: aspectRatioValue[aspectRatio] }}
       data-slot="video"
       data-state={status}
       aria-busy={status === "loading" || undefined}
     >
       <video
+        key={source}
         ref={composedRef}
-        src={inView ? src : undefined}
+        src={inView ? source : undefined}
         poster={poster}
         controls={controls}
         autoPlay={autoPlay}
@@ -242,7 +263,6 @@ function Video({
         crossOrigin={crossOrigin}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
-        className={cn("h-full w-full", objectFitMap[objectFit], status === "error" && "invisible")}
         onLoadStart={(e) => {
           if (e.currentTarget.getAttribute("src")) setStatus("loading")
           onLoadStart?.(e)
@@ -261,7 +281,8 @@ function Video({
           setStatus("error")
           onError?.(e)
         }}
-        {...rest}
+        {...omitStyleProps(rest)}
+        className={cn("h-full w-full", objectFitMap[objectFit], status === "error" && "invisible")}
       >
         {captions?.map((track) => (
           <track

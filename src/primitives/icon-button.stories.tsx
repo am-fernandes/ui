@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, waitFor, within } from "@storybook/test"
 import {
   Bell,
   Bold,
@@ -12,11 +11,18 @@ import {
   Trash2,
   Underline,
 } from "lucide-react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 
 import * as React from "react"
 
+import { frame } from "../../.storybook/frame"
+import { List } from "../data/list"
 import { Button } from "./button"
+import { ButtonGroup } from "./button-group"
 import { IconButton } from "./icon-button"
+import { Inline } from "./inline"
+import { Stack } from "./stack"
+import { Typography } from "./typography"
 
 const meta = {
   title: "Primitives/IconButton",
@@ -29,10 +35,13 @@ const meta = {
           "Botão quadrado só com ícone.",
           "",
           "- `label` é obrigatório: vira o nome acessível e o tooltip (desligue com `tooltip={false}`).",
+          "- `tooltipSide` — lado do tooltip (`top`/`right`/`bottom`/`left`).",
           "- Mesmas cores do `Button` (`variant`), mas o padrão é `ghost`.",
           "- `size`: `sm` (32px), `md` (40px, a altura do `Button`) e `lg` (44px, alvo de toque).",
           '- Nasce com `type="button"`, para não enviar o formulário em que estiver.',
           "- `disabled` e `loading` usam `aria-disabled`, nunca o `disabled` nativo: o botão continua na ordem do Tab e com o tooltip, e ignora o clique e o teclado.",
+          '- `labels` — texto do leitor de tela em `loading` (padrão `"Carregando…"` via `defaultButtonLabels`).',
+          "- Não há `className` / `style` / `asChild`.",
         ].join("\n"),
       },
     },
@@ -40,6 +49,63 @@ const meta = {
   args: {
     icon: <Pencil />,
     label: "Editar",
+  },
+  argTypes: {
+    variant: {
+      control: "inline-radio",
+      options: ["default", "secondary", "outline", "ghost", "destructive"],
+      description: "Mesmas cores do `Button`; o padrão é `ghost`.",
+      table: {
+        type: { summary: "'default' | 'secondary' | 'outline' | 'ghost' | 'destructive'" },
+        defaultValue: { summary: "'ghost'" },
+      },
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
+      description: "Lado do quadrado: 32, 40 ou 44px, a altura do controle.",
+      table: {
+        type: { summary: "'sm' | 'md' | 'lg'" },
+        defaultValue: { summary: "'md'" },
+      },
+    },
+    disabled: {
+      control: "boolean",
+      description: "Fica `aria-disabled`, fora da ativação, mas continua no Tab e com tooltip.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    loading: {
+      control: "boolean",
+      description: "Spinner no lugar do ícone; mantém o foco e ignora a ativação.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    tooltip: {
+      control: "boolean",
+      description: "Mostra `label` como tooltip no hover e no foco. Padrão `true`.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "true" } },
+    },
+    tooltipSide: {
+      control: "select",
+      options: ["top", "right", "bottom", "left"],
+      description: "Lado do tooltip.",
+      table: { type: { summary: "'top' | 'right' | 'bottom' | 'left'" } },
+    },
+    label: {
+      control: "text",
+      description: "Nome acessível e texto do tooltip. Obrigatório.",
+      table: { type: { summary: "string" } },
+    },
+    icon: {
+      control: false,
+      description: "O ícone (elemento).",
+      table: { type: { summary: "ReactNode" } },
+    },
+    labels: {
+      control: false,
+      description: "Texto do leitor de tela em `loading`.",
+      table: { type: { summary: "Partial<ButtonLabels>" } },
+    },
+    onClick: { control: false, description: "Handler de clique.", table: { category: "Eventos" } },
   },
 } satisfies Meta<typeof IconButton>
 export default meta
@@ -61,23 +127,23 @@ export const Default: Story = {
 
 export const Variants: Story = {
   render: () => (
-    <div className="flex items-center gap-2">
+    <Inline>
       <IconButton icon={<Plus />} label="Novo" variant="default" />
       <IconButton icon={<Copy />} label="Duplicar" variant="secondary" />
       <IconButton icon={<Download />} label="Baixar" variant="outline" />
       <IconButton icon={<Settings />} label="Configurações" variant="ghost" />
       <IconButton icon={<Trash2 />} label="Excluir" variant="destructive" />
-    </div>
+    </Inline>
   ),
 }
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex items-center gap-2">
+    <Inline>
       <IconButton icon={<Bell />} label="Notificações (sm)" size="sm" variant="outline" />
       <IconButton icon={<Bell />} label="Notificações (md)" size="md" variant="outline" />
       <IconButton icon={<Bell />} label="Notificações (lg)" size="lg" variant="outline" />
-    </div>
+    </Inline>
   ),
 }
 
@@ -108,31 +174,43 @@ export const Disabled: Story = {
 function RowActionsExample() {
   const [last, setLast] = React.useState("nenhuma")
   return (
-    <div className="flex w-96 flex-col gap-2">
-      <div className="flex items-center gap-1 rounded-element border border-border-strong bg-card py-1.5 pr-1.5 pl-3">
-        <span className="min-w-0 flex-1 truncate text-sm">Proposta nº 1042 · aprovada</span>
-        <IconButton
-          icon={<Pencil />}
-          label="Editar proposta"
-          size="sm"
-          onClick={() => setLast("editar")}
-        />
-        <IconButton
-          icon={<Trash2 />}
-          label="Excluir proposta"
-          size="sm"
-          disabled
-          onClick={() => setLast("excluir")}
-        />
-      </div>
-      <output className="text-sm" data-testid="last-action">
-        Última ação: {last}
+    <Stack gap="sm">
+      <List
+        aria-label="Propostas"
+        density="compact"
+        items={[
+          {
+            id: "1042",
+            title: "Proposta nº 1042 · aprovada",
+            meta: (
+              <ButtonGroup width="fit" aria-label="Ações da proposta">
+                <IconButton
+                  icon={<Pencil />}
+                  label="Editar proposta"
+                  size="sm"
+                  onClick={() => setLast("editar")}
+                />
+                <IconButton
+                  icon={<Trash2 />}
+                  label="Excluir proposta"
+                  size="sm"
+                  disabled
+                  onClick={() => setLast("excluir")}
+                />
+              </ButtonGroup>
+            ),
+          },
+        ]}
+      />
+      <output data-testid="last-action">
+        <Typography as="span">Última ação: {last}</Typography>
       </output>
-    </div>
+    </Stack>
   )
 }
 
 export const RowActions: Story = {
+  decorators: [frame({ width: 384 })],
   render: () => <RowActionsExample />,
   parameters: {
     docs: {
@@ -158,23 +236,33 @@ export const WithoutTooltip: Story = {
 
 export const Toolbar: Story = {
   render: () => (
-    <div role="toolbar" aria-label="Formatação" className="inline-flex gap-1 rounded-md border p-1">
+    <ButtonGroup width="fit" aria-label="Formatação">
       <IconButton icon={<Bold />} label="Negrito" size="sm" />
       <IconButton icon={<Italic />} label="Itálico" size="sm" />
       <IconButton icon={<Underline />} label="Sublinhado" size="sm" />
-    </div>
+    </ButtonGroup>
   ),
 }
 
 export const TightRow: Story = {
+  decorators: [frame({ width: 224 })],
   render: () => (
-    <div className="flex w-56 items-center gap-2 rounded-element border border-border-strong bg-card p-2">
-      <span className="min-w-0 truncate text-sm">
-        Proposta comercial nº 1042 — Torre B, unidade 1204
-      </span>
-      <IconButton icon={<Pencil />} label="Editar proposta" variant="outline" />
-      <IconButton icon={<Trash2 />} label="Excluir proposta" />
-    </div>
+    <List
+      aria-label="Propostas"
+      density="compact"
+      items={[
+        {
+          id: "1042",
+          title: "Proposta comercial nº 1042 — Torre B, unidade 1204",
+          meta: (
+            <ButtonGroup width="fit" aria-label="Ações da proposta">
+              <IconButton icon={<Pencil />} label="Editar proposta" variant="outline" />
+              <IconButton icon={<Trash2 />} label="Excluir proposta" />
+            </ButtonGroup>
+          ),
+        },
+      ]}
+    />
   ),
   parameters: {
     docs: {
@@ -188,10 +276,10 @@ export const TightRow: Story = {
 
 export const NextToButton: Story = {
   render: () => (
-    <div className="flex items-center gap-2">
+    <Inline>
       <Button>Salvar proposta</Button>
       <IconButton icon={<Copy />} label="Duplicar proposta" variant="outline" />
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {

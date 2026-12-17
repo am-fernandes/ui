@@ -1,3 +1,5 @@
+import { roundDecimal, toDecimalUnits } from "./_internal/round-decimal"
+
 /**
  * Utilitários de cálculo financeiro baseados em centavos (inteiros).
  *
@@ -5,9 +7,15 @@
  * Conversões float ↔ centavos somente nas bordas (input/output).
  */
 
-/** Float → centavos inteiros. Ex: 1234.56 → 123456 */
+/**
+ * Float → centavos inteiros. Ex: 1234.56 → 123456.
+ *
+ * Meio centavo arredonda para longe do zero, lido como o valor foi escrito:
+ * 1.005 → 101 e -0.005 → -1 (`Math.round(1.005 * 100)` daria 100, porque o
+ * float de 1.005 fica um pouco abaixo).
+ */
 export function toCents(value: number): number {
-  return Math.round(value * 100)
+  return toDecimalUnits(value, 2)
 }
 
 /** Centavos inteiros → float. Ex: 123456 → 1234.56 */
@@ -21,24 +29,29 @@ export function fromCents(cents: number): number {
  *
  * Ex: percentOfTotal(70, 185000) → 129500
  *     percentOfTotal(33.33, 185000) → 61660.5 (arredondado para 61660.50)
+ *     percentOfTotal(2.3, 15) → 0.35 (meio centavo arredonda para longe do zero)
  */
 export function percentOfTotal(percent: number, total: number): number {
   const totalCents = toCents(total)
-  const resultCents = Math.round((totalCents * percent) / 100)
+  // 2,3% de R$ 15,00 é 34,5 centavos, mas o float de 1500 × 2.3 / 100 é
+  // 34,49999…: a sexta casa tira esse ruído antes do meio centavo decidir.
+  const resultCents = toDecimalUnits(roundDecimal((totalCents * percent) / 100, 6), 0)
   return fromCents(resultCents)
 }
 
 /**
  * Calcula o percentual que um valor representa de um total.
- * Usa centavos para divisão precisa, arredondado a 2 casas.
+ * Usa centavos para divisão precisa, arredondado a 2 casas (a metade para
+ * longe do zero).
  *
  * Ex: percentFromValue(129500, 185000) → 70
+ *     percentFromValue(0.43, 40) → 1.08 (1,075%)
  */
 export function percentFromValue(value: number, total: number): number {
   if (total === 0) return 0
   const valueCents = toCents(value)
   const totalCents = toCents(total)
-  return Math.round((valueCents / totalCents) * 10000) / 100
+  return roundDecimal((valueCents * 100) / totalCents, 2)
 }
 
 /**

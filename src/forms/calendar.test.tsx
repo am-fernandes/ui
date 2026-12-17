@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 
+import { UIProvider } from "../overlays/ui-provider"
 import { Calendar } from "./calendar"
 
 // Stable visible month used across tests. June 2025 contains:
@@ -16,11 +17,48 @@ function dayButton(iso: string): HTMLButtonElement | null {
   return document.querySelector<HTMLButtonElement>(`button[data-day="${iso}"]`)
 }
 
+describe("Calendar labels", () => {
+  it("an undefined label keeps the text the app gave in UIProvider", async () => {
+    const user = userEvent.setup({ delay: null })
+    render(
+      <UIProvider labels={{ calendar: { chooseYear: "Ano do app" } }}>
+        <Calendar mode="single" defaultMonth={FIXED_MONTH} labels={{ chooseYear: undefined }} />
+      </UIProvider>,
+    )
+    await user.click(screen.getByRole("button", { name: /junho 2025/i }))
+    expect(screen.getByRole("group", { name: "Ano do app" })).toBeInTheDocument()
+  })
+})
+
 describe("Calendar", () => {
   it("renders with ptBR locale by default", () => {
     render(<Calendar mode="single" defaultMonth={new Date(2025, 0, 15)} />)
     // ptBR -> Portuguese month name (January = "janeiro")
     expect(screen.getByRole("grid", { name: /janeiro 2025/i })).toBeInTheDocument()
+  })
+
+  it("keeps pt-BR, the library's look and its parts whatever is passed at runtime", () => {
+    const { enUS } = require("react-day-picker/locale") as typeof import("react-day-picker/locale")
+    const smuggled = {
+      locale: enUS,
+      weekStartsOn: 1,
+      formatters: { formatCaption: () => "legenda-do-app" },
+      classNames: { root: "hack" },
+      components: { Day: () => <td data-testid="dia-do-app" /> },
+      footer: <p>rodape-do-app</p>,
+      showWeekNumber: true,
+      timeZone: "Asia/Tokyo",
+    } as Record<string, unknown>
+    render(<Calendar mode="single" defaultMonth={new Date(2025, 0, 15)} {...smuggled} />)
+    expect(screen.getByRole("grid", { name: /janeiro 2025/i })).toBeInTheDocument()
+    expect(screen.queryByText("legenda-do-app")).toBeNull()
+    expect(screen.queryByText("rodape-do-app")).toBeNull()
+    expect(screen.queryByTestId("dia-do-app")).toBeNull()
+    expect(document.querySelector(".hack")).toBeNull()
+    // The week starts on Sunday ("domingo"), and there is no week-number column.
+    const headers = document.querySelectorAll("thead th")
+    expect(headers).toHaveLength(7)
+    expect(headers[0]).toHaveAttribute("aria-label", "domingo")
   })
 
   it("renders a grid", () => {
@@ -67,6 +105,11 @@ describe("Calendar", () => {
     render(<Calendar mode="single" defaultMonth={FIXED_MONTH} disabledDays={target} />)
     expect(dayButton("2025-06-17")).toBeDisabled()
     expect(dayButton("2025-06-18")).not.toBeDisabled()
+  })
+
+  it("an invalid Date in disabledDays blocks no day instead of throwing", () => {
+    render(<Calendar mode="single" defaultMonth={FIXED_MONTH} disabledDays={new Date("")} />)
+    expect(dayButton("2025-06-17")).not.toBeDisabled()
   })
 
   it("disabledDays accepts a custom predicate function", () => {

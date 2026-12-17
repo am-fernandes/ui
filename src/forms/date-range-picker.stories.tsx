@@ -2,12 +2,18 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 
+import { frame } from "../../.storybook/frame"
+import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { DateRangePicker, type DateRangeValue } from "./date-range-picker"
 
 const meta = {
   title: "Forms/DateRangePicker",
   component: DateRangePicker,
   tags: ["autodocs"],
+  decorators: [frame({ width: 360 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -15,14 +21,16 @@ const meta = {
         component: [
           "Seletor de **intervalo de datas** com popover de `Calendar` mostrando dois meses lado a lado por default.",
           "Valor é um objeto `{ from, to }` com strings ISO (`YYYY-MM-DD`). Exibição em pt-BR (`DD/MM/AAAA — DD/MM/AAAA`).",
-          "O popover **fecha automaticamente** quando ambos extremos são definidos; possui botão **Limpar** para resetar.",
+          "Os cliques no calendário marcam o período, mas ele só vale ao clicar em **Confirmar**, que fecha o popover; **Limpar** esvazia o período. Fechar sem confirmar descarta a escolha.",
           "",
           "**Props principais:**",
           "- `value: { from: string; to: string }` — extremos em ISO ou vazios.",
-          "- `onValueChange(value)` — recebe `{ from, to }` atualizado.",
+          "- `onValueChange(value)` — recebe `{ from, to }` ao confirmar ou limpar, não a cada clique.",
           "- `numberOfMonths` — quantos meses renderizar (default `2`).",
           "- `label`, `description`, `error`, `required`, `labelPosition`, `disabled` — wiring de `FieldShell`.",
           "- `placeholder` — texto exibido quando `from` e `to` estão vazios.",
+          "- `labels` — textos trocáveis (ex.: limpar); padrão em pt-BR (`defaultDateRangePickerLabels`).",
+          "- Não há `className` / `style`.",
           "",
           "**Exemplo de uso:**",
           "",
@@ -71,6 +79,34 @@ const meta = {
       description: "Desabilita o trigger.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
+    readOnly: {
+      control: "boolean",
+      description: "Mostra o período sem abrir o calendário; o valor segue no formulário.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
+      description: "Altura do gatilho.",
+      table: { type: { summary: "'sm' | 'md' | 'lg'" }, defaultValue: { summary: "'md'" } },
+    },
+    defaultValue: {
+      control: "object",
+      description: "Período inicial do modo não controlado.",
+      table: { type: { summary: "DateRangeValue" } },
+    },
+    min: { control: "text", description: "Menor data permitida (`YYYY-MM-DD`)." },
+    max: { control: "text", description: "Maior data permitida (`YYYY-MM-DD`)." },
+    disabledDays: {
+      control: "text",
+      description: "Preset, data ou lista de dias desabilitados.",
+      table: { type: { summary: "DisabledDays" } },
+    },
+    name: {
+      control: "text",
+      description: "Nome dos campos no `FormData` (`name-from` e `name-to`).",
+    },
+    form: { control: "text", description: "Id de um `<form>` externo." },
     onValueChange: { control: false, table: { category: "Eventos" } },
   },
 } satisfies Meta<typeof DateRangePicker>
@@ -89,23 +125,12 @@ export const Playground: Story = {
   render: (args) => {
     const [range, setRange] = useState<DateRangeValue>(args.value ?? { from: "", to: "" })
     return (
-      <div className="flex w-[360px] flex-col gap-2">
-        <DateRangePicker
-          label={args.label}
-          value={range}
-          onValueChange={setRange}
-          placeholder={args.placeholder}
-          numberOfMonths={args.numberOfMonths}
-          disabled={args.disabled}
-          description={args.description}
-          error={args.error}
-          required={args.required}
-          labelPosition={args.labelPosition}
-        />
-        <span className="text-xs text-muted-foreground">
+      <Stack gap="sm">
+        <DateRangePicker {...args} value={range} onValueChange={setRange} />
+        <Typography variant="caption" mono>
           ISO: {range.from || "(vazio)"} → {range.to || "(vazio)"}
-        </span>
-      </div>
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -114,11 +139,7 @@ export const Default: Story = {
   args: { value: { from: "", to: "" } },
   render: () => {
     const [range, setRange] = useState<DateRangeValue>({ from: "", to: "" })
-    return (
-      <div className="w-[360px]">
-        <DateRangePicker label="Período" value={range} onValueChange={setRange} />
-      </div>
-    )
+    return <DateRangePicker label="Período" value={range} onValueChange={setRange} />
   },
 }
 
@@ -131,15 +152,13 @@ export const WithError: Story = {
   render: () => {
     const [range, setRange] = useState<DateRangeValue>({ from: "", to: "" })
     return (
-      <div className="w-[360px]">
-        <DateRangePicker
-          label="Período de validade"
-          required
-          error="Selecione um período antes de continuar."
-          value={range}
-          onValueChange={setRange}
-        />
-      </div>
+      <DateRangePicker
+        label="Período de validade"
+        required
+        error="Selecione um período antes de continuar."
+        value={range}
+        onValueChange={setRange}
+      />
     )
   },
 }
@@ -147,14 +166,12 @@ export const WithError: Story = {
 export const Disabled: Story = {
   args: { value: { from: "2025-01-01", to: "2025-01-15" }, disabled: true },
   render: () => (
-    <div className="w-[360px]">
-      <DateRangePicker
-        label="Período"
-        value={{ from: "2025-01-01", to: "2025-01-15" }}
-        onValueChange={() => {}}
-        disabled
-      />
-    </div>
+    <DateRangePicker
+      label="Período"
+      value={{ from: "2025-01-01", to: "2025-01-15" }}
+      onValueChange={() => {}}
+      disabled
+    />
   ),
 }
 
@@ -170,9 +187,7 @@ export const ReadOnly: Story = {
     },
   },
   render: () => (
-    <div className="w-[360px]">
-      <DateRangePicker label="Período" value={{ from: "2025-01-01", to: "2025-01-15" }} readOnly />
-    </div>
+    <DateRangePicker label="Período" value={{ from: "2025-01-01", to: "2025-01-15" }} readOnly />
   ),
 }
 
@@ -186,7 +201,7 @@ export const Sizes: Story = {
     },
   },
   render: () => (
-    <div className="flex w-[360px] flex-col gap-4">
+    <Stack>
       {(["sm", "md", "lg"] as const).map((size) => (
         <DateRangePicker
           key={size}
@@ -195,7 +210,7 @@ export const Sizes: Story = {
           defaultValue={{ from: "2025-01-01", to: "2025-01-15" }}
         />
       ))}
-    </div>
+    </Stack>
   ),
 }
 
@@ -209,14 +224,12 @@ export const OneMonth: Story = {
   render: () => {
     const [range, setRange] = useState<DateRangeValue>({ from: "", to: "" })
     return (
-      <div className="w-[360px]">
-        <DateRangePicker
-          label="Período (1 mês)"
-          numberOfMonths={1}
-          value={range}
-          onValueChange={setRange}
-        />
-      </div>
+      <DateRangePicker
+        label="Período (1 mês)"
+        numberOfMonths={1}
+        value={range}
+        onValueChange={setRange}
+      />
     )
   },
 }
@@ -235,16 +248,14 @@ export const MinMax: Story = {
   render: () => {
     const [range, setRange] = useState<DateRangeValue>({ from: "2025-03-03", to: "2025-03-07" })
     return (
-      <div className="w-[360px]">
-        <DateRangePicker
-          label="Período de apuração"
-          description="A partir de 01/01/2025, sem datas futuras."
-          min="2025-01-01"
-          disabledDays="future"
-          value={range}
-          onValueChange={setRange}
-        />
-      </div>
+      <DateRangePicker
+        label="Período de apuração"
+        description="A partir de 01/01/2025, sem datas futuras."
+        min="2025-01-01"
+        disabledDays="future"
+        value={range}
+        onValueChange={setRange}
+      />
     )
   },
 }
@@ -261,37 +272,33 @@ export const Controlled: Story = {
   render: () => {
     const [range, setRange] = useState<DateRangeValue>({ from: "", to: "" })
     return (
-      <div className="flex w-[360px] flex-col gap-2">
+      <Stack gap="sm">
         <DateRangePicker
           label="Período"
           description={`ISO: ${range.from || "(vazio)"} → ${range.to || "(vazio)"}`}
           value={range}
           onValueChange={setRange}
         />
-        <div className="flex gap-2">
-          <button
-            type="button"
+        <ButtonGroup>
+          <Button
+            size="sm"
+            variant="outline"
             onClick={() => setRange({ from: "2025-01-01", to: "2025-01-31" })}
-            className="rounded-md border px-2 py-1 text-xs"
           >
             Janeiro/2025
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
             onClick={() => setRange({ from: "2025-06-01", to: "2025-06-30" })}
-            className="rounded-md border px-2 py-1 text-xs"
           >
             Junho/2025
-          </button>
-          <button
-            type="button"
-            onClick={() => setRange({ from: "", to: "" })}
-            className="rounded-md border px-2 py-1 text-xs"
-          >
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setRange({ from: "", to: "" })}>
             Limpar
-          </button>
-        </div>
-      </div>
+          </Button>
+        </ButtonGroup>
+      </Stack>
     )
   },
 }
@@ -313,38 +320,36 @@ export const WithRHF: Story = {
     })
     const [submitted, setSubmitted] = useState<FormValues | null>(null)
     return (
-      <form
-        className="flex w-[360px] flex-col gap-3"
-        onSubmit={handleSubmit((data) => setSubmitted(data))}
-      >
-        <Controller
-          name="period"
-          control={control}
-          rules={{
-            validate: (v) => {
-              if (!v.from || !v.to) return "Selecione início e fim do período"
-              return true
-            },
-          }}
-          render={({ field, fieldState }) => (
-            <DateRangePicker
-              label="Período de vigência"
-              required
-              value={field.value}
-              onValueChange={field.onChange}
-              error={fieldState.error?.message}
-            />
-          )}
-        />
-        <button
-          type="submit"
-          className="rounded-md border border-input bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
-        >
-          Enviar
-        </button>
-        {submitted ? (
-          <p className="text-xs text-muted-foreground">Submitted: {JSON.stringify(submitted)}</p>
-        ) : null}
+      <form onSubmit={handleSubmit((data) => setSubmitted(data))}>
+        <Stack>
+          <Controller
+            name="period"
+            control={control}
+            rules={{
+              validate: (v) => {
+                if (!v.from || !v.to) return "Selecione início e fim do período"
+                return true
+              },
+            }}
+            render={({ field, fieldState }) => (
+              <DateRangePicker
+                label="Período de vigência"
+                required
+                value={field.value}
+                onValueChange={field.onChange}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+          <ButtonGroup>
+            <Button type="submit">Enviar</Button>
+          </ButtonGroup>
+          {submitted ? (
+            <Typography variant="caption" as="p" mono>
+              Submitted: {JSON.stringify(submitted)}
+            </Typography>
+          ) : null}
+        </Stack>
       </form>
     )
   },

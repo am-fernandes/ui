@@ -12,7 +12,13 @@ import {
   controlPaddingX,
 } from "../primitives/_internal/control-size"
 import { FieldShell, type LabelPosition } from "../primitives/_internal/field-shell"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { useFieldIds } from "../primitives/_internal/use-field-ids"
+import {
+  isSubmitInProgress,
+  useFinishBeforeSubmit,
+  useNativeError,
+} from "../primitives/_internal/use-native-error"
 import { assignRef } from "./_internal/assign-ref"
 import {
   dateToIso,
@@ -22,8 +28,13 @@ import {
   isoToDigits,
   maskDateDigits,
   toIsoDate,
+  todayIn,
 } from "./_internal/date-only"
-import { type DisabledDays, resolveDisabledDays } from "./_internal/disabled-days"
+import {
+  type DisabledDayPreset,
+  type DisabledDays,
+  resolveDisabledDays,
+} from "./_internal/disabled-days"
 import { Calendar } from "./calendar"
 
 export interface DateInputLabels {
@@ -58,16 +69,49 @@ const calendarButtonClasses: Record<ControlSize, { button: string; input: string
   lg: { button: "size-9", input: "pr-12" },
 }
 
+/** The years a field takes, `[lowest, highest]` as "yyyy"; "" is open. */
+type YearRange = [string, string]
+
+/**
+ * The digits with a two-digit year completed: up to 20 years ahead of this
+ * year stays in this century, beyond that in the previous one. When that
+ * year is outside the years the field takes and the other century's is
+ * inside, the other one: "15/03/40" in a birth date (no future days) is 1940.
+ */
+function withFullYear(digits: string, [lowest, highest]: YearRange): string {
+  if (!/^\d{6}$/.test(digits)) return digits
+  const shortYear = digits.slice(4)
+  const pivot = Number(shortYear) > (todayIn().getFullYear() % 100) + 20 ? "19" : "20"
+  const other = pivot === "19" ? "20" : "19"
+  const takes = (century: string) => {
+    const year = `${century}${shortYear}`
+    return (lowest === "" || year >= lowest) && (highest === "" || year <= highest)
+  }
+  const century = !takes(pivot) && takes(other) ? other : pivot
+  return `${digits.slice(0, 4)}${century}${shortYear}`
+}
+
+/** Whether `days` rules out `preset`, alone or in a list. */
+function hasPreset(days: DisabledDays | undefined, preset: DisabledDayPreset): boolean {
+  if (days === preset) return true
+  return Array.isArray(days) && (days as Array<Date | DisabledDayPreset>).includes(preset)
+}
+
 const dateSpec: MaskSpec = {
   maxLength: 8,
   filter: (text) => text.replace(/\D/g, ""),
   mask: maskDateDigits,
-  // A whole date in a pasted text, written dd/mm/aaaa or as ISO (aaaa-mm-dd).
+  // A whole date in a pasted text, written as ISO (aaaa-mm-dd) or dd/mm/aaaa,
+  // with or without leading zeros and with a four- or two-digit year, as
+  // typed: "5/3/2024" is 05/03/2024, and "1/1/26" is 01/01/26, completed
+  // when the field is left.
   extract: (text) => {
     const iso = /(?:^|\D)(\d{4})-(\d{2})-(\d{2})(?!\d)/.exec(text)
     if (iso) return `${iso[3]}${iso[2]}${iso[1]}`
-    const br = /(?:^|\D)(\d{2})[/.-](\d{2})[/.-](\d{4})(?!\d)/.exec(text)
-    return br ? `${br[1]}${br[2]}${br[3]}` : null
+    const br = /(?:^|\D)(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})(?!\d)/.exec(text)
+    if (!br) return null
+    const [, day = "", month = "", year = ""] = br
+    return `${day.padStart(2, "0")}${month.padStart(2, "0")}${year}`
   },
 }
 
@@ -87,10 +131,7 @@ export interface DateInputProps {
   defaultValue?: string
   /** Called with the new ISO date, or `""`. */
   onValueChange?: (value: string) => void
-  /** @deprecated Use `onValueChange`; it receives the same value. */
-  onChange?: (value: string) => void
   disabled?: boolean
-  className?: string
   /** @default "dd/mm/aaaa" */
   placeholder?: string
   label?: React.ReactNode
@@ -105,7 +146,7 @@ export interface DateInputProps {
   /**
    * Forwarded to the underlying Calendar's `disabledDays` — accepts a
    * preset ("past" | "future" | "weekends" | "weekdays" | "today"), a
-   * Date / Date[], or a custom predicate. Use this to lock the picker
+   * Date, a list mixing dates and presets, or a custom predicate. Use this to lock the picker
    * to a valid range (e.g. `disabledDays="future"` for birthdates or
    * event entry dates).
    */
@@ -126,6 +167,8 @@ export interface DateInputProps {
    * included) stops on it with the field's message.
    */
   name?: string
+  /** The id of the `<form>` the field goes with, when it sits outside it. */
+  form?: string
   /**
    * Called when the focus leaves the field as a whole, after an invalid date
    * was turned into `""`. Moving between the text, the calendar button and
@@ -162,13 +205,11 @@ function DateInput({
   value,
   defaultValue,
   onValueChange,
-  onChange,
   disabled,
-  className,
   placeholder = "dd/mm/aaaa",
   label,
   description,
-  error,
+  error: errorProp,
   labelPosition,
   required,
   disabledDays,
@@ -176,14 +217,20 @@ function DateInput({
   max,
   labels,
   name,
+  form,
   onBlur,
   readOnly = false,
   size = "md",
   "aria-label": ariaLabel,
   ref,
 }: DateInputProps) {
-  const l: DateInputLabels = { ...defaultDateInputLabels, ...labels }
+  const l: DateInputLabels = mergeLabels(
+    defaultDateInputLabels,
+    useLibraryLabels("dateInput"),
+    labels,
+  )
   const ids = useFieldIds(id)
+  const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const [open, setOpen] = React.useState(false)
   const hasLabel = label != null && label !== ""
   const hasDescription = description != null && description !== ""
@@ -195,11 +242,16 @@ function DateInput({
   // outside, but not when it changes because this field reported it: an
   // invalid text reported as "" stays on screen to be fixed.
   const [digits, setDigits] = React.useState(() => isoToDigits(current))
+  // Why the text could not be taken, shown once the field is left.
+  const [ownError, setOwnError] = React.useState<string | null>(null)
   // The last value seen from outside or reported from here.
   const [synced, setSynced] = React.useState(current)
   if (current !== synced) {
     setSynced(current)
     if (digitsToIso(digits) !== current) setDigits(isoToDigits(current))
+    // A date from outside replaces the text, as on mount: nothing to warn
+    // about until the field is left again.
+    setOwnError(null)
   }
 
   // min, max and disabledDays hold for typed dates as for the calendar.
@@ -214,6 +266,15 @@ function DateInput({
     if (date && isDayOff?.(date)) return l.unavailableDate
     return null
   }
+  // The years a two-digit year can land in. Only the range counts (min, max,
+  // "past", "future"): a weekday rule would swap a Sunday in 2030 for a
+  // Monday in 1930, and a day ahead in this year is a typo, not 1926.
+  const thisYear = String(todayIn().getFullYear())
+  const years = (...list: string[]) => list.filter((year) => year !== "").sort()
+  const yearRange: YearRange = [
+    years(minIso.slice(0, 4), hasPreset(disabledDays, "past") ? thisYear : "").at(-1) ?? "",
+    years(maxIso.slice(0, 4), hasPreset(disabledDays, "future") ? thisYear : "")[0] ?? "",
+  ]
   const minDate = isoToDate(minIso)
   const maxDate = isoToDate(maxIso)
   const calendarDisabled =
@@ -224,7 +285,6 @@ function DateInput({
           isDayOff?.(date) === true
       : undefined
 
-  const [ownError, setOwnError] = React.useState<string | null>(null)
   const shownError = error != null && error !== "" ? error : (ownError ?? undefined)
   const hasError = shownError != null
 
@@ -233,7 +293,6 @@ function DateInput({
     if (next === current) return
     if (!isControlled) setInternal(next)
     onValueChange?.(next)
-    onChange?.(next)
   }
 
   const inputRef = React.useRef<HTMLInputElement | null>(null)
@@ -247,15 +306,21 @@ function DateInput({
   const wrapperRef = React.useRef<HTMLDivElement>(null)
 
   // An uncontrolled field goes back to `defaultValue` when its form is reset,
-  // like a native input. Read through a ref, so the listener is attached once.
+  // like a native input. A controlled one shows its `value` again: text that
+  // never became the value goes, and the app's own reset brings any new one.
+  // The warning goes in both. Read through a ref, so the listener is
+  // attached once.
   const onFormReset = React.useRef(() => {})
   onFormReset.current = () => {
-    if (isControlled) return
-    const initial = toIsoDate(defaultValue)
-    setInternal(initial)
-    setSynced(initial)
-    setDigits(isoToDigits(initial))
     setOwnError(null)
+    if (isControlled) {
+      setDigits(isoToDigits(current))
+      return
+    }
+    const initial = toIsoDate(defaultValue)
+    setDigits(isoToDigits(initial))
+    // Told, like the other fields: the date it reports is the default again.
+    report(initial)
   }
   React.useEffect(() => {
     const form = inputRef.current?.form
@@ -318,8 +383,35 @@ function DateInput({
     forceRender()
   }
 
+  const completeShortYear = () => {
+    const full = withFullYear(digits, yearRange)
+    const iso = digitsToIso(full)
+    if (full === digits || iso == null) return false
+    setDigits(full)
+    const problem = problemWith(iso)
+    if (problem == null) {
+      setOwnError(null)
+      report(iso)
+    } else {
+      setOwnError(problem)
+      report("")
+    }
+    return true
+  }
+
+  // `submitForm()` from a shortcut, with the focus still here, sends the
+  // completed year, as leaving the field would.
+  useFinishBeforeSubmit(inputRef, {
+    due: () => {
+      const full = withFullYear(digits, yearRange)
+      return full !== digits && digitsToIso(full) != null
+    },
+    finish: completeShortYear,
+  })
+
   /** The focus left the field: the text box, its button and the calendar. */
   const leaveField = () => {
+    if (completeShortYear()) return
     const problem = problemOf(digits)
     if (problem == null) return
     setOwnError(problem)
@@ -349,6 +441,7 @@ function DateInput({
 
   return (
     <FieldShell
+      ref={fieldRef}
       controlId={ids.controlId}
       labelId={ids.labelId}
       descriptionId={ids.descriptionId}
@@ -362,6 +455,7 @@ function DateInput({
       // "obrigatório" is not read twice.
       nativeRequired
       disabled={disabled}
+      size={size}
     >
       <div
         ref={wrapperRef}
@@ -369,13 +463,21 @@ function DateInput({
         data-slot="date-input"
         // React brings the focus events of the calendar's portal here too.
         onBlur={(e) => {
-          if (isInsideField(e.relatedTarget as Node | null)) return
+          if (isInsideField(e.relatedTarget as Node | null)) {
+            completeShortYear()
+            return
+          }
+          if (completeShortYear()) {
+            onBlur?.(e)
+            return
+          }
           leaveField()
           onBlur?.(e)
         }}
       >
         <input
           ref={setInputRef}
+          form={form}
           id={ids.controlId}
           type="text"
           inputMode="numeric"
@@ -393,15 +495,27 @@ function DateInput({
           value={display}
           onChange={(e) => {
             const el = e.target
-            commit(
-              applyEdit(
-                dateSpec,
-                digits,
-                el.value,
-                el.selectionStart ?? el.value.length,
-                (e.nativeEvent as InputEvent).inputType,
-              ),
-            )
+            const inputType = (e.nativeEvent as InputEvent).inputType
+            const data = (e.nativeEvent as InputEvent).data
+            const caret = el.selectionStart ?? el.value.length
+            if (
+              (inputType === "insertText" || inputType === "insertCompositionText") &&
+              data != null &&
+              /^[/.-]$/.test(data) &&
+              caret === el.value.length
+            ) {
+              const before = el.value.slice(0, caret - data.length).replace(/\D/g, "")
+              if (before.length === 1 && digits.length === 1) {
+                commit({ raw: `0${digits}`, caret: 2 })
+                return
+              }
+              if (before.length === 3 && digits.length === 3) {
+                const raw = `${digits.slice(0, 2)}0${digits.slice(2)}`
+                commit({ raw, caret: maskDateDigits(raw).length })
+                return
+              }
+            }
+            commit(applyEdit(dateSpec, digits, el.value, caret, inputType))
           }}
           onPaste={(e) => {
             // A read-only field takes no paste; the browser already ignores it.
@@ -415,9 +529,14 @@ function DateInput({
           // A native submit stopped on a text that is not a date: the
           // field shows why, as it does when it is left.
           onInvalid={() => {
-            if (typedProblem != null) setOwnError(typedProblem)
+            // `checkValidity()` by the app shows nothing; a real submit shows
+            // the typed-date problem in the field's own error.
+            if (typedProblem != null && isSubmitInProgress()) setOwnError(typedProblem)
           }}
           onKeyDown={(e) => {
+            if (e.key === "Enter" && !readOnly) {
+              if (!completeShortYear()) leaveField()
+            }
             // Alt + ↓ opens the calendar, as in a native date field.
             if (e.altKey && e.key === "ArrowDown" && !disabled && !readOnly) {
               e.preventDefault()
@@ -436,7 +555,6 @@ function DateInput({
             // Read-only: a muted box that does not answer to hover (important,
             // so it also wins over the hover tint of `field-error`).
             readOnly && "bg-muted [--field-hover-ring:transparent]!",
-            className,
           )}
         />
         {readOnly ? null : (
@@ -444,10 +562,11 @@ function DateInput({
             open={open}
             onOpenChange={(next) => !disabled && setOpen(next)}
             align="end"
+            width="auto"
+            padding="none"
             trigger={calendarButton}
             aria-labelledby={hasLabel ? ids.labelId : undefined}
             aria-label={hasLabel ? undefined : (ariaLabel ?? l.field)}
-            className="w-auto p-0"
           >
             <div ref={popoverBodyRef}>
               <Calendar
@@ -476,7 +595,13 @@ function DateInput({
           </Popover>
         )}
         {name != null && name !== "" ? (
-          <input type="hidden" name={name} value={toIsoDate(current)} disabled={disabled} />
+          <input
+            type="hidden"
+            name={name}
+            form={form}
+            value={toIsoDate(current)}
+            disabled={disabled}
+          />
         ) : null}
       </div>
     </FieldShell>

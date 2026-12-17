@@ -8,7 +8,7 @@ Regra: **conta em centavos inteiros, exibição nas pontas.** O float em reais (
 
 | Função | Faz | Exemplo |
 |---|---|---|
-| `toCents(reais)` | reais → centavos inteiros | `toCents(1234.56)` → `123456` |
+| `toCents(reais)` | reais → centavos inteiros; meio centavo para longe do zero, como foi escrito (`1.005` → `101`) | `toCents(1234.56)` → `123456` |
 | `fromCents(centavos)` | centavos → reais | `fromCents(123456)` → `1234.56` |
 | `formatBRL(reais)` | exibição com símbolo | `formatBRL(1234.5)` → `"R$ 1.234,50"` |
 | `toBRLMoney(valor)` | exibição sem símbolo, 2 casas; aceita texto, número, `null` | `toBRLMoney("1234.5")` → `"1.234,50"` |
@@ -115,7 +115,7 @@ export function filtrarCorretores(lista: Corretor[], termo: string): Corretor[] 
 
 ## Classes
 
-`cn(...)` = `clsx` + `tailwind-merge` (a classe que vem depois ganha). Variantes prontas para algo seu com a cara de um componente: `buttonVariants({ variant, size })`, `badgeVariants({ variant })`, `alertVariants({ variant })`, `toggleVariants(...)`, `typographyVariants({ variant })`, `tableStyles()`.
+A lib não exporta utilitário de classe (`cn`, factories CVA, `tableStyles`): o visual e o layout vêm dos componentes (ver **O visual é da lib** em `setup-and-theming.md`). Para reproduzir um controle, use o próprio componente.
 
 ## Hooks
 

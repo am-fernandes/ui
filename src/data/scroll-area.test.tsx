@@ -90,15 +90,14 @@ describe("ScrollArea", () => {
     expect(ref.current).toHaveAttribute("data-slot", "scroll-area")
   })
 
-  it("applies a custom className to the root while preserving the base 'relative' class", () => {
+  it("fills the parent when fill is set, and stays relative", () => {
     const { container } = render(
-      <ScrollArea className="custom-scroll">
+      <ScrollArea fill>
         <div>c</div>
       </ScrollArea>,
     )
     const root = container.querySelector('[data-slot="scroll-area"]')
-    expect(root).toHaveClass("custom-scroll")
-    expect(root).toHaveClass("relative")
+    expect(root).toHaveClass("relative", "h-full", "min-h-0", "flex-1")
   })
 
   it("passes extra props through to the root (e.g., id and data-testid)", () => {
@@ -134,7 +133,7 @@ describe("ScrollArea", () => {
       render(
         <ScrollArea>
           <div>content</div>
-          <ScrollBar orientation="horizontal" className="my-bar" />
+          <ScrollBar orientation="horizontal" />
         </ScrollArea>,
       ),
     ).not.toThrow()
@@ -142,7 +141,7 @@ describe("ScrollArea", () => {
 
   it("makes the viewport a tab stop, so the keyboard can scroll it", () => {
     const { container } = render(
-      <ScrollArea className="h-20">
+      <ScrollArea>
         <p>texto</p>
       </ScrollArea>,
     )
@@ -171,5 +170,18 @@ describe("ScrollArea", () => {
       </>,
     )
     expect(screen.getByRole("region", { name: "Comentários" })).toBeInTheDocument()
+  })
+})
+
+describe("ScrollArea maxHeight", () => {
+  it("caps the height on the closed scale, so the app needs no box with a height", () => {
+    render(
+      <ScrollArea aria-label="Histórico" maxHeight="sm">
+        <p>Item</p>
+      </ScrollArea>,
+    )
+    const viewport = screen.getByRole("region", { name: "Histórico" })
+    expect(viewport.style.maxHeight).toBe("20rem")
+    expect(viewport).toHaveAttribute("data-max-height", "sm")
   })
 })

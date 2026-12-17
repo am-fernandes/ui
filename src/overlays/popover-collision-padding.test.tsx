@@ -16,26 +16,23 @@ vi.mock("@radix-ui/react-popover", async (importOriginal) => {
 
 import { Popover } from "./popover"
 
-describe("Popover collisionPadding", () => {
+describe("Popover placement", () => {
   beforeEach(() => {
     contentProps.current = {}
   })
 
-  it("does not change the collision padding by default", () => {
+  it("keeps the library's 4px from the trigger and 8px from the edges of the screen", () => {
     render(
-      <Popover open>
+      <Popover open aria-label="c">
         <p>c</p>
       </Popover>,
     )
-    expect(contentProps.current.collisionPadding).toBeUndefined()
+    expect(contentProps.current.sideOffset).toBe(4)
+    expect(contentProps.current.collisionPadding).toBe(8)
   })
 
-  it("forwards `collisionPadding` to the content", () => {
-    render(
-      <Popover open collisionPadding={16}>
-        <p>c</p>
-      </Popover>,
-    )
-    expect(contentProps.current.collisionPadding).toBe(16)
+  it("takes no free distance in px", () => {
+    // @ts-expect-error the distances are the library's
+    void (<Popover open sideOffset={12} collisionPadding={16} />)
   })
 })

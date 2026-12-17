@@ -3,12 +3,16 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 import * as React from "react"
 
-import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
-import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
+import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
+import type { RenderLinkProps } from "@/lib/render-link"
 import { cn } from "@/lib/utils"
-import { buttonVariants } from "../primitives/button"
+import { Select } from "../forms/select"
+import { buttonVariants } from "../primitives/_internal/button-with-class"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
+import { isBlockedLink, isSafeLink } from "../primitives/_internal/safe-link"
 import { IconButton } from "../primitives/icon-button"
 import { isModifiedClick } from "./_internal/link-click"
+import { totalPageCount } from "./_internal/page-count"
 
 const numberFormatter = new Intl.NumberFormat("pt-BR")
 const fmt = (n: number) => numberFormatter.format(n)
@@ -85,19 +89,10 @@ export interface PaginationProps {
    * fall back to buttons.
    */
   getPageHref?: (page: number) => string
-  /**
-   * With `getPageHref`, renders the links with your router's `<Link>`, so a
-   * page change does not reload the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes, `aria-current` and the click
-   * handler that reports the page.
-   */
-  renderLink?: RenderLink
   disabled?: boolean
   /** `md` = 40px controls (the `Button` height), `sm` = 32px. @default "md" */
   size?: "sm" | "md"
   labels?: Partial<PaginationLabels>
-  className?: string
 }
 
 type PageItem = number | "start-ellipsis" | "end-ellipsis"
@@ -149,16 +144,6 @@ function roomFor(controls: number, controlPx: number) {
   return ROOM.find((room) => room.min >= need) ?? ROOM[ROOM.length - 1]!
 }
 
-function totalPageCount(totalItems?: number, totalPages?: number, pageSize = 10) {
-  if (totalItems != null && Number.isFinite(totalItems)) {
-    return Math.max(1, Math.ceil(Math.max(0, totalItems) / pageSize))
-  }
-  if (totalPages != null && Number.isFinite(totalPages)) {
-    return Math.max(1, Math.floor(totalPages))
-  }
-  return undefined
-}
-
 /**
  * Standalone pagination for lists, cards and server-side tables. Works with a
  * known total (`totalItems` / `totalPages`) or with cursors (`hasMore`).
@@ -176,13 +161,16 @@ function Pagination({
   siblingCount = 1,
   showFirstLast = false,
   getPageHref,
-  renderLink,
   disabled = false,
   size = "md",
   labels,
-  className,
 }: PaginationProps) {
-  const l: PaginationLabels = { ...defaultPaginationLabels, ...labels }
+  const renderLink = useRenderLink()
+  const l: PaginationLabels = mergeLabels(
+    defaultPaginationLabels,
+    useLibraryLabels("pagination"),
+    labels,
+  )
   const safePageSize = pageSize > 0 ? pageSize : 10
   const total = totalPageCount(totalItems, totalPages, safePageSize)
   const isCursor = total === undefined
@@ -230,8 +218,8 @@ function Pagination({
   const hrefFor = (target: number): string | undefined => {
     if (!getPageHref) return undefined
     const href = getPageHref(target)
-    if (isAllowedUrl(href, DEFAULT_ALLOWED_LINK_PROTOCOLS)) return href
-    if (process.env.NODE_ENV !== "production") {
+    if (isSafeLink(href)) return href
+    if (process.env.NODE_ENV !== "production" && isBlockedLink(href)) {
       console.warn(
         `[Pagination] href "${href}" was blocked because its protocol is not on the allowlist. Rendering a button instead.`,
       )
@@ -439,10 +427,7 @@ function Pagination({
       aria-label={l.navigation}
       data-slot="pagination"
       // A container: the page numbers show only when they fit in one row.
-      className={cn(
-        "@container flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2",
-        className,
-      )}
+      className="@container flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2"
     >
       {summary !== null || sizes !== null ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -455,30 +440,26 @@ function Pagination({
             </span>
           ) : null}
           {sizes !== null ? (
-            // Same control as DataTable's "Linhas por página" select.
-            <label className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span>{l.pageSize}</span>
-              <select
-                data-slot="pagination-page-size"
-                value={safePageSize}
-                disabled={disabled}
-                onChange={(event) => {
-                  const next = Number(event.target.value)
-                  onPageSizeChange?.(next)
-                  if (current !== 1) onPageChange(1)
-                }}
-                className={cn(
-                  "rounded-element border border-border-strong bg-card px-2 text-xs text-foreground field-states disabled:cursor-default disabled:opacity-50",
-                  size === "sm" ? "h-8" : "h-9",
-                )}
-              >
-                {sizes.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div data-slot="pagination-page-size" className="flex items-center gap-2">
+              <span className="whitespace-nowrap text-xs text-muted-foreground">{l.pageSize}</span>
+              <div className="w-20">
+                <Select
+                  size={size}
+                  aria-label={l.pageSize}
+                  disabled={disabled}
+                  value={String(safePageSize)}
+                  onValueChange={(next) => {
+                    const parsed = Number(next)
+                    onPageSizeChange?.(parsed)
+                    if (current !== 1) onPageChange(1)
+                  }}
+                  options={sizes.map((option) => ({
+                    value: String(option),
+                    label: String(option),
+                  }))}
+                />
+              </div>
+            </div>
           ) : null}
         </div>
       ) : null}

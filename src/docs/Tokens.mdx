@@ -6,7 +6,7 @@ import { Meta } from "@storybook/addon-docs/blocks"
 
 Esta página documenta os **tokens não-cromáticos** declarados em `src/styles/tokens.css`. Para tokens de cor, veja [Colors](?path=/docs/foundations-colors--docs).
 
-A filosofia é simples: cada propriedade visual do design system passa por um token CSS (`var(--*)`) e por um utilitário Tailwind correspondente. Isso permite que o consumidor use `rounded-md`, `duration-fast`, `z-popover` direto no JSX, sem nunca hardcodear valores.
+Cada propriedade visual do design system passa por um token CSS (`var(--*)`) e por um utilitário Tailwind correspondente, usados **dentro da lib**. O app recebe tudo isso pelos componentes e pelas props em escalas fechadas: não escreve `rounded-md`, `duration-fast` nem `z-popover`, e não redefine um token (o lint de CSS recusa; o `UIProvider` avisa em dev). Esta página serve a quem mantém a lib e a quem precisa saber por que um componente tem a medida que tem.
 
 ## Radius
 
@@ -16,7 +16,7 @@ A explicação completa, a lista por componente e a regra do concêntrico estão
 
 ## Motion
 
-Durações e curvas copiadas do Astryx. A duração segue o **peso visual** do que se move, em três faixas; cada faixa tem um mínimo e um máximo. Tudo que **sai** usa `--duration-exit` (a faixa rápida) com a curva que acelera: a saída é sempre mais curta que a entrada.
+Durações e curvas copiadas do Astryx. A duração segue o **peso visual** do que se move, em três faixas; cada faixa tem um mínimo e um máximo. O que **sai** usa `--duration-exit` (a faixa rápida) com a curva que acelera: a saída é mais curta que a entrada. A exceção são o Sheet e o menu mobile do AppShell, que atravessam a tela: saem no mesmo `--duration-medium` da entrada, só com a curva que acelera.
 
 | Token | Valor | Onde |
 |---|---|---|
@@ -29,7 +29,7 @@ Durações e curvas copiadas do Astryx. A duração segue o **peso visual** do q
 | `--duration-slow-min` | `730ms` | |
 | `--duration-slow` | `975ms` | movimento contínuo |
 | `--duration-slow-max` | `1300ms` | |
-| `--duration-exit` | `= --duration-fast` | toda saída |
+| `--duration-exit` | `= --duration-fast` | saídas (menos Sheet e menu mobile do AppShell) |
 
 | Curva | Valor | Uso |
 |---|---|---|
@@ -40,7 +40,7 @@ As curvas vêm junto com as durações porque uma não funciona sem a outra: a `
 
 No Tailwind: `duration-(--duration-fast) ease-(--ease-standard)`. Os overlays usam as combinações prontas de `src/overlays/_internal/animations.ts` (`motionTooltip`, `motionMenu`, `motionPopover`, `motionDialog`, `motionSheet`).
 
-`--motion-fast`, `--motion-default`, `--motion-slow` e `--motion-slowest` continuam definidos por uma versão, apontando para o token novo de cada papel, e estão **deprecated**.
+`--motion-fast`, `--motion-default`, `--motion-slow` e `--motion-slowest` continuam definidos, apontando para o token novo de cada papel, e estão **deprecated**: use `--duration-*`.
 
 ### `prefers-reduced-motion`
 
@@ -129,16 +129,16 @@ Cinco camadas, cada uma reservada para um tipo de surface. Isso elimina os clás
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--z-overlay`  | `40` | Backdrop de modal (camada de escurecimento) |
-| `--z-modal`    | `50` | Dialog, AlertDialog, Sheet (content), CommandPalette |
+| `--z-overlay`  | `40` | reservado; nenhum componente usa hoje |
+| `--z-modal`    | `50` | Dialog, AlertDialog, Sheet e o backdrop de cada um, CommandPalette |
 | `--z-popover`  | `60` | Popover, Combobox, DateInput |
 | `--z-tooltip`  | `70` | Tooltip |
 | `--z-toast`    | `80` | Sonner Toaster |
 
 A escala é desenhada de baixo para cima:
 
-1. **Overlay (40)** fica acima da página, abaixo de qualquer surface interativo.
-2. **Modal (50)** fica acima do overlay porque o conteúdo do modal precisa receber foco e input.
+1. **Overlay (40)** fica acima da página e está reservado: nenhum componente o usa.
+2. **Modal (50)** leva o backdrop e o conteúdo de cada modal, nessa ordem no DOM. Um modal aberto sobre outro (um AlertDialog sobre um Dialog) põe o backdrop dele por cima do de baixo, que também escurece.
 3. **Popover (60)** fica acima de modal porque comboboxes e date pickers podem ser abertos *de dentro* de um Dialog.
 4. **Tooltip (70)** fica acima de popover porque tooltips podem aparecer sobre qualquer trigger, inclusive triggers dentro de popovers.
 5. **Toast (80)** é a camada mais alta — notificações precisam aparecer mesmo enquanto um modal está aberto. Isso explicitamente sobrescreve o default do Sonner (`999999999`), unificando a camada com o resto do sistema.
@@ -169,11 +169,10 @@ Para detalhes de escala tipográfica (variants, line-heights, weights), veja [Ty
 
 ## Placeholder
 
-`--placeholder` é um token **separado** de `--input` (a cor da borda do input). Esse é um detalhe importante de acessibilidade:
+`--placeholder` é um token próprio, que aponta para o terceiro nível de texto. Não tem relação com `--input` (a cor sólida do botão outline e dos trilhos), nem com a borda do campo, que é `--border-strong`:
 
 ```css
---input:       oklch(0.875 0.01 252); /* border do input */
---placeholder: oklch(0.55 0.005 252); /* texto do placeholder */
+--placeholder: var(--subtle-foreground); /* grafite-550 no claro, grafite-450 no escuro */
 ```
 
 A regra aplicada no `@layer base`:
@@ -185,6 +184,6 @@ textarea::placeholder {
 }
 ```
 
-A separação existe porque a cor da borda pode ser clarinha (passar despercebida visualmente), mas o placeholder precisa atingir **contraste WCAG-AA** contra o fundo branco. Com o valor atual, o placeholder atinge **4.85:1** sobre branco — acima do threshold de 4.5:1 para texto normal.
+O placeholder é texto, então precisa de **contraste WCAG-AA** sobre o fundo do campo, que é o `--card`. Com o valor atual, ele atinge **5.07:1** sobre o branco do claro e **5.01:1** no escuro — acima do threshold de 4.5:1 para texto normal (`bun run audit:contrast`). Sobre `--muted` não chegaria a 4.5:1; por isso o campo somente leitura, que pinta `--muted`, não mostra placeholder.
 
-Se você precisar customizar o placeholder em um campo específico, use a classe Tailwind `placeholder:text-*` direto, mas evite reduzir o contraste abaixo de AA.
+O placeholder é o mesmo em todos os campos da lib; um campo não troca a cor dele.

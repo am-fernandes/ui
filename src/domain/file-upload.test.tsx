@@ -3,7 +3,9 @@ import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { reportFormValidity } from "../lib/form"
 import { toast } from "../overlays/sonner"
+import { UIProvider } from "../overlays/ui-provider"
 import { FileUpload, type FileUploadItem } from "./file-upload"
 
 vi.mock("../overlays/sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
@@ -17,8 +19,76 @@ describe("FileUpload", () => {
   it("renders default label and description from accept + maxSize", () => {
     render(<FileUpload accept="image/png" maxSize={1024} />)
     expect(screen.getByText(/Arraste um arquivo/)).toBeInTheDocument()
-    expect(screen.getByText(/image\/png/)).toBeInTheDocument()
+    expect(screen.getByText(/PNG/)).toBeInTheDocument()
     expect(screen.getByText(/até 1,0 KB/)).toBeInTheDocument()
+  })
+
+  it("describes accept patterns in user-friendly names", () => {
+    render(<FileUpload accept={["image/*", "application/pdf"]} />)
+    expect(screen.getByText("Imagens, PDF")).toBeInTheDocument()
+    expect(screen.queryByText(/image\/\*/)).not.toBeInTheDocument()
+  })
+
+  it("names office and other common types, and says each type once", () => {
+    render(
+      <FileUpload
+        accept={[
+          ".jpg",
+          ".jpeg",
+          "image/jpeg",
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "application/msword",
+          "image/svg+xml",
+          "image/webp",
+        ]}
+      />,
+    )
+    expect(screen.getByText("JPG, XLSX, DOC, SVG, WEBP")).toBeInTheDocument()
+  })
+
+  it("names macro-enabled office files, not their version number", () => {
+    render(
+      <FileUpload
+        accept={[
+          "application/vnd.ms-excel.sheet.macroEnabled.12",
+          "application/vnd.ms-excel.sheet.binary.macroEnabled.12",
+          "application/vnd.ms-excel.template.macroEnabled.12",
+          "application/vnd.ms-excel.addin.macroEnabled.12",
+          "application/vnd.ms-word.document.macroEnabled.12",
+          "application/vnd.ms-word.template.macroEnabled.12",
+          "application/vnd.ms-powerpoint.presentation.macroEnabled.12",
+          "application/vnd.ms-powerpoint.template.macroEnabled.12",
+          "application/vnd.ms-powerpoint.slideshow.macroEnabled.12",
+          "application/vnd.ms-powerpoint.addin.macroEnabled.12",
+        ]}
+      />,
+    )
+    expect(
+      screen.getByText("XLSM, XLSB, XLTM, XLAM, DOCM, DOTM, PPTM, POTM, PPSM, PPAM"),
+    ).toBeInTheDocument()
+  })
+
+  it("takes the accept category names from labels", () => {
+    render(
+      <FileUpload
+        accept={["image/*", "application/pdf"]}
+        labels={{
+          acceptCategories: { image: "Fotos", video: "Vídeos", audio: "Áudios", text: "Textos" },
+        }}
+      />,
+    )
+    expect(screen.getByText("Fotos, PDF")).toBeInTheDocument()
+  })
+
+  it("replaces a broken image thumbnail with the image fallback icon", () => {
+    render(<FileUpload accept="image/*" />)
+    const input = document.querySelector("input[type=file]") as HTMLInputElement
+    const corrupt = makeFile("corrompida.png", "image/png", 100)
+    fireEvent.change(input, { target: { files: [corrupt] } })
+    const img = document.querySelector("img[alt='corrompida.png']") as HTMLImageElement
+    fireEvent.error(img)
+    expect(document.querySelector("img[alt='corrompida.png']")).toBeNull()
+    expect(screen.getByRole("button", { name: /Baixar corrompida\.png/ })).toBeInTheDocument()
   })
 
   it("accepts a matching file and emits onValueChange", () => {
@@ -168,6 +238,8 @@ describe("FileUpload", () => {
     fireEvent.click(screen.getByRole("button", { name: /Ampliar photo\.png/ }))
     expect(screen.queryByRole("button", { name: "Baixar imagem" })).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Fechar" })).toBeInTheDocument()
+    const dialogImage = document.querySelector('[role="dialog"] img') as HTMLImageElement
+    expect(dialogImage).not.toHaveClass("rounded-container")
   })
 
   it("downloadable shows the lightbox download button alongside close", () => {
@@ -254,6 +326,80 @@ describe("FileUpload", () => {
     const png = makeFile("a.png", "image/png")
     fireEvent.change(input, { target: { files: [png] } })
     expect(onValueChange).toHaveBeenCalledWith([png])
+  })
+
+  // Regressão: a comparação do MIME diferenciava maiúsculas. O navegador
+  // aceita o arquivo no seletor (o accept nativo não diferencia) e o campo
+  // o recusava depois.
+  describe("accept sem diferenciar maiúsculas, espaços e entradas vazias", () => {
+    function pick(accept: string | string[], file: File) {
+      const onValueChange = vi.fn()
+      const onReject = vi.fn()
+      render(<FileUpload accept={accept} onValueChange={onValueChange} onReject={onReject} />)
+      const input = document.querySelector("input[type=file]") as HTMLInputElement
+      fireEvent.change(input, { target: { files: [file] } })
+      return { onValueChange, onReject }
+    }
+
+    it("o MIME escrito como a Microsoft (macroEnabled) aceita o tipo do arquivo", () => {
+      const xlsm = "application/vnd.ms-excel.sheet.macroEnabled.12"
+      // new File() guarda o tipo em minúsculas.
+      const file = makeFile("planilha.xlsm", xlsm)
+      expect(file.type).toBe(xlsm.toLowerCase())
+      const { onValueChange, onReject } = pick(xlsm, file)
+      expect(onValueChange).toHaveBeenCalledWith([file])
+      expect(onReject).not.toHaveBeenCalled()
+    })
+
+    it("um accept em minúsculas aceita o tipo macroEnabled que o sistema informa", () => {
+      const xlsm = "application/vnd.ms-excel.sheet.macroEnabled.12"
+      // Um arquivo escolhido no seletor traz o tipo como a tabela do sistema
+      // escreve (o Chromium no Linux informa macroEnabled).
+      const file = makeFile("planilha.xlsm", xlsm)
+      Object.defineProperty(file, "type", { value: xlsm })
+      const { onValueChange, onReject } = pick(xlsm.toLowerCase(), file)
+      expect(onValueChange).toHaveBeenCalledWith([file])
+      expect(onReject).not.toHaveBeenCalled()
+    })
+
+    it("'Image/*' aceita um PNG", () => {
+      const png = makeFile("foto.png", "image/png")
+      expect(pick("Image/*", png).onValueChange).toHaveBeenCalledWith([png])
+    })
+
+    it("uma entrada com espaço na lista vale como a sem espaço", () => {
+      const png = makeFile("foto.png", "image/png")
+      expect(pick([" image/png"], png).onValueChange).toHaveBeenCalledWith([png])
+    })
+
+    it("accept vazio aceita qualquer arquivo e não mostra dica, como accept={[]}", () => {
+      const pdf = makeFile("contrato.pdf", "application/pdf")
+      expect(pick("", pdf).onValueChange).toHaveBeenCalledWith([pdf])
+      expect(document.querySelector("input[type=file]")).not.toHaveAttribute("accept")
+      expect(screen.getByRole("button", { name: /Arraste/ })).not.toHaveAccessibleDescription()
+    })
+  })
+
+  // Regressão: accept=".jpeg,.png" mostrava a dica "JPG, PNG" e recusava
+  // foto.jpg. Uma extensão com dois nomes aceita os dois.
+  it.each([
+    [".jpeg,.png", "foto.jpg", "image/jpeg", ".jpg"],
+    [".jpg", "foto.JPEG", "image/jpeg", ".jpeg"],
+    [".tif", "scan.tiff", "image/tiff", ".tiff"],
+    [".html", "pagina.htm", "text/html", ".htm"],
+  ])("accept=%s aceita %s, também no seletor nativo", (accept, name, type, twin) => {
+    const onValueChange = vi.fn()
+    render(<FileUpload accept={accept} onValueChange={onValueChange} />)
+    const input = document.querySelector("input[type=file]") as HTMLInputElement
+    const file = makeFile(name, type)
+    fireEvent.change(input, { target: { files: [file] } })
+    expect(onValueChange).toHaveBeenCalledWith([file])
+    expect(input.accept.split(",")).toContain(twin)
+  })
+
+  it("a dica de uma extensão com dois nomes continua aparecendo uma vez", () => {
+    render(<FileUpload accept=".jpeg,.png" />)
+    expect(screen.getByText("JPG, PNG")).toBeInTheDocument()
   })
 
   it("treats accept=undefined as accept-anything (matches any file)", () => {
@@ -366,6 +512,35 @@ describe("FileUpload", () => {
     // Dialog opens and renders the image inside the lightbox
     const dialogImages = document.querySelectorAll("img[alt='photo.png']")
     expect(dialogImages.length).toBeGreaterThan(1)
+  })
+
+  it("names each tile's action in the lib's tooltip, not the browser's title", async () => {
+    const items: FileUploadItem[] = [
+      { id: "1", name: "planta.png", url: "https://example.com/planta.png" },
+      { id: "2", name: "memorial.pdf", url: "https://example.com/memorial.pdf" },
+    ]
+    render(<FileUpload multiple items={items} />)
+    const input = document.querySelector("input[type=file]") as HTMLInputElement
+    fireEvent.change(input, { target: { files: [makeFile("notes.txt")] } })
+    const tiles = [
+      screen.getByRole("button", { name: "Ampliar planta.png" }),
+      screen.getByRole("link", { name: "Abrir memorial.pdf em nova aba" }),
+      screen.getByRole("button", { name: "Baixar notes.txt" }),
+    ]
+    for (const tile of tiles) expect(tile).not.toHaveAttribute("title")
+    fireEvent.pointerMove(tiles[1] as HTMLElement, { pointerType: "mouse" })
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="tooltip-content"]')).toHaveTextContent(
+        "Abrir memorial.pdf em nova aba",
+      ),
+    )
+  })
+
+  it("gives a disabled tile no tooltip", () => {
+    render(<FileUpload disabled items={[{ id: "1", name: "planta.png", url: "/planta.png" }]} />)
+    const tile = screen.getByRole("button", { name: "Ampliar planta.png" })
+    expect(tile).not.toHaveAttribute("title")
+    expect(tile).not.toHaveAttribute("data-state")
   })
 
   it("opening a non-image file calls window.open in a new tab", () => {
@@ -865,7 +1040,7 @@ describe("FileUpload", () => {
       render(<FileUpload label="Anexar contrato" accept="application/pdf" maxSize={1024} />)
       const dropzone = screen.getByRole("button", { name: "Anexar contrato" })
       expect(dropzone).not.toHaveAttribute("aria-label")
-      expect(dropzone).toHaveAccessibleDescription(/application\/pdf/)
+      expect(dropzone).toHaveAccessibleDescription(/PDF/)
       expect(dropzone).toHaveAccessibleDescription(/até 1/)
     })
 
@@ -874,7 +1049,7 @@ describe("FileUpload", () => {
         <FileUpload label="Anexar contrato" accept="application/pdf" error="Anexe o contrato." />,
       )
       const dropzone = screen.getByRole("button", { name: "Anexar contrato" })
-      expect(dropzone).toHaveAccessibleDescription(/application\/pdf/)
+      expect(dropzone).toHaveAccessibleDescription(/PDF/)
       expect(dropzone).toHaveAccessibleDescription(/Anexe o contrato\./)
     })
 
@@ -1049,7 +1224,9 @@ describe("FileUpload", () => {
     it("required marca o rótulo e entra no nome da dropzone", () => {
       render(<FileUpload label="Anexar contrato" required />)
       expect(screen.getByRole("button", { name: "Anexar contrato (obrigatório)" })).toBeVisible()
-      expect(document.querySelector("[data-slot=file-upload-required]")).toHaveTextContent("*")
+      expect(document.querySelector("[data-slot=file-upload-required]")).toHaveClass(
+        "before:content-['*']",
+      )
     })
 
     it("required: o form não passa vazio; aparece o aviso e o foco vai à dropzone", () => {
@@ -1061,7 +1238,7 @@ describe("FileUpload", () => {
       const form = document.querySelector("form") as HTMLFormElement
       let valid = true
       act(() => {
-        valid = form.reportValidity()
+        valid = reportFormValidity(form)
       })
       expect(valid).toBe(false)
       const dropzone = screen.getByRole("button", { name: /Anexar contrato/ })
@@ -1078,7 +1255,7 @@ describe("FileUpload", () => {
       )
       const form = document.querySelector("form") as HTMLFormElement
       act(() => {
-        form.reportValidity()
+        reportFormValidity(form)
       })
       choose(makeFile("a.pdf", "application/pdf"))
       expect(screen.queryByText("Selecione um arquivo.")).not.toBeInTheDocument()
@@ -1106,10 +1283,46 @@ describe("FileUpload", () => {
         </form>,
       )
       act(() => {
-        ;(document.querySelector("form") as HTMLFormElement).reportValidity()
+        reportFormValidity(document.querySelector("form") as HTMLFormElement)
       })
       expect(screen.getByRole("button", { name: "Attach (required)" })).toBeInTheDocument()
       expect(screen.getByRole("alert")).toHaveTextContent("Choose a file.")
+    })
+
+    // Regressão: validation.valueMissingFile era documentada como a mensagem
+    // do campo de arquivo obrigatório, mas nenhum campo a mostrava.
+    it("sem requiredError próprio, o aviso vem de validation.valueMissingFile do UIProvider", () => {
+      render(
+        <UIProvider toaster={false} labels={{ validation: { valueMissingFile: "Choose a file." } }}>
+          <form>
+            <FileUpload label="Anexar" required />
+          </form>
+        </UIProvider>,
+      )
+      act(() => {
+        reportFormValidity(document.querySelector("form") as HTMLFormElement)
+      })
+      expect(screen.getByRole("alert")).toHaveTextContent("Choose a file.")
+    })
+
+    it("fileUpload.requiredError do UIProvider ganha de validation.valueMissingFile", () => {
+      render(
+        <UIProvider
+          toaster={false}
+          labels={{
+            validation: { valueMissingFile: "Choose a file." },
+            fileUpload: { requiredError: "Attach the contract." },
+          }}
+        >
+          <form>
+            <FileUpload label="Anexar" required />
+          </form>
+        </UIProvider>,
+      )
+      act(() => {
+        reportFormValidity(document.querySelector("form") as HTMLFormElement)
+      })
+      expect(screen.getByRole("alert")).toHaveTextContent("Attach the contract.")
     })
   })
 

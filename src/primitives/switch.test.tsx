@@ -6,6 +6,21 @@ import { describe, expect, it, vi } from "vitest"
 import { Switch } from "./switch"
 
 describe("Switch", () => {
+  // `{...register("x")}` from react-hook-form spreads onChange, which never
+  // fires on this button: the types refuse it.
+  it("does not take onChange or onInput", () => {
+    const handler = () => {}
+    render(
+      <>
+        {/* @ts-expect-error — the value comes through onCheckedChange */}
+        <Switch label="A" onChange={handler} />
+        {/* @ts-expect-error — the value comes through onCheckedChange */}
+        <Switch label="B" onInput={handler} />
+      </>,
+    )
+    expect(screen.getAllByRole("switch")).toHaveLength(2)
+  })
+
   it("renders label associated with switch", () => {
     render(<Switch label="Notificações" />)
     expect(screen.getByRole("switch", { name: "Notificações" })).toBeInTheDocument()
@@ -22,6 +37,19 @@ describe("Switch", () => {
     render(<Switch label="Push" onCheckedChange={onChange} />)
     await userEvent.click(screen.getByText("Push"))
     expect(onChange).toHaveBeenCalledWith(true)
+  })
+
+  // A confirm the person cancels: the switch stays off and the next click
+  // asks again.
+  it("controlled: a parent that refuses the change hears the next click again", async () => {
+    const user = userEvent.setup()
+    const onCheckedChange = vi.fn()
+    render(<Switch label="Notificações" checked={false} onCheckedChange={onCheckedChange} />)
+    const control = screen.getByRole("switch", { name: "Notificações" })
+    await user.click(control)
+    await user.click(control)
+    expect(onCheckedChange.mock.calls).toEqual([[true], [true]])
+    expect(control).toHaveAttribute("aria-checked", "false")
   })
 
   it("respects disabled", () => {
@@ -162,11 +190,6 @@ describe("Switch", () => {
     const ref = React.createRef<HTMLButtonElement>()
     render(<Switch label="Ref" ref={ref} />)
     expect(ref.current).toBeInstanceOf(HTMLButtonElement)
-  })
-
-  it("applies a custom className to the switch root", () => {
-    render(<Switch label="Cls" className="my-switch" />)
-    expect(screen.getByRole("switch", { name: "Cls" })).toHaveClass("my-switch")
   })
 
   // Radix Checkbox goes back on a form reset and Radix Switch does not: the

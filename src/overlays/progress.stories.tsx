@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react"
-import { expect, within } from "@storybook/test"
 import { useState } from "react"
+import { expect, within } from "storybook/test"
 
+import { frame } from "../../.storybook/frame"
 import { Button } from "../primitives/button"
+import { Stack } from "../primitives/stack"
 import { Progress } from "./progress"
 
 const meta: Meta<typeof Progress> = {
@@ -19,15 +21,16 @@ const meta: Meta<typeof Progress> = {
           "**Props principais:**",
           "- `value: number | null` — progresso atual, de 0 a `max`. `null` ou ausente: indeterminado (uma faixa que corre a barra).",
           "- `max: number` — valor de “concluído”, por exemplo `7` na etapa 3 de 7. Default `100`.",
-          "- Aceita demais props do `Radix Progress.Root` e do `<div>` nativo (`className`, `aria-label`, etc.).",
-          "- Dê sempre um nome à barra (`aria-label` ou `aria-labelledby`): “Envio do contrato”, “Etapa 3 de 7”.",
+          "- `size` — `sm` (barra fina) ou `md` (padrão).",
+          "- Dê sempre um nome à barra: `label` (visível, acima dela) ou `aria-label`. Não há `className` / `style`.",
           "",
           "**Exemplo de uso:**",
           "",
           "```tsx",
           'import { Progress } from "@amfernandesinc/ui"',
           "",
-          "<Progress value={60} />",
+          '<Progress value={60} aria-label="Envio do contrato" />',
+          '<Progress value={3} max={7} size="sm" aria-label="Etapa 3 de 7" />',
           "```",
         ].join("\n"),
       },
@@ -36,17 +39,25 @@ const meta: Meta<typeof Progress> = {
   argTypes: {
     value: {
       control: { type: "number", min: 0, max: 100, step: 1 },
-      description: "Progresso atual (0–100).",
-      table: { type: { summary: "number" } },
+      description: "Progresso atual (0–max).",
+      table: { type: { summary: "number | null" } },
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md"],
+      description: "Espessura da barra.",
+      table: {
+        type: { summary: '"sm" | "md"' },
+        defaultValue: { summary: '"md"' },
+      },
+    },
+    max: {
+      control: "number",
+      description: "Valor de “concluído”; `value` é lido de 0 a `max`.",
+      table: { type: { summary: "number" }, defaultValue: { summary: "100" } },
     },
   },
-  decorators: [
-    (Story) => (
-      <div className="w-80">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [frame({ width: 320 })],
 }
 
 export default meta
@@ -95,16 +106,30 @@ export const Indeterminate: Story = {
   },
 }
 
+export const Sizes: Story = {
+  render: () => (
+    <Stack>
+      <Progress value={60} size="sm" aria-label="Envio fino" />
+      <Progress value={60} size="md" aria-label="Envio padrão" />
+    </Stack>
+  ),
+  parameters: {
+    docs: {
+      description: { story: '`size="sm"` é mais fino; `md` é o padrão.' },
+    },
+  },
+}
+
 export const Steps: Story = {
   render: () => {
     const [step, setStep] = useState(1)
     return (
-      <div className="flex flex-col gap-3">
+      <Stack>
         <Progress value={step} max={5} aria-label={`Etapa ${step} de 5`} />
         <Button variant="outline" onClick={() => setStep((n) => (n % 5) + 1)}>
           Avançar
         </Button>
-      </div>
+      </Stack>
     )
   },
   parameters: {

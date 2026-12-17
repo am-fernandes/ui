@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { describe, expect, it, vi } from "vitest"
 
+import { submitForm } from "../lib/form"
 import { MultiInput, defaultMultiInputLabels } from "./multi-input"
 
 describe("MultiInput", () => {
@@ -88,17 +89,38 @@ describe("MultiInput", () => {
     expect(onValueChange).toHaveBeenLastCalledWith(["a", "b", "c"])
   })
 
-  it("invalid token in number mode is dropped and onReject is called with 'invalid'", () => {
+  it("invalid token in number mode warns, keeps the bad text and rejects with 'invalid'", () => {
     const onValueChange = vi.fn()
     const onReject = vi.fn()
     render(
-      <MultiInput type="number" value={[]} onValueChange={onValueChange} onReject={onReject} />,
+      <MultiInput
+        type="number"
+        defaultValue={[]}
+        onValueChange={onValueChange}
+        onReject={onReject}
+      />,
     )
     const input = screen.getByRole("textbox") as HTMLInputElement
-    fireEvent.change(input, { target: { value: "10 abc 20" } })
+    fireEvent.change(input, { target: { value: "abc 1,5 -2 7" } })
     fireEvent.keyDown(input, { key: "Enter" })
-    expect(onValueChange).toHaveBeenLastCalledWith([10, 20])
+    expect(onValueChange).toHaveBeenLastCalledWith([7])
     expect(onReject).toHaveBeenCalledWith("invalid")
+    expect(screen.getByRole("alert")).toHaveTextContent("números inteiros positivos")
+    expect(input).toHaveValue("abc 1,5 -2")
+    fireEvent.change(input, { target: { value: "9" } })
+    fireEvent.keyDown(input, { key: "Enter" })
+    expect(onValueChange).toHaveBeenLastCalledWith([7, 9])
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("clears the invalid-number message as soon as the text changes", () => {
+    render(<MultiInput type="number" defaultValue={[]} />)
+    const input = screen.getByRole("textbox") as HTMLInputElement
+    fireEvent.change(input, { target: { value: "abc" } })
+    fireEvent.keyDown(input, { key: "Enter" })
+    expect(screen.getByRole("alert")).toHaveTextContent("números inteiros positivos")
+    fireEvent.change(input, { target: { value: "" } })
+    expect(screen.queryByRole("alert")).toBeNull()
   })
 
   it("maxItems caps the total number of tokens and fires onReject with 'max-items'", () => {
@@ -178,6 +200,21 @@ describe("MultiInput", () => {
     const wrapper = container.querySelector("[data-slot='multi-input']")
     expect(wrapper?.className).toMatch(/field-error/)
     expect(screen.getByRole("alert")).toHaveTextContent("erro")
+  })
+
+  it("keeps the remove button from shrinking on a long token", () => {
+    render(
+      <MultiInput
+        value={[
+          "responsável técnico com um nome muito grande que não cabe em uma única linha do campo de etiquetas",
+        ]}
+        onValueChange={vi.fn()}
+        prefix="R$ "
+        suffix=" dias"
+      />,
+    )
+    const remove = screen.getByRole("button", { name: /^Remover / })
+    expect(remove).toHaveClass("size-4", "shrink-0")
   })
 
   it("clicking the remove button removes that token and keeps the focus in the input", async () => {
@@ -554,7 +591,7 @@ describe("MultiInput", () => {
   // O campo não tinha ref, name, className nem aria-required: o React Hook
   // Form não conseguia focar o campo num erro, um form nativo não recebia a
   // lista e o leitor de tela não ouvia que o campo é obrigatório.
-  describe("ref, name, className e obrigatório", () => {
+  describe("ref, name e obrigatório", () => {
     it("ref aponta para o campo de texto", () => {
       const ref = React.createRef<HTMLInputElement>()
       render(<MultiInput ref={ref} label="Tags" value={[]} onValueChange={vi.fn()} />)
@@ -588,11 +625,6 @@ describe("MultiInput", () => {
         </form>,
       )
       expect(new FormData(screen.getByTestId("form") as HTMLFormElement).get("tags")).toBeNull()
-    })
-
-    it("className vai para a caixa que desenha a borda", () => {
-      render(<MultiInput className="w-64" value={[]} onValueChange={vi.fn()} />)
-      expect(document.querySelector("[data-slot=multi-input]")).toHaveClass("w-64", "border")
     })
 
     it("required: o campo de texto é anunciado como obrigatório", () => {
@@ -727,11 +759,12 @@ describe("MultiInput", () => {
       expect(items.map((b) => b.getAttribute("aria-label"))).toEqual(["Remover 3", "Remover 20"])
     })
 
-    it("num form nativo, envia a lista e volta ao defaultValue no reset", async () => {
+    it("num form nativo, envia a lista e volta ao defaultValue no reset, avisando onValueChange", async () => {
       const user = userEvent.setup()
+      const onValueChange = vi.fn()
       render(
         <form data-testid="form">
-          <MultiInput label="Tags" name="tags" defaultValue={["a"]} />
+          <MultiInput label="Tags" name="tags" defaultValue={["a"]} onValueChange={onValueChange} />
         </form>,
       )
       const form = screen.getByTestId("form") as HTMLFormElement
@@ -740,6 +773,126 @@ describe("MultiInput", () => {
       act(() => form.reset())
       expect(new FormData(form).get("tags")).toBe("a")
       expect(screen.queryByRole("button", { name: "Remover b" })).not.toBeInTheDocument()
+      expect(onValueChange).toHaveBeenLastCalledWith(["a"])
+      // Já no padrão: um reset de novo não avisa outra vez.
+      act(() => form.reset())
+      expect(onValueChange).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  // O envio saía sem o número inválido que ficou no campo, e um campo
+  // obrigatório com só "abc" passava com a lista vazia.
+  describe("número inválido que ficou no campo", () => {
+    function NativeForm(props: { required?: boolean; onSubmit: (dias: string) => void }) {
+      return (
+        <form
+          data-testid="form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            props.onSubmit(String(new FormData(e.currentTarget).get("dias")))
+          }}
+        >
+          <MultiInput label="Dias" name="dias" type="number" required={props.required} />
+          <button type="submit">Salvar</button>
+        </form>
+      )
+    }
+
+    it("num form nativo, barra o envio até ser corrigido", async () => {
+      const user = userEvent.setup()
+      const onSubmit = vi.fn()
+      render(<NativeForm onSubmit={onSubmit} />)
+      const field = screen.getByRole("textbox", { name: "Dias" })
+      await user.type(field, "10 20 3,5")
+      await user.click(screen.getByRole("button", { name: "Salvar" }))
+      expect(onSubmit).not.toHaveBeenCalled()
+      expect(screen.getByRole("alert")).toHaveTextContent(defaultMultiInputLabels.invalidNumber)
+      expect(field).toHaveValue("3,5")
+      expect(new FormData(screen.getByTestId("form") as HTMLFormElement).get("dias")).toBe("10,20")
+
+      await user.clear(field)
+      await user.type(field, "35")
+      await user.click(screen.getByRole("button", { name: "Salvar" }))
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+      expect(onSubmit).toHaveBeenCalledWith("10,20,35")
+    })
+
+    it("obrigatório, só com texto inválido, não passa com a lista vazia", async () => {
+      const user = userEvent.setup()
+      const onSubmit = vi.fn()
+      render(<NativeForm required onSubmit={onSubmit} />)
+      await user.type(screen.getByRole("textbox", { name: /Dias/ }), "abc")
+      await user.click(screen.getByRole("button", { name: "Salvar" }))
+      expect(onSubmit).not.toHaveBeenCalled()
+      expect(screen.getByRole("alert")).toHaveTextContent(defaultMultiInputLabels.invalidNumber)
+    })
+  })
+
+  // Um atalho com submitForm() e o foco no campo enviava a lista sem o texto
+  // digitado, e um campo obrigatório passava vazio.
+  it("submitForm com texto digitado envia o item", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(
+      <form
+        data-testid="form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          onSubmit(new FormData(e.currentTarget).get("tags"))
+        }}
+      >
+        <MultiInput label="Tags" name="tags" required />
+      </form>,
+    )
+    const field = screen.getByRole("textbox", { name: /Tags/ })
+    await user.type(field, "urgente")
+    expect(field).toHaveFocus()
+    act(() => submitForm(screen.getByTestId("form") as HTMLFormElement))
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(onSubmit).toHaveBeenCalledWith("urgente")
+    expect(screen.getByRole("button", { name: "Remover urgente" })).toBeInTheDocument()
+    expect(field).toHaveValue("")
+  })
+
+  it("submitForm com um número inválido digitado guarda os válidos e não envia", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn()
+    render(
+      <form data-testid="form" onSubmit={onSubmit}>
+        <MultiInput label="Dias" name="dias" type="number" />
+      </form>,
+    )
+    const field = screen.getByRole("textbox", { name: "Dias" })
+    await user.type(field, "10 abc")
+    act(() => submitForm(screen.getByTestId("form") as HTMLFormElement))
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByRole("button", { name: "Remover 10" })).toBeInTheDocument()
+    expect(field).toHaveValue("abc")
+    expect(screen.getByRole("alert")).toHaveTextContent(defaultMultiInputLabels.invalidNumber)
+  })
+
+  // Controlado, o reset deixava o texto digitado e "Número inválido" na tela.
+  describe("modo controlado num form nativo", () => {
+    it("o reset tira o texto digitado e o aviso; a lista é do app", async () => {
+      const user = userEvent.setup()
+      function Host() {
+        const [value, setValue] = React.useState<number[]>([5])
+        return (
+          <form onReset={() => setValue([])}>
+            <MultiInput label="Dias" type="number" value={value} onValueChange={setValue} />
+            <button type="reset">Limpar</button>
+          </form>
+        )
+      }
+      render(<Host />)
+      const field = screen.getByRole("textbox", { name: "Dias" })
+      await user.type(field, "abc{Enter}")
+      expect(screen.getByRole("alert")).toHaveTextContent("Número inválido")
+      await user.click(screen.getByRole("button", { name: "Limpar" }))
+      expect(field).toHaveValue("")
+      expect(screen.queryByRole("alert")).toBeNull()
+      expect(field).not.toHaveAttribute("aria-invalid")
+      expect(screen.queryByRole("button", { name: "Remover 5" })).not.toBeInTheDocument()
     })
   })
 
@@ -761,6 +914,9 @@ describe("MultiInput", () => {
       expect(input).toHaveFocus()
       expect(screen.queryByRole("button", { name: /Remover/ })).toBeNull()
       expect(container.querySelector('[data-slot="multi-input"]')).toHaveAttribute("data-readonly")
+      const item = container.querySelector('[data-slot="multi-input-item"]')
+      expect(item).toHaveClass("text-foreground", "border-input")
+      expect(item).not.toHaveClass("bg-secondary")
     })
 
     it("adds nothing from Enter or a paste, and removes nothing with Backspace", async () => {

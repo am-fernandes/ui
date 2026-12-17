@@ -60,11 +60,44 @@ describe("NumberInput", () => {
     expect(input).toHaveValue("12,5")
   })
 
-  it("whole numbers by default: no comma", async () => {
-    render(<NumberInput label="Quartos" />)
-    const input = screen.getByRole("spinbutton", { name: "Quartos" })
-    await userEvent.type(input, "3,5")
-    expect(input).toHaveValue("35")
+  it("keeps a keypad dot as the decimal when the field has three decimals", async () => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Massa" decimals={3} onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Massa" })
+    await userEvent.type(input, "12345.678")
+    expect(input).toHaveValue("12345,678")
+    expect(onValueChange).toHaveBeenLastCalledWith(12345.678)
+  })
+
+  it("whole numbers keep the typed decimal until leaving, then round once", async () => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Andar" onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Andar" })
+    await userEvent.type(input, "2,75")
+    expect(input).toHaveValue("2,75")
+    expect(onValueChange).toHaveBeenLastCalledWith(3)
+    await userEvent.tab()
+    expect(input).toHaveValue("3")
+  })
+
+  it("rounds 10,99 to 11 without joining the next digit", async () => {
+    render(<NumberInput label="Andar" />)
+    const input = screen.getByRole("spinbutton", { name: "Andar" })
+    await userEvent.type(input, "10,99")
+    expect(input).toHaveValue("10,99")
+    await userEvent.tab()
+    expect(input).toHaveValue("11")
+  })
+
+  it("keeps the thousands dot out of whole-number editing", async () => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Andar" onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Andar" })
+    await userEvent.type(input, "1.500")
+    expect(input).toHaveValue("1500")
+    await userEvent.tab()
+    expect(input).toHaveValue("1.500")
+    expect(onValueChange).toHaveBeenLastCalledWith(1500)
   })
 
   it("takes a minus sign only when min is negative", async () => {
@@ -76,6 +109,61 @@ describe("NumberInput", () => {
     await userEvent.clear(input)
     await userEvent.type(input, "-5")
     expect(input).toHaveValue("-5")
+  })
+
+  // `Object.is`, because `toHaveBeenLastCalledWith` may take -0 for 0.
+  it.each(["-0", "-0,4"])("never reports or shows -0 (typed %s)", async (typed) => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Saldo" min={-10} onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Saldo" })
+    await userEvent.type(input, typed)
+    expect(Object.is(onValueChange.mock.lastCall?.[0], 0)).toBe(true)
+    await userEvent.tab()
+    expect(input).toHaveValue("0")
+  })
+
+  it.each([
+    ["2,5", 3],
+    ["-2,5", -3],
+  ])("rounds a half away from zero, the same for negatives (%s is %d)", async (typed, rounded) => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Saldo" min={-10} onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Saldo" })
+    await userEvent.type(input, typed)
+    expect(onValueChange).toHaveBeenLastCalledWith(rounded)
+    await userEvent.tab()
+    expect(input).toHaveValue(String(rounded))
+  })
+
+  it("reads a typed Brazilian thousands dot before the decimal comma", async () => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Área" decimals={2} onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Área" })
+    await userEvent.type(input, "1.250,5")
+    expect(input).toHaveValue("1250,5")
+    expect(onValueChange).toHaveBeenLastCalledWith(1250.5)
+    await userEvent.tab()
+    expect(input).toHaveValue("1.250,5")
+  })
+
+  it("reads a typed thousands dot also with one decimal place", async () => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Área" decimals={1} onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Área" })
+    await userEvent.type(input, "1.250")
+    expect(input).toHaveValue("1250")
+    expect(onValueChange).toHaveBeenLastCalledWith(1250)
+    await userEvent.tab()
+    expect(input).toHaveValue("1.250")
+  })
+
+  it("reads every typed thousands dot, not only the first", async () => {
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Área" decimals={2} onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Área" })
+    await userEvent.type(input, "1.250.000,75")
+    expect(input).toHaveValue("1250000,75")
+    expect(onValueChange).toHaveBeenLastCalledWith(1250000.75)
   })
 
   it("pastes with the library's rule: comma is decimal, a dot with 1–2 digits is decimal", () => {
@@ -92,6 +180,19 @@ describe("NumberInput", () => {
     paste(input, "área: 72 m²")
     expect(onValueChange).toHaveBeenLastCalledWith(72)
     expect(input).toHaveValue("72")
+  })
+
+  it("rounds a pasted half of the last decimal up, as it was written", () => {
+    // 1.005 is stored as 1.00499999…: Math.round(1.005 * 100) gives 100.
+    const onValueChange = vi.fn()
+    render(<NumberInput label="Área" decimals={2} onValueChange={onValueChange} />)
+    const input = screen.getByRole("spinbutton", { name: "Área" })
+    input.focus()
+    paste(input, "1,005")
+    expect(onValueChange).toHaveBeenLastCalledWith(1.01)
+    expect(input).toHaveValue("1,01")
+    paste(input, "0,145")
+    expect(onValueChange).toHaveBeenLastCalledWith(0.15)
   })
 
   it("steps with the arrows, ten steps with PageUp/PageDown, and Home/End go to min/max", async () => {
@@ -229,6 +330,98 @@ describe("NumberInput", () => {
     expect(screen.getByRole("button", { name: "Aumentar" })).toBeDisabled()
     rerender(<NumberInput label="Andar" defaultValue={5} disabled />)
     expect(screen.getByRole("spinbutton")).toBeDisabled()
+  })
+
+  // Regressão: o foco trocava o texto pelo de edição ("1250,5") mesmo num
+  // campo que não se edita. PercentageInput e CurrencyInput já mantinham.
+  it("readOnly keeps the formatted text when focused", async () => {
+    render(<NumberInput label="Área" decimals={2} defaultValue={1250.5} readOnly />)
+    const input = screen.getByRole("spinbutton", { name: "Área" })
+    await userEvent.click(input)
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue("1.250,5")
+    await userEvent.tab()
+    expect(input).toHaveValue("1.250,5")
+  })
+
+  it("readOnly never reports a change when left, not even a rounded value", async () => {
+    const onValueChange = vi.fn()
+    render(
+      <NumberInput
+        label="Área"
+        decimals={2}
+        defaultValue={1.256}
+        readOnly
+        onValueChange={onValueChange}
+      />,
+    )
+    await userEvent.click(screen.getByRole("spinbutton", { name: "Área" }))
+    await userEvent.tab()
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  // Regressão: o texto de edição só abria no foco de um campo editável. Um
+  // campo liberado já com o foco seguia com "1.250", e o ponto de milhar
+  // virava a vírgula: Backspace dava 1,25.
+  it("readOnly lifted on focus: the edit starts from the plain text (Backspace on 1250 is 125)", async () => {
+    const onValueChange = vi.fn()
+    function Unlocked() {
+      const [readOnly, setReadOnly] = React.useState(true)
+      return (
+        <NumberInput
+          label="Área"
+          decimals={2}
+          defaultValue={1250}
+          readOnly={readOnly}
+          onFocus={() => setReadOnly(false)}
+          onValueChange={onValueChange}
+        />
+      )
+    }
+    render(<Unlocked />)
+    const input = screen.getByRole("spinbutton", { name: "Área" })
+    await userEvent.click(input)
+    expect(input).toHaveValue("1250")
+    await userEvent.keyboard("{Backspace}")
+    expect(input).toHaveValue("125")
+    expect(onValueChange).toHaveBeenLastCalledWith(125)
+  })
+
+  it("an Editar button that lifts readOnly and focuses the field also edits the plain text", async () => {
+    const onValueChange = vi.fn()
+    function Unlocked() {
+      const [readOnly, setReadOnly] = React.useState(true)
+      const ref = React.useRef<HTMLInputElement>(null)
+      return (
+        <>
+          <NumberInput
+            ref={ref}
+            label="Área"
+            decimals={2}
+            defaultValue={1250}
+            readOnly={readOnly}
+            onValueChange={onValueChange}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              setReadOnly(false)
+              ref.current?.focus()
+            }}
+          >
+            Editar
+          </button>
+        </>
+      )
+    }
+    render(<Unlocked />)
+    await userEvent.click(screen.getByRole("button", { name: "Editar" }))
+    const input = screen.getByRole("spinbutton", { name: "Área" })
+    expect(input).toHaveFocus()
+    expect(input).toHaveValue("1250")
+    await userEvent.keyboard("{Backspace}")
+    expect(input).toHaveValue("125")
+    expect(onValueChange).toHaveBeenLastCalledWith(125)
   })
 
   it("description and error are wired, and required is native", () => {

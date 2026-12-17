@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { beforeAll, describe, expect, it } from "vitest"
 
+import { readPackage } from "./read-package"
 import { type ApiEntry, createProgram, generateApi, subpathsBySource } from "./skill-api"
 
 const root = join(__dirname, "..", "..")
@@ -11,7 +12,7 @@ let files: Map<string, string>
 let entries: ApiEntry[]
 
 beforeAll(() => {
-  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
+  const pkg = readPackage(root)
   ;({ files, entries } = generateApi(createProgram(root), root, subpathsBySource(pkg.exports)))
 }, 120_000)
 
@@ -39,9 +40,24 @@ describe("skill API reference", () => {
     const button = primitives.slice(primitives.indexOf("### Button\n"))
     expect(button).toMatch(/\| `size` \| `"sm" \\\| "md" \\\| "lg"` \| `"md"` \|/)
     expect(button).toMatch(/\| `variant` \| .* \| `"default"` \|/)
-    expect(button).toContain("Repassa também: atributos HTML do React")
+    expect(button).toContain("Repassa também: os atributos HTML da lista fechada da lib")
     expect(primitives).toContain("#### `SliderRangeProps`")
     expect(primitives).toMatch(/\| `range` \| `true` \| \*\*obrigatória\*\* \|/)
+  })
+
+  it("shows the value of a default that names a constant, not the constant", () => {
+    const data = files.get("data.md") ?? ""
+    const tree = data.slice(data.indexOf("### Tree\n"))
+    // `maxDepth = DEFAULT_MAX_DEPTH`, a constant of the module.
+    expect(tree).toMatch(/\| `maxDepth` \| `number` \| `64` \|/)
+    expect(data).not.toContain("DEFAULT_MAX_DEPTH")
+  })
+
+  it("shows the value of a default label that names a constant, not the constant", () => {
+    const data = files.get("data.md") ?? ""
+    // `empty: DEFAULT_EMPTY_TABLE_TEXT`, shared by DataTable and Table.
+    expect(data).toContain('  empty: "Nenhum resultado.",')
+    expect(data).not.toContain("DEFAULT_EMPTY_TABLE_TEXT")
   })
 
   it("prints the default labels and never a path of this machine", () => {

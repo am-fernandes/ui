@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
+import { StoryFrame, frame } from "../../.storybook/frame"
+import { Avatar } from "../primitives/avatar"
+import { Inline } from "../primitives/inline"
 import { Image } from "./image"
 
 const meta = {
@@ -16,7 +19,7 @@ const meta = {
           "**Props principais:**",
           "- `src` — URL da imagem. Vazio, `null` ou `undefined` = sem imagem: mostra o `fallback` como estado normal, não como erro (imóvel sem foto).",
           "- `alt` — texto alternativo (obrigatório por acessibilidade). Continua com o leitor de tela quando a imagem falha, é recusada ou não existe: o fallback recebe esse nome.",
-          "- `aspectRatio` — razão `width / height` (ex.: `16/9`). Quando setado, o wrapper aplica `aspect-ratio` CSS e reserva o espaço evitando CLS.",
+          "- `aspectRatio` — proporção numa escala fechada: `'1:1'`, `'4:3'`, `'3:2'`, `'16:9'`, `'3:4'`, `'9:16'`. Reserva o espaço e evita layout shift.",
           "- `placeholder` — `'skeleton'` (default, usa `<Skeleton>` do DS), `'blur'` ou `'none'`. `'blur'` mostra `blurDataURL` (uma miniatura `data:image/…`) borrada até a imagem chegar; sem `blurDataURL`, é só um bloco `bg-muted`.",
           "- `objectFit` — como a imagem preenche o wrapper: `'cover'` (default), `'contain'`, `'fill'`, `'none'`, `'scale-down'`.",
           "- `rounded` — borda arredondada: `'none'` (default), `'sm'`, `'md'`, `'lg'`, `'full'` (para avatares).",
@@ -33,7 +36,7 @@ const meta = {
           "<Image",
           '  src="https://example.com/foto.jpg"',
           '  alt="Workspace com laptop e caderno"',
-          "  aspectRatio={16 / 9}",
+          '  aspectRatio="16:9"',
           '  rounded="md"',
           "/>",
           "```",
@@ -53,9 +56,10 @@ const meta = {
       table: { type: { summary: "string" } },
     },
     aspectRatio: {
-      control: { type: "number", min: 0, step: 0.1 },
-      description: "Razão `width / height`. Reserva espaço e evita layout shift.",
-      table: { type: { summary: "number" } },
+      control: "select",
+      options: ["1:1", "4:3", "3:2", "16:9", "3:4", "9:16"],
+      description: "Proporção, numa escala fechada. Reserva espaço e evita layout shift.",
+      table: { type: { summary: "AspectRatio" } },
     },
     placeholder: {
       control: "inline-radio",
@@ -110,31 +114,23 @@ const SAMPLE_BLUR =
 
 export const Default: Story = {
   args: { src: SAMPLE, alt: "Workspace com laptop e caderno" },
-  render: (args) => (
-    <div className="w-[320px]">
-      <Image {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 320 })],
 }
 
 export const WithAspectRatio: Story = {
-  args: { src: SAMPLE, alt: "Workspace com laptop e caderno", aspectRatio: 16 / 9 },
-  render: (args) => (
-    <div className="w-[480px]">
-      <Image {...args} />
-    </div>
-  ),
+  args: { src: SAMPLE, alt: "Workspace com laptop e caderno", aspectRatio: "16:9" },
+  decorators: [frame({ width: 480 })],
 }
 
 export const Rounded: Story = {
   args: { src: AVATAR, alt: "Avatar do usuário", rounded: "full" },
   render: () => (
-    <div className="flex items-center gap-4">
-      <Image src={AVATAR} alt="Avatar do usuário" rounded="full" className="size-20" />
-      <div className="w-[200px]">
-        <Image src={SAMPLE} alt="Workspace" aspectRatio={1} rounded="lg" />
-      </div>
-    </div>
+    <Inline gap="md">
+      <Image src={AVATAR} alt="Avatar do usuário" rounded="full" />
+      <StoryFrame width={200}>
+        <Image src={SAMPLE} alt="Workspace" aspectRatio="1:1" rounded="lg" />
+      </StoryFrame>
+    </Inline>
   ),
 }
 
@@ -142,28 +138,20 @@ export const Skeleton: Story = {
   args: {
     src: SAMPLE,
     alt: "Workspace com laptop e caderno",
-    aspectRatio: 4 / 3,
+    aspectRatio: "4:3",
     placeholder: "skeleton",
   },
-  render: (args) => (
-    <div className="w-[400px]">
-      <Image {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 400 })],
 }
 
 export const Blur: Story = {
   args: {
     src: SAMPLE,
     alt: "Workspace com laptop e caderno",
-    aspectRatio: 4 / 3,
+    aspectRatio: "4:3",
     placeholder: "blur",
   },
-  render: (args) => (
-    <div className="w-[400px]">
-      <Image {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 400 })],
 }
 
 export const BlurPreview: Story = {
@@ -171,15 +159,11 @@ export const BlurPreview: Story = {
   args: {
     src: SAMPLE,
     alt: "Workspace com laptop e caderno",
-    aspectRatio: 4 / 3,
+    aspectRatio: "4:3",
     placeholder: "blur",
     blurDataURL: SAMPLE_BLUR,
   },
-  render: (args) => (
-    <div className="w-[400px]">
-      <Image {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 400 })],
   parameters: {
     docs: {
       description: {
@@ -191,16 +175,16 @@ export const BlurPreview: Story = {
 }
 
 export const NoImage: Story = {
-  args: { src: null, alt: "Fachada do imóvel", aspectRatio: 4 / 3 },
+  args: { src: null, alt: "Fachada do imóvel", aspectRatio: "4:3" },
   render: (args) => (
-    <div className="flex items-start gap-4">
-      <div className="w-[240px]">
+    <Inline gap="md" alignY="start">
+      <StoryFrame width={240}>
         <Image {...args} rounded="md" />
-      </div>
-      <div className="w-[64px]">
-        <Image {...args} aspectRatio={1} rounded="full" />
-      </div>
-    </div>
+      </StoryFrame>
+      <StoryFrame width={64}>
+        <Image {...args} aspectRatio="1:1" rounded="full" />
+      </StoryFrame>
+    </Inline>
   ),
   parameters: {
     docs: {
@@ -216,19 +200,11 @@ export const CustomFallback: Story = {
   args: {
     src: null,
     alt: "Ana Souza",
-    aspectRatio: 1,
+    aspectRatio: "1:1",
     rounded: "full",
-    fallback: (
-      <span className="flex size-full items-center justify-center bg-primary text-sm font-semibold text-primary-foreground">
-        AS
-      </span>
-    ),
+    fallback: <Avatar aria-hidden="true" alt="Ana Souza" fallback="AS" size="xl" />,
   },
-  render: (args) => (
-    <div className="w-[64px]">
-      <Image {...args} />
-    </div>
-  ),
+  decorators: [frame({ width: 64 })],
   parameters: {
     docs: {
       description: {
@@ -239,10 +215,6 @@ export const CustomFallback: Story = {
 }
 
 export const ErrorState: Story = {
-  args: { src: BROKEN, alt: "Imagem inválida", aspectRatio: 4 / 3 },
-  render: (args) => (
-    <div className="w-[400px]">
-      <Image {...args} />
-    </div>
-  ),
+  args: { src: BROKEN, alt: "Imagem inválida", aspectRatio: "4:3" },
+  decorators: [frame({ width: 400 })],
 }

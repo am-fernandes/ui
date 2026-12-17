@@ -4,6 +4,7 @@ import { isSameDay } from "date-fns"
 import { CalendarDays } from "lucide-react"
 import * as React from "react"
 
+import type { HeadingLevel } from "../../primitives/_internal/scale"
 import { EmptyState } from "../empty-state"
 import { compareEvents, eventOverlapsDay, formatDayLong, isoDay } from "./schedule-dates"
 import { ScheduleContext, ScheduleEventButton, type ScheduleEventData } from "./schedule-event"
@@ -12,7 +13,7 @@ interface ListViewProps {
   days: Date[]
   events: ScheduleEventData[]
   /** Heading level of the day headings (one below the schedule title). */
-  headingLevel: 3 | 4 | 5 | 6
+  headingLevel: Exclude<HeadingLevel, 1>
   emptyLabel: string
   todayLabel: string
   loading: boolean
@@ -39,7 +40,12 @@ export function ListView({
   if (groups.length === 0) {
     if (loading) return null
     return (
-      <EmptyState compact icon={<CalendarDays />} title={emptyLabel} headingLevel={headingLevel} />
+      <EmptyState
+        density="compact"
+        icon={<CalendarDays />}
+        title={emptyLabel}
+        headingLevel={headingLevel}
+      />
     )
   }
 

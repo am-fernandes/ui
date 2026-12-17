@@ -3,7 +3,7 @@ import { checkA11y, configureAxe, injectAxe } from "axe-playwright"
 
 import { whiteOnWarningContrast } from "../../.storybook/a11y-exceptions"
 
-/** The rule set the Storybook test-runner enforces: WCAG 2.1 levels A and AA. */
+/** The rule set every story is held to (see .storybook/a11y-dark-pass.ts): WCAG 2.1 levels A and AA. */
 export const WCAG_21_AA = {
   runOnly: { type: "tag" as const, values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] },
 }

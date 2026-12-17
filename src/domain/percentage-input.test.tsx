@@ -32,7 +32,7 @@ describe("PercentageInput", () => {
     render(<PercentageInput defaultValue={0} />)
     const input = screen.getByDisplayValue("0,00") as HTMLInputElement
     fireEvent.change(input, { target: { value: "12000" } })
-    expect(input).toHaveValue("120,00")
+    expect(input).toHaveValue("12000")
     expect(input.validationMessage).toBe("O valor máximo é 100,00%.")
   })
 
@@ -41,20 +41,38 @@ describe("PercentageInput", () => {
     render(<PercentageInput value={0} onValueChange={onValueChange} />)
     const input = screen.getByDisplayValue("0,00") as HTMLInputElement
     fireEvent.change(input, { target: { value: "a3b3" } })
-    expect(onValueChange).toHaveBeenLastCalledWith(0.33)
+    expect(onValueChange).toHaveBeenLastCalledWith(33)
   })
 
-  it("typing 3350 cycles through display correctly when controlled", () => {
+  it("typing 50 and 12,5 shows the percentage typed, not cents", async () => {
+    const user = userEvent.setup()
     render(<ControlledPercentageInput />)
-    const input = screen.getByDisplayValue("0,00") as HTMLInputElement
-    fireEvent.change(input, { target: { value: "3" } })
-    expect(screen.getByDisplayValue("0,03")).toBeInTheDocument()
-    fireEvent.change(input, { target: { value: "33" } })
-    expect(screen.getByDisplayValue("0,33")).toBeInTheDocument()
-    fireEvent.change(input, { target: { value: "335" } })
-    expect(screen.getByDisplayValue("3,35")).toBeInTheDocument()
-    fireEvent.change(input, { target: { value: "3350" } })
-    expect(screen.getByDisplayValue("33,50")).toBeInTheDocument()
+    const input = screen.getByRole("textbox") as HTMLInputElement
+    await user.type(input, "50")
+    expect(input).toHaveValue("50")
+    expect(screen.getByDisplayValue("50")).toBeInTheDocument()
+    await user.clear(input)
+    await user.type(input, "12,5")
+    expect(input).toHaveValue("12,5")
+    expect(screen.getByDisplayValue("12,5")).toBeInTheDocument()
+    await user.tab()
+    expect(input).toHaveValue("12,50")
+  })
+
+  // The same reading as NumberInput's: a lone dot is the keypad's comma, and
+  // a dot with three digits after it is a thousands separator.
+  it("reads a typed dot as NumberInput does", async () => {
+    const user = userEvent.setup()
+    render(<ControlledPercentageInput max={Number.POSITIVE_INFINITY} />)
+    const input = screen.getByRole("textbox") as HTMLInputElement
+    await user.clear(input)
+    await user.type(input, "12.5")
+    await user.tab()
+    expect(input).toHaveValue("12,50")
+    await user.clear(input)
+    await user.type(input, "1.250,5")
+    await user.tab()
+    expect(input).toHaveValue("1.250,50")
   })
 
   it("clamps digit input to 15 chars to avoid integer overflow", () => {
@@ -168,8 +186,10 @@ describe("PercentageInput", () => {
         )
       }
       const { container } = render(<Harness />)
-      await user.click(screen.getByRole("textbox"))
-      await user.keyboard("{End}1250")
+      const input = screen.getByRole("textbox")
+      await user.click(input)
+      await user.clear(input)
+      await user.type(input, "12,5")
       const form = container.querySelector("form") as HTMLFormElement
       expect(new FormData(form).get("taxa")).toBe("12.5")
     })
@@ -333,26 +353,26 @@ describe("PercentageInput", () => {
   })
 
   describe("edição no meio do valor", () => {
-    it("o dígito entra no ponto do cursor e o cursor fica depois dele", async () => {
+    it("digitar no meio do valor insere o dígito no cursor", async () => {
       const user = userEvent.setup()
       render(<ControlledPercentageInput initial={12.34} />)
       const input = screen.getByRole("textbox") as HTMLInputElement
-      // "12,|34" → Backspace sobre a vírgula apaga o 2 → "1,|34".
-      await user.type(input, "{Backspace}", { initialSelectionStart: 3, initialSelectionEnd: 3 })
-      expect(input).toHaveValue("1,34")
-      expect(input.selectionStart).toBe(2)
-      // O dígito entra antes da vírgula, onde o 2 estava: "15|,34".
+      await user.click(input)
+      await user.keyboard("{Backspace}")
+      expect(input).toHaveValue("12,3")
       await user.keyboard("5")
-      expect(input).toHaveValue("15,34")
-      expect(input.selectionStart).toBe(2)
+      expect(input).toHaveValue("12,35")
     })
 
-    it("com o campo em zero, os centésimos entram primeiro mesmo com o cursor no início", async () => {
+    it("digitar 50, depois apagar e digitar 12,5", async () => {
       const user = userEvent.setup()
       render(<ControlledPercentageInput />)
       const input = screen.getByRole("textbox") as HTMLInputElement
-      await user.type(input, "1250", { initialSelectionStart: 0, initialSelectionEnd: 0 })
-      expect(input).toHaveValue("12,50")
+      await user.type(input, "50")
+      expect(input).toHaveValue("50")
+      await user.clear(input)
+      await user.type(input, "12,5")
+      expect(input).toHaveValue("12,5")
     })
   })
 
@@ -397,13 +417,13 @@ describe("PercentageInput", () => {
       expect(screen.getByRole("textbox")).toHaveAttribute("placeholder", "0,00")
     })
 
-    it("o primeiro dígito já vale, como centésimo", async () => {
+    it("o primeiro dígito já vale", async () => {
       const user = userEvent.setup()
       render(<Nullable />)
       const input = screen.getByRole("textbox")
       await user.type(input, "5")
-      expect(input).toHaveValue("0,05")
-      expect(screen.getByTestId("value")).toHaveTextContent("0.05")
+      expect(input).toHaveValue("5")
+      expect(screen.getByTestId("value")).toHaveTextContent("5")
     })
 
     it("zero digitado é um valor, diferente de vazio", async () => {
@@ -411,7 +431,7 @@ describe("PercentageInput", () => {
       render(<Nullable />)
       const input = screen.getByRole("textbox")
       await user.type(input, "0")
-      expect(input).toHaveValue("0,00")
+      expect(input).toHaveValue("0")
       expect(screen.getByTestId("value")).toHaveTextContent("0")
     })
 
@@ -424,14 +444,11 @@ describe("PercentageInput", () => {
       expect(screen.getByTestId("value")).toHaveTextContent("null")
     })
 
-    it("Backspace passa por zero e depois esvazia", async () => {
+    it("Backspace apaga o dígito e volta a vazio", async () => {
       const user = userEvent.setup()
       render(<Nullable />)
       const input = screen.getByRole("textbox")
       await user.type(input, "5")
-      await user.keyboard("{Backspace}")
-      expect(input).toHaveValue("0,00")
-      expect(screen.getByTestId("value")).toHaveTextContent("0")
       await user.keyboard("{Backspace}")
       expect(input).toHaveValue("")
       expect(screen.getByTestId("value")).toHaveTextContent("null")
@@ -497,8 +514,9 @@ describe("PercentageInput", () => {
       render(<Harness />)
       const input = screen.getByRole("textbox")
       await user.clear(input)
-      expect(input).toHaveValue("0,00")
       expect(onValueChange).toHaveBeenLastCalledWith(0)
+      await user.tab()
+      expect(input).toHaveValue("0,00")
     })
 
     it('onValueChange recebe sempre número; null só existe com emptyValue="null"', () => {
@@ -532,10 +550,12 @@ describe("PercentageInput", () => {
       const form = container.querySelector("form") as HTMLFormElement
       expect(input).toHaveValue("12,50")
       await user.click(input)
-      await user.keyboard("{End}{Backspace}")
-      expect(input).toHaveValue("1,25")
-      expect(onValueChange).toHaveBeenLastCalledWith(1.25)
-      expect(new FormData(form).get("campo")).toBe("1.25")
+      await user.clear(input)
+      await user.type(input, "7,5")
+      await user.tab()
+      expect(input).toHaveValue("7,50")
+      expect(onValueChange).toHaveBeenLastCalledWith(7.5)
+      expect(new FormData(form).get("campo")).toBe("7.5")
       await user.click(screen.getByRole("button", { name: "Desfazer" }))
       expect(input).toHaveValue("12,50")
       expect(new FormData(form).get("campo")).toBe("12.5")
@@ -547,7 +567,8 @@ describe("PercentageInput", () => {
       const input = screen.getByRole("textbox")
       expect(input).toHaveValue("0,00")
       await user.click(input)
-      await user.keyboard("{End}1250")
+      await user.keyboard("{End}12,5")
+      await user.tab()
       expect(input).toHaveValue("12,50")
     })
 
@@ -588,7 +609,7 @@ describe("PercentageInput", () => {
       render(<Limited max={50} />)
       const input = screen.getByRole("textbox") as HTMLInputElement
       await user.click(input)
-      await user.keyboard("{End}5001")
+      await user.keyboard("{End}50,01")
       expect(input).toHaveValue("50,01")
       expect(screen.queryByRole("alert")).toBeNull()
       await user.tab()
@@ -615,7 +636,7 @@ describe("PercentageInput", () => {
       render(<Limited min={10} />)
       const input = screen.getByRole("textbox")
       await user.click(input)
-      await user.keyboard("{End}500")
+      await user.keyboard("{End}5")
       expect(screen.queryByRole("alert")).toBeNull()
       await user.tab()
       expect(input).toHaveValue("5,00")
@@ -628,10 +649,11 @@ describe("PercentageInput", () => {
       render(<Limited min={10} />)
       const input = screen.getByRole("textbox") as HTMLInputElement
       await user.click(input)
-      await user.keyboard("{End}500")
+      await user.keyboard("{End}5")
       await user.tab()
       await user.click(input)
       await user.keyboard("{End}0")
+      await user.tab()
       expect(input).toHaveValue("50,00")
       expect(screen.queryByRole("alert")).toBeNull()
       expect(input.validity.valid).toBe(true)
@@ -643,9 +665,9 @@ describe("PercentageInput", () => {
       render(<InForm onSend={onSend} />)
       const input = screen.getByRole("textbox")
       await user.click(input)
-      await user.keyboard("{End}500{Enter}")
+      await user.keyboard("{End}5{Enter}")
       expect(onSend).not.toHaveBeenCalled()
-      expect(input).toHaveValue("5,00")
+      expect(input).toHaveValue("5")
       expect(screen.getByRole("alert")).toHaveTextContent("O valor mínimo é 10,00%.")
       await user.keyboard("0{Enter}")
       expect(onSend).toHaveBeenCalledWith("50")
@@ -706,10 +728,37 @@ describe("PercentageInput", () => {
       render(<Limited min={-10} />)
       const input = screen.getByRole("textbox")
       await user.click(input)
-      await user.keyboard("{End}-5000")
-      expect(input).toHaveValue("-50,00")
+      await user.keyboard("{End}-50")
       await user.tab()
+      expect(input).toHaveValue("-50,00")
       expect(screen.getByRole("alert")).toHaveTextContent("O valor mínimo é -10,00%.")
+    })
+
+    it("com min negativo, um sinal digitado depois do número é ignorado", async () => {
+      const user = userEvent.setup()
+      render(<Limited min={-10} initial={12} />)
+      const input = screen.getByRole("textbox")
+      await user.click(input)
+      await user.keyboard("{End}-")
+      await user.tab()
+      expect(input).toHaveValue("12,00")
+    })
+
+    it("um negativo no meio arredonda para longe do zero, como um positivo", async () => {
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      render(
+        <PercentageInput decimals={0} min={-100} defaultValue={0} onValueChange={onValueChange} />,
+      )
+      const input = screen.getByRole("textbox")
+      await user.clear(input)
+      await user.type(input, "-2,5")
+      expect(onValueChange).toHaveBeenLastCalledWith(-3)
+      await user.tab()
+      expect(input).toHaveValue("-3")
+      await user.clear(input)
+      await user.paste("-2,5")
+      expect(onValueChange).toHaveBeenLastCalledWith(-3)
     })
 
     it("sem min negativo o sinal é ignorado", async () => {
@@ -718,7 +767,8 @@ describe("PercentageInput", () => {
       const input = screen.getByRole("textbox")
       await user.click(input)
       await user.keyboard("{End}-500")
-      expect(input).toHaveValue("5,00")
+      await user.tab()
+      expect(input).toHaveValue("500,00")
     })
   })
 
@@ -754,15 +804,30 @@ describe("PercentageInput", () => {
       expect(screen.getByRole("textbox")).toHaveValue(shown)
     })
 
-    it("com uma casa, os dígitos entram pelos décimos", async () => {
+    it("com uma casa, digita o valor com a vírgula decimal", async () => {
       const user = userEvent.setup()
       render(<Rate decimals={1} />)
       const input = screen.getByRole("textbox")
       expect(input).toHaveValue("0,0")
       await user.click(input)
-      await user.keyboard("{End}125")
+      await user.keyboard("{End}12,5")
       expect(input).toHaveValue("12,5")
       expect(screen.getByTestId("value")).toHaveTextContent("12.5")
+    })
+
+    it("com uma casa, um ponto seguido de três dígitos é o separador de milhar", async () => {
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      render(
+        <PercentageInput label="Taxa" decimals={1} max={10000} onValueChange={onValueChange} />,
+      )
+      const input = screen.getByRole("textbox")
+      await user.clear(input)
+      await user.type(input, "1.250")
+      expect(input).toHaveValue("1250")
+      expect(onValueChange).toHaveBeenLastCalledWith(1250)
+      await user.tab()
+      expect(input).toHaveValue("1.250,0")
     })
 
     it("sem casas, os dígitos são o percentual inteiro", async () => {

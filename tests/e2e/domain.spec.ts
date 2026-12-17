@@ -568,37 +568,58 @@ test.describe("CurrencyInput: valores negativos", () => {
 })
 
 test.describe("CurrencyInput e PercentageInput: campo vazio", () => {
-  const stories = [
-    { name: "CurrencyInput", id: "domain-currencyinput--empty", label: /Valor de entrada/ },
-    { name: "PercentageInput", id: "domain-percentageinput--empty", label: /Desconto/ },
-  ]
+  test('CurrencyInput: com emptyValue="null" o campo começa vazio, aceita zero e volta a vazio', async ({
+    page,
+  }) => {
+    await gotoStory(page, "domain-currencyinput--empty")
+    const input = page.getByRole("textbox", { name: /Valor de entrada/ })
+    const internal = page.getByText(/^Valor interno:/)
+    await expect(input).toHaveValue("")
+    await expect(input).toHaveAttribute("placeholder", "0,00")
+    await expect(internal).toHaveText("Valor interno: null")
 
-  for (const item of stories) {
-    test(`${item.name}: com emptyValue="null" o campo começa vazio, aceita zero e volta a vazio`, async ({
-      page,
-    }) => {
-      await gotoStory(page, item.id)
-      const input = page.getByRole("textbox", { name: item.label })
-      const internal = page.getByText(/^Valor interno:/)
-      await expect(input).toHaveValue("")
-      await expect(input).toHaveAttribute("placeholder", "0,00")
-      await expect(internal).toHaveText("Valor interno: null")
+    await input.pressSequentially("125")
+    await expect(input).toHaveValue("1,25")
+    await expect(internal).toHaveText("Valor interno: 1.25")
 
-      await input.pressSequentially("125")
-      await expect(input).toHaveValue("1,25")
-      await expect(internal).toHaveText("Valor interno: 1.25")
+    // Três Backspaces levam a zero, que é um valor; o quarto esvazia.
+    await page.keyboard.press("Backspace")
+    await page.keyboard.press("Backspace")
+    await page.keyboard.press("Backspace")
+    await expect(input).toHaveValue("0,00")
+    await expect(internal).toHaveText("Valor interno: 0")
+    await page.keyboard.press("Backspace")
+    await expect(input).toHaveValue("")
+    await expect(internal).toHaveText("Valor interno: null")
+  })
 
-      // Três Backspaces levam a zero, que é um valor; o quarto esvazia.
-      await page.keyboard.press("Backspace")
-      await page.keyboard.press("Backspace")
-      await page.keyboard.press("Backspace")
-      await expect(input).toHaveValue("0,00")
-      await expect(internal).toHaveText("Valor interno: 0")
-      await page.keyboard.press("Backspace")
-      await expect(input).toHaveValue("")
-      await expect(internal).toHaveText("Valor interno: null")
-    })
-  }
+  test('PercentageInput: com emptyValue="null" o campo começa vazio, aceita zero e volta a vazio', async ({
+    page,
+  }) => {
+    await gotoStory(page, "domain-percentageinput--empty")
+    const input = page.getByRole("textbox", { name: /Desconto/ })
+    const internal = page.getByText(/^Valor interno:/)
+    await expect(input).toHaveValue("")
+    await expect(input).toHaveAttribute("placeholder", "0,00")
+    await expect(internal).toHaveText("Valor interno: null")
+
+    await input.pressSequentially("12,5")
+    await input.press("Tab")
+    await expect(input).toHaveValue("12,50")
+    await expect(internal).toHaveText("Valor interno: 12.5")
+
+    await input.press("ControlOrMeta+A")
+    await page.keyboard.type("0")
+    await input.press("Tab")
+    await expect(input).toHaveValue("0,00")
+    await expect(internal).toHaveText("Valor interno: 0")
+
+    await input.press("ControlOrMeta+A")
+    await page.keyboard.press("Backspace")
+    await input.press("Tab")
+    await expect(input).toHaveValue("")
+    await expect(internal).toHaveText("Valor interno: null")
+  })
 })
 
 test.describe("CurrencyInput e PercentageInput: limites", () => {
@@ -625,25 +646,25 @@ test.describe("CurrencyInput e PercentageInput: limites", () => {
     await expect(alert).toHaveText("O valor mínimo é R$ 100,00.")
   })
 
-  test("PercentageInput: digitar além do teto não troca o número", async ({ page }) => {
+  test("PercentageInput: digitar 120,5 fica e acusa o teto ao sair", async ({ page }) => {
     await gotoStory(page, "domain-percentageinput--default")
     const input = page.getByRole("textbox", { name: /Comissão/ })
-    await input.press("End")
-    await page.keyboard.type("12345")
-    await expect(input).toHaveValue("123,45")
-    await page.keyboard.press("Tab")
+    await input.press("ControlOrMeta+A")
+    await page.keyboard.type("120,5")
+    await input.press("Tab")
+    await expect(input).toHaveValue("120,50")
     await expect(page.getByRole("alert")).toHaveText("O valor máximo é 100,00%.")
   })
 
   test("PercentageInput: abaixo do mínimo o erro aparece ao sair do campo", async ({ page }) => {
     await gotoStory(page, "domain-percentageinput--min-max")
     const input = page.getByRole("textbox", { name: /Entrada/ })
-    await input.press("End")
-    await page.keyboard.type("250")
-    await page.keyboard.press("Tab")
-    await expect(input).toHaveValue("2,50")
+    await input.press("ControlOrMeta+A")
+    await page.keyboard.type("5")
+    await input.press("Tab")
+    await expect(input).toHaveValue("5,00")
     await expect(page.getByRole("alert")).toHaveText("O valor mínimo é 10,00%.")
-    await expect(page.getByText(/^Valor interno:/)).toHaveText("Valor interno: 2.5")
+    await expect(page.getByText(/^Valor interno:/)).toHaveText("Valor interno: 5")
   })
 })
 
@@ -679,7 +700,8 @@ test.describe("PercentageInput: editar no meio", () => {
   test("o cursor fica no lugar ao apagar e redigitar um dígito no meio", async ({ page }) => {
     await gotoStory(page, "domain-percentageinput--default")
     const input = page.getByRole("textbox", { name: /Comissão/ })
-    await input.pressSequentially("1234")
+    await input.press("ControlOrMeta+A")
+    await input.pressSequentially("12,34")
     await expect(input).toHaveValue("12,34")
     // "1|2,34" → Backspace → "|2,34" → digita 3 → "3|2,34"
     await caretAt(input, 1)
@@ -693,7 +715,7 @@ test.describe("PercentageInput: editar no meio", () => {
 })
 
 test.describe("PercentageInput: casas decimais", () => {
-  test("cada campo mostra e preenche as casas que tem", async ({ page }) => {
+  test("cada campo mostra e guarda as casas que tem", async ({ page }) => {
     await gotoStory(page, "domain-percentageinput--decimals")
     const two = page.getByRole("textbox", { name: "Duas casas" })
     const one = page.getByRole("textbox", { name: "Uma casa" })
@@ -704,14 +726,13 @@ test.describe("PercentageInput: casas decimais", () => {
 
     for (const input of [two, one, none]) {
       await input.press("ControlOrMeta+A")
-      await page.keyboard.type("375")
+      await page.keyboard.type("37,5")
     }
-    await expect(two).toHaveValue("3,75")
+    await two.press("Tab")
+    await expect(two).toHaveValue("37,50")
     await expect(one).toHaveValue("37,5")
-    await expect(none).toHaveValue("375")
-    await expect(page.getByText("Valores internos: 3.75 / 37.5 / 375")).toBeVisible()
-    await page.keyboard.press("Tab")
-    await expect(page.getByRole("alert")).toHaveText("O valor máximo é 100%.")
+    await expect(none).toHaveValue("38")
+    await expect(page.getByText("Valores internos: 37.5 / 37.5 / 38")).toBeVisible()
   })
 })
 
@@ -743,10 +764,10 @@ test.describe("PercentageInput", () => {
     await gotoStory(page, "domain-percentageinput--default")
     const input = page.getByRole("textbox", { name: /Comissão/ })
     await expect(input).toHaveValue("0,00")
-    await input.press("End")
-    await input.pressSequentially("99999")
+    await input.press("ControlOrMeta+A")
+    await input.pressSequentially("120,5")
     await input.blur()
-    await expect(input).toHaveValue("999,99")
+    await expect(input).toHaveValue("120,50")
     await expect(input).toHaveAttribute("aria-invalid", "true")
     await expect(page.getByRole("alert")).toHaveText("O valor máximo é 100,00%.")
   })
@@ -1117,7 +1138,7 @@ test.describe("InputOTP: desabilitado e erro", () => {
 })
 
 // These stories had axe's color-contrast rule switched off. It is on again:
-// every rule the Storybook test-runner enforces, in both themes.
+// every rule the stories are held to (`bun run test:storybook`), in both themes.
 test.describe("Acessibilidade sem regra desligada, nos dois temas", () => {
   for (const id of [
     "domain-multiinput--with-error",
@@ -1233,7 +1254,7 @@ test.describe("FileUpload: reset do formulário", () => {
 test.describe("FileUpload: hover na miniatura", () => {
   const cases = [
     { id: "domain-fileupload--read-only", tile: "Abrir contrato.pdf em nova aba" },
-    { id: "domain-fileupload--with-download", tile: "Ampliar foto.png" },
+    { id: "domain-fileupload--with-download", tile: "Ampliar foto.svg" },
   ]
   for (const item of cases) {
     test(`${item.tile}: o hover pinta uma camada por cima, sem apagar a miniatura`, async ({

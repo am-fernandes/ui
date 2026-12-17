@@ -1,10 +1,15 @@
+"use client"
+
 import { ChevronRight, Ellipsis } from "lucide-react"
 import type * as React from "react"
 
-import { type RenderLink, type RenderLinkProps, renderLinkElement } from "@/lib/render-link"
-import { DEFAULT_ALLOWED_LINK_PROTOCOLS, isAllowedUrl } from "@/lib/url"
-import { cn } from "@/lib/utils"
-import { DropdownMenu } from "../overlays/dropdown-menu"
+import { renderLinkElement, useRenderLink } from "@/lib/_internal/link-context"
+import type { RenderLinkProps } from "@/lib/render-link"
+import { DropdownMenu, type LinkRowWithClick } from "../overlays/dropdown-menu"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
+import { isBlockedLink, isSafeLink } from "../primitives/_internal/safe-link"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface BreadcrumbItemData {
   /** Display content for the breadcrumb entry. */
@@ -17,7 +22,8 @@ export interface BreadcrumbItemData {
   href?: string
   /**
    * Runs when the link is clicked and receives the event:
-   * `event.preventDefault()` stops the navigation.
+   * `event.preventDefault()` stops the navigation. A step folded into the
+   * "…" menu by `maxItems` runs it too.
    */
   onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void
   /** Marks the current page. Auto-detected as true when href is omitted on the last item. */
@@ -36,7 +42,7 @@ export const defaultBreadcrumbLabels: BreadcrumbLabels = {
   showHidden: "Mostrar itens ocultos da trilha",
 }
 
-export interface BreadcrumbProps extends React.ComponentPropsWithoutRef<"nav"> {
+export interface BreadcrumbProps extends ClosedDomProps<React.ComponentPropsWithoutRef<"nav">> {
   items: BreadcrumbItemData[]
   /**
    * Show at most this many entries: the first one, a "…" button and the last
@@ -45,32 +51,15 @@ export interface BreadcrumbProps extends React.ComponentPropsWithoutRef<"nav"> {
    */
   maxItems?: number
   labels?: Partial<BreadcrumbLabels>
-  /** @deprecated Use `labels={{ navigation }}`. */
-  ariaLabel?: string
-  /**
-   * Renders the links with your router's `<Link>`, so a click navigates
-   * without reloading the page:
-   * `renderLink={({ href, ...props }) => <Link to={href} {...props} />}`.
-   * Pass every prop on: they carry the classes and the click handler.
-   */
-  renderLink?: RenderLink
   ref?: React.Ref<HTMLElement>
 }
 
 type Entry = { kind: "item"; item: BreadcrumbItemData; index: number } | { kind: "hidden" }
 
-function Breadcrumb({
-  items,
-  className,
-  maxItems,
-  labels: labelsProp,
-  ariaLabel,
-  renderLink,
-  ref,
-  ...props
-}: BreadcrumbProps) {
-  const labels = { ...defaultBreadcrumbLabels, ...labelsProp }
-  const navigationLabel = labelsProp?.navigation ?? ariaLabel ?? labels.navigation
+function Breadcrumb({ items, maxItems, labels: labelsProp, ref, ...props }: BreadcrumbProps) {
+  const renderLink = useRenderLink()
+  const labels = mergeLabels(defaultBreadcrumbLabels, useLibraryLabels("breadcrumb"), labelsProp)
+  const navigationLabel = labels.navigation
 
   const collapse = maxItems != null && maxItems >= 2 && items.length > maxItems
   const tailCount = collapse ? maxItems - 1 : items.length
@@ -86,13 +75,7 @@ function Breadcrumb({
     : items.map((item, index) => ({ kind: "item" as const, item, index }))
 
   return (
-    <nav
-      ref={ref}
-      data-slot="breadcrumb"
-      aria-label={navigationLabel}
-      className={className}
-      {...props}
-    >
+    <nav ref={ref} data-slot="breadcrumb" aria-label={navigationLabel} {...omitStyleProps(props)}>
       <ol
         data-slot="breadcrumb-list"
         className="flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground sm:gap-2.5"
@@ -125,11 +108,16 @@ function Breadcrumb({
                       <Ellipsis aria-hidden="true" className="size-4" />
                     </button>
                   }
-                  items={hiddenItems.map((item, i) => ({
-                    id: `${i}-${item.href ?? ""}`,
-                    label: item.label,
-                    href: item.href,
-                  }))}
+                  items={hiddenItems.map(
+                    (item, i): LinkRowWithClick => ({
+                      id: `${i}-${item.href ?? ""}`,
+                      label: item.label,
+                      href: item.href,
+                      // The step's own click (analytics, `preventDefault`)
+                      // runs in the menu too.
+                      onLinkClick: item.onClick,
+                    }),
+                  )}
                 />
                 {separator}
               </li>
@@ -139,14 +127,8 @@ function Breadcrumb({
           const { item, index } = entry
           const isLast = index === items.length - 1
           const isCurrent = item.isCurrentPage ?? (isLast && !item.href)
-          const hrefIsSafe =
-            item.href != null && isAllowedUrl(item.href, DEFAULT_ALLOWED_LINK_PROTOCOLS)
-          if (
-            process.env.NODE_ENV !== "production" &&
-            item.href != null &&
-            item.href !== "" &&
-            !hrefIsSafe
-          ) {
+          const hrefIsSafe = isSafeLink(item.href)
+          if (process.env.NODE_ENV !== "production" && isBlockedLink(item.href)) {
             console.warn(
               `[Breadcrumb] href "${item.href}" was blocked because its protocol is not on the allowlist. Rendering the item as plain text.`,
             )

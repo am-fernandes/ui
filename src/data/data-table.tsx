@@ -23,17 +23,27 @@ import * as React from "react"
 
 import { compareText, matchesSearch } from "@/lib/text"
 import { cn } from "@/lib/utils"
+import { totalPageCount } from "../navigation/_internal/page-count"
 import { Pagination, type PaginationLabels } from "../navigation/pagination"
 import { DropdownMenu } from "../overlays/dropdown-menu"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
+import type { Density, ScrollHeight } from "../primitives/_internal/scale"
+import { scrollHeightValue } from "../primitives/_internal/scroll-height"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { Button } from "../primitives/button"
 import { Input } from "../primitives/input"
-import { InsideRowActionContext, columnMeta, valueToText } from "./_internal/column-meta"
+import { Skeleton, type SkeletonSize } from "../primitives/skeleton"
+import { columnMeta, valueToText } from "./_internal/column-meta"
 import {
   SELECTION_COLUMN_ID,
   type SelectionContextValue,
   SelectionProvider,
   selectionColumn,
 } from "./_internal/data-table-selection"
+import { InsideRowActionContext } from "./_internal/inside-row-action"
+import { DEFAULT_EMPTY_TABLE_TEXT } from "./_internal/table-empty-row"
+import { tableStyles } from "./_internal/table-styles"
 import {
   type ExportSheet,
   type ExportValue,
@@ -41,7 +51,6 @@ import {
   recordsToSheet,
   toExportValue,
 } from "./_xlsx-export"
-import { tableStyles } from "./table-styles"
 
 export type { DataTableColumnMeta } from "./_internal/column-meta"
 // The TanStack types the props use, so consumers need no transitive import.
@@ -113,18 +122,12 @@ export interface DataTableLabels {
   paginationNext: string
   /**
    * Visible label of the page-size select (when pageSizeOptions is set).
-   * Doubles as the accessible name — the `<select>` is wrapped by a `<label>`
-   * with this text, so screen readers and voice-control match what's visible.
+   * It is also the accessible name of the `Select` trigger, so screen readers
+   * and voice-control match what is visible.
    */
   pageSize: string
   /** Render the row-count line, given filtered + total counts. */
   rowCount: (filtered: number, total: number) => string
-  /**
-   * "Página X de Y". The footer now shows the page numbers of `Pagination`;
-   * this names its compact indicator only.
-   * @deprecated Use `pagination.pageOf`.
-   */
-  pageIndicator: (pageIndex: number, pageCount: number) => string
   /**
    * Any other text of the footer's `Pagination` ("Paginação", "Primeira
    * página", the "11–20 de 243" range…). `paginationPrevious`,
@@ -159,6 +162,8 @@ export interface DataTableLabels {
   clearSelection: string
   /** Name of the scrolling box when the table has no `aria-label` / `aria-labelledby`. */
   scrollRegion: string
+  /** Header of the `actionsColumn`, read by a screen reader only. */
+  actions: string
 }
 
 const numberFormatter = new Intl.NumberFormat("pt-BR")
@@ -171,20 +176,27 @@ function defaultRowCount(filtered: number, total: number): string {
   return `${numberFormatter.format(filtered)} de ${totalStr} registros`
 }
 
-function defaultPageIndicator(pageIndex: number, pageCount: number): string {
-  return `Página ${numberFormatter.format(pageIndex + 1)} de ${numberFormatter.format(pageCount)}`
+/** The Pagination texts one level of DataTable labels sets, and only those. */
+function paginationLabelsOf(
+  source: Partial<DataTableLabels> | undefined,
+): Partial<PaginationLabels> {
+  if (!source) return {}
+  const named: Partial<PaginationLabels> = {}
+  if (source.paginationPrevious !== undefined) named.previous = source.paginationPrevious
+  if (source.paginationNext !== undefined) named.next = source.paginationNext
+  if (source.pageSize !== undefined) named.pageSize = source.pageSize
+  return { ...named, ...source.pagination }
 }
 
 export const defaultDataTableLabels: DataTableLabels = {
   search: "Buscar...",
   searchAriaLabel: "Buscar na tabela",
-  empty: "Nenhum resultado.",
+  empty: DEFAULT_EMPTY_TABLE_TEXT,
   loading: "Carregando dados…",
   paginationPrevious: "Página anterior",
   paginationNext: "Próxima página",
   pageSize: "Linhas por página",
   rowCount: defaultRowCount,
-  pageIndicator: defaultPageIndicator,
   pagination: {},
   sortBy: (headerText) => `Ordenar por ${headerText}`,
   exportTrigger: "Exportar para Excel",
@@ -192,6 +204,7 @@ export const defaultDataTableLabels: DataTableLabels = {
   exportPage: "Exportar página atual",
   exportAll: "Exportar todos os dados",
   clearFilters: "Limpar filtros",
+  actions: "Ações",
   exportError: "Não foi possível exportar os dados. Tente de novo.",
   error: "Não foi possível carregar os dados.",
   retry: "Tentar de novo",
@@ -210,9 +223,26 @@ export const defaultDataTableLabels: DataTableLabels = {
  */
 export type DataTableColumnKey<TData> = (keyof TData & string) | (string & {})
 
+export type DataTableRowTone = "default" | "muted" | "accent"
+
+const rowToneClass: Record<DataTableRowTone, string | undefined> = {
+  default: undefined,
+  // A `secondary` badge is the colour of a muted row: there it takes the
+  // card's fill, so it still reads as a pill (as on an inactive tab).
+  muted: "bg-muted [&_[data-slot=badge][data-variant=secondary]:not([data-dot])]:bg-card",
+  // Not the selected row's fill (`bg-accent`): a softer tint and a bar on the
+  // start edge, so a highlighted row and a selected one read apart, and a
+  // row that is both shows both. The tint is half accent, half card, mixed
+  // into one opaque colour (the pixel `bg-accent/50` paints over the card):
+  // a pinned cell takes its row's colour, and a translucent one would let
+  // the scrolled cells show through it.
+  accent:
+    "bg-[color-mix(in_srgb,var(--accent)_50%,var(--card))] [&>td:first-child]:shadow-[inset_3px_0_0_var(--primary)]",
+}
+
 export interface DataTableProps<TData>
   extends Omit<
-    React.HTMLAttributes<HTMLDivElement>,
+    ClosedDomProps<React.HTMLAttributes<HTMLDivElement>>,
     "aria-label" | "aria-labelledby" | "children"
   > {
   /** The root `<div>` (toolbar, table and footer). */
@@ -262,19 +292,8 @@ export interface DataTableProps<TData>
   sortableColumns?: DataTableColumnKey<TData>[]
   /** Placeholder for the search input. */
   searchPlaceholder?: string
-  /**
-   * Extra classes for the search input's wrapper. Use to override the
-   * default `w-full max-w-sm` width when you want the search to align
-   * with an external filter grid.
-   *
-   * Tip: pass `"w-full max-w-none"` to make it span all available space,
-   * or `"max-w-[200px]"` to clamp to a specific cell width.
-   */
-  searchClassName?: string
   /** Render this when data + filters result in zero rows. */
   emptyMessage?: React.ReactNode
-  /** Additional class on the outer wrapper. */
-  className?: string
   /** Accessible name of the `<table>` ("Contratos"). Or use `aria-labelledby` / `caption`. */
   "aria-label"?: string
   /** Id of a visible heading that names the `<table>`. */
@@ -282,10 +301,11 @@ export interface DataTableProps<TData>
   /** A `<caption>` that names the table and is shown with it (below the rows). */
   caption?: React.ReactNode
   /**
-   * Caps the table's height (`320`, `"50vh"`): the body scrolls inside the box
-   * and, by default, the header stays in place (`stickyHeader`).
+   * Caps the table's height on the closed scale (`xs` 192px, `sm` 320px,
+   * `md` 576px, `lg` 768px): the body scrolls inside the box and, by default, the header
+   * stays in place (`stickyHeader`).
    */
-  maxHeight?: number | string
+  maxHeight?: ScrollHeight
   /**
    * Keeps the header visible while the body scrolls inside `maxHeight`.
    * Default: on when `maxHeight` is set.
@@ -323,7 +343,7 @@ export interface DataTableProps<TData>
    * `py-2.5 px-3` rows (about 41px).
    * @default "default"
    */
-  density?: "default" | "compact"
+  density?: Density
   /** Enable pagination. When set, footer shows previous/next + page indicator. Default: not paginated. */
   pagination?: {
     pageSize?: number
@@ -408,8 +428,13 @@ export interface DataTableProps<TData>
    * row selection is kept by it too. Default: the row's index in `data`.
    */
   getRowId?: (row: TData, index: number) => string
-  /** Per-row className. Receives the row data and index; return undefined to skip. Useful for coloring rows by status. */
-  rowClassName?: (row: TData, index: number) => string | undefined
+  /**
+   * Semantic surface tone per row (`"muted"` for inactive/overdue rows,
+   * `"accent"` for highlighted rows: a soft tint and a bar on the start edge,
+   * never the selected row's fill, so it combines with `selectable`). Return
+   * `undefined` or `"default"` to keep the standard surface.
+   */
+  rowTone?: (row: TData, index: number) => DataTableRowTone | undefined
   /**
    * When `true`, the body renders skeleton rows in place of data: as many as
    * the current page size (5 without pagination). The row count and the
@@ -427,7 +452,7 @@ export interface DataTableProps<TData>
   /** With `error`, renders a `labels.retry` ("Tentar de novo") button that calls it. */
   onRetry?: () => void
   /**
-   * Render an "Exportar para Excel" ghost button on the right side of the toolbar.
+   * Render an "Exportar para Excel" outlined button on the right side of the toolbar.
    * Clicking opens a menu (`DropdownMenu`) with the scopes the table can fill (filtered, current page, all rows).
    * Pass `true` to enable with defaults or an object to customize filename / sheet
    * name / row mapping.
@@ -441,10 +466,6 @@ export interface DataTableProps<TData>
   onClearFilters?: () => void
   /** Disable the clear-filters button (e.g. when no filters are active). */
   clearFiltersDisabled?: boolean
-  /** Extra classes for the clear-filters button (e.g. width override). */
-  clearFiltersClassName?: string
-  /** Extra classes for the export trigger button (e.g. width override). */
-  downloadTriggerClassName?: string
   /**
    * Content of the toolbar, on the same row, right after the search box (at the
    * start of the toolbar when there is no search box). Alone, it also shows
@@ -637,8 +658,14 @@ function sortEmptyCells<TData>(columns: ColumnDef<TData>[]): ColumnDef<TData>[] 
   })
 }
 
-/** Width classes used to vary skeleton cell widths so rows don't look uniform. */
-const SKELETON_CELL_WIDTHS = ["w-3/4", "w-1/2", "w-2/3", "w-5/6", "w-3/5"] as const
+/** Skeleton cell widths, varied so the rows don't look uniform. */
+const SKELETON_CELL_WIDTHS = [
+  "3/4",
+  "1/2",
+  "2/3",
+  "full",
+  "1/2",
+] as const satisfies readonly SkeletonSize[]
 
 function DataTable<TData>({
   columns,
@@ -647,9 +674,7 @@ function DataTable<TData>({
   searchable,
   sortableColumns,
   searchPlaceholder,
-  searchClassName,
   emptyMessage,
-  className,
   "aria-label": ariaLabelProp,
   "aria-labelledby": ariaLabelledBy,
   caption,
@@ -675,15 +700,13 @@ function DataTable<TData>({
   labels,
   onRowClick,
   getRowId,
-  rowClassName,
+  rowTone,
   loading = false,
   error,
   onRetry,
   downloadable,
   onClearFilters,
   clearFiltersDisabled,
-  clearFiltersClassName,
-  downloadTriggerClassName,
   toolbarStart,
   toolbarEnd,
   sorting: sortingProp,
@@ -976,7 +999,22 @@ function DataTable<TData>({
     handlePaginationChange,
   ])
 
-  const mergedLabels: DataTableLabels = { ...defaultDataTableLabels, ...labels }
+  const appLabels = useLibraryLabels("dataTable")
+  const appPaginationLabels = useLibraryLabels("pagination")
+  const mergedLabels: DataTableLabels = mergeLabels(defaultDataTableLabels, appLabels, labels)
+  // The footer's Pagination, from the most general to the most specific:
+  // the table's own words, the app's `labels.pagination` (UIProvider), then
+  // the app's `labels.dataTable` and this table's `labels`, each with its
+  // `pagination` object over its three control names. A level that does not
+  // name a text leaves the one before it.
+  const footerPaginationLabels: Partial<PaginationLabels> = {
+    previous: defaultDataTableLabels.paginationPrevious,
+    next: defaultDataTableLabels.paginationNext,
+    pageSize: defaultDataTableLabels.pageSize,
+    ...appPaginationLabels,
+    ...paginationLabelsOf(appLabels),
+    ...paginationLabelsOf(labels),
+  }
   const resolvedSearchPlaceholder = searchPlaceholder ?? mergedLabels.search
   const resolvedEmptyMessage = emptyMessage ?? mergedLabels.empty
   const rowCountFn = mergedLabels.rowCount
@@ -993,25 +1031,38 @@ function DataTable<TData>({
           : { filtered: data.length, total: data.length }
       : { filtered: table.getFilteredRowModel().rows.length, total: data.length }
 
+  const rowCountVisible = showRowCount && counts !== null
+  const paginationPageSize = paginationState.pageSize > 0 ? paginationState.pageSize : 10
+  const totalPagesFromItems = (items: number) =>
+    totalPageCount(items, undefined, paginationPageSize)
+
   // What the pager knows about the total: the rows (client side, or
   // `rowCount`), the pages (`pageCount`), or nothing (cursor-like: next stays
-  // available while the page is full).
+  // available while the page is full). With the row count on screen, the
+  // pager gets the page count instead of the items, so it does not repeat the
+  // count as a range summary.
   const pageTotals: { totalItems?: number; totalPages?: number; hasMore?: boolean } =
     manualPagination
       ? pageCount != null
         ? { totalPages: pageCount }
         : rowCount != null
-          ? { totalItems: rowCount }
+          ? rowCountVisible
+            ? { totalPages: totalPagesFromItems(rowCount) }
+            : { totalItems: rowCount }
           : { hasMore: data.length >= paginationState.pageSize }
-      : { totalItems: table.getPrePaginationRowModel().rows.length }
+      : rowCountVisible
+        ? { totalPages: totalPagesFromItems(table.getPrePaginationRowModel().rows.length) }
+        : { totalItems: table.getPrePaginationRowModel().rows.length }
 
   // When the data shrinks under the current page, the table moves to the
   // last one in an effect; until then, show the last page instead of handing
-  // Pagination a page it would warn about.
+  // Pagination a page it would warn about. With no rows yet there are no
+  // pages: show page 1, and keep the page itself (from the URL) for when the
+  // rows arrive. An unknown count (-1, a cursor) is not clamped.
   const knownPageCount = table.getPageCount()
   const shownPage =
-    knownPageCount > 0
-      ? Math.min(paginationState.pageIndex + 1, knownPageCount)
+    knownPageCount >= 0
+      ? Math.min(paginationState.pageIndex + 1, Math.max(1, knownPageCount))
       : paginationState.pageIndex + 1
 
   // As many skeleton rows as the page the user is about to see.
@@ -1109,7 +1160,7 @@ function DataTable<TData>({
   /** Sticky placement of a pinned column's cell; nothing for the others. */
   const pinFor = (
     columnId: string,
-    surface: "head" | "body" | "foot",
+    surface: "head" | "body" | "skeleton" | "foot",
   ): { className?: string; style?: React.CSSProperties; "data-pinned"?: "left" } => {
     if (!pinnedLeftIds.includes(columnId)) return {}
     return {
@@ -1119,10 +1170,13 @@ function DataTable<TData>({
         // On one line: a pinned block that wraps grows tall and narrow.
         "sticky z-[1] whitespace-nowrap",
         // Opaque, or the scrolled cells would show through. A body cell takes
-        // its row's colour (hover, selected, rowClassName); the row is
-        // `bg-card` underneath so there is always one.
-        surface === "head" && "bg-card",
-        surface === "body" && "bg-inherit [tr:hover>&]:state-hover",
+        // its row's colour (selected, `rowTone`), and every row colour is
+        // opaque; the row is `bg-card` underneath so there is always one. It
+        // takes the row's layer too (the hover, the focus of the row's
+        // button), since its own fill covers the row's. A skeleton row has
+        // no colour and no hover: its cells paint the card.
+        (surface === "head" || surface === "skeleton") && "bg-card",
+        surface === "body" && "bg-inherit [background-image:inherit]",
         surface === "foot" && "bg-card bg-linear-to-r from-muted/50 to-muted/50",
         // The edge of the pinned block: drawn by the cell, since a collapsed
         // border would stay behind while scrolling.
@@ -1295,15 +1349,7 @@ function DataTable<TData>({
   )
   const renderDownloadMenu = () => {
     if (loading) {
-      return (
-        <div
-          data-slot="data-table-download-skeleton"
-          className={cn(
-            "h-10 w-40 animate-pulse rounded-element bg-primary/10",
-            downloadTriggerClassName,
-          )}
-        />
-      )
+      return <Skeleton data-slot="data-table-download-skeleton" width="40" height="10" />
     }
     // The library's menu: arrows, Home/End, typeahead, Escape back to the
     // trigger. While a file is being made the trigger is busy (`loading`,
@@ -1311,7 +1357,6 @@ function DataTable<TData>({
     return (
       <DropdownMenu
         align="end"
-        className="w-56"
         trigger={
           <Button
             type="button"
@@ -1319,9 +1364,8 @@ function DataTable<TData>({
             disabled={data.length === 0}
             loading={exportingScope !== null}
             data-slot="data-table-download-trigger"
-            className={cn("gap-2", downloadTriggerClassName)}
+            icon={<Download />}
           >
-            {exportingScope === null && <Download className="size-4" aria-hidden />}
             {mergedLabels.exportTrigger}
           </Button>
         }
@@ -1338,9 +1382,9 @@ function DataTable<TData>({
 
   return (
     <div
-      {...rootProps}
+      {...omitStyleProps(rootProps)}
       ref={ref}
-      className={cn("flex flex-col gap-3", className)}
+      className="flex flex-col gap-3"
       data-slot="data-table"
       data-density={density}
       aria-busy={loading || rootProps["aria-busy"] || undefined}
@@ -1364,14 +1408,20 @@ function DataTable<TData>({
                 <div
                   data-slot="data-table-search"
                   data-loading={loading || undefined}
-                  className={cn("w-full min-w-0 flex-[1_1_12rem] sm:max-w-sm", searchClassName)}
+                  className="w-full min-w-0 flex-[1_1_12rem] sm:max-w-sm"
                 >
                   <Input
                     value={globalFilter}
                     onChange={(e) => handleGlobalFilterChange(e.target.value)}
                     placeholder={resolvedSearchPlaceholder}
                     leadingIcon={
-                      <Search className={cn("size-4", loading && "animate-pulse")} aria-hidden />
+                      <Search
+                        className={cn(
+                          "size-4",
+                          loading && "animate-pulse motion-reduce:animate-none",
+                        )}
+                        aria-hidden
+                      />
                     }
                     aria-label={mergedLabels.searchAriaLabel}
                   />
@@ -1395,9 +1445,8 @@ function DataTable<TData>({
                 disabled={loading || clearFiltersDisabled}
                 onClick={onClearFilters}
                 data-slot="data-table-clear-filters"
-                className={cn("gap-2", clearFiltersClassName)}
+                icon={<FilterX />}
               >
-                <FilterX className="size-4" aria-hidden />
                 {mergedLabels.clearFilters}
               </Button>
             ) : null}
@@ -1436,15 +1485,16 @@ function DataTable<TData>({
           {selectionActions ? (
             <div className="flex flex-wrap items-center gap-2">{selectionActions(selection)}</div>
           ) : null}
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="ml-auto"
-            onClick={() => setSelected(selection, false)}
-          >
-            {mergedLabels.clearSelection}
-          </Button>
+          <span className="ml-auto">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setSelected(selection, false)}
+            >
+              {mergedLabels.clearSelection}
+            </Button>
+          </span>
         </div>
       ) : null}
 
@@ -1453,7 +1503,9 @@ function DataTable<TData>({
           <Table
             aria-label={ariaLabelProp}
             aria-labelledby={ariaLabelledBy}
-            containerStyle={maxHeight != null ? { maxHeight } : undefined}
+            containerStyle={
+              maxHeight != null ? { maxHeight: scrollHeightValue[maxHeight] } : undefined
+            }
             containerRef={scrollRef}
             containerProps={
               scrolls
@@ -1541,6 +1593,8 @@ function DataTable<TData>({
                               <ArrowUpDown className="size-3.5 opacity-50" aria-hidden />
                             )}
                           </button>
+                        ) : columnMeta(header.column.columnDef.meta).actions ? (
+                          <span className="sr-only">{mergedLabels.actions}</span>
                         ) : (
                           flexRender(header.column.columnDef.header, header.getContext())
                         )}
@@ -1562,14 +1616,14 @@ function DataTable<TData>({
                       {orderedLeafColumns.map((column, colIdx) => (
                         <TableCell
                           key={`skeleton-${rowIdx}-${column.id}`}
-                          {...pinFor(column.id, "body")}
-                          className={cn(cellDensity, pinFor(column.id, "body").className)}
+                          {...pinFor(column.id, "skeleton")}
+                          className={cn(cellDensity, pinFor(column.id, "skeleton").className)}
                         >
-                          <div
-                            className={cn(
-                              "h-5 animate-pulse rounded-inner bg-primary/10",
-                              SKELETON_CELL_WIDTHS[(rowIdx + colIdx) % SKELETON_CELL_WIDTHS.length],
-                            )}
+                          <Skeleton
+                            height="5"
+                            width={
+                              SKELETON_CELL_WIDTHS[(rowIdx + colIdx) % SKELETON_CELL_WIDTHS.length]
+                            }
                           />
                         </TableCell>
                       ))}
@@ -1598,6 +1652,7 @@ function DataTable<TData>({
               ) : table.getRowModel().rows.length > 0 ? (
                 table.getRowModel().rows.map((row, index) => {
                   const interactive = onRowClick != null
+                  const tone = rowTone?.(row.original, index)
                   return (
                     // The row stays a row (a `role="button"` would flatten it and
                     // its cells into one button). Mouse users click anywhere on
@@ -1606,11 +1661,13 @@ function DataTable<TData>({
                     <TableRow
                       key={row.id}
                       data-state={selectable && selectedSet.has(row.id) ? "selected" : undefined}
+                      data-tone={tone && tone !== "default" ? tone : undefined}
                       className={cn(
+                        "hover:state-hover",
                         pinnedLeftIds.length > 0 && "bg-card",
                         interactive &&
                           "cursor-pointer has-[[data-row-action]:focus-visible]:state-hover",
-                        rowClassName?.(row.original, index),
+                        tone && rowToneClass[tone],
                       )}
                       onClick={
                         interactive
@@ -1705,43 +1762,43 @@ function DataTable<TData>({
           data-slot="data-table-footer"
           className="-mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 pt-1 pb-3"
         >
-          {showRowCount && counts !== null ? (
+          {rowCountVisible ? (
             loading ? (
-              <div className="h-4 w-32 animate-pulse rounded-inner bg-primary/10" />
+              <Skeleton width="32" height="4" />
             ) : (
               <span className="text-xs text-muted-foreground">
                 {rowCountFn(counts.filtered, counts.total)}
               </span>
             )
-          ) : (
-            <span />
-          )}
+          ) : null}
           {paginationEnabled ? (
-            <Pagination
-              page={shownPage}
-              onPageChange={(page) =>
-                handlePaginationChange((prev) => ({ ...prev, pageIndex: page - 1 }))
-              }
-              {...pageTotals}
-              pageSize={paginationState.pageSize}
-              pageSizeOptions={pagination?.pageSizeOptions}
-              onPageSizeChange={(size) => {
-                if (!Number.isFinite(size) || size <= 0) return
-                // One change, page and size together, so a server consumer
-                // never fetches page N of the new size. Pagination's own
-                // "back to page 1" that follows is then a no-op.
-                handlePaginationChange({ pageIndex: 0, pageSize: size })
-              }}
-              disabled={loading}
-              size={compact ? "sm" : "md"}
-              labels={{
-                previous: mergedLabels.paginationPrevious,
-                next: mergedLabels.paginationNext,
-                pageSize: mergedLabels.pageSize,
-                pageOf: (page, total) => mergedLabels.pageIndicator(page - 1, total),
-                ...mergedLabels.pagination,
-              }}
-            />
+            <div
+              className={cn(
+                "min-w-0 flex-1",
+                !(pageTotals.totalItems != null && Number.isFinite(pageTotals.totalItems)) &&
+                  "[&>[data-slot=pagination]]:justify-end",
+              )}
+            >
+              <Pagination
+                page={shownPage}
+                onPageChange={(page) =>
+                  handlePaginationChange((prev) => ({ ...prev, pageIndex: page - 1 }))
+                }
+                {...pageTotals}
+                pageSize={paginationState.pageSize}
+                pageSizeOptions={pagination?.pageSizeOptions}
+                onPageSizeChange={(size) => {
+                  if (!Number.isFinite(size) || size <= 0) return
+                  // One change, page and size together, so a server consumer
+                  // never fetches page N of the new size. Pagination's own
+                  // "back to page 1" that follows is then a no-op.
+                  handlePaginationChange({ pageIndex: 0, pageSize: size })
+                }}
+                disabled={loading}
+                size={compact ? "sm" : "md"}
+                labels={footerPaginationLabels}
+              />
+            </div>
           ) : null}
         </div>
       ) : null}

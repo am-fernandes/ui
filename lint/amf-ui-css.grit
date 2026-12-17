@@ -1,0 +1,79 @@
+// Regras de CSS para apps que usam @amfernandesinc/ui (plugin GritQL do Biome 2.3 ou mais novo).
+//
+// biome.json do app, junto com o amf-ui.grit:
+//   { "plugins": [
+//       "./node_modules/@amfernandesinc/ui/lint/amf-ui.grit",
+//       "./node_modules/@amfernandesinc/ui/lint/amf-ui-css.grit"
+//   ] }
+//
+// O visual é da lib: cores, raios, espaços, fontes, sombras e movimento são
+// tokens dela. Redefinir um token (ou criar um novo no mesmo espaço de nomes,
+// como `@theme { --color-marca }`) muda o sistema por fora, quebra o tema
+// escuro e o contraste validado. Reestilizar um componente por `[data-slot]`,
+// ou reescrever uma classe ou um utilitário da lib, faz o mesmo.
+language css
+
+or {
+  // Os tokens da lib: as famílias que só ela usa (`--primary*`, `--chart-*`,
+  // `--color-*`, `--radius-*`…) e, nas de nome comum, só os nomes dela
+  // (`--sidebar`, `--z-modal`, `--font-sans`): `--sidebar-width` ou
+  // `--z-header` do app não são tokens.
+  CssDeclaration() as $decl where {
+    $decl <: r"--(?:(?:accent|animate|background|border|card|category|chart|color|connector|default-transition|destructive|duration|ease|field|focus-outline|foreground|info|input|motion|muted|placeholder|popover|primary|radius|ring|secondary|selection|subtle|success|warning)\b[\s\S]*|(?:sidebar(?:-(?:accent|accent-foreground|border|foreground|primary|primary-foreground|ring))?|z-(?:modal|overlay|popover|toast|tooltip)|state-(?:hover|pressed)-opacity|font-(?:mono|sans)|link|spacing-control-(?:sm|md|lg))(?:[\s:][\s\S]*)?)",
+    register_diagnostic(
+      span=$decl,
+      message="Não redefina um token da lib (nem crie um no mesmo espaço de nomes, como `--color-*`): cor, raio, espaço, fonte e movimento são do sistema. Precisa de outro? É mudança na lib.",
+      severity="error"
+    )
+  },
+  // No `@theme` do Tailwind, um nome novo nos outros espaços do tema (fonte,
+  // sombra, texto, espaço…) cria utilitários ao lado dos da lib. Fora do
+  // `@theme`, no `:root` do app, esses nomes são só variáveis dele.
+  CssDeclaration() as $decl where {
+    $decl <: r"--(?:aspect|blur|breakpoint|container|drop-shadow|font|inset|inset-shadow|leading|perspective|shadow|sidebar|spacing|state|text|tracking|z)\b[\s\S]*",
+    $decl <: within CssAtRule() as $theme where { $theme <: r"@theme\b[\s\S]*" },
+    register_diagnostic(
+      span=$decl,
+      message="Não crie um token no tema da lib (`@theme { --font-*, --shadow-*, --text-* }`): ele vira utilitário ao lado dos da lib. Variável do app vai no `:root`, com um nome dele.",
+      severity="error"
+    )
+  },
+  // `[data-slot]` é o gancho de estilo da lib, e `[data-text-action]` marca
+  // todo `Button` de texto, gatilhos de overlay inclusive. `data-variant`,
+  // `data-tone` e `data-size` também são nomes comuns em outros componentes:
+  // aviso.
+  CssAttributeSelector() as $sel where {
+    $sel <: r"\[data-(?:slot|text-action)\b[\s\S]*",
+    register_diagnostic(
+      span=$sel,
+      message="Não reestilize a lib por `[data-slot]` nem `[data-text-action]`: use as props semânticas do componente; o que faltar é mudança na lib.",
+      severity="error"
+    )
+  },
+  CssAttributeSelector() as $sel where {
+    $sel <: r"\[data-(?:variant|tone|size)\b[\s\S]*",
+    register_diagnostic(
+      span=$sel,
+      message="`[data-variant]`, `[data-tone]` e `[data-size]` também marcam os componentes da lib: se o seletor pega um deles, use as props semânticas; se é de um componente do app, ignore com um biome-ignore.",
+      severity="warn"
+    )
+  },
+  // As classes e os utilitários da lib (raio, cor de token, anel de foco,
+  // camada de estado): reescrevê-los no app muda todos os componentes.
+  CssClassSelector() as $sel where {
+    $sel <: r"\.(?:(?:[a-z0-9-]+\\:)*(?:rounded-(?:inner|element|container)|focus-outline(?:-inset)?|state-(?:layer|hover|pressed)|field-(?:error|states)|h-control-[a-z]+|(?:bg|text|border|ring|outline|fill|stroke|accent|caret|decoration|divide|placeholder|from|via|to|shadow)-(?:accent|background|border|card|category|chart|destructive|field|foreground|info|input|link|muted|popover|primary|ring|secondary|sidebar|subtle|success|warning))\b[\s\S]*)",
+    register_diagnostic(
+      span=$sel,
+      message="Não reescreva uma classe da lib (`rounded-element`, `bg-primary`, `focus-outline`…): ela pinta todos os componentes. Use as props semânticas; o que faltar é mudança na lib.",
+      severity="error"
+    )
+  },
+  CssAtRule() as $rule where {
+    $rule <: r"@utility\s+(?:focus-outline|focus-outline-inset|state-layer|state-hover|state-pressed|field-error|field-states)\b[\s\S]*",
+    register_diagnostic(
+      span=$rule,
+      message="Não redefina um utilitário da lib (`focus-outline`, `state-layer`…): o anel de foco e os estados são os mesmos em todos os componentes.",
+      severity="error"
+    )
+  }
+}

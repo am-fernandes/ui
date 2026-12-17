@@ -5,6 +5,9 @@ import { ChevronDown } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import type { HeadingLevel } from "../primitives/_internal/scale"
+import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 
 export interface AccordionItemData {
   value: string
@@ -31,13 +34,24 @@ interface AccordionSharedProps {
    * accordion under an `<h2>` takes `3`; under an `<h3>`, `4`).
    * @default 3
    */
-  headingLevel?: 2 | 3 | 4 | 5 | 6
+  headingLevel?: HeadingLevel
   ref?: React.Ref<AccordionRootRef>
 }
 
 type AccordionSingleProps = Omit<
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
-  "children" | "type" | "value" | "defaultValue" | "onValueChange"
+  ClosedDomProps<
+    React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
+    never,
+    React.HTMLAttributes<HTMLDivElement>
+  >,
+  | "children"
+  | "type"
+  | "value"
+  | "defaultValue"
+  | "onValueChange"
+  | "className"
+  | "style"
+  | "asChild"
 > &
   AccordionSharedProps & {
     type?: "single"
@@ -48,8 +62,19 @@ type AccordionSingleProps = Omit<
   }
 
 type AccordionMultipleProps = Omit<
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
-  "children" | "type" | "value" | "defaultValue" | "onValueChange"
+  ClosedDomProps<
+    React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root>,
+    never,
+    React.HTMLAttributes<HTMLDivElement>
+  >,
+  | "children"
+  | "type"
+  | "value"
+  | "defaultValue"
+  | "onValueChange"
+  | "className"
+  | "style"
+  | "asChild"
 > &
   AccordionSharedProps & {
     type: "multiple"
@@ -78,7 +103,7 @@ function AccordionItemView({
   item: AccordionItemData
   open: boolean
   keepMounted: boolean
-  headingLevel: 2 | 3 | 4 | 5 | 6
+  headingLevel: HeadingLevel
 }) {
   const Heading = `h${headingLevel}` as const
   const triggerId = React.useId()
@@ -103,7 +128,7 @@ function AccordionItemView({
               id={keepMounted ? triggerId : undefined}
               aria-controls={keepMounted ? regionId : undefined}
               className={cn(
-                "flex flex-1 cursor-pointer items-center justify-between py-4 text-left text-sm font-medium transition-colors enabled:hover:underline disabled:cursor-default [&[data-state=open]>svg]:rotate-180",
+                "flex flex-1 cursor-pointer items-center justify-between rounded-inner py-4 text-left text-sm font-medium transition-colors focus-visible:focus-outline-inset enabled:hover:underline disabled:cursor-default [&[data-state=open]>svg]:rotate-180",
               )}
             >
               {item.title}
@@ -151,7 +176,7 @@ function renderItems(
   items: AccordionItemData[],
   openValues: string[],
   keepMounted: boolean,
-  headingLevel: 2 | 3 | 4 | 5 | 6,
+  headingLevel: HeadingLevel,
 ) {
   return items.map((item, i) => {
     // AccordionItemData does not carry an id; prefer the (required) `value`
@@ -186,7 +211,6 @@ function useAccordionValue<T>(value: T | undefined, defaultValue: T, onChange?: 
 function MultipleAccordion(props: AccordionMultipleProps) {
   const {
     items,
-    className,
     ref,
     type: _type,
     keepMounted = false,
@@ -202,8 +226,7 @@ function MultipleAccordion(props: AccordionMultipleProps) {
       ref={ref}
       type="multiple"
       data-slot="accordion"
-      className={className}
-      {...rest}
+      {...omitStyleProps(rest)}
       value={open}
       onValueChange={setOpen}
     >
@@ -215,7 +238,6 @@ function MultipleAccordion(props: AccordionMultipleProps) {
 function SingleAccordion(props: AccordionSingleProps) {
   const {
     items,
-    className,
     ref,
     type: _type,
     collapsible,
@@ -233,8 +255,7 @@ function SingleAccordion(props: AccordionSingleProps) {
       type="single"
       collapsible={collapsible}
       data-slot="accordion"
-      className={className}
-      {...rest}
+      {...omitStyleProps(rest)}
       value={open}
       onValueChange={setOpen}
     >

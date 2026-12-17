@@ -148,27 +148,18 @@ test.describe("Button", () => {
     await expect(submits).toHaveText("Envios: 2")
   })
 
-  test("a long label stays inside a narrow container, truncated or wrapped", async ({ page }) => {
+  test("a long label stays inside a narrow container on a single line", async ({ page }) => {
     await open(page, "primitives-button--long-label")
     const container = await page.getByTestId("narrow").boundingBox()
     const limit = (container?.x ?? 0) + (container?.width ?? 0)
-    const [truncated, wrapped] = await Promise.all(
-      [0, 1].map((index) => page.getByRole("button").nth(index).boundingBox()),
-    )
-    expect((truncated?.x ?? 0) + (truncated?.width ?? 0)).toBeLessThanOrEqual(limit)
-    expect(truncated?.height).toBe(40)
-    expect((wrapped?.x ?? 0) + (wrapped?.width ?? 0)).toBeLessThanOrEqual(limit)
-    expect(wrapped?.height).toBeGreaterThan(40)
-    // The whole text is still the name of the truncated one.
-    await expect(
-      page.getByRole("button", { name: "Enviar proposta comercial para análise" }),
-    ).toHaveCount(2)
+    const button = page.getByRole("button", { name: "Enviar proposta comercial para análise" })
+    const box = await button.boundingBox()
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(limit)
+    expect(box?.height).toBe(40)
   })
 
-  test("asChild + disabled: the link is dimmed, focusable and does not navigate", async ({
-    page,
-  }) => {
-    await open(page, "primitives-button--as-child")
+  test("href + disabled: the link is dimmed, focusable and does not navigate", async ({ page }) => {
+    await open(page, "primitives-button--href")
     const link = page.getByRole("link", { name: "Relatório indisponível" })
     await expect(link).toHaveAttribute("aria-disabled", "true")
     const style = await link.evaluate((el) => {
@@ -192,14 +183,17 @@ test.describe("Button", () => {
     await expect(button).toBeDisabled()
   })
 
-  test("focus ring renders on Tab focus, not on a mouse click", async ({ page }) => {
+  test("focus ring renders on Tab focus, not on a mouse click", async ({ page, browserName }) => {
     await open(page, "primitives-button--outline")
     const button = page.getByRole("button", { name: "Cancelar" })
     await button.click()
     await expect(button).toBeFocused()
     expect(await button.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("none")
-    await page.keyboard.press("Shift+Tab")
-    await page.keyboard.press("Tab")
+    // Leave the button by keyboard and come back to it. Safari's Tab stops
+    // only at text fields by default; Option+Tab reaches buttons and links,
+    // and from the story's only button it goes to the page and back.
+    const keys = browserName === "webkit" ? ["Alt+Tab", "Alt+Tab"] : ["Shift+Tab", "Tab"]
+    for (const key of keys) await page.keyboard.press(key)
     await expect(button).toBeFocused()
     await expectFocusRing(button)
   })
@@ -526,7 +520,7 @@ test.describe("Input", () => {
       expect(Math.abs(line - ((box?.y ?? 0) + (box?.height ?? 0) / 2))).toBeLessThanOrEqual(1)
       lefts.push(box?.x ?? 0)
     }
-    // --field-label-width: the boxes start on one column.
+    // FormLayout gives the left labels one column: the boxes start together.
     expect(new Set(lefts).size).toBe(1)
   })
 
@@ -575,6 +569,59 @@ test.describe("RadioGroup", () => {
     await page.getByRole("radio", { name: "Pro" }).click()
     await page.getByRole("button", { name: "Enviar" }).click()
     await expect(page.getByText("Enviado: pro")).toBeVisible()
+  })
+})
+
+test.describe("CheckboxGroup", () => {
+  test("required stops the submit with the group's message, on the first box", async ({ page }) => {
+    await open(page, "primitives-checkboxgroup--in-form")
+    const group = page.getByRole("group", { name: "Interesses obrigatório" })
+    await expect(group).toBeVisible()
+    await page.getByRole("button", { name: "Enviar" }).click()
+    await expect(page.getByRole("alert")).toHaveText("Marque pelo menos uma opção.")
+    await expect(page.getByRole("checkbox", { name: "Apartamento" })).toBeFocused()
+    await expect(page.getByText(/Enviado/)).toHaveCount(0)
+
+    await page.getByRole("checkbox", { name: "Casa" }).click()
+    await expect(page.getByRole("alert")).toHaveCount(0)
+    await page.getByRole("checkbox", { name: "Terreno" }).click()
+    await page.getByRole("button", { name: "Enviar" }).click()
+    await expect(page.getByText("Enviado: casa, terreno")).toBeVisible()
+  })
+
+  test("select all is mixed, and the options start under its label", async ({ page }) => {
+    await open(page, "primitives-checkboxgroup--controlled")
+    const all = page.getByRole("checkbox", { name: "Todos os tipos" })
+    await expect(all).toHaveAttribute("aria-checked", "mixed")
+    const allLabel = await page.getByText("Todos os tipos", { exact: true }).boundingBox()
+    const first = await page.getByRole("checkbox", { name: "Apartamento" }).boundingBox()
+    expect(Math.abs((first?.x ?? 0) - (allLabel?.x ?? 0))).toBeLessThanOrEqual(1)
+
+    await all.click()
+    await expect(page.getByText("Selecionados: apto, casa, terreno, sala")).toBeVisible()
+    await all.click()
+    await expect(page.getByText("Selecionados: nenhum")).toBeVisible()
+    await expectNoA11yViolations(page, "#storybook-root")
+  })
+
+  test("an error draws every box in the error colour, not only the text", async ({ page }) => {
+    await open(page, "primitives-checkboxgroup--with-error")
+    const errorColour = await page.getByRole("alert").evaluate((el) => getComputedStyle(el).color)
+    const boxes = await page.getByRole("checkbox").all()
+    expect(boxes).toHaveLength(4)
+    for (const box of boxes) {
+      expect(await box.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(errorColour)
+    }
+  })
+
+  test("a disabled option dims once, and its description is read with it", async ({ page }) => {
+    await open(page, "primitives-checkboxgroup--with-descriptions")
+    const ver = page.getByRole("checkbox", { name: "Ver propostas" })
+    await expect(ver).toBeDisabled()
+    await expect(ver).toHaveAccessibleDescription("Todo usuário vê.")
+    expect(await effectiveOpacity(ver)).toBeCloseTo(0.5, 2)
+    expect(await effectiveOpacity(page.getByRole("checkbox", { name: "Criar propostas" }))).toBe(1)
+    await expectNoA11yViolations(page, "#storybook-root")
   })
 })
 
@@ -802,7 +849,7 @@ test.describe("Avatar fallback", () => {
         }
       }),
     )
-    expect(sizes.map((size) => size.width)).toEqual([24, 32, 40, 64])
+    expect(sizes.map((size) => size.width)).toEqual([24, 32, 40, 48, 64])
     // The default stays where it was: 14px in 40px.
     expect(sizes[2]?.fontSize).toBeCloseTo(14, 0)
     for (const size of sizes) expect(size.fontSize / size.width).toBeCloseTo(0.35, 2)
@@ -864,10 +911,23 @@ test.describe("Typography", () => {
       expect(await page.getByText(text).evaluate((el) => getComputedStyle(el).color)).toBe(surface)
     }
   })
+
+  test("truncated text shows the whole of it on hover; text that fits does not", async ({
+    page,
+  }) => {
+    await open(page, "primitives-typography--weight-tabular-truncate")
+    // Text that fits first: the long one's tooltip opens over it.
+    await page.getByText("Semibold").hover()
+    await page.waitForTimeout(500)
+    await expect(page.getByRole("tooltip")).toHaveCount(0)
+    const long = "Residencial Bosque das Araucárias — Torre Norte · Unidade 1204"
+    await page.getByText(long).hover()
+    await expect(page.getByRole("tooltip")).toHaveText(long)
+  })
 })
 
 test.describe("Badge", () => {
-  test("a counter over an icon is at least 12px, and stays on one line", async ({ page }) => {
+  test("a counter is at least 12px, and stays on one line", async ({ page }) => {
     await open(page, "primitives-badge--as-counter")
     const counters = await page.locator('[data-slot="badge"]').evaluateAll((badges) =>
       badges.map((badge) => ({
@@ -896,6 +956,9 @@ test.describe("Stories pass WCAG 2.1 AA in both themes", () => {
     "primitives-button--with-icons",
     "primitives-button--all-states",
     "primitives-checkbox--with-error",
+    "primitives-checkboxgroup--with-error",
+    "primitives-checkboxgroup--with-descriptions",
+    "primitives-checkboxgroup--disabled",
     "primitives-input--with-description",
     "primitives-input--with-error",
     "primitives-input--label-left-with-messages",
@@ -917,4 +980,17 @@ test.describe("Stories pass WCAG 2.1 AA in both themes", () => {
       await expectNoA11yViolations(page, "#storybook-root")
     })
   }
+})
+
+test.describe("ButtonGroup (desktop)", () => {
+  test("orientation auto is a row on a wide screen", async ({ page }) => {
+    await page.goto("/iframe.html?id=primitives-buttongroup--stacks-on-phone&viewMode=story")
+    const cancel = await page.getByRole("button", { name: "Cancelar", exact: true }).boundingBox()
+    const save = await page
+      .getByRole("button", { name: "Salvar proposta", exact: true })
+      .boundingBox()
+    expect(cancel && save).toBeTruthy()
+    expect(Math.abs((cancel?.y ?? 0) - (save?.y ?? 1))).toBeLessThan(1)
+    expect(save?.x ?? 0).toBeGreaterThan((cancel?.x ?? 0) + (cancel?.width ?? 0))
+  })
 })

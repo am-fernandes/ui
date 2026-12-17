@@ -47,3 +47,36 @@ export function mockExitAnimation(selector: string) {
     },
   }
 }
+
+/**
+ * Test helper: jsdom lays nothing out, so every scroll size is 0. This gives
+ * the scrolling body of a modal (`data-slot="…-body"`) `content` pixels of
+ * content in a box of `box` pixels: it scrolls when `content` is larger. The
+ * other elements keep jsdom's 0. `set()` changes the sizes (a window resized,
+ * content loaded); `restore()` puts jsdom's back.
+ */
+export function mockBodyScroll(initial: { content: number; box: number }) {
+  let current = initial
+  const sizes = {
+    scrollHeight: () => current.content,
+    clientHeight: () => current.box,
+  }
+  for (const [key, read] of Object.entries(sizes)) {
+    Object.defineProperty(HTMLElement.prototype, key, {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.dataset.slot?.endsWith("-body") ? read() : 0
+      },
+    })
+  }
+  return {
+    set(next: { content: number; box: number }) {
+      current = next
+    },
+    restore() {
+      for (const key of Object.keys(sizes)) {
+        delete (HTMLElement.prototype as unknown as Record<string, unknown>)[key]
+      }
+    },
+  }
+}

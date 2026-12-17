@@ -23,6 +23,18 @@ describe("toCents", () => {
     expect(toCents(0.004)).toBe(0)
   })
 
+  it("rounds the half cent of the written value, not of its float", () => {
+    // 1.005 is stored as 1.00499999999999989…: Math.round(1.005 * 100) is 100.
+    expect(toCents(1.005)).toBe(101)
+    expect(toCents(10.075)).toBe(1008)
+    expect(toCents(0.145)).toBe(15)
+  })
+
+  it("rounds a negative half cent away from zero", () => {
+    expect(toCents(-0.005)).toBe(-1)
+    expect(toCents(-1.005)).toBe(-101)
+  })
+
   it("handles float drift (0.1 + 0.2)", () => {
     expect(toCents(0.1 + 0.2)).toBe(30)
   })
@@ -55,7 +67,18 @@ describe("percentOfTotal", () => {
 
   it("rounds to nearest cent", () => {
     // 33.33% de 1850 = 616.605 → arredondado a 1 centavo = 616.61
-    expect(percentOfTotal(33.33, 1850)).toBeCloseTo(616.61, 2)
+    expect(percentOfTotal(33.33, 1850)).toBe(616.61)
+  })
+
+  it("rounds an exact half cent away from zero, despite the float of the product", () => {
+    // 2,3% de R$ 15,00 = 34,5 centavos; 1500 * 2.3 / 100 dá 34.49999999999999.
+    expect(percentOfTotal(2.3, 15)).toBe(0.35)
+    expect(percentOfTotal(9.7, 15)).toBe(1.46)
+    expect(percentOfTotal(-2.3, 15)).toBe(-0.35)
+  })
+
+  it("keeps a computed percent that is not a half cent", () => {
+    expect(percentOfTotal(100 / 3, 1_000_000)).toBe(333_333.33)
   })
 
   it("returns 0 when total is 0", () => {
@@ -81,7 +104,14 @@ describe("percentFromValue", () => {
   })
 
   it("rounds to two decimals", () => {
-    expect(percentFromValue(616.6, 1850)).toBeCloseTo(33.33, 2)
+    expect(percentFromValue(616.6, 1850)).toBe(33.33)
+  })
+
+  it("rounds an exact half away from zero", () => {
+    // 0,43 de 40 é 1,075%; 43 / 4000 * 10000 dá 107.49999999999999.
+    expect(percentFromValue(0.43, 40)).toBe(1.08)
+    expect(percentFromValue(0.06, 400)).toBe(0.02)
+    expect(percentFromValue(-0.43, 40)).toBe(-1.08)
   })
 })
 

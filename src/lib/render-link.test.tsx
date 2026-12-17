@@ -2,7 +2,8 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
-import { type RenderLink, renderLinkElement } from "./render-link"
+import { renderLinkElement } from "./_internal/link-context"
+import type { RenderLink } from "./render-link"
 
 describe("renderLinkElement", () => {
   it("renders a plain anchor when there is no renderLink", () => {

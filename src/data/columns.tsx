@@ -6,13 +6,18 @@ import * as React from "react"
 import { DEFAULT_TIME_ZONE, formatDate } from "@/lib/date"
 import { cn } from "@/lib/utils"
 import { Tooltip, type TooltipProps } from "../overlays/tooltip"
-import {
-  InsideRowActionContext,
-  type InternalColumnMeta,
-  valueToText,
-} from "./_internal/column-meta"
+import { type InternalColumnMeta, valueToText } from "./_internal/column-meta"
+import { InsideRowActionContext } from "./_internal/inside-row-action"
 
 export type DateColumnShowTime = boolean | "auto"
+
+export type ColumnTone = "default" | "muted" | "destructive"
+
+const columnToneClass: Record<ColumnTone, string | undefined> = {
+  default: undefined,
+  muted: "text-muted-foreground",
+  destructive: "text-destructive-text",
+}
 
 type DateColumnAccessor<TData> =
   | {
@@ -45,8 +50,10 @@ export type DateColumnOptions<TData> = DateColumnAccessor<TData> & {
    * @default "America/Sao_Paulo"
    */
   timeZone?: string
-  /** Extra class on the cell `<span>`. */
-  className?: string
+  /** Semantic text tone for the cell. @default "default" */
+  tone?: ColumnTone
+  /** Render the cell in monospace (`font-mono`). */
+  mono?: boolean
   /** Placeholder text when the value is empty or unparseable. Defaults to "". */
   emptyText?: string
 }
@@ -100,7 +107,8 @@ export function dateColumn<TData>(opts: DateColumnOptions<TData>): ColumnDef<TDa
     header,
     showTime = "auto",
     timeZone = DEFAULT_TIME_ZONE,
-    className,
+    tone = "default",
+    mono = false,
     emptyText = "",
   } = opts
   const access =
@@ -144,7 +152,8 @@ export function dateColumn<TData>(opts: DateColumnOptions<TData>): ColumnDef<TDa
     cell: ({ getValue }) => {
       const text = formatValue(getValue())
       if (text === null) return emptyText
-      return className ? <span className={className}>{text}</span> : text
+      const cellClass = cn(columnToneClass[tone], mono && "font-mono")
+      return cellClass ? <span className={cellClass}>{text}</span> : text
     },
     sortUndefined: false,
     sortingFn: (rowA, rowB, columnId) => {
@@ -257,8 +266,10 @@ export type FormattedColumnOptions<TData, TValue = unknown> = FormattedColumnAcc
    * Optional; omit to render the raw value.
    */
   format?: (value: TValue, row: TData) => React.ReactNode
-  /** Extra class on the wrapping `<span>`. Omit and we render the value bare. */
-  className?: string
+  /** Semantic text tone for the cell. @default "default" */
+  tone?: ColumnTone
+  /** Render the cell in monospace (`font-mono`). */
+  mono?: boolean
   /** Render this string when the raw value is `null`, `undefined`, or `""`. */
   emptyText?: string
   enableSorting?: boolean
@@ -295,7 +306,8 @@ export function formattedColumn<TData, TValue = unknown>(
   const {
     header,
     format: formatter,
-    className,
+    tone = "default",
+    mono = false,
     emptyText = "",
     enableSorting,
     sortingFn,
@@ -338,7 +350,7 @@ export function formattedColumn<TData, TValue = unknown>(
       // stays the same (no Geist Mono swap), only the `tnum` OpenType feature
       // is enabled.
       const baseClass = formatter ? "tabular-nums" : undefined
-      const mergedClass = cn(baseClass, className)
+      const mergedClass = cn(baseClass, columnToneClass[tone], mono && "font-mono")
 
       if (truncate && typeof node === "string") {
         // Iterate by code points (Array.from) so we don't cut a UTF-16
@@ -362,4 +374,34 @@ export function formattedColumn<TData, TValue = unknown>(
       return mergedClass ? <span className={mergedClass}>{node}</span> : node
     },
   } as ColumnDef<TData>
+}
+
+export interface ActionsColumnOptions<TData> {
+  /**
+   * What a row's cell shows: a `DropdownMenu` or an `IconButton`, named
+   * after the row ("Ações de Ana Souza").
+   */
+  cell: (row: TData) => React.ReactNode
+}
+
+/**
+ * The column of a row's actions, at the right edge: its header ("Ações",
+ * `labels.actions`) is read by a screen reader and not shown, it does not
+ * sort, and it stays out of the exported file. In place of a `header` with a
+ * `<span className="sr-only">`.
+ *
+ * @example
+ * actionsColumn<Lead>({
+ *   cell: (lead) => <DropdownMenu trigger={<IconButton icon={<MoreHorizontal />} label={`Ações de ${lead.nome}`} />} items={…} />,
+ * })
+ */
+export function actionsColumn<TData>({ cell }: ActionsColumnOptions<TData>): ColumnDef<TData> {
+  const meta: InternalColumnMeta<TData> = { align: "right", actions: true, export: false }
+  return {
+    id: "actions",
+    header: "",
+    enableSorting: false,
+    meta,
+    cell: ({ row }: { row: Row<TData> }) => cell(row.original),
+  }
 }

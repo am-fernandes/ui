@@ -2,12 +2,15 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { File, Folder, Settings } from "lucide-react"
 import { useState } from "react"
 
+import { frame } from "../../.storybook/frame"
+import { Card } from "./card"
 import { Tree, type TreeNodeData } from "./tree"
 
 const meta = {
   title: "Data/Tree",
   component: Tree,
   tags: ["autodocs"],
+  decorators: [frame({ width: 320 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -133,9 +136,9 @@ export const Default: Story = {
     defaultExpanded: ["src", "components"],
   },
   render: (args) => (
-    <div className="w-[320px] rounded-md border p-2">
+    <Card padding="compact">
       <Tree {...args} />
-    </div>
+    </Card>
   ),
 }
 
@@ -145,7 +148,7 @@ export const Controlled: Story = {
     const [expanded, setExpanded] = useState(new Set<string>(["src"]))
     const [selected, setSelected] = useState<string | undefined>("button.tsx")
     return (
-      <div className="w-[320px] rounded-md border p-2">
+      <Card padding="compact">
         <Tree
           aria-label="Arquivos do projeto"
           data={fsTree}
@@ -154,7 +157,7 @@ export const Controlled: Story = {
           selected={selected}
           onSelectedChange={setSelected}
         />
-      </div>
+      </Card>
     )
   },
 }
@@ -170,7 +173,7 @@ export const LazyChildren: Story = {
   render: () => {
     const [data, setData] = useState(empreendimentos)
     return (
-      <div className="w-[320px] rounded-md border p-2">
+      <Card padding="compact">
         <Tree
           aria-label="Empreendimentos"
           data={data}
@@ -194,7 +197,7 @@ export const LazyChildren: Story = {
             }, 800)
           }}
         />
-      </div>
+      </Card>
     )
   },
   parameters: {

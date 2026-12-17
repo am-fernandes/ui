@@ -118,17 +118,14 @@ test.describe("Token", () => {
     page,
   }) => {
     await gotoToken(page, "primitives-token--long-label")
-    // The text of the chip: a plain label, or the button or link it becomes.
-    const text = '[data-slot="token-label"], [data-slot="token-action"]'
     const long = page.locator('[data-slot="token"]').first()
     await long.hover()
-    await expect(long.locator(text)).toHaveAttribute(
-      "title",
+    await expect(page.getByRole("tooltip")).toHaveText(
       "Residencial Jardim das Acácias — Torre B, bloco 2",
     )
     const short = page.locator('[data-slot="token"]').nth(1)
     await short.hover()
-    await expect(short.locator(text)).not.toHaveAttribute("title")
+    await expect(page.getByRole("tooltip")).toHaveCount(0)
   })
 
   test("long labels truncate instead of overflowing", async ({ page }) => {

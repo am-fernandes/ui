@@ -18,6 +18,7 @@ import { Select } from "../forms/select"
 import { TimePicker } from "../forms/time-picker"
 import { Stepper } from "../navigation/stepper"
 import { Checkbox } from "../primitives/checkbox"
+import { CheckboxGroup } from "../primitives/checkbox-group"
 import { Input } from "../primitives/input"
 import { NumberInput } from "../primitives/number-input"
 import { RadioGroup } from "../primitives/radio-group"
@@ -47,6 +48,7 @@ const fields: [string, () => React.ReactElement][] = [
   ["Select", () => <Select label="Campo" options={options} />],
   ["Checkbox", () => <Checkbox label="Campo" />],
   ["RadioGroup", () => <RadioGroup label="Campo" options={options} />],
+  ["CheckboxGroup", () => <CheckboxGroup label="Campo" options={options} />],
   ["Toggle", () => <Toggle>Campo</Toggle>],
   ["Stepper", () => <Stepper steps={steps} activeStep={0} />],
 ]

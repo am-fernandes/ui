@@ -121,6 +121,7 @@ const cases: TypedCase[] = [
       await user.keyboard("{Backspace}75")
     },
     before: "08:15",
+    blocks: true,
   },
   {
     name: "NumberInput, emptied",
@@ -184,6 +185,8 @@ const cases: TypedCase[] = [
     ),
     edit: (user) => eraseLast(user, "Código"),
     before: "1234",
+    // A code cut short stops the submit, like a native minLength.
+    blocks: true,
   },
 ]
 
@@ -235,6 +238,7 @@ describe.each(cases)("$name", (field) => {
 const NOT_TYPED = [
   "Button",
   "Checkbox",
+  "CheckboxGroup",
   "Combobox",
   "DateRangePicker",
   "FileUpload",
@@ -245,10 +249,8 @@ const NOT_TYPED = [
   "SegmentedControl",
   "Select",
   "Slider",
-  "Sparkline",
   "Switch",
   "Textarea",
-  "Toggle",
 ]
 
 describe("typed value contract coverage", () => {

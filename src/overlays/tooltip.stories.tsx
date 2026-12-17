@@ -1,8 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, waitFor, within } from "@storybook/test"
 import { HelpCircleIcon, InfoIcon, TrashIcon } from "lucide-react"
+import { expect, userEvent, waitFor, within } from "storybook/test"
 
+import { frame } from "../../.storybook/frame"
 import { Button } from "../primitives/button"
+import { IconButton } from "../primitives/icon-button"
+import { Inline } from "../primitives/inline"
+import { Stack } from "../primitives/stack"
 import { Tooltip } from "./tooltip"
 
 const meta: Meta<typeof Tooltip> = {
@@ -22,19 +26,16 @@ const meta: Meta<typeof Tooltip> = {
           "- `children: ReactNode` — elemento âncora (1 filho).",
           "- `side?: 'top' | 'right' | 'bottom' | 'left'` — lado de aparição. Default `'top'` (radix).",
           "- `align?: 'start' | 'center' | 'end'` — alinhamento. Default `'center'`.",
-          "- `sideOffset?: number` — distância do trigger. Default `4`.",
-          "- `delayDuration?: number` — delay até abrir em ms. Default `200`.",
+          "- A distância do trigger (4px) e a espera no hover (200ms; o foco pelo teclado abre na hora) são da lib.",
           "- `open` / `onOpenChange` — controlled mode.",
           "",
           "**Exemplo:**",
           "",
           "```tsx",
-          'import { Tooltip, Button } from "@amfernandesinc/ui"',
+          'import { Tooltip, IconButton } from "@amfernandesinc/ui"',
           "",
           '<Tooltip content="Excluir item">',
-          '  <Button className="size-9 p-0" aria-label="Excluir">',
-          "    <TrashIcon />",
-          "  </Button>",
+          '  <IconButton icon={<TrashIcon />} label="Excluir" tooltip={false} />',
           "</Tooltip>",
           "```",
         ].join("\n"),
@@ -44,17 +45,10 @@ const meta: Meta<typeof Tooltip> = {
   argTypes: {
     side: { control: "inline-radio", options: ["top", "right", "bottom", "left"] },
     align: { control: "inline-radio", options: ["start", "center", "end"] },
-    sideOffset: { control: { type: "number", min: 0, max: 40, step: 1 } },
-    delayDuration: { control: { type: "number", min: 0, max: 2000, step: 50 } },
     open: { control: "boolean" },
   },
-  decorators: [
-    (Story) => (
-      <div className="flex h-32 items-center justify-center">
-        <Story />
-      </div>
-    ),
-  ],
+  // Room above and below the trigger for the tooltip (128px around a 40px button).
+  decorators: [frame({ padding: "44px 0" })],
 }
 export default meta
 type Story = StoryObj<typeof Tooltip>
@@ -89,10 +83,7 @@ export const RichContent: Story = {
   args: {
     content: (
       <span>
-        <strong>Atalho:</strong> ⌘K —{" "}
-        <a href="/" className="underline">
-          ver mais
-        </a>
+        <strong>Atalho:</strong> ⌘K — abre a busca
       </span>
     ),
     children: <Button variant="outline">Tooltip rico</Button>,
@@ -107,37 +98,26 @@ export const RichContent: Story = {
   },
 }
 
-export const DelayLong: Story = {
-  args: {
-    content: "Apareci depois de 1s",
-    delayDuration: 1000,
-    children: <Button variant="outline">Hover 1s+</Button>,
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: "Aumente `delayDuration` para reduzir acionamento acidental em listas densas.",
-      },
-    },
-  },
-}
-
 export const Sides: Story = {
   render: () => (
-    <div className="grid grid-cols-2 gap-8">
-      <Tooltip content="side=top" side="top">
-        <Button variant="outline">top</Button>
-      </Tooltip>
-      <Tooltip content="side=right" side="right">
-        <Button variant="outline">right</Button>
-      </Tooltip>
-      <Tooltip content="side=bottom" side="bottom">
-        <Button variant="outline">bottom</Button>
-      </Tooltip>
-      <Tooltip content="side=left" side="left">
-        <Button variant="outline">left</Button>
-      </Tooltip>
-    </div>
+    <Stack gap="xl">
+      <Inline gap="xl">
+        <Tooltip content="side=top" side="top">
+          <Button variant="outline">top</Button>
+        </Tooltip>
+        <Tooltip content="side=right" side="right">
+          <Button variant="outline">right</Button>
+        </Tooltip>
+      </Inline>
+      <Inline gap="xl">
+        <Tooltip content="side=bottom" side="bottom">
+          <Button variant="outline">bottom</Button>
+        </Tooltip>
+        <Tooltip content="side=left" side="left">
+          <Button variant="outline">left</Button>
+        </Tooltip>
+      </Inline>
+    </Stack>
   ),
   parameters: {
     docs: { description: { story: "Os 4 lados disponíveis para posicionamento." } },
@@ -146,29 +126,23 @@ export const Sides: Story = {
 
 export const OnIconButton: Story = {
   render: () => (
-    <div className="flex gap-2">
-      <Tooltip content="Ajuda">
-        <Button variant="ghost" className="size-9 p-0" aria-label="Ajuda">
-          <HelpCircleIcon className="size-4" />
-        </Button>
+    <Inline>
+      <Tooltip content="Abrir a central de ajuda">
+        <IconButton variant="ghost" tooltip={false} icon={<HelpCircleIcon />} label="Ajuda" />
       </Tooltip>
       <Tooltip content="Mais informações">
-        <Button variant="ghost" className="size-9 p-0" aria-label="Informação">
-          <InfoIcon className="size-4" />
-        </Button>
+        <IconButton variant="ghost" tooltip={false} icon={<InfoIcon />} label="Informação" />
       </Tooltip>
       <Tooltip content="Excluir item permanentemente">
-        <Button variant="ghost" className="size-9 p-0" aria-label="Excluir">
-          <TrashIcon className="size-4" />
-        </Button>
+        <IconButton variant="ghost" tooltip={false} icon={<TrashIcon />} label="Excluir" />
       </Tooltip>
-    </div>
+    </Inline>
   ),
   parameters: {
     docs: {
       description: {
         story:
-          'Uso canônico: explicar a função de ícones em `size="icon"`. Sempre preserve `aria-label` no botão — o tooltip é complementar, não substituto da acessibilidade.',
+          "O `IconButton` já mostra o seu `label` (que também é o nome acessível do botão) num tooltip. Envolva-o num `Tooltip`, com `tooltip={false}`, só quando o texto da dica for diferente do `label`.",
       },
     },
   },

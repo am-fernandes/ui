@@ -6,7 +6,7 @@ import { Meta } from "@storybook/addon-docs/blocks"
 
 `@amfernandesinc/ui` é deliberadamente **uma biblioteca de UI, não um framework de formulários**. Não enviamos wrappers tipo `<Form>`, `<FormField>` ou um motor próprio de validação — os componentes da família `forms/` e `domain/` expõem APIs controladas simples (`value` + `onValueChange`/`onChange`) que conectam diretamente em qualquer state-manager. A recomendação oficial é **[react-hook-form](https://react-hook-form.com)** (RHF) para o estado e **[zod](https://zod.dev)** para o schema/validação, mas qualquer combinação que respeite o contrato dos componentes funciona.
 
-A maioria dos controles é **controlled-only**: você sempre passa `value` e atualiza via callback. Alguns componentes (`Input`, `Textarea`, `Checkbox`, `Switch`, `RadioGroup`) suportam também o modo uncontrolled via `defaultValue`/`defaultChecked` herdado do HTML nativo ou do Radix — útil quando você usa `register()` do RHF, que opera em modo uncontrolled. Veja a tabela abaixo para o detalhe componente-a-componente.
+Quase todo campo funciona nos dois modos: **controlado**, com `value` e o callback, ou **não controlado**, com `defaultValue` (`defaultChecked` em `Checkbox` e `Switch`). A exceção é o `FileUpload`, que não tem `defaultValue`: sem `value`, ele guarda os arquivos sozinho. O `register()` do RHF, que opera em modo não controlado, serve só a `Input` e `Textarea`, os campos que emitem `onChange(event)`; os outros vão por `Controller`. Veja a tabela abaixo para o detalhe componente-a-componente.
 
 O prop `error: string` em todos os campos é **puramente visual**: ele pinta a borda de vermelho, dispara `aria-invalid` e renderiza a mensagem abaixo do controle com `role="alert"`. A lib **não valida nada** — quem decide quando há erro é o consumidor. Com RHF, o padrão é `error={errors.<nome>?.message}`. Isso mantém a UI desacoplada da regra de negócio e permite que apps com validação assíncrona (e.g. checar duplicidade no servidor) liguem qualquer fonte de erro à apresentação visual sem hacks.
 
@@ -20,14 +20,16 @@ O prop `error: string` em todos os campos é **puramente visual**: ele pinta a b
 |---|---|---|---|---|
 | `Input` | sim (`value: string`) | sim | `onChange(event)` | API HTML nativa; funciona com `register()` direto. |
 | `Textarea` | sim | sim | `onChange(event)` | API HTML nativa; suporta `register()`. `maxLength` mostra contador. |
-| `Checkbox` | sim (`checked: boolean \| "indeterminate"`) | sim (`defaultChecked`) | `onCheckedChange(checked)` | `register()` resolve o caso simples; para `"indeterminate"`, `Controller`. |
-| `Switch` | sim (`checked: boolean`) | sim (`defaultChecked`) | `onCheckedChange(checked)` | Mesmo perfil de `Checkbox`. |
-| `RadioGroup` | sim (`value: string`) | sim | `onValueChange(value)` | Itens em `values: RadioGroupItemData[]`. |
+| `Checkbox` | sim (`checked: boolean \| "indeterminate"`) | sim (`defaultChecked`) | `onCheckedChange(checked: boolean)` | É um botão, não um `<input>`: com RHF, `Controller`. |
+| `Switch` | sim (`checked: boolean`) | sim (`defaultChecked`) | `onCheckedChange(checked: boolean)` | Mesmo perfil de `Checkbox`. |
+| `RadioGroup` | sim (`value: string`) | sim | `onValueChange(value)` | Itens em `options: RadioGroupOption[]`. |
+| `CheckboxGroup` | sim (`value: string[]`, na ordem de `options`) | sim | `onValueChange(values)` | Itens em `options: CheckboxGroupOption[]`. Com `name`, uma entrada por opção marcada (`formData.getAll`). |
+| `SegmentedControl` | sim (`value: string`) | sim | `onValueChange(value)` | Itens em `options: SegmentedControlOption[]`. Com `name`, um input oculto leva a escolha. |
 | `Select` | sim (`value: string`, `""` = nada escolhido) | sim | `onValueChange(value)` | Com `name`, um `<select>` nativo leva o valor; nada escolhido não envia nada. |
 | `Combobox` | sim (`string`, ou `string[]` com `multiple`) | sim | `onValueChange(value)` | Com `name` e `multiple`, uma entrada por valor (`formData.getAll`); sem nada escolhido, nenhuma entrada (`get` dá `null`), como num `<select multiple>`. |
-| `DateInput` | sim (`value: string` ISO `yyyy-MM-dd`, `""` = sem data) | sim | `onValueChange(value)` | Digitável. `onChange` antigo segue como alias, obsoleto. |
+| `DateInput` | sim (`value: string` ISO `yyyy-MM-dd`, `""` = sem data) | sim | `onValueChange(value)` | Digitável. |
 | `DateRangePicker` | sim (`{ from, to }` em ISO) | sim | `onValueChange(value)` | |
-| `TimePicker` | sim (`"HH:MM"`, `""` = vazio) | sim | `onValueChange(value)` | `onChange` antigo segue como alias, obsoleto. |
+| `TimePicker` | sim (`"HH:MM"`, `""` = vazio) | sim | `onValueChange(value)` | |
 | `NumberInput` | sim (`number \| null`; vazio é `null`) | sim | `onValueChange(value)` | Com `name`, o número bruto com ponto decimal. |
 | `Slider` | sim (`number`, ou `[min, max]` com `range`) | sim | `onValueChange(value)` | Com `name`, um campo por polegar. |
 | `CurrencyInput` | sim (`number` em reais; `null` com `emptyValue="null"`) | sim | `onValueChange(value)` | Emite número, não `event`. |
@@ -39,7 +41,7 @@ O prop `error: string` em todos os campos é **puramente visual**: ele pinta a b
 
 Todos os campos aceitam `readOnly` (mostra, recebe foco, vai no formulário) e `disabled` (sai do formulário).
 
-**Regra prática:** com React Hook Form, `register()` direto serve aos campos cujo callback é `onChange(event)` (`Input`, `Textarea`, e o caso simples de `Checkbox` e `Switch`). Os outros entregam o valor, não um evento: use `Controller`. Num `<form>` nativo, sem biblioteca, todos funcionam não controlados com `defaultValue` e `name`.
+**Regra prática:** com React Hook Form, `register()` direto serve aos campos cujo callback é `onChange(event)` (`Input` e `Textarea`). Os outros entregam o valor, não um evento: use `Controller`. Num `<form>` nativo, sem biblioteca, todos funcionam não controlados com `defaultValue` e `name`.
 
 ---
 
@@ -51,7 +53,7 @@ Todos os campos aceitam `readOnly` (mostra, recebe foco, vai no formulário) e `
 
 ```tsx
 import { useForm } from "react-hook-form"
-import { Input, Button } from "@amfernandesinc/ui"
+import { Button, FormLayout, Input } from "@amfernandesinc/ui"
 
 type FormValues = {
   nome: string
@@ -68,7 +70,8 @@ export function ContatoForm() {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
+    <form noValidate onSubmit={handleSubmit(onSubmit)}>
+      <FormLayout columns={1} actions={<Button type="submit">Enviar</Button>}>
       <Input
         label="Nome"
         required
@@ -82,7 +85,7 @@ export function ContatoForm() {
         {...register("email", { required: "Informe o e-mail" })}
         error={errors.email?.message}
       />
-      <Button type="submit">Enviar</Button>
+      </FormLayout>
     </form>
   )
 }
@@ -114,19 +117,11 @@ Ambos seguem a API HTML padrão (`value` + `onChange(event)`), então **`registe
 
 Use `Controller` apenas se precisar de comportamento extra (e.g. parsing customizado, integração com `watch`/`setValue` imperativo).
 
-### `Checkbox` e `Switch` — `register` direto OU `Controller`
+### `Checkbox` e `Switch` — `Controller`
 
-Ambos disparam `onCheckedChange(checked: boolean | "indeterminate")` — **não é o `event` padrão**. Ainda assim, `register()` funciona para o caso boolean simples porque RHF detecta o input nativo do Radix e lê `event.target.checked` por baixo. Para acesso programático ou quando o checkbox precisa do estado `"indeterminate"`, use `Controller`:
+Ambos disparam `onCheckedChange(checked: boolean)` — **não é o `event` padrão**. Os dois são botões (Radix), não `<input>`: o `onChange` que o `register()` instala nunca é chamado, e o valor no RHF não muda. Use `Controller`:
 
 ```tsx
-// Caminho simples — register()
-<Checkbox
-  label="Aceito os termos"
-  {...register("aceitaTermos", { required: "Necessário aceitar" })}
-  error={errors.aceitaTermos?.message}
-/>
-
-// Caminho controlado — Controller (boolean explícito, suporta "indeterminate")
 <Controller
   control={control}
   name="aceitaTermos"
@@ -173,7 +168,7 @@ Ambos disparam `onCheckedChange(checked: boolean | "indeterminate")` — **não 
       value={field.value}
       onValueChange={field.onChange}
       error={fieldState.error?.message}
-      values={[
+      options={[
         { value: "baixa", label: "Baixa" },
         { value: "media", label: "Média" },
         { value: "alta", label: "Alta" },
@@ -453,18 +448,30 @@ bun add zod @hookform/resolvers
 ```
 
 ```tsx
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Input, Combobox, CurrencyInput, Switch, Button } from "@amfernandesinc/ui"
+import {
+  Button,
+  Combobox,
+  CurrencyInput,
+  FormLayout,
+  Input,
+  Switch,
+  type ComboboxOption,
+} from "@amfernandesinc/ui"
+
+const areaOptions: ComboboxOption[] = [
+  { value: "comercial", label: "Comercial" },
+  { value: "financeiro", label: "Financeiro" },
+]
 
 const schema = z.object({
   email: z.string().email("E-mail inválido"),
   area: z.string().min(1, "Selecione uma área"),
   salario: z.number().min(0.01, "Deve ser maior que zero"),
-  aceitaTermos: z.literal(true, {
-    errorMap: () => ({ message: "Necessário aceitar os termos" }),
-  }),
+  // `refine` com mensagem em texto vale no Zod 3 e no 4.
+  aceitaTermos: z.boolean().refine((aceito) => aceito, "Necessário aceitar os termos"),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -478,6 +485,7 @@ export function PropostaForm() {
 
   return (
     <form noValidate onSubmit={handleSubmit((data) => console.log(data))}>
+      <FormLayout columns={1} actions={<Button type="submit">Enviar</Button>}>
       <Input
         label="E-mail"
         {...register("email")}
@@ -523,8 +531,7 @@ export function PropostaForm() {
           />
         )}
       />
-
-      <Button type="submit">Enviar</Button>
+      </FormLayout>
     </form>
   )
 }
@@ -536,7 +543,7 @@ export function PropostaForm() {
 
 **Sempre declare `defaultValues` no `useForm()`.** RHF tem comportamento sutil quando o valor inicial vem `undefined`: o componente pode iniciar uncontrolled e mudar para controlled na primeira interação, o que dispara o warning clássico do React (`A component is changing an uncontrolled input to be controlled`). Com `Controller`, o campo recebe `value` desde o primeiro render: forneça um valor inicial coerente com o tipo — `""` para texto e datas, `null` para `NumberInput` vazio (e para `CurrencyInput`/`PercentageInput` com `emptyValue="null"`), `[]` para listas, `{ from: "", to: "" }` para `DateRangePicker`.
 
-**Componentes sem `event` precisam de `Controller`.** Qualquer componente cujo callback **não seja** `onChange(event)` HTML não funciona com `register()` direto. Isso inclui: `Select`, `Combobox`, `DateInput`, `DateRangePicker`, `TimePicker`, `NumberInput`, `Slider`, `CurrencyInput`, `PercentageInput`, os campos de CPF, CNPJ, CEP e telefone, `MultiInput`, `InputOTP` e `FileUpload`. `Checkbox` e `Switch` ficam no limite: `register()` resolve para boolean simples, mas se você precisa do estado `"indeterminate"` do Checkbox, use `Controller`.
+**Componentes sem `event` precisam de `Controller`.** Qualquer componente cujo callback **não seja** `onChange(event)` HTML não funciona com `register()` direto. Isso inclui: `Checkbox`, `Switch`, `RadioGroup`, `CheckboxGroup`, `SegmentedControl`, `Select`, `Combobox`, `DateInput`, `DateRangePicker`, `TimePicker`, `NumberInput`, `Slider`, `CurrencyInput`, `PercentageInput`, os campos de CPF, CNPJ, CEP e telefone, `MultiInput`, `InputOTP` e `FileUpload`. `Checkbox` e `Switch` são botões: o `register()` não lê o estado deles.
 
 **Não misture `value=` com `{...register(...)}`.** Se você passar `register("campo")` no mesmo elemento que `value={...}`, o controle fica em estado inconsistente — `register` instala o seu próprio `ref`/`onChange`/`onBlur` e assume modo uncontrolled. Escolha um caminho: ou `register()` (uncontrolled, RHF gerencia o DOM), ou `Controller` + `value={field.value}` (controlled, você gerencia explicitamente).
 

@@ -1,11 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "@storybook/test"
 import { useEffect, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
+import { expect, userEvent, within } from "storybook/test"
 
+import { frame } from "../../.storybook/frame"
 import { matchesSearch } from "../lib/text"
 import { Dialog } from "../overlays/dialog"
 import { Button } from "../primitives/button"
+import { ButtonGroup } from "../primitives/button-group"
+import { Stack } from "../primitives/stack"
+import { Typography } from "../primitives/typography"
 import { Combobox, type ComboboxOption } from "./combobox"
 
 const sampleOptions: ComboboxOption[] = [
@@ -31,6 +35,7 @@ const meta: Meta<typeof Combobox> = {
   title: "Forms/Combobox",
   component: Combobox,
   tags: ["autodocs"],
+  decorators: [frame({ width: 320 })],
   parameters: {
     layout: "centered",
     docs: {
@@ -53,6 +58,8 @@ const meta: Meta<typeof Combobox> = {
           "- `label` / `description` / `error` / `required` — wiring de `FieldShell` (ARIA + visual).",
           "- `labelPosition: 'up' | 'left' | 'hidden'` — layout do label.",
           "- `disabled` — desabilita o trigger.",
+          "- `readOnly` — mostra a escolha sem abrir a lista; o valor continua indo no formulário.",
+          "- `loading`, `shouldFilter`, `maxVisibleOptions`, `popoverWidth` — busca no servidor, filtro local, teto de opções e largura da lista.",
           "",
           "**Exemplo de uso:**",
           "",
@@ -121,7 +128,62 @@ const meta: Meta<typeof Combobox> = {
       description: "Desabilita o combobox.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
+    readOnly: {
+      control: "boolean",
+      description: "Mostra a escolha sem abrir a lista nem limpar; continua enviando o valor.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    loading: {
+      control: "boolean",
+      description: "A lista diz que está carregando em vez de “nada encontrado”.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    size: {
+      control: "inline-radio",
+      options: ["sm", "md", "lg"],
+      description: "Altura do gatilho: 32, 40 ou 44px.",
+      table: {
+        type: { summary: "'sm' | 'md' | 'lg'" },
+        defaultValue: { summary: "'md'" },
+      },
+    },
+    popoverWidth: {
+      control: "select",
+      options: ["trigger", "sm", "md", "lg", "auto"],
+      description: "Largura da lista de opções.",
+      table: {
+        type: { summary: "'trigger' | 'sm' | 'md' | 'lg' | 'auto'" },
+        defaultValue: { summary: "'trigger'" },
+      },
+    },
+    shouldFilter: {
+      control: "boolean",
+      description: "Desliga o filtro local quando as opções já vêm do servidor.",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "true" } },
+    },
+    maxVisibleOptions: {
+      control: { type: "number", min: 1 },
+      description: "Máximo de opções renderizadas de uma vez.",
+      table: { type: { summary: "number" }, defaultValue: { summary: "100" } },
+    },
+    name: {
+      control: "text",
+      description: "Nome no `FormData` (input escondido).",
+      table: { type: { summary: "string" } },
+    },
+    form: {
+      control: "text",
+      description: "Id de um `<form>` externo.",
+      table: { type: { summary: "string" } },
+    },
     onValueChange: { control: false, table: { category: "Eventos" } },
+    onSearchChange: { control: false, table: { category: "Eventos" } },
+    onBlur: { control: false, table: { category: "Eventos" } },
+    labels: {
+      control: false,
+      description: "Textos da lista.",
+      table: { type: { summary: "Partial<ComboboxLabels>" } },
+    },
   },
 }
 
@@ -137,21 +199,21 @@ export const Playground: Story = {
     emptyMessage: "Nenhuma opção encontrada.",
     multiple: false,
     disabled: false,
+    readOnly: false,
+    loading: false,
+    size: "md",
+    popoverWidth: "trigger",
+    shouldFilter: true,
+    maxVisibleOptions: 100,
   },
   render: (args) => {
     const [singleValue, setSingleValue] = useState<string | undefined>()
     const [multiValue, setMultiValue] = useState<string[]>([])
     if (args.multiple) {
-      return (
-        <div className="w-[320px]">
-          <Combobox {...args} multiple value={multiValue} onValueChange={setMultiValue} />
-        </div>
-      )
+      return <Combobox {...args} multiple value={multiValue} onValueChange={setMultiValue} />
     }
     return (
-      <div className="w-[320px]">
-        <Combobox {...args} multiple={false} value={singleValue} onValueChange={setSingleValue} />
-      </div>
+      <Combobox {...args} multiple={false} value={singleValue} onValueChange={setSingleValue} />
     )
   },
 }
@@ -160,15 +222,13 @@ export const Default: Story = {
   render: () => {
     const [value, setValue] = useState<string | undefined>()
     return (
-      <div className="w-[320px]">
-        <Combobox
-          options={plainOptions}
-          label="Status"
-          value={value}
-          onValueChange={setValue}
-          placeholder="Selecione um status"
-        />
-      </div>
+      <Combobox
+        options={plainOptions}
+        label="Status"
+        value={value}
+        onValueChange={setValue}
+        placeholder="Selecione um status"
+      />
     )
   },
 }
@@ -177,16 +237,14 @@ export const WithDescription: Story = {
   render: () => {
     const [value, setValue] = useState<string | undefined>()
     return (
-      <div className="w-[320px]">
-        <Combobox
-          options={plainOptions}
-          label="Status do processo"
-          description="Escolha o status atual — só admins podem editar depois."
-          value={value}
-          onValueChange={setValue}
-          placeholder="Selecione"
-        />
-      </div>
+      <Combobox
+        options={plainOptions}
+        label="Status do processo"
+        description="Escolha o status atual — só admins podem editar depois."
+        value={value}
+        onValueChange={setValue}
+        placeholder="Selecione"
+      />
     )
   },
 }
@@ -195,17 +253,15 @@ export const WithError: Story = {
   render: () => {
     const [value, setValue] = useState<string | undefined>()
     return (
-      <div className="w-[320px]">
-        <Combobox
-          options={plainOptions}
-          label="Status"
-          error="Selecione um status antes de salvar."
-          required
-          value={value}
-          onValueChange={setValue}
-          placeholder="Selecione"
-        />
-      </div>
+      <Combobox
+        options={plainOptions}
+        label="Status"
+        error="Selecione um status antes de salvar."
+        required
+        value={value}
+        onValueChange={setValue}
+        placeholder="Selecione"
+      />
     )
   },
 }
@@ -214,16 +270,14 @@ export const MultiSelect: Story = {
   render: () => {
     const [value, setValue] = useState<string[]>(["advocacia", "consultoria"])
     return (
-      <div className="w-[320px]">
-        <Combobox
-          multiple
-          options={sampleOptions}
-          label="Áreas"
-          value={value}
-          onValueChange={setValue}
-          placeholder="Selecione áreas"
-        />
-      </div>
+      <Combobox
+        multiple
+        options={sampleOptions}
+        label="Áreas"
+        value={value}
+        onValueChange={setValue}
+        placeholder="Selecione áreas"
+      />
     )
   },
 }
@@ -240,7 +294,7 @@ export const Creatable: Story = {
   render: () => {
     const [value, setValue] = useState<string>("")
     return (
-      <div className="w-[320px]">
+      <Stack gap="sm">
         <Combobox
           creatable
           options={plainOptions}
@@ -250,8 +304,10 @@ export const Creatable: Story = {
           placeholder="Selecione ou digite"
           searchPlaceholder="Buscar ou criar..."
         />
-        <p className="mt-2 text-xs text-muted-foreground">Valor atual: {value || "(vazio)"}</p>
-      </div>
+        <Typography variant="caption" as="p">
+          Valor atual: {value || "(vazio)"}
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -268,7 +324,7 @@ export const ControlledMulti: Story = {
   render: () => {
     const [value, setValue] = useState<string[]>(["advocacia"])
     return (
-      <div className="flex w-[320px] flex-col gap-2">
+      <Stack gap="sm">
         <Combobox
           multiple
           options={sampleOptions}
@@ -277,8 +333,10 @@ export const ControlledMulti: Story = {
           onValueChange={setValue}
           placeholder="Adicione áreas"
         />
-        <p className="text-xs text-muted-foreground">JSON: {JSON.stringify(value)}</p>
-      </div>
+        <Typography variant="caption" as="p" mono>
+          JSON: {JSON.stringify(value)}
+        </Typography>
+      </Stack>
     )
   },
 }
@@ -286,9 +344,7 @@ export const ControlledMulti: Story = {
 export const Disabled: Story = {
   args: { options: sampleOptions, disabled: true, label: "Área", placeholder: "Indisponível" },
   render: (args) => (
-    <div className="w-[320px]">
-      <Combobox options={args.options} label={args.label} disabled placeholder={args.placeholder} />
-    </div>
+    <Combobox options={args.options} label={args.label} disabled placeholder={args.placeholder} />
   ),
 }
 
@@ -302,7 +358,7 @@ export const ReadOnly: Story = {
     },
   },
   render: () => (
-    <div className="flex w-[320px] flex-col gap-4">
+    <Stack>
       <Combobox options={plainOptions} label="Status" value="aprovado" readOnly />
       <Combobox
         multiple
@@ -311,7 +367,7 @@ export const ReadOnly: Story = {
         value={["advocacia", "consultoria"]}
         readOnly
       />
-    </div>
+    </Stack>
   ),
 }
 
@@ -325,7 +381,7 @@ export const Sizes: Story = {
     },
   },
   render: () => (
-    <div className="flex w-[320px] flex-col gap-4">
+    <Stack>
       {(["sm", "md", "lg"] as const).map((size) => (
         <Combobox
           key={size}
@@ -335,7 +391,7 @@ export const Sizes: Story = {
           defaultValue="pendente"
         />
       ))}
-    </div>
+    </Stack>
   ),
 }
 
@@ -343,16 +399,14 @@ export const EmptyOptions: Story = {
   render: () => {
     const [value, setValue] = useState<string | undefined>()
     return (
-      <div className="w-[320px]">
-        <Combobox
-          options={[]}
-          label="Sem opções"
-          emptyMessage="Nenhum item disponível no momento."
-          placeholder="Selecione"
-          value={value}
-          onValueChange={setValue}
-        />
-      </div>
+      <Combobox
+        options={[]}
+        label="Sem opções"
+        emptyMessage="Nenhum item disponível no momento."
+        placeholder="Selecione"
+        value={value}
+        onValueChange={setValue}
+      />
     )
   },
 }
@@ -361,23 +415,21 @@ export const LongList: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Lista grande (50 itens) — list interna do `cmdk` é scrollável com `max-h-[300px]`.",
+        story: "Lista grande (50 itens) — a lista rola por dentro, com no máximo 300 px de altura.",
       },
     },
   },
   render: () => {
     const [value, setValue] = useState<string | undefined>()
     return (
-      <div className="w-[320px]">
-        <Combobox
-          options={longOptions}
-          label="Opções (50)"
-          value={value}
-          onValueChange={setValue}
-          placeholder="Selecione"
-          searchPlaceholder="Filtrar..."
-        />
-      </div>
+      <Combobox
+        options={longOptions}
+        label="Opções (50)"
+        value={value}
+        onValueChange={setValue}
+        placeholder="Selecione"
+        searchPlaceholder="Filtrar..."
+      />
     )
   },
 }
@@ -395,15 +447,13 @@ export const OpensOnChosen: Story = {
   render: () => {
     const [value, setValue] = useState<string | undefined>("option-30")
     return (
-      <div className="w-[320px]">
-        <Combobox
-          options={longOptions}
-          label="Opção"
-          value={value}
-          onValueChange={setValue}
-          placeholder="Selecione"
-        />
-      </div>
+      <Combobox
+        options={longOptions}
+        label="Opção"
+        value={value}
+        onValueChange={setValue}
+        placeholder="Selecione"
+      />
     )
   },
 }
@@ -414,7 +464,7 @@ export const UncontrolledInForm: Story = {
     docs: {
       description: {
         story:
-          'Sem `value`, o campo guarda a própria escolha a partir de `defaultValue`. Com `name`, um `<input type="hidden">` leva o valor bruto ao formulário nativo (no modo múltiplo, os valores separados por vírgula), e o reset do formulário volta ao padrão.',
+          'Sem `value`, o campo guarda a própria escolha a partir de `defaultValue`. Com `name`, um `<input type="hidden">` leva o valor bruto ao formulário nativo (no modo múltiplo, um input por valor, com o mesmo `name`: leia com `FormData.getAll`), e o reset do formulário volta ao padrão.',
       },
     },
   },
@@ -422,28 +472,33 @@ export const UncontrolledInForm: Story = {
     const [sent, setSent] = useState<string | null>(null)
     return (
       <form
-        className="flex w-[320px] flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault()
           const data = new FormData(event.currentTarget)
           setSent(`status=${data.get("status")}; areas=${data.getAll("areas").join(" | ")}`)
         }}
       >
-        <Combobox name="status" options={plainOptions} label="Status" defaultValue="pendente" />
-        <Combobox
-          multiple
-          name="areas"
-          options={sampleOptions}
-          label="Áreas"
-          defaultValue={["advocacia"]}
-        />
-        <div className="flex gap-2">
-          <Button type="submit">Enviar</Button>
-          <Button type="reset" variant="outline">
-            Restaurar
-          </Button>
-        </div>
-        {sent ? <p className="text-xs text-muted-foreground">Enviado: {sent}</p> : null}
+        <Stack>
+          <Combobox name="status" options={plainOptions} label="Status" defaultValue="pendente" />
+          <Combobox
+            multiple
+            name="areas"
+            options={sampleOptions}
+            label="Áreas"
+            defaultValue={["advocacia"]}
+          />
+          <ButtonGroup>
+            <Button type="submit">Enviar</Button>
+            <Button type="reset" variant="outline">
+              Restaurar
+            </Button>
+          </ButtonGroup>
+          {sent ? (
+            <Typography variant="caption" as="p">
+              Enviado: {sent}
+            </Typography>
+          ) : null}
+        </Stack>
       </form>
     )
   },
@@ -476,15 +531,13 @@ export const ManyOptions: Story = {
   render: () => {
     const [value, setValue] = useState<string | undefined>()
     return (
-      <div className="w-[320px]">
-        <Combobox
-          options={thousandsOfOptions}
-          label="Unidade"
-          value={value}
-          onValueChange={setValue}
-          placeholder="Selecione uma unidade"
-        />
-      </div>
+      <Combobox
+        options={thousandsOfOptions}
+        label="Unidade"
+        value={value}
+        onValueChange={setValue}
+        placeholder="Selecione uma unidade"
+      />
     )
   },
 }
@@ -542,19 +595,17 @@ export const ServerSearch: Story = {
     const [value, setValue] = useState<string | undefined>()
     const { options, loading } = useCitySearch(search)
     return (
-      <div className="w-[320px]">
-        <Combobox
-          options={options}
-          shouldFilter={false}
-          onSearchChange={setSearch}
-          loading={loading}
-          label="Cidade"
-          value={value}
-          onValueChange={setValue}
-          placeholder="Selecione uma cidade"
-          searchPlaceholder="Buscar cidade..."
-        />
-      </div>
+      <Combobox
+        options={options}
+        shouldFilter={false}
+        onSearchChange={setSearch}
+        loading={loading}
+        label="Cidade"
+        value={value}
+        onValueChange={setValue}
+        placeholder="Selecione uma cidade"
+        searchPlaceholder="Buscar cidade..."
+      />
     )
   },
 }
@@ -579,39 +630,39 @@ export const WithRHF: Story = {
     })
     const [submitted, setSubmitted] = useState<FormValues | null>(null)
     return (
-      <form
-        className="flex w-[320px] flex-col gap-3"
-        onSubmit={handleSubmit((data) => setSubmitted(data))}
-      >
-        <Controller
-          name="area"
-          control={control}
-          rules={{ required: "Escolha uma área antes de enviar" }}
-          render={({ field, fieldState }) => (
-            <Combobox
-              options={sampleOptions}
-              label="Área de atuação"
-              required
-              value={field.value}
-              onValueChange={field.onChange}
-              onBlur={field.onBlur}
-              error={fieldState.error?.message}
-              placeholder="Selecione"
-            />
-          )}
-        />
-        <button
-          type="submit"
-          className="rounded-md border border-input bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
-        >
-          Enviar
-        </button>
-        {submitted ? (
-          <p className="text-xs text-muted-foreground">Submitted: {JSON.stringify(submitted)}</p>
-        ) : null}
-        {formState.isSubmitted && !formState.isValid ? (
-          <p className="text-xs text-muted-foreground">isValid: false (corrija o erro acima).</p>
-        ) : null}
+      <form onSubmit={handleSubmit((data) => setSubmitted(data))}>
+        <Stack>
+          <Controller
+            name="area"
+            control={control}
+            rules={{ required: "Escolha uma área antes de enviar" }}
+            render={({ field, fieldState }) => (
+              <Combobox
+                options={sampleOptions}
+                label="Área de atuação"
+                required
+                value={field.value}
+                onValueChange={field.onChange}
+                onBlur={field.onBlur}
+                error={fieldState.error?.message}
+                placeholder="Selecione"
+              />
+            )}
+          />
+          <ButtonGroup>
+            <Button type="submit">Enviar</Button>
+          </ButtonGroup>
+          {submitted ? (
+            <Typography variant="caption" as="p" mono>
+              Submitted: {JSON.stringify(submitted)}
+            </Typography>
+          ) : null}
+          {formState.isSubmitted && !formState.isValid ? (
+            <Typography variant="caption" as="p">
+              isValid: false (corrija o erro acima).
+            </Typography>
+          ) : null}
+        </Stack>
       </form>
     )
   },
@@ -625,9 +676,7 @@ const manyOptions: ComboboxOption[] = Array.from({ length: 40 }, (_, i) => ({
 export const InsideDialog: Story = {
   render: () => (
     <Dialog trigger={<Button>Abrir dialog</Button>} title="Escolher opção" size="md">
-      <div className="w-[320px]">
-        <Combobox options={manyOptions} label="Opção" placeholder="Selecione..." />
-      </div>
+      <Combobox options={manyOptions} label="Opção" placeholder="Selecione..." />
     </Dialog>
   ),
 }

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { mockExitAnimation } from "./_internal/testing"
+import { mockBodyScroll, mockExitAnimation } from "./_internal/testing"
 import { AlertDialog } from "./alert-dialog"
 
 const CONTENT = '[data-slot="alert-dialog-content"]'
@@ -191,6 +191,27 @@ describe("AlertDialog", () => {
     })
   })
 
+  it("keeps long button labels inside the dialog with ellipsis", () => {
+    render(
+      <AlertDialog
+        open
+        title="Excluir documento?"
+        onConfirm={() => {}}
+        confirmLabel="Excluir permanentemente o documento selecionado"
+        cancelLabel="Manter o documento como está"
+      />,
+    )
+    const confirm = screen.getByRole("button", {
+      name: "Excluir permanentemente o documento selecionado",
+    })
+    const cancel = screen.getByRole("button", { name: "Manter o documento como está" })
+    for (const button of [confirm, cancel]) {
+      expect(button).toHaveClass("max-w-full")
+      expect(button.querySelector('[data-slot="button-label"]')).toHaveClass("min-w-0", "truncate")
+    }
+    expect(document.querySelector('[data-slot="alert-dialog-footer"]')).toHaveClass("flex-wrap")
+  })
+
   it("renders title and description and confirm/cancel buttons", () => {
     render(
       <AlertDialog
@@ -291,9 +312,14 @@ describe("AlertDialog", () => {
     expect(document.querySelector('[data-slot="alert-dialog-body"]')).toBeNull()
   })
 
-  it("applies confirmVariant (destructive)", () => {
-    render(<AlertDialog open title="X" onConfirm={() => {}} confirmVariant="destructive" />)
+  it("tone destructive paints the confirm button red", () => {
+    render(<AlertDialog open title="X" onConfirm={() => {}} tone="destructive" />)
     expect(screen.getByRole("button", { name: "Confirmar" })).toHaveClass("bg-destructive")
+  })
+
+  it("confirms with the primary button by default", () => {
+    render(<AlertDialog open title="X" onConfirm={() => {}} />)
+    expect(screen.getByRole("button", { name: "Confirmar" })).toHaveClass("bg-primary")
   })
 
   it("uses custom labels", () => {
@@ -338,10 +364,30 @@ describe("AlertDialog", () => {
     render(<AlertDialog open title="Só título" onConfirm={() => {}} />)
     expect(screen.getByText("Só título")).toBeInTheDocument()
   })
+})
 
-  it("applies custom className to content", () => {
-    render(<AlertDialog open title="X" onConfirm={() => {}} className="custom-cls" />)
-    const content = document.querySelector('[data-slot="alert-dialog-content"]')
-    expect(content).toHaveClass("custom-cls")
+// A long text with nothing to focus only scrolled with the mouse.
+describe("AlertDialog body that scrolls", () => {
+  it("takes a place in the Tab order when it holds only text; the focus still opens on Cancelar", async () => {
+    const sizes = mockBodyScroll({ content: 900, box: 300 })
+    try {
+      render(
+        <AlertDialog
+          trigger={<button type="button">Abrir</button>}
+          title="Excluir o empreendimento?"
+          onConfirm={() => {}}
+        >
+          <p>As 48 unidades e as propostas abertas saem junto.</p>
+        </AlertDialog>,
+      )
+      await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+      const body = document.querySelector('[data-slot="alert-dialog-body"]') as HTMLElement
+      expect(body).toHaveAttribute("tabindex", "0")
+      expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus()
+      await userEvent.tab({ shift: true })
+      expect(body).toHaveFocus()
+    } finally {
+      sizes.restore()
+    }
   })
 })

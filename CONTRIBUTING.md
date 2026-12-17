@@ -9,7 +9,7 @@ Toda a documentação aqui é a regra prática — se algo diverge do que está 
 
 `@amfernandesinc/ui` é o design system interno da **AM Fernandes & Associados** (incorporadora). Empacota componentes React/TypeScript prontos para uso em todas as apps internas (ex.: `requerimento-contratos-pf`, `assistencia-tecnica`) e substitui as cópias locais de shadcn/ui por uma fonte única versionada.
 
-- **Stack**: React 19, TypeScript, Tailwind CSS v4 (`@theme inline`), Radix UI, Storybook 10, Vitest, Playwright, Biome.
+- **Stack**: React 19, TypeScript, Tailwind CSS v4 (`@theme inline`), Radix UI, Storybook 11, Vitest 5, Playwright, Biome.
 - **Runtime**: Bun.
 - **Distribuição**: npm público (`@amfernandesinc/ui`). Cada componente tem um subpath export em `package.json`.
 - **Mantenedores**: equipe de engenharia AM Fernandes. PRs externos só após convite.
@@ -19,7 +19,7 @@ Toda a documentação aqui é a regra prática — se algo diverge do que está 
 
 ## 2. Setup local
 
-Pré-requisitos: **Bun ≥ 1.1** e **Node ≥ 20** (apenas para alguns binários que precisam de `node`).
+Pré-requisitos: **Bun 1.3 ou mais novo** (o CI usa o 1.4.5; versões anteriores não leem o `bun.lock`) e **Node 22.12 ou mais novo**, numa versão que o Vitest 5 aceita: 22, 24 ou 26 em diante, não 23 nem 25 (o CI usa o 24). O Vitest e o Storybook rodam no Node. No Node 26, rode os testes com `NODE_OPTIONS=--no-experimental-webstorage`: o `localStorage` do próprio Node esconde o do jsdom.
 
 ```bash
 bun install
@@ -61,7 +61,7 @@ Estas decisões são deliberadas. Não as questione num PR sem antes abrir issue
 - **Disabled.** `opacity-50` no shell + `cursor-default` no controle, sem reação a hover ou clique. Não duplique opacidade dentro do `FieldShell` (ver commit `944211f`).
 - **Motion tokens (do Astryx).** `--duration-fast` (175ms), `--duration-medium-min/medium/medium-max` (310/410/550ms) e `--duration-exit` para toda saída, com `--ease-standard` na entrada e `--ease-exit` na saída. Overlays usam as combinações de `src/overlays/_internal/animations.ts`.
 - **Z-index tokens.** `--z-overlay` (40), `--z-modal` (50), `--z-popover` (60), `--z-tooltip` (70), `--z-toast` (80). Nunca use `z-[999...]`.
-- **WCAG AA** é o mínimo, nos dois temas. Contraste dos tokens em `bun run audit:contrast` (`scripts/contrast-audit.ts`); o test-runner do Storybook roda o axe em cada story no claro e no escuro.
+- **WCAG AA** é o mínimo, nos dois temas. Contraste dos tokens em `bun run audit:contrast` (`scripts/contrast-audit.ts`); `bun run test:storybook` roda o axe em cada story no claro e no escuro.
 - **pt-BR nas strings, trocáveis.** Todo texto visível ou lido pelo leitor de tela sai de `labels` (com `defaultXLabels` exportado) ou de uma prop de texto, com padrão pt-BR. Nada de texto fixo no JSX. Ver Foundations/i18n.
 
 ---
@@ -235,7 +235,7 @@ Definidos em `src/styles/tokens.css` dentro de `@theme inline`. Os mais usados:
 | `--duration-medium` | 410ms | Sheet, menu mobile do AppShell. |
 | `--duration-medium-max` | 550ms | Dialog, AlertDialog e backdrop (entrada). |
 | `--duration-exit` | = `--duration-fast` | Toda saída, com `--ease-exit`. |
-| `--z-overlay` | 40 | Backdrop de modal. |
+| `--z-overlay` | 40 | Reservado, sem uso na lib: o backdrop de um modal fica no `--z-modal`, junto do painel. |
 | `--z-modal` | 50 | Dialog, AlertDialog, Sheet, CommandPalette. |
 | `--z-popover` | 60 | Popover, Combobox, DateInput, DateRangePicker. |
 | `--z-tooltip` | 70 | Tooltip. |
@@ -280,10 +280,11 @@ Auditoria de cor: `bun run audit:contrast` (contraste WCAG dos pares que os comp
 
 A versionagem e o `CHANGELOG.md` são gerenciados via [changesets](https://github.com/changesets/changesets), e o **release roda automatizado pela CI** (ver §10).
 
-1. **Em cada PR funcional**, rode `bun run changeset`. O CLI faz três perguntas: qual pacote mudou (só temos `@amfernandesinc/ui`), qual o tipo de bump (`patch` para correções, `minor` para novidades, `major` para breaking — em pre-1.0 vale `minor` para breaking também) e uma frase descrevendo a mudança do ponto de vista do consumidor.
+1. **Em cada PR funcional**, rode `bun run changeset`. O CLI faz três perguntas: qual pacote mudou (só temos `@amfernandesinc/ui`), qual o tipo de bump (`patch` para correções, `minor` para novidades, `major` para o que quebra um app) e uma frase descrevendo a mudança do ponto de vista do consumidor.
+   - **Uma mudança que quebra** diz o que o app faz, com **Quebra:** e **Como migrar:** no texto. O contrato `src/contracts/migration-docs.test.ts` exige, para cada changeset assim, uma linha na página de migração da versão (`src/docs/Migration1.mdx`, que cita o nome do changeset) e uma linha na tabela de migração da skill (`skills/…/reference/anti-patterns.md`, com o termo registrado em `SKILL_TERMS`). Sem as três, o teste falha.
 2. O arquivo gerado em `.changeset/*.md` **vai commitado junto com o PR**. Ele substitui a necessidade de editar `CHANGELOG.md` manualmente. Se o PR não tem impacto visível pra consumidor (refactor interno, ajuste de teste, doc), pule esta etapa.
-3. **Quando seu PR é merged**: o workflow `Release` (`.github/workflows/release.yml`) detecta os changesets pendentes e abre — ou atualiza — um PR chamado **"chore(release): version packages"**. Esse PR consolida todas as entradas em `CHANGELOG.md`, bumpa a versão em `package.json` e remove os arquivos `.changeset/*.md` consumidos.
-4. **Para publicar**: revise e merge o PR "version packages". No próximo run do workflow, ele detecta que não há changesets pendentes e roda `bun run changeset:publish`, empurrando para o registro.
+3. **Quando seu PR é merged**: a CI roda na `main`. Quando ela termina com sucesso (os dez jobs), o workflow `Release` (`.github/workflows/release.yml`) roda no commit que ela testou, detecta os changesets pendentes e abre — ou atualiza — um PR chamado **"chore(release): version packages"**. Esse PR consolida todas as entradas em `CHANGELOG.md`, bumpa a versão em `package.json` e remove os arquivos `.changeset/*.md` consumidos.
+4. **Para publicar**: revise e merge o PR "version packages". Ele não roda a CI própria (é aberto com o `GITHUB_TOKEN`, que não dispara workflows), então os checks obrigatórios ficam pendentes e o merge é de um admin. O merge dispara a CI na `main`; quando ela passa, o `Release` encontra o commit sem changesets pendentes e roda `bun run changeset:publish`, que publica no npm e cria a tag da versão nesse commit.
 
 `bun x changeset status` mostra a qualquer momento quais changesets estão pendentes para o próximo release. Para acompanhar o fluxo no GitHub, veja a aba **Actions** → workflow **Release**.
 
@@ -292,28 +293,38 @@ A versionagem e o `CHANGELOG.md` são gerenciados via [changesets](https://githu
 A CI roda no GitHub Actions. Três workflows:
 
 ### `.github/workflows/ci.yml` — em todo PR e merge para `main`
-Oito jobs em paralelo:
+Dez jobs em paralelo, com o nome que o GitHub mostra:
 
-| Job | Comando | Falha bloqueia merge? |
+| Job | Comando | Obrigatório para o merge hoje |
 |---|---|---|
 | **Typecheck** | `bun run typecheck` | sim |
-| **Lint** | `bun run lint` (biome) | sim |
+| **Lint** | `bun run lint` (biome) + `bun run audit:contrast` (contraste dos tokens e visão de cor) | sim |
 | **Unit tests + coverage gate (95%)** | `bun run test:coverage` + `bun scripts/coverage-gate.ts` | sim |
-| **Build** | `bun run build` | sim |
+| **Build library (tsup)** | `bun run build` + `bun run test:server-import` (cada entrada do `dist` importada como num Server Component) | sim |
 | **Build Storybook** | `bun run build-storybook` | sim |
-| **Visual regression** | `bunx playwright install chromium && bun run test:visual` | sim |
-| **E2E (Playwright)** | `bun run build-storybook` + `bun run test:e2e:ci` (os specs de `tests/e2e/` contra o Storybook estático, desktop + mobile + tablet, menos o visual) | sim |
-| **Storybook tests (interaction + a11y)** | `bun run build-storybook` + `bun run test:storybook:ci` | sim |
+| **Visual regression (Playwright)** | `bunx playwright install --with-deps chromium` + `bun run test:visual` + `bun run test:e2e:dev-only` (a guarda de tokens, que só existe fora de produção, no dev server) | sim |
+| **E2E (Playwright, desktop + mobile + tablet)** | `bunx playwright install --with-deps chromium` + `bun run build-storybook` + `bun run test:e2e:ci` (os specs de `tests/e2e/` contra o Storybook estático, desktop + mobile + tablet, menos o visual) | não |
+| **E2E WebKit (Safari, desktop + iPhone + iPad)** | `bunx playwright install --with-deps webkit` + `bun run build-storybook` + `bun run test:e2e:ci:webkit` (os specs de formulários, overlays, primitivos e UI nativa, e os de iPhone e iPad, no motor do Safari) | não |
+| **Consumer apps (Vite + Next.js, pacote instalado)** | `bunx playwright install --with-deps chromium` + `bun run test:consumer` (o pacote do `npm pack` instalado num app Vite e num Next.js: build, lint do app e a página no Chromium; ver `tests/consumer/README.md`) | não |
+| **Storybook tests (interaction + a11y)** | `bunx playwright install --with-deps chromium` + `bun run test:storybook:ci` (as stories rodam pelo Vitest no Chromium, sem o build estático) | não |
 
-Local equivalente: `bun run ci:local` roda todos exceto o visual (que precisa do Chromium headful).
+"Obrigatório" é o que a proteção da `main` exige hoje (Settings → Branches): sem esses seis verdes, o PR não entra. Os outros quatro rodam em todo PR e aparecem nele, mas um vermelho não trava o botão de merge: confira antes de mergear. O release espera pelos dez: ele só roda quando a CI da `main` termina com sucesso.
+
+Local equivalente: `bun run ci:local` roda o lint, o contraste, o typecheck, os testes com o gate de cobertura, os dois builds e as stories. O visual e o e2e ficam de fora: rode `bun run test:visual` e `bun run test:e2e:ci` à parte.
 
 O **coverage gate** falha se `lines`, `statements` ou `functions` ficarem abaixo de 95%. `branches` é reportado mas não bloqueia (métrica volátil). Atualmente estamos em ~97% / ~95% / ~92% — bem acima da margem.
 
-### `.github/workflows/release.yml` — em todo merge para `main`
-Roda `changesets/action@v1`. Comportamento:
+### `.github/workflows/release.yml` — depois da CI de cada merge para `main`
+Roda quando a CI de um push na `main` termina (`workflow_run`), só se ela terminou com sucesso, e no commit que ela testou, não na ponta da `main`. Usa `changesets/action` (v1.9.0). Comportamento:
 
 - Se há changesets pendentes: abre/atualiza o PR **"chore(release): version packages"** (passo 3 acima).
-- Se não há changesets pendentes (você acabou de mergear esse PR): roda `bun run changeset:publish`.
+- Se não há changesets pendentes (você acabou de mergear esse PR): roda `bun run changeset:publish`, que publica no npm e cria a tag da versão no commit testado.
+
+Uma CI vermelha ou cancelada não dispara o release. Se um job falhou por instabilidade (um E2E, por exemplo), use **Re-run failed jobs** no run da CI: quando ele termina verde, o release roda.
+
+Um run do Release que aparece cancelado não publicou: outro run entrou na fila do mesmo grupo e tomou o lugar dele. Use **Re-run** no próprio run do Release; ele roda de novo no mesmo commit.
+
+O `workflows: [CI]` do `release.yml` é o `name:` do `ci.yml`. Mudou um, mude o outro: com um nome que não existe, o release para de rodar sem erro nenhum. As ações de terceiros (`changesets/action`, `oven-sh/setup-bun`) ficam fixadas num commit, com a versão num comentário ao lado; ao atualizar, troque os dois juntos.
 
 Secrets requeridos no repo:
 
@@ -328,11 +339,11 @@ Builda o Storybook e publica em GitHub Pages.
 1. **Settings → Pages** do repo → "Build and deployment" → Source = "GitHub Actions"
 2. Não precisa configurar branch `gh-pages` — o workflow usa o `actions/deploy-pages` moderno.
 
-A URL pública fica em `https://am-fernandes.github.io/ui` (mesmo com repo privado, no plano Team o site Pages é público — decisão consciente, conteúdo é só docs de componentes).
+A URL pública fica em `https://am-fernandes.github.io/ui`. O site é público, como o repositório: o conteúdo é só a documentação dos componentes.
 
 ### Cancelamento de runs duplicados
 
-Os workflows usam `concurrency: cancel-in-progress: true` na CI e no deploy do Storybook. Pushes consecutivos para a mesma PR cancelam runs anteriores automaticamente, economizando minutos.
+Num PR, um push novo cancela o run anterior da CI, economizando minutos. Na `main`, cada commit roda a CI até o fim, porque o release depende dela. O deploy do Storybook cancela o run anterior também na `main`.
 
 ### Como debugar uma falha de CI
 

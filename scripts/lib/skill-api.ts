@@ -93,7 +93,10 @@ function functionNode(
 }
 
 /** Defaults written in the destructured props: `size = "md"` → `size: "md"`. */
-function bindingDefaults(fn: ts.SignatureDeclaration | undefined): Map<string, string> {
+function bindingDefaults(
+  fn: ts.SignatureDeclaration | undefined,
+  checker: ts.TypeChecker,
+): Map<string, string> {
   const map = new Map<string, string>()
   const first = fn?.parameters[0]
   if (!first || !ts.isObjectBindingPattern(first.name)) return map
@@ -101,10 +104,61 @@ function bindingDefaults(fn: ts.SignatureDeclaration | undefined): Map<string, s
     if (!element.initializer) continue
     const key = element.propertyName ?? element.name
     if (ts.isIdentifier(key) || ts.isStringLiteral(key)) {
-      map.set(key.text, oneLine(element.initializer.getText()))
+      map.set(key.text, oneLine(constantValue(element.initializer, checker)))
     }
   }
   return map
+}
+
+/**
+ * A default that names a constant shared by components (`delayDuration =
+ * TOOLTIP_DELAY`) shows the constant's value (`200`), which is what the reader
+ * needs. Anything else shows as written.
+ */
+function constantValue(node: ts.Expression, checker: ts.TypeChecker): string {
+  if (!ts.isIdentifier(node)) return node.getText()
+  let symbol = checker.getSymbolAtLocation(node)
+  if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol)
+  const decl = symbol?.valueDeclaration
+  const value = decl && ts.isVariableDeclaration(decl) ? decl.initializer : undefined
+  const literal =
+    value != null &&
+    ts.getCombinedNodeFlags(decl as ts.VariableDeclaration) & ts.NodeFlags.Const &&
+    (ts.isNumericLiteral(value) ||
+      ts.isStringLiteral(value) ||
+      value.kind === ts.SyntaxKind.TrueKeyword ||
+      value.kind === ts.SyntaxKind.FalseKeyword)
+  return literal ? value.getText() : node.getText()
+}
+
+/**
+ * An object as written, with each value that names such a constant
+ * (`empty: DEFAULT_EMPTY_TABLE_TEXT`) shown as the constant's value: the
+ * default labels list the texts the app sees, not names it cannot import.
+ */
+function withConstantValues(node: ts.Expression, checker: ts.TypeChecker): string {
+  const start = node.getStart()
+  const edits: { from: number; to: number; text: string }[] = []
+  const visit = (child: ts.Node) => {
+    if (ts.isPropertyAssignment(child) && ts.isIdentifier(child.initializer)) {
+      const value = constantValue(child.initializer, checker)
+      if (value !== child.initializer.getText()) {
+        edits.push({
+          from: child.initializer.getStart() - start,
+          to: child.initializer.getEnd() - start,
+          text: value,
+        })
+      }
+    }
+    ts.forEachChild(child, visit)
+  }
+  visit(node)
+  return edits
+    .sort((a, b) => b.from - a.from)
+    .reduce(
+      (text, edit) => text.slice(0, edit.from) + edit.text + text.slice(edit.to),
+      node.getText(),
+    )
 }
 
 interface PropRow {
@@ -174,10 +228,16 @@ function inheritedNote(inherited: Map<string, Set<string>>): string {
   const parts = [...inherited.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([pkg, owners]) => {
+      // React's attributes reach a component only through `ClosedDomProps`,
+      // an allow-list (the contract in `no-escape-hatch.test.ts` checks it):
+      // naming React's interfaces here would suggest all of them pass.
+      if (pkg === "react") {
+        return "os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão)"
+      }
       const names = [...owners]
         .filter((o) => o !== "?" && o !== "DOMAttributes" && o !== "AriaAttributes")
         .sort()
-      const label = pkg === "react" ? "atributos HTML do React" : `props de \`${pkg}\``
+      const label = `props de \`${pkg}\``
       return names.length ? `${label} (${names.map((n) => `\`${n}\``).join(", ")})` : label
     })
   return `\nRepassa também: ${parts.join("; ")}.\n`
@@ -199,7 +259,7 @@ function componentSection(
   if (doc) out += `${doc}\n\n`
   if (!param) return `${out}_Sem props._\n`
   const propsType = checker.getTypeOfSymbolAtLocation(param, decl)
-  const defaults = new Map([...cvaDefaults(decl.getSourceFile()), ...bindingDefaults(fn)])
+  const defaults = new Map([...cvaDefaults(decl.getSourceFile()), ...bindingDefaults(fn, checker)])
   const members = propsType.isUnion()
     ? propsType.types.filter((t) => checker.getPropertiesOfType(t).length > 0)
     : [propsType]
@@ -329,7 +389,7 @@ function otherSection(
       ts.isNumericLiteral(literal)
     ) {
       const typed = decl.type ? `: ${decl.type.getText()}` : ""
-      return `${head}\`\`\`ts\nconst ${name}${typed} = ${init.getText()}\n\`\`\`\n`
+      return `${head}\`\`\`ts\nconst ${name}${typed} = ${withConstantValues(init, checker)}\n\`\`\`\n`
     }
   }
   // A declared type says it best (`typeof sonnerToast`), not its expansion.

@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
+import { ButtonGroup } from "../primitives/button-group"
+import { mockBodyScroll } from "./_internal/testing"
 import { Sheet } from "./sheet"
 
 describe("Sheet", () => {
@@ -120,15 +122,6 @@ describe("Sheet", () => {
     expect(screen.getByText("Auto-aberto")).toBeInTheDocument()
   })
 
-  it("applies custom className", () => {
-    render(
-      <Sheet open title="X" className="custom-sheet">
-        body
-      </Sheet>,
-    )
-    expect(document.querySelector('[data-slot="sheet-content"]')).toHaveClass("custom-sheet")
-  })
-
   it("applies side-specific animation classes", () => {
     render(
       <Sheet open side="left" title="X">
@@ -197,17 +190,6 @@ describe("Sheet", () => {
         )
       },
     )
-
-    it("keeps the body inside a sheet with its own padding", () => {
-      render(
-        <Sheet open title="X" className="p-0">
-          body
-        </Sheet>,
-      )
-      const body = document.querySelector('[data-slot="sheet-body"]')
-      expect(body).not.toHaveClass("-mx-6")
-      expect(body).toHaveClass("-mx-1.5", "px-1.5")
-    })
   })
 })
 
@@ -258,6 +240,48 @@ describe("Sheet footer as a function", () => {
   it("still takes a plain node", () => {
     render(<Sheet open title="X" footer={<span>rodapé</span>} />)
     expect(screen.getByText("rodapé")).toBeInTheDocument()
+  })
+
+  it("aligns a footer ButtonGroup to the end, unless the app picks its align", () => {
+    const { rerender } = render(
+      <Sheet
+        open
+        title="X"
+        footer={
+          <ButtonGroup aria-label="Ações">
+            <button type="button">Cancelar</button>
+            <ButtonGroup aria-label="Aninhado" width="fit">
+              <button type="button">Salvar</button>
+            </ButtonGroup>
+          </ButtonGroup>
+        }
+      />,
+    )
+    const group = screen.getByRole("group", { name: "Ações" })
+    expect(group).toHaveAttribute("data-align", "end")
+    expect(group).toHaveClass("justify-end")
+    // A group nested in the footer's group starts over from its own default.
+    expect(screen.getByRole("group", { name: "Aninhado" })).toHaveAttribute("data-align", "start")
+
+    rerender(
+      <Sheet
+        open
+        title="X"
+        footer={
+          <ButtonGroup aria-label="Ações" align="between">
+            <button type="button">Excluir</button>
+            <button type="button">Salvar</button>
+          </ButtonGroup>
+        }
+      />,
+    )
+    const between = screen.getByRole("group", { name: "Ações" })
+    expect(between).toHaveAttribute("data-align", "between")
+    expect(between).toHaveClass("justify-between")
+    expect(between).not.toHaveClass("justify-end")
+    expect(document.querySelector('[data-slot="sheet-footer"]')?.className).not.toContain(
+      "button-group",
+    )
   })
 })
 
@@ -353,5 +377,32 @@ describe("Sheet close button", () => {
     render(<Sheet open onOpenChange={onOpenChange} title="X" />)
     await userEvent.click(screen.getByRole("button", { name: "Fechar" }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+})
+
+// A long history with nothing to focus only scrolled with the mouse.
+describe("Sheet body that scrolls", () => {
+  it("takes a place in the Tab order when it holds only text", async () => {
+    const sizes = mockBodyScroll({ content: 900, box: 300 })
+    try {
+      render(
+        <Sheet
+          trigger={<button type="button">Abrir</button>}
+          title="Histórico do lead"
+          side="bottom"
+        >
+          <p>Contato 40: ligação registrada pelo corretor.</p>
+        </Sheet>,
+      )
+      await userEvent.click(screen.getByRole("button", { name: "Abrir" }))
+      const body = document.querySelector('[data-slot="sheet-body"]') as HTMLElement
+      expect(body).toHaveAttribute("tabindex", "0")
+      // The X, after the body, still takes the focus first; the body is the stop before it.
+      expect(screen.getByRole("button", { name: "Fechar" })).toHaveFocus()
+      await userEvent.tab({ shift: true })
+      expect(body).toHaveFocus()
+    } finally {
+      sizes.restore()
+    }
   })
 })
