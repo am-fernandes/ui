@@ -62,8 +62,10 @@ function units(file: string, text: string): string[] {
 }
 
 describe("app lint docs", () => {
+  // Not counting .changeset: `changeset version` moves the changesets into
+  // the CHANGELOG, and the release PR (and main after it) has none.
   it("are found", () => {
-    expect(files.length).toBeGreaterThan(100)
+    expect(files.filter(({ file }) => !file.startsWith(".changeset")).length).toBeGreaterThan(25)
   })
 
   it('every text that teaches biome-ignore-all puts it above "use client"', () => {

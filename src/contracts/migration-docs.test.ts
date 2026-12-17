@@ -57,6 +57,13 @@ const SKILL_TERMS: Record<string, string> = {
 
 const SUMMARY = "0-migracao-1-0"
 
+/**
+ * The 1.0 changesets are still to be released. `changeset version` moves
+ * them into the CHANGELOG, so the release PR (and main after it) has none:
+ * what only a changeset holds is checked while this is true.
+ */
+const pending = changesets.some((c) => c.slug === SUMMARY)
+
 describe("migration notes", () => {
   const breaking = changesets.filter(({ slug, text }) => slug !== SUMMARY && MARKER.test(text))
 
@@ -115,30 +122,31 @@ describe("migration notes", () => {
       text.split("\n").find((line) => line.startsWith(start)) ?? ""
     const closedDom = changesets.find((c) => c.slug === "closed-dom-attributes")?.text ?? ""
     const quebra = closedDom.slice(closedDom.indexOf("**Quebra:**"))
-    expect({
+    const checks = {
       // The overlays' `contentProps` went from every div attribute to the list.
-      changeset: quebra.includes("`contentProps`"),
+      ...(pending ? { changeset: quebra.includes("`contentProps`") } : {}),
       page: row(migration, "| **Atributos HTML numa lista fechada**").includes("`contentProps`"),
       skill: row(skill, "| Atributos HTML numa lista fechada |").includes("`contentProps`"),
       // `dateColumn`/`formattedColumn` swapped `className` for `tone` and `mono`.
-      columnsChangeset: /`dateColumn`[^\n]*`tone`/.test(
-        changesets.find((c) => c.slug === "opinionated-classname")?.text ?? "",
-      ),
+      ...(pending
+        ? {
+            columnsChangeset: /`dateColumn`[^\n]*`tone`/.test(
+              changesets.find((c) => c.slug === "opinionated-classname")?.text ?? "",
+            ),
+          }
+        : {}),
       columnsPage: /`dateColumn`[^\n]*`tone`/.test(
         row(migration, "| **Sem escape hatch de estilo**"),
       ),
       columnsSkill: /`dateColumn`[^\n]*`tone`/.test(row(skill, "| Sem `className`")),
       // A toast with `dismissible: false` no longer goes away after 4 s.
       toast: migration.includes("<br/>`toast-not-dismissible`"),
-    }).toEqual({
-      changeset: true,
-      page: true,
-      skill: true,
-      columnsChangeset: true,
-      columnsPage: true,
-      columnsSkill: true,
-      toast: true,
-    })
+    }
+    expect(
+      Object.entries(checks)
+        .filter(([, ok]) => !ok)
+        .map(([check]) => check),
+    ).toEqual([])
   })
 
   // `pageIndicator` took the page index from 0; `pageOf` takes the page from
@@ -149,7 +157,9 @@ describe("migration notes", () => {
     const startsAtOne = /pageOf[^|\n]*a partir de 1/
     const texts = {
       migration: migration.split("\n").find((line) => line.includes("`sem-apis-obsoletas`")),
-      changeset: changesets.find((c) => c.slug === "sem-apis-obsoletas")?.text,
+      ...(pending
+        ? { changeset: changesets.find((c) => c.slug === "sem-apis-obsoletas")?.text }
+        : {}),
       skill: skill.split("\n").find((line) => line.startsWith("| Sem APIs obsoletas |")),
     }
     expect(
