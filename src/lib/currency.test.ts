@@ -138,12 +138,26 @@ describe("centsToDisplay", () => {
 
 describe("formatBRL", () => {
   it("formats float reais with R$ prefix", () => {
-    expect(formatBRL(1234.56)).toBe("R$ 1.234,56")
-    expect(formatBRL(0)).toBe("R$ 0,00")
+    expect(formatBRL(1234.56)).toBe("R$\u00a01.234,56")
+    expect(formatBRL(0)).toBe("R$\u00a00,00")
   })
 
   it("handles negatives", () => {
-    expect(formatBRL(-1234.56)).toBe("R$ -1.234,56")
+    expect(formatBRL(-1234.56)).toBe("R$\u00a0-1.234,56")
+  })
+
+  // Com espaço comum, numa coluna estreita o "R$" ficava numa linha e o
+  // número na outra.
+  it("junta R$ e o número com um espaço que não quebra", () => {
+    expect(formatBRL(25114281.51)).not.toMatch(/ /)
+    expect(formatBRL(25114281.51)).toBe("R$\u00a025.114.281,51")
+  })
+
+  it("é lido de volta por parseBRNumber e toBRLMoney", () => {
+    for (const value of [0, 0.5, 1234.56, -1234.56, 25114281.51]) {
+      expect(parseBRNumber(formatBRL(value))).toBe(value)
+      expect(toBRLMoney(formatBRL(value))).toBe(toBRLMoney(value))
+    }
   })
 })
 

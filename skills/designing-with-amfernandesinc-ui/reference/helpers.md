@@ -10,7 +10,7 @@ Regra: **conta em centavos inteiros, exibição nas pontas.** O float em reais (
 |---|---|---|
 | `toCents(reais)` | reais → centavos inteiros; meio centavo para longe do zero, como foi escrito (`1.005` → `101`) | `toCents(1234.56)` → `123456` |
 | `fromCents(centavos)` | centavos → reais | `fromCents(123456)` → `1234.56` |
-| `formatBRL(reais)` | exibição com símbolo | `formatBRL(1234.5)` → `"R$ 1.234,50"` |
+| `formatBRL(reais)` | exibição com símbolo; o espaço depois do `R$` não quebra (U+00A0), então o valor não se parte numa coluna estreita | `formatBRL(1234.5)` → `"R$ 1.234,50"` |
 | `toBRLMoney(valor)` | exibição sem símbolo, 2 casas; aceita texto, número, `null` | `toBRLMoney("1234.5")` → `"1.234,50"` |
 | `centsToDisplay(centavos)` | centavos → exibição sem símbolo | `centsToDisplay(123456)` → `"1.234,56"` |
 | `percentOfTotal(p, total)` | valor de um percentual (arredondado a centavos) | `percentOfTotal(70, 185000)` → `129500` |
