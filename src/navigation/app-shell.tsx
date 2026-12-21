@@ -994,6 +994,10 @@ function AppShell({
             ref={mainRef}
             className={cn(
               "min-h-0 flex-1 overflow-y-auto focus:outline-none print:overflow-visible",
+              // A sticky bar of actions (`ButtonGroup sticky`, `FormLayout
+              // stickyActions`) covers the bottom of the area: the field that
+              // gets the focus scrolls to above it, not under it.
+              "sm:has-[[data-sticky]]:scroll-pb-24",
               contentPadding && "p-4 md:p-6",
             )}
           >

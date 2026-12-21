@@ -5,6 +5,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { ButtonGroupAlignContext } from "./_internal/button-group-align"
 import type { ClosedDomProps } from "./_internal/dom-props"
+import { stickyBarClass } from "./_internal/sticky-bar"
 import { omitStyleProps } from "./_internal/strip-style-props"
 
 export type ButtonGroupAlign = "start" | "center" | "end" | "between"
@@ -51,6 +52,19 @@ export interface ButtonGroupProps
    */
   width?: ButtonGroupWidth
   /**
+   * The page's own actions at the end of a long form ("Salvar", "Cancelar"):
+   * from 640px up, the group becomes a bar that stays at the bottom of the
+   * screen while the content above it scrolls, and settles at its place when
+   * the end arrives. It sticks while its parent is on screen, so make it the
+   * last child of the content it closes (the `<form>` or the `Stack` of the
+   * page), not wrapped in a box of its own. On a phone it stays at the end.
+   * In the `AppShell`, the field that gets the focus is never left under it.
+   * In a `Dialog` or a `Sheet`, the footer already stays in view: leave it
+   * off.
+   * @default false
+   */
+  sticky?: boolean
+  /**
    * Name of the group when the set of actions is meaningful
    * ("Ações do formulário"). Omit for a purely visual cluster.
    */
@@ -72,6 +86,7 @@ function ButtonGroup({
   align: alignProp,
   orientation = "auto",
   width = "full",
+  sticky = false,
   "aria-label": ariaLabel,
   ref,
   ...rawProps
@@ -93,12 +108,14 @@ function ButtonGroup({
       data-align={align}
       data-orientation={orientation}
       data-width={width}
+      data-sticky={sticky ? "" : undefined}
       className={cn(
         "flex gap-2",
         isVertical
           ? cn("flex-col", isFull ? "h-full min-h-0 w-full min-w-0" : "w-fit max-w-full")
           : cn(isFull ? "w-full min-w-0" : "w-fit max-w-full", "flex-wrap items-center"),
         alignClass[align],
+        sticky && stickyBarClass,
       )}
     >
       <ButtonGroupAlignContext.Provider value="start">{children}</ButtonGroupAlignContext.Provider>

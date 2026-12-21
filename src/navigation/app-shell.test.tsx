@@ -131,6 +131,11 @@ describe("AppShell", () => {
       expect(main).toHaveClass("min-h-0", "flex-1", "overflow-y-auto")
     })
 
+    it("keeps the focused field above a sticky bar of actions", () => {
+      const { main } = renderShell()
+      expect(main).toHaveClass("sm:has-[[data-sticky]]:scroll-pb-24")
+    })
+
     it("hands the scrolling <main> to mainRef, for the router's scroll restoration", () => {
       const mainRef = { current: null as HTMLElement | null }
       const { main } = renderShell({ mainRef })

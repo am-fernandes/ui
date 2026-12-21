@@ -564,6 +564,7 @@ export function DocumentosDoContrato({
 
 - Grade: `<FormLayout>` dentro do `<form>` (2 colunas por padrão, `columns={1|2|3}`). As colunas seguem a largura do próprio formulário, não da tela: num `Dialog` ele fica em uma coluna. `Textarea` e `FileUpload` ocupam a linha inteira sozinhos; para outro campo largo, `<FormRow>`. Não escreva `grid gap-4 sm:grid-cols-2` nem `sm:col-span-2`.
 - Botões: `actions` do `FormLayout` (última linha, à direita, empilham no celular).
+- Formulário longo numa página: `stickyActions` no `FormLayout`, ou `sticky` no `ButtonGroup` das ações da página quando elas ficam fora do `FormLayout`. A partir de 640px, os botões ficam no rodapé da tela enquanto os campos rolam e param sob o último campo; no celular, ficam no fim. O `ButtonGroup` `sticky` gruda enquanto o pai dele está na tela: ele é o último filho do conteúdo que fecha (o `<form>` ou o `Stack` da página), não fica dentro de outra caixa. No `AppShell`, o campo que recebe o foco nunca fica sob a barra. Num `Dialog`/`Sheet`, o rodapé já fica à vista: não use.
 - Seções: um `Card` por grupo (`title`, `description`), ou `Separator` + `Typography variant="section"` (o mesmo tamanho do título do `Card`).
 - Ordem das ações: secundária (`variant="outline"` ou `ghost`) antes da principal. Num `Dialog`/`Sheet`, as ações são `primaryAction` e `secondaryAction` (`primaryAction={{ label: "Salvar", form: "id-do-form" }}` envia o formulário do corpo).
 - Linha de filtros: `<FilterBar aria-label="Filtros">`, com os campos em `size="sm"` (224px cada; no celular, um por linha).

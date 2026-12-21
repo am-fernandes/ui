@@ -612,3 +612,51 @@ export const StacksOnPhone: Story = {
     },
   },
 }
+
+const PROPOSAL_FIELDS = [
+  "Cliente",
+  "CNPJ",
+  "Contato",
+  "E-mail",
+  "Telefone",
+  "Cidade",
+  "Órgão",
+  "Modalidade",
+  "Número do edital",
+  "Objeto",
+  "Valor estimado",
+  "Prazo de execução",
+  "Garantia",
+  "Responsável comercial",
+]
+
+export const Sticky: Story = {
+  decorators: [frame({ maxWidth: 768 })],
+  render: () => (
+    <form noValidate onSubmit={(event) => event.preventDefault()}>
+      <Stack gap="md">
+        <Typography variant="title" as="h2">
+          Proposta comercial
+        </Typography>
+        {PROPOSAL_FIELDS.map((label) => (
+          <Input key={label} label={label} />
+        ))}
+        <ButtonGroup sticky align="between" aria-label="Ações da proposta">
+          <Button variant="outline">Cancelar</Button>
+          <ButtonGroup width="fit" aria-label="Salvar">
+            <Button variant="ghost">Salvar rascunho</Button>
+            <Button type="submit">Enviar proposta</Button>
+          </ButtonGroup>
+        </ButtonGroup>
+      </Stack>
+    </form>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`sticky`: as ações da página no fim de um formulário longo ficam no rodapé da tela enquanto os campos rolam (a partir de 640px) e param no lugar delas, sob o último campo. O grupo é o último filho do conteúdo que ele fecha. No celular, fica no fim.",
+      },
+    },
+  },
+}

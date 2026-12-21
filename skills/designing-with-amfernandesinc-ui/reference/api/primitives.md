@@ -533,6 +533,7 @@ Lays out `Button` / `IconButton` (and similar actions) with a fixed gap and clos
 | `align` | `ButtonGroupAlign` | `"start"` | Where the buttons sit along the main axis. The group spans its container (`w-full` / `h-full`), so `start` replaces a `justify-self-start` wrapper, `end` replaces `ml-auto` / `justify-end`, and `between` spreads actions across the row. In the `footer` of a `Dialog` or a `Sheet`, a group with no `align` goes to the end. |
 | `orientation` | `ButtonGroupOrientation` | `"auto"` | `auto` is a row that stacks on a phone (under 640px) when it holds two or more text actions (`Button`, or a nested group): each one full width, in reading order, instead of wrapping unevenly and cutting labels. An `IconButton` among them (a "⋯" that opens a `DropdownMenu`, too) keeps its square, on a line with the next icons, placed by `align`. A row of `IconButton`s, or a group in the `AppShell`'s bar, stays a row. `horizontal` is a row on every screen (a toolbar); `vertical`, a column on every screen (a narrow panel), where an `IconButton` keeps its square too. |
 | `width` | `ButtonGroupWidth` | `"full"` | `full` spans the container, so `align` places the actions. `fit` hugs the actions: use it for a group nested inside `align="between"`, where the outer group already puts it at the right edge. |
+| `sticky` | `boolean` | `false` | The page's own actions at the end of a long form ("Salvar", "Cancelar"): from 640px up, the group becomes a bar that stays at the bottom of the screen while the content above it scrolls, and settles at its place when the end arrives. It sticks while its parent is on screen, so make it the last child of the content it closes (the `<form>` or the `Stack` of the page), not wrapped in a box of its own. On a phone it stays at the end. In the `AppShell`, the field that gets the focus is never left under it. In a `Dialog` or a `Sheet`, the footer already stays in view: leave it off. |
 | `aria-label` | `string` | — | Name of the group when the set of actions is meaningful ("Ações do formulário"). Omit for a purely visual cluster. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
@@ -591,6 +592,19 @@ export interface ButtonGroupProps
    * @default "full"
    */
   width?: ButtonGroupWidth
+  /**
+   * The page's own actions at the end of a long form ("Salvar", "Cancelar"):
+   * from 640px up, the group becomes a bar that stays at the bottom of the
+   * screen while the content above it scrolls, and settles at its place when
+   * the end arrives. It sticks while its parent is on screen, so make it the
+   * last child of the content it closes (the `<form>` or the `Stack` of the
+   * page), not wrapped in a box of its own. On a phone it stays at the end.
+   * In the `AppShell`, the field that gets the focus is never left under it.
+   * In a `Dialog` or a `Sheet`, the footer already stays in view: leave it
+   * off.
+   * @default false
+   */
+  sticky?: boolean
   /**
    * Name of the group when the set of actions is meaningful
    * ("Ações do formulário"). Omit for a purely visual cluster.
