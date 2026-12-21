@@ -619,6 +619,7 @@ export type ButtonGroupWidth = "full" | "fit"
 | `checked` | `boolean \| "indeterminate"` | — | `true`, `false` ou `"indeterminate"`: o estado misto de um "selecionar todos" quando só parte dos itens está marcada. Um clique no estado misto marca a caixa. |
 | `defaultChecked` | `boolean \| "indeterminate"` | — | — |
 | `onCheckedChange` | `(checked: boolean) => void` | — | Recebe sempre `true` ou `false`: um clique nunca produz o estado misto. |
+| `readOnly` | `boolean` | — | Só leitura: mostra o estado, recebe foco e vai no formulário, mas o clique, o Espaço e o clique no rótulo não mudam o valor. A caixa perde o preenchimento da cor primária, como o fundo de um campo só leitura. Com `required`, o asterisco fica e o formulário não exige a marcação, como num campo de texto só leitura. |
 | `id` | `string` | — | — |
 | `ref` | `React.Ref<HTMLButtonElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
@@ -652,6 +653,14 @@ export interface CheckboxProps
   defaultChecked?: boolean | "indeterminate"
   /** Recebe sempre `true` ou `false`: um clique nunca produz o estado misto. */
   onCheckedChange?: (checked: boolean) => void
+  /**
+   * Só leitura: mostra o estado, recebe foco e vai no formulário, mas o
+   * clique, o Espaço e o clique no rótulo não mudam o valor. A caixa perde o
+   * preenchimento da cor primária, como o fundo de um campo só leitura. Com
+   * `required`, o asterisco fica e o formulário não exige a marcação, como
+   * num campo de texto só leitura.
+   */
+  readOnly?: boolean
   id?: string
   ref?: React.Ref<HTMLButtonElement>
 }
@@ -677,6 +686,7 @@ Several choices out of a short list ("Interesses: Apartamento, Casa, Terreno"): 
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | — |
 | `required` | `boolean` | — | At least one option checked. The group is announced as required, and a native form stops with "Marque pelo menos uma opção." under it. |
 | `disabled` | `boolean` | — | — |
+| `readOnly` | `boolean` | — | Só leitura: as opções mostram o estado, recebem foco e vão no formulário, mas nenhum clique (nem o "selecionar todos") muda o valor. Com `required`, o formulário não exige uma opção marcada. |
 | `name` | `string` | — | Sends each checked option in a native form, as `name=value`. |
 | `form` | `string` | — | The id of the `<form>` the values go with, when the group is outside it. |
 | `selectAll` | `React.ReactNode` | — | A box above the options that checks or clears them all, with this text ("Todas as permissões"). Shows the mixed state while only some are checked; the options are indented under it. It is not sent in the form. |
@@ -751,6 +761,12 @@ export interface CheckboxGroupProps
    */
   required?: boolean
   disabled?: boolean
+  /**
+   * Só leitura: as opções mostram o estado, recebem foco e vão no
+   * formulário, mas nenhum clique (nem o "selecionar todos") muda o valor.
+   * Com `required`, o formulário não exige uma opção marcada.
+   */
+  readOnly?: boolean
   /** Sends each checked option in a native form, as `name=value`. */
   name?: string
   /** The id of the `<form>` the values go with, when the group is outside it. */

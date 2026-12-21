@@ -142,6 +142,23 @@ export const Disabled: Story = {
   args: { label: "Interesses", disabled: true, defaultValue: ["casa"], options: TIPOS },
 }
 
+export const ReadOnly: Story = {
+  args: {
+    label: "Interesses",
+    readOnly: true,
+    defaultValue: ["casa"],
+    options: TIPOS,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Só leitura: as opções mostram o estado, recebem foco e vão no formulário, mas nenhum clique muda o valor.",
+      },
+    },
+  },
+}
+
 export const InForm: Story = {
   render: () => {
     const [sent, setSent] = useState<string | null>(null)

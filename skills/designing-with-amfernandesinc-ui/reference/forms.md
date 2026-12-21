@@ -12,7 +12,7 @@ A lib é uma biblioteca de UI, não um framework de formulário: não há `<Form
 | `error` | String do erro. Pinta a borda, marca `aria-invalid`, mostra a mensagem com `role="alert"`. `undefined` ou `""` = sem erro. |
 | `required` | Asterisco, obrigatório para o navegador e o leitor de tela. Todos, menos o `Slider`, que sempre tem valor. |
 | `disabled` | Indisponível e **fora** do `FormData`. |
-| `readOnly` | Mostra o valor, recebe foco, dá para copiar, **vai** no `FormData`, não edita. Use para dados que o usuário vê mas não pode mudar. Nos campos de caixa e no `FileUpload`; `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`, `SegmentedControl` e `Slider` não têm (use `disabled`, ou mostre o valor num `DescriptionList`). |
+| `readOnly` | Mostra o valor, recebe foco, dá para copiar, **vai** no `FormData`, não edita. Use para dados que o usuário vê mas não pode mudar. Nos campos de caixa, no `FileUpload`, no `Checkbox` e no `CheckboxGroup` (a caixa perde o preenchimento da cor primária; clique, Espaço e o rótulo não mudam o valor; com `required`, não barra o envio). `Switch`, `RadioGroup`, `SegmentedControl` e `Slider` não têm (use `disabled`, ou mostre o valor num `DescriptionList`). |
 | `size` | `"sm"` 32px, `"md"` 40px (padrão), `"lg"` 44px. Campos e botões do mesmo tamanho alinham. Nos campos de caixa (o `InputOTP` não tem); os de marcar e o `FileUpload` têm altura própria. |
 | `name`, `form` | O valor entra no `FormData` (sem máscara, ver tabela abaixo). `form` liga a um `<form>` em outro ponto da página. |
 | `id` | Id do controle; sem ele a lib gera um. |
