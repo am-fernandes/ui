@@ -1,0 +1,5 @@
+---
+"@amfernandesinc/ui": minor
+---
+
+**`AppShell` ganha `railGroups` e os grupos abertos controlados (`openGroups`/`onOpenGroupsChange`).** No trilho recolhido, um grupo com `items` abria os links num menu flutuante ao lado. Com `railGroups="expand"`, o clique no grupo expande o menu com só aquele grupo aberto e os outros fechados, mesmo o da página atual, que passa a marcá-la; o foco vai para o grupo, e a escolha de expandir fica salva como a do botão de recolher (ou chega ao `onCollapsedChange`, com `collapsed` controlado). O padrão continua `"flyout"`. `openGroups` (`{ [id]: boolean }`) deixa o app decidir quais grupos ficam abertos; um grupo fora do objeto segue `defaultOpen` e a página atual, como antes. Para voltar ao padrão sempre que o menu expande pelo botão, zere o objeto em `onCollapsedChange`: o clique num grupo do trilho chega depois e continua deixando só ele aberto. Um app que contornava isso com `onClick` no grupo, `collapsed` controlado e ids trocados a cada expansão pode trocar tudo por `railGroups="expand"`.

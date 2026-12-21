@@ -35,6 +35,8 @@ A conta e o tema ficam numa linha fixa no pé do menu, debaixo de "Recolher menu
 
 `items: AppShellItem[]`: `{ id, label, icon (componente), href, onClick, badge, disabled, disabledReason, items (submenu de um nível), defaultOpen }`, e `{ id, type: "section", label, items }` para títulos de seção. `isActive(item)` marca a página atual.
 
+Grupos (itens com `items`): no menu expandido, o clique abre e fecha o grupo; o grupo da página atual abre sozinho. No trilho, `railGroups` decide o clique: `"flyout"` (padrão) abre os links num menu ao lado do trilho; `"expand"` expande o menu com só aquele grupo aberto e os outros fechados, e o foco vai para o grupo. Não troque o clique do grupo por `onClick` + `collapsed` controlado para imitar isso. Para decidir de fora quais grupos ficam abertos, `openGroups` (`{ [id]: boolean }`, controlado; grupo fora do objeto segue `defaultOpen` e a página atual) com `onOpenGroupsChange`. Para voltar os grupos ao padrão sempre que o menu expandir pelo botão, zere o objeto em `onCollapsedChange` (`if (!collapsed) setGrupos({})`): o clique num grupo do trilho é aplicado depois e continua deixando só ele aberto.
+
 No App Router, o `icon` de cada item é um componente (uma função) e não passa de um Server Component para o `AppShell`: monte o shell com os `items` num componente seu com `"use client"` (`app/shell.tsx`) e use-o no `app/layout.tsx`. O mesmo vale para o `isActive` e o `onClick`. Ver [`setup-and-theming.md`](setup-and-theming.md#nextjs-app-router).
 
 ```tsx

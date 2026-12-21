@@ -14,6 +14,7 @@ import { useLayerTheme } from "../overlays/_internal/layer-theme"
 import { Tooltip } from "../overlays/tooltip"
 import { mergeLabels, useLibraryLabels } from "../primitives/_internal/library-labels"
 import { TruncatedText } from "../primitives/_internal/truncated-text"
+import { useControllableState } from "../primitives/_internal/use-controllable-state"
 import { Avatar } from "../primitives/avatar"
 import { IconButton } from "../primitives/icon-button"
 import { Skeleton, SkeletonText } from "../primitives/skeleton"
@@ -24,6 +25,13 @@ import { useStoredBoolean, writeStoredBoolean } from "./_internal/stored-boolean
 export type { AppShellItem }
 
 export type AppShellHeight = "viewport" | "container"
+
+/**
+ * What a group with `items` does when clicked in the collapsed rail:
+ * `"flyout"` opens its links in a menu beside the rail; `"expand"` expands the
+ * menu with that group open and the other groups closed.
+ */
+export type AppShellRailGroups = "flyout" | "expand"
 
 export interface AppShellLabels {
   /** Skip link that jumps to the page content. */
@@ -186,8 +194,32 @@ export interface AppShellProps {
    * backend…) and `storageKey` is not used.
    */
   collapsed?: boolean
-  /** Called when the menu is collapsed or expanded (button or `useAppShell().toggle`). */
+  /**
+   * Called when the menu is collapsed or expanded (button,
+   * `useAppShell().toggle`, or a rail group with `railGroups="expand"`).
+   */
   onCollapsedChange?: (collapsed: boolean) => void
+  /**
+   * What a group with `items` does when clicked in the collapsed rail.
+   * `"flyout"` opens its links in a menu beside the rail and the rail stays.
+   * `"expand"` expands the menu (saved like the collapse button's choice)
+   * with only that group open: the other groups close, even the one with the
+   * current page, which then stands for it. Focus goes to the group.
+   * @default "flyout"
+   */
+  railGroups?: AppShellRailGroups
+  /**
+   * Which groups are open, by item `id` (controlled). A group missing from
+   * the object opens by itself when it has `defaultOpen` or holds the
+   * current page. Pair it with `onOpenGroupsChange`. Without it the shell
+   * keeps the groups the person opened or closed for as long as it is mounted.
+   */
+  openGroups?: Readonly<Record<string, boolean>>
+  /**
+   * Called with the state of the groups when the person opens or closes one,
+   * or when a rail group expands the menu (`railGroups="expand"`).
+   */
+  onOpenGroupsChange?: (openGroups: Record<string, boolean>) => void
   /**
    * Initial collapsed state when the user never toggled the menu (the choice
    * is persisted in localStorage, see `storageKey`).
@@ -243,6 +275,15 @@ export function useAppShell(): AppShellState {
 }
 
 const STORAGE_KEY = "amf-ui:sidebar:collapsed"
+const NO_GROUPS: Readonly<Record<string, boolean>> = {}
+
+/** Ids of the groups (items with `items`), inside sections too. */
+function groupIds(items: AppShellItem[]): string[] {
+  return items.flatMap((item) => {
+    if (item.type === "section") return groupIds(item.items ?? [])
+    return item.items?.length ? [item.id] : []
+  })
+}
 const MAIN_ID = "conteudo"
 const ACCOUNT_PLACEHOLDER_NAME = "Usuário exemplo"
 
@@ -509,6 +550,9 @@ function AppShell({
   contentPadding = true,
   collapsed: collapsedProp,
   onCollapsedChange,
+  railGroups = "flyout",
+  openGroups: openGroupsProp,
+  onOpenGroupsChange,
   defaultCollapsed = true,
   storageKey = STORAGE_KEY,
   loading = false,
@@ -536,20 +580,65 @@ function AppShell({
   const [collapseTipOpen, setCollapseTipOpen] = React.useState(false)
   // Groups the user opened or closed, shared by the desktop menu and the
   // mobile one (which remounts every time it opens).
-  const [openGroups, setOpenGroups] = React.useState<Readonly<Record<string, boolean>>>({})
-  const onOpenGroupChange = React.useCallback((id: string, open: boolean) => {
-    setOpenGroups((current) => ({ ...current, [id]: open }))
-  }, [])
+  const [openGroups, setOpenGroups] = useControllableState<Readonly<Record<string, boolean>>>(
+    openGroupsProp,
+    NO_GROUPS,
+    onOpenGroupsChange,
+  )
+  // Two changes in one event build on each other, not on the last render.
+  const latestOpenGroups = React.useRef(openGroups)
+  latestOpenGroups.current = openGroups
+  const changeOpenGroups = React.useCallback(
+    (change: Readonly<Record<string, boolean>>) => {
+      const next = { ...latestOpenGroups.current, ...change }
+      latestOpenGroups.current = next
+      setOpenGroups(next)
+    },
+    [setOpenGroups],
+  )
+  const onOpenGroupChange = React.useCallback(
+    (id: string, open: boolean) => changeOpenGroups({ [id]: open }),
+    [changeOpenGroups],
+  )
   const sidebarId = React.useId()
 
-  const toggleCollapsed = React.useCallback(() => {
-    const next = !collapsed
-    if (!controlled) {
-      if (persistKey) writeStoredBoolean(persistKey, next)
-      else setUnsaved(next)
-    }
-    onCollapsedChange?.(next)
-  }, [collapsed, controlled, persistKey, onCollapsedChange])
+  const setCollapsed = React.useCallback(
+    (next: boolean) => {
+      if (!controlled) {
+        if (persistKey) writeStoredBoolean(persistKey, next)
+        else setUnsaved(next)
+      }
+      onCollapsedChange?.(next)
+    },
+    [controlled, persistKey, onCollapsedChange],
+  )
+  const toggleCollapsed = React.useCallback(
+    () => setCollapsed(!collapsed),
+    [collapsed, setCollapsed],
+  )
+
+  // `railGroups="expand"`: the rail button the person clicked is gone once
+  // the menu expands, so focus goes to the same group in the expanded menu.
+  const [focusGroup, setFocusGroup] = React.useState<string | null>(null)
+  const onGroupFocused = React.useCallback(() => setFocusGroup(null), [])
+  React.useEffect(() => {
+    // A controlled parent that kept the rail: nothing to focus later.
+    if (collapsed && focusGroup !== null) setFocusGroup(null)
+  }, [collapsed, focusGroup])
+  const latestItems = React.useRef(items)
+  latestItems.current = items
+  const expandToGroup = React.useCallback(
+    (id: string) => {
+      // Expanded first, then the groups: a parent that resets `openGroups`
+      // whenever the menu expands still ends with only this group open.
+      setCollapsed(false)
+      changeOpenGroups(
+        Object.fromEntries(groupIds(latestItems.current).map((group) => [group, group === id])),
+      )
+      setFocusGroup(id)
+    },
+    [changeOpenGroups, setCollapsed],
+  )
 
   const closeMenu = React.useCallback(() => setMenuOpen(false), [])
   // An AppShell inside a dark part of the page opens a dark mobile menu.
@@ -708,6 +797,9 @@ function AppShell({
                       renderLink={renderLink}
                       openGroups={openGroups}
                       onOpenGroupChange={onOpenGroupChange}
+                      onRailGroupExpand={railGroups === "expand" ? expandToGroup : undefined}
+                      focusGroupId={focusGroup}
+                      onGroupFocused={onGroupFocused}
                     />
                   ))}
                 </ul>
