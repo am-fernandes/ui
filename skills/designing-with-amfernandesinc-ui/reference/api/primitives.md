@@ -531,7 +531,7 @@ Lays out `Button` / `IconButton` (and similar actions) with a fixed gap and clos
 |---|---|---|---|
 | `children` | `React.ReactNode` | **obrigatória** | — |
 | `align` | `ButtonGroupAlign` | `"start"` | Where the buttons sit along the main axis. The group spans its container (`w-full` / `h-full`), so `start` replaces a `justify-self-start` wrapper, `end` replaces `ml-auto` / `justify-end`, and `between` spreads actions across the row. In the `footer` of a `Dialog` or a `Sheet`, a group with no `align` goes to the end. |
-| `orientation` | `ButtonGroupOrientation` | `"auto"` | `auto` is a row that becomes a column on a phone (under 640px) when it holds two or more text actions (`Button`, or a nested group): each one full width, in reading order, instead of wrapping unevenly and cutting labels. A row of `IconButton`s, or a group in the `AppShell`'s bar, stays a row. `horizontal` is a row on every screen (a toolbar); `vertical`, a column on every screen (a narrow panel). |
+| `orientation` | `ButtonGroupOrientation` | `"auto"` | `auto` is a row that stacks on a phone (under 640px) when it holds two or more text actions (`Button`, or a nested group): each one full width, in reading order, instead of wrapping unevenly and cutting labels. An `IconButton` among them (a "⋯" that opens a `DropdownMenu`, too) keeps its square, on a line with the next icons, placed by `align`. A row of `IconButton`s, or a group in the `AppShell`'s bar, stays a row. `horizontal` is a row on every screen (a toolbar); `vertical`, a column on every screen (a narrow panel), where an `IconButton` keeps its square too. |
 | `width` | `ButtonGroupWidth` | `"full"` | `full` spans the container, so `align` places the actions. `fit` hugs the actions: use it for a group nested inside `align="between"`, where the outer group already puts it at the right edge. |
 | `aria-label` | `string` | — | Name of the group when the set of actions is meaningful ("Ações do formulário"). Omit for a purely visual cluster. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
@@ -572,12 +572,15 @@ export interface ButtonGroupProps
    */
   align?: ButtonGroupAlign
   /**
-   * `auto` is a row that becomes a column on a phone (under 640px) when it
-   * holds two or more text actions (`Button`, or a nested group): each one
-   * full width, in reading order, instead of wrapping unevenly and cutting
-   * labels. A row of `IconButton`s, or a group in the `AppShell`'s bar, stays
-   * a row. `horizontal` is a row on every screen (a toolbar); `vertical`, a
-   * column on every screen (a narrow panel).
+   * `auto` is a row that stacks on a phone (under 640px) when it holds two
+   * or more text actions (`Button`, or a nested group): each one full width,
+   * in reading order, instead of wrapping unevenly and cutting labels. An
+   * `IconButton` among them (a "⋯" that opens a `DropdownMenu`, too) keeps
+   * its square, on a line with the next icons, placed by `align`. A row of
+   * `IconButton`s, or a group in the `AppShell`'s bar, stays a row.
+   * `horizontal` is a row on every screen (a toolbar); `vertical`, a column
+   * on every screen (a narrow panel), where an `IconButton` keeps its square
+   * too.
    * @default "auto"
    */
   orientation?: ButtonGroupOrientation

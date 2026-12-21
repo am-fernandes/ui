@@ -31,12 +31,15 @@ export interface ButtonGroupProps
    */
   align?: ButtonGroupAlign
   /**
-   * `auto` is a row that becomes a column on a phone (under 640px) when it
-   * holds two or more text actions (`Button`, or a nested group): each one
-   * full width, in reading order, instead of wrapping unevenly and cutting
-   * labels. A row of `IconButton`s, or a group in the `AppShell`'s bar, stays
-   * a row. `horizontal` is a row on every screen (a toolbar); `vertical`, a
-   * column on every screen (a narrow panel).
+   * `auto` is a row that stacks on a phone (under 640px) when it holds two
+   * or more text actions (`Button`, or a nested group): each one full width,
+   * in reading order, instead of wrapping unevenly and cutting labels. An
+   * `IconButton` among them (a "⋯" that opens a `DropdownMenu`, too) keeps
+   * its square, on a line with the next icons, placed by `align`. A row of
+   * `IconButton`s, or a group in the `AppShell`'s bar, stays a row.
+   * `horizontal` is a row on every screen (a toolbar); `vertical`, a column
+   * on every screen (a narrow panel), where an `IconButton` keeps its square
+   * too.
    * @default "auto"
    */
   orientation?: ButtonGroupOrientation

@@ -161,7 +161,7 @@ São decisões de produto, garantidas pelos componentes e pelo CI da lib. O app 
 | Blocos empilhados / lado a lado | `Stack` / `Inline` (`gap`: `xs` 4 · `sm` 8 · `md` 16 · `lg` 24 · `xl` 32px) — no lugar de `space-y-*`, `flex flex-col gap-*`, `flex flex-wrap gap-*` |
 | Blocos em colunas (KPIs, cards, gráficos) | `Grid` (`columns` 4/3/2, pela largura da própria grade) — no lugar de `grid sm:grid-cols-2 xl:grid-cols-4` |
 | Linha de filtros acima de uma lista | `FilterBar` (campos `size="sm"` lado a lado, 224px cada; no celular, um por linha) — no lugar de `flex flex-wrap items-end gap-3` e `w-56` |
-| Grupo de ações | `ButtonGroup` (`align`: `start`/`center`/`end`/`between`; `orientation`; `width`: `full`/`fit`) — no lugar de `ml-auto` / `justify-self-start` / `flex gap-2`. No celular, duas ou mais ações de texto viram coluna sozinhas (`orientation="auto"`, o padrão); não escreva `flex-col sm:flex-row` |
+| Grupo de ações | `ButtonGroup` (`align`: `start`/`center`/`end`/`between`; `orientation`; `width`: `full`/`fit`) — no lugar de `ml-auto` / `justify-self-start` / `flex gap-2`. No celular, duas ou mais ações de texto viram coluna sozinhas (`orientation="auto"`, o padrão), e um `IconButton` no meio delas (o "⋯" de um menu) fica quadrado; não escreva `flex-col sm:flex-row` nem `orientation="horizontal"` para salvar o ícone |
 | Ação só com ícone | `IconButton` (`icon`, `label` obrigatórios) |
 | Link dentro de texto | `TextLink` (`href`; caminho passa pelo roteador, `http(s)://` abre em nova aba com ↗; `external`) — não `<a className="text-link underline">` |
 | Status curto | `Badge` (`variant`, `dot`, `shape`) |
