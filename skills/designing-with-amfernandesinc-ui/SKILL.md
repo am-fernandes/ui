@@ -192,7 +192,7 @@ São decisões de produto, garantidas pelos componentes e pelo CI da lib. O app 
 | Gráfico de barras / linhas / tendência | `BarChart` / `LineChart` / `Sparkline` |
 | Imagem, vídeo | `Image` (`alt` obrigatório, `fallback`), `Video` |
 | Área com rolagem | `ScrollArea` (`maxHeight` `xs`/`sm`/`md`/`lg` ou `fill`; dê `aria-label` se o conteúdo for importante) |
-| Separador | `Separator` (vertical entre itens de um `Inline`: estica na linha) |
+| Separador | `Separator`, só entre coisas sem borda própria: linhas dentro de um `Card`, ou vertical entre itens de um `Inline` (estica na linha). Nunca colado num `Card` ou numa tabela |
 | Layout do app (menu lateral, topo) | `AppShell` (`height`, `account`, `accountLoading`; + `useAppShell`) |
 | Setup raiz | `UIProvider` (tema + Toaster + TitleTooltips) |
 | Trilha | `Breadcrumb` |
@@ -338,6 +338,9 @@ O lint do app já recusa classe, estilo, elemento nativo, `clsx` e token redefin
 - texto pt-BR fixo num componente seu que deveria aceitar `labels`
 - `recharts` ou outra lib de gráfico quando `BarChart`/`LineChart` resolvem
 - informação só em cor, só em ícone ou só num `Tooltip`
+- `Separator` antes ou depois de um `Card` (ou de `Table`, `DataTable`, `Alert`… qualquer bloco com borda própria): a borda já separa, e a linha fica um traço solto no meio do espaço. Entre blocos, só o `gap` do `Stack`
+- `Card` em volta de `DataTable`, `Schedule` ou `FilterBar`, mesmo com `padding="none"`: cada um desenha a própria caixa, e saem duas molduras coladas. Eles vão direto na pilha, com o título em `Typography variant="section"`. Num `Card padding="none"` cabem `Table` (só linhas) e `List` (perde a caixa lá dentro)
+- o mesmo nome repetido em sequência: a aba "Aditivos", um título "Gestão de Aditivos" e um `Card` "Aditivos do contrato". Fica um título só, e o botão da seção ao lado dele
 
 Catálogo com correções em [`reference/anti-patterns.md`](reference/anti-patterns.md).
 

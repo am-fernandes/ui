@@ -1334,7 +1334,7 @@ export interface SegmentedControlProps
 
 `import { Separator } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/separator"`
 
-A 1px line between blocks. Vertical, it goes between the items of an `Inline` (the actions of a toolbar) and takes the height of that row.
+A 1px line between things that have no border of their own: rows inside a `Card`, sections of a form without cards. Not next to a `Card`, a table or another bordered block, where the border already separates and the line only floats in the gap. Vertical, it goes between the items of an `Inline` (the actions of a toolbar) and takes the height of that row.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|
