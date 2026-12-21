@@ -581,6 +581,7 @@ export function EstruturaDoEmpreendimento({
 Agenda com visões mês, semana, dia e lista. Eventos `ScheduleEvent` (`id`, `title`, `start`, `end`, `allDay`, `color` da paleta, `description`). Busque os eventos do período em `onRangeChange` (chamado ao montar e a cada mudança, `end` exclusivo).
 
 - `onEventClick` ou `renderEventDetails` (popover com o conteúdo) tornam os eventos clicáveis; sem eles, eventos são só conteúdo.
+- Título que não cabe termina em reticências e aparece inteiro num `Tooltip` ao passar o mouse ou focar pelo teclado; não monte tooltip nem `title` seu. Ponha o que importa no começo do `title` (`"Vencimento (aviso)"`, não `"(aviso) Vencimento"`): na célula é o fim que some.
 - `onSlotClick(date)` para "novo evento" num dia ou horário (também pelo teclado).
 - Fuso: os eventos são instantes (`Date`) e aparecem em `timeZone` (`America/Sao_Paulo` por padrão), igual em qualquer máquina. Evento de dia inteiro começa à meia-noite desse fuso.
 - Renderização no servidor (Next.js): o relógio do navegador só entra depois da hidratação. Sem `today`, o servidor não marca o hoje nem a linha da hora atual; sem `date`, `defaultDate` ou `today`, manda só a moldura e o período chega no navegador. Para o servidor mandar a agenda pronta, passe `defaultDate` e `today`.

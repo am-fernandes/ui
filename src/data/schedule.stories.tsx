@@ -115,6 +115,7 @@ const meta = {
           "- No mês, cada dia mostra até 3 linhas; o resto vira **+N mais**, que abre a lista do dia.",
           "- Semana e dia têm a linha da hora atual e começam rolados em `scrollToHour` (8h).",
           "- `renderEventDetails` abre um popover ao clicar no evento; `onEventClick` só avisa o clique.",
+          "- Título que não cabe termina em reticências e aparece inteiro num `Tooltip` no hover e no foco pelo teclado.",
           "- `today` fixa o que conta como hoje — use em testes e capturas.",
         ].join("\n"),
       },
@@ -328,6 +329,58 @@ export const WithEventDetails: Story = {
           "Com `renderEventDetails`, o clique no evento abre um popover com o conteúdo que você montar.",
       },
     },
+  },
+}
+
+const contratos: ScheduleEvent[] = [
+  {
+    id: "garantia-aviso",
+    title: "Vencimento da garantia contratual (aviso)",
+    start: at(17, 0),
+    end: at(17, 0),
+    allDay: true,
+    color: "yellow",
+  },
+  {
+    id: "vigencia",
+    title: "Fim da vigência do contrato 123/2026 — Prefeitura",
+    start: at(18, 0),
+    end: at(18, 0),
+    allDay: true,
+    color: "red",
+  },
+  {
+    id: "medicao",
+    title: "Medição mensal da obra com a fiscalização",
+    start: at(19, 14),
+    end: at(19, 15),
+    color: "blue",
+  },
+]
+
+export const LongTitles: Story = {
+  name: "Long Titles",
+  decorators: [frame({ width: 720 })],
+  args: { events: contratos },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Títulos que não cabem na célula terminam em reticências e aparecem inteiros num `Tooltip` ao passar o mouse ou focar pelo teclado, como no `Token` e no `Typography truncate`. Um título que cabe não abre nada. O leitor de tela já lê o nome inteiro do evento.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const body = within(document.body)
+    const event = canvas.getByRole("button", {
+      name: /Vencimento da garantia contratual \(aviso\)/,
+    })
+    await userEvent.hover(event)
+    await expect(await body.findByRole("tooltip")).toHaveTextContent(
+      "Vencimento da garantia contratual (aviso)",
+    )
+    await expect(event).not.toHaveAttribute("title")
   },
 }
 
