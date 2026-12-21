@@ -687,6 +687,7 @@ The grid of a form: fields in columns with a fixed space, wide fields on a row o
 | `children` | `React.ReactNode` | **obrigatória** | The fields, each one a cell. A `FormRow` takes a whole row. |
 | `columns` | `FormLayoutColumns` | `2` | How many columns the fields fill when the form has room. They follow the form's own width, not the screen's: 2 from 512px, 3 from 768px; under that, one column. A `Textarea` or a `FileUpload` takes a whole row. |
 | `actions` | `React.ReactNode` | — | The form's buttons, in the last row at the right: the secondary one (`outline`, `ghost`) before the main one. On a phone they stack, full width. In a `Dialog` or `Sheet`, leave it out: give the modal a `primaryAction` with `form` (the `id` of your `<form>`) and a `secondaryAction`, and its footer draws them. |
+| `stickyActions` | `boolean` | `false` | For a long form on a page: from 640px up, the row of `actions` becomes a bar that stays at the bottom of the screen while the fields scroll, and settles under the last field. The same bar as `ButtonGroup` `sticky`. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
 Repassa também: os atributos HTML da lista fechada da lib (`id`, `title`, `lang`, `dir`, `role`, `tabIndex`, `aria-*`, eventos `on*`, e os de formulário de um campo ou botão).
@@ -735,6 +736,13 @@ export interface FormLayoutProps extends ClosedDomProps<React.HTMLAttributes<HTM
    * `secondaryAction`, and its footer draws them.
    */
   actions?: React.ReactNode
+  /**
+   * For a long form on a page: from 640px up, the row of `actions` becomes a
+   * bar that stays at the bottom of the screen while the fields scroll, and
+   * settles under the last field. The same bar as `ButtonGroup` `sticky`.
+   * @default false
+   */
+  stickyActions?: boolean
   ref?: React.Ref<HTMLDivElement>
 }
 ```

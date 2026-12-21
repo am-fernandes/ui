@@ -223,7 +223,7 @@ export function LeadsPage({
 
 ## 2. Painel (dashboard)
 
-Filtro de período no topo, KPIs (`KpiCard`) e gráficos em `Grid`, lista curta numa `Card` sem padding.
+Filtro de período no topo, KPIs (`KpiCard`) e gráficos em `Grid`, a lista com busca e ordenação direto na página, sem `Card` (a `DataTable` já tem borda).
 
 ```tsx
 import * as React from "react"
@@ -237,6 +237,8 @@ import {
   LineChart,
   PageLayout,
   SegmentedControl,
+  Stack,
+  Typography,
   formatBRL,
   formattedColumn,
 } from "@amfernandesinc/ui"
@@ -328,7 +330,10 @@ export function PainelComercial({ dados, carregando, onPeriodo }: {
         </Card>
       </Grid>
 
-      <Card title="Melhores corretores" headingLevel={2} padding="none">
+      <Stack gap="sm">
+        <Typography as="h2" variant="section">
+          Melhores corretores
+        </Typography>
         <DataTable
           aria-label="Melhores corretores"
           columns={corretoresColumns}
@@ -337,7 +342,7 @@ export function PainelComercial({ dados, carregando, onPeriodo }: {
           density="compact"
           loading={carregando}
         />
-      </Card>
+      </Stack>
     </PageLayout>
   )
 }

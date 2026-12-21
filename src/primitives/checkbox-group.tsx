@@ -57,6 +57,12 @@ export interface CheckboxGroupProps
    */
   required?: boolean
   disabled?: boolean
+  /**
+   * Só leitura: as opções mostram o estado, recebem foco e vão no
+   * formulário, mas nenhum clique (nem o "selecionar todos") muda o valor.
+   * Com `required`, o formulário não exige uma opção marcada.
+   */
+  readOnly?: boolean
   /** Sends each checked option in a native form, as `name=value`. */
   name?: string
   /** The id of the `<form>` the values go with, when the group is outside it. */
@@ -97,6 +103,7 @@ function CheckboxGroup({
   error: errorProp,
   required,
   disabled,
+  readOnly,
   orientation = "vertical",
   options,
   value: valueProp,
@@ -111,6 +118,7 @@ function CheckboxGroup({
   ...props
 }: CheckboxGroupProps) {
   const ids = useFieldIds(id)
+  const isReadOnly = Boolean(readOnly) && !disabled
   const l = mergeLabels(defaultCheckboxGroupLabels, useLibraryLabels("checkboxGroup"), labels)
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const [value, setStoredValue] = useControllableState<string[]>(
@@ -204,6 +212,7 @@ function CheckboxGroup({
       ref={fieldRef}
       data-slot="checkbox-group-field"
       data-disabled={disabled ? "" : undefined}
+      data-readonly={isReadOnly ? "" : undefined}
       // A disabled group dims once, here: name, options and messages.
       className={cn("flex w-full flex-col gap-1.5", disabled && "opacity-50")}
     >
@@ -250,12 +259,13 @@ function CheckboxGroup({
               checked={allState}
               onCheckedChange={toggleAll}
               disabled={disabled || enabled.length === 0}
+              readOnly={isReadOnly}
               invalid={hasError}
               aria-controls={options.map((_, index) => optionId(index)).join(" ")}
             />
             <Label
               htmlFor={`${ids.controlId}-all`}
-              disabled={Boolean(disabled || enabled.length === 0)}
+              disabled={Boolean(disabled || isReadOnly || enabled.length === 0)}
               className="font-normal"
             >
               {selectAll}
@@ -296,6 +306,7 @@ function CheckboxGroup({
                   checked={checked.has(option.value)}
                   onCheckedChange={(state) => toggle(option.value, state === true)}
                   disabled={disabled || option.disabled}
+                  readOnly={isReadOnly}
                   invalid={hasError}
                   aria-invalid={hasError ? true : undefined}
                   aria-describedby={hasOptionDescription ? `${itemId}-description` : undefined}
@@ -303,7 +314,7 @@ function CheckboxGroup({
                 <div className="flex flex-col gap-0.5">
                   <Label
                     htmlFor={itemId}
-                    disabled={Boolean(disabled || option.disabled)}
+                    disabled={Boolean(disabled || isReadOnly || option.disabled)}
                     className="font-normal"
                   >
                     {option.label}
@@ -324,7 +335,10 @@ function CheckboxGroup({
           {l.required}
         </span>
       ) : null}
-      {required && !disabled && !options.some((option) => checked.has(option.value)) ? (
+      {required &&
+      !disabled &&
+      !isReadOnly &&
+      !options.some((option) => checked.has(option.value)) ? (
         <RequiredProxy kind="check-group" form={form} />
       ) : null}
       {hasError ? (

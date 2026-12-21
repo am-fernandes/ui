@@ -157,11 +157,11 @@ São decisões de produto, garantidas pelos componentes e pelo CI da lib. O app 
 | Arquivos (com câmera, preview, anexos do servidor) | `FileUpload` (`File[]`; `maxSize={mb(10)}`) |
 | Ação | `Button` (texto nos `children`; `icon`/`iconPosition`, `variant`, `size`, `loading`, `width`, `truncate`, `href`) |
 | Página dentro do `AppShell` | `PageLayout` (`title` vira o `h1`; `description`, `actions`, `breadcrumb` ou `back`, `avatar` do registro, `width="narrow"` para formulário) — no lugar de `header` com `flex justify-between` e `space-y-6` |
-| Grade de formulário | `FormLayout` dentro do `<form>` (`columns` 1/2/3 pela largura do formulário; `actions`; `Textarea`/`FileUpload` ocupam a linha; `FormRow` para outro campo largo) — no lugar de `grid sm:grid-cols-2` e `sm:col-span-2` |
+| Grade de formulário | `FormLayout` dentro do `<form>` (`columns` 1/2/3 pela largura do formulário; `actions`, e `stickyActions` num formulário longo; `Textarea`/`FileUpload` ocupam a linha; `FormRow` para outro campo largo) — no lugar de `grid sm:grid-cols-2` e `sm:col-span-2` |
 | Blocos empilhados / lado a lado | `Stack` / `Inline` (`gap`: `xs` 4 · `sm` 8 · `md` 16 · `lg` 24 · `xl` 32px) — no lugar de `space-y-*`, `flex flex-col gap-*`, `flex flex-wrap gap-*` |
 | Blocos em colunas (KPIs, cards, gráficos) | `Grid` (`columns` 4/3/2, pela largura da própria grade) — no lugar de `grid sm:grid-cols-2 xl:grid-cols-4` |
 | Linha de filtros acima de uma lista | `FilterBar` (campos `size="sm"` lado a lado, 224px cada; no celular, um por linha) — no lugar de `flex flex-wrap items-end gap-3` e `w-56` |
-| Grupo de ações | `ButtonGroup` (`align`: `start`/`center`/`end`/`between`; `orientation`; `width`: `full`/`fit`) — no lugar de `ml-auto` / `justify-self-start` / `flex gap-2`. No celular, duas ou mais ações de texto viram coluna sozinhas (`orientation="auto"`, o padrão); não escreva `flex-col sm:flex-row` |
+| Grupo de ações | `ButtonGroup` (`align`: `start`/`center`/`end`/`between`; `orientation`; `width`: `full`/`fit`) — no lugar de `ml-auto` / `justify-self-start` / `flex gap-2`. No celular, duas ou mais ações de texto viram coluna sozinhas (`orientation="auto"`, o padrão), e um `IconButton` no meio delas (o "⋯" de um menu) fica quadrado; não escreva `flex-col sm:flex-row` nem `orientation="horizontal"` para salvar o ícone. As ações da página no fim de um formulário longo: `sticky` (ficam no rodapé da tela enquanto o conteúdo rola, a partir de 640px; o grupo é o último filho do conteúdo que fecha), no lugar de `sticky bottom-0` ou `fixed` |
 | Ação só com ícone | `IconButton` (`icon`, `label` obrigatórios) |
 | Link dentro de texto | `TextLink` (`href`; caminho passa pelo roteador, `http(s)://` abre em nova aba com ↗; `external`) — não `<a className="text-link underline">` |
 | Status curto | `Badge` (`variant`, `dot`, `shape`) |
@@ -192,7 +192,7 @@ São decisões de produto, garantidas pelos componentes e pelo CI da lib. O app 
 | Gráfico de barras / linhas / tendência | `BarChart` / `LineChart` / `Sparkline` |
 | Imagem, vídeo | `Image` (`alt` obrigatório, `fallback`), `Video` |
 | Área com rolagem | `ScrollArea` (`maxHeight` `xs`/`sm`/`md`/`lg` ou `fill`; dê `aria-label` se o conteúdo for importante) |
-| Separador | `Separator` (vertical entre itens de um `Inline`: estica na linha) |
+| Separador | `Separator`, só entre coisas sem borda própria: linhas dentro de um `Card`, ou vertical entre itens de um `Inline` (estica na linha). Nunca colado num `Card` ou numa tabela |
 | Layout do app (menu lateral, topo) | `AppShell` (`height`, `account`, `accountLoading`; + `useAppShell`) |
 | Setup raiz | `UIProvider` (tema + Toaster + TitleTooltips) |
 | Trilha | `Breadcrumb` |
@@ -211,7 +211,7 @@ Todo campo (`Input`, `Textarea`, `Select`, `Combobox`, `NumberInput`, `CurrencyI
 
 - Todos: `label` (o nome acessível), `description` (ajuda, ligada por `aria-describedby`), `error` (borda vermelha, `aria-invalid`, mensagem com `role="alert"`), `disabled` (sai do formulário), `name` e `form` (o valor vai no `FormData`, sem máscara) e `required` (asterisco + obrigatório para o navegador e o leitor de tela; o `Slider` sempre tem valor e não tem `required`).
 - Os campos de caixa (do `Input` ao `TimePicker`, mais `MultiInput`, `InputOTP` e `SegmentedControl`): `labelPosition` (`"up"`, o padrão, acima; `"left"`; `"hidden"`, fora da tela e lido pelo leitor de tela) e `size` (`"sm" | "md" | "lg"`; o `InputOTP` não tem `size`).
-- `readOnly` (mostra, recebe foco, vai no formulário): os campos de caixa e o `FileUpload`. `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`, `SegmentedControl` e `Slider` não têm: para travar, `disabled`, ou mostre o valor como texto num `DescriptionList`.
+- `readOnly` (mostra, recebe foco, vai no formulário): os campos de caixa, o `FileUpload`, o `Checkbox` e o `CheckboxGroup` (clique e Espaço não mudam o valor). `Switch`, `RadioGroup`, `SegmentedControl` e `Slider` não têm: para travar, `disabled`, ou mostre o valor como texto num `DescriptionList`.
 - `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`, `Slider` e `FileUpload` têm altura própria e o rótulo num lugar fixo: sem `labelPosition` nem `size`.
 
 A lib **não valida**: quem decide o erro é o app. Com react-hook-form, `Input` e `Textarea`, que entregam um evento de input, usam `register`; todos os outros entregam o valor e usam `Controller`, inclusive `Checkbox` e `Switch`: são botões, e com `register` o formulário enviaria o valor inicial. Com react-hook-form, use `noValidate` no `<form>`, para valerem as suas regras e mensagens. Num formulário nativo sem `noValidate`, um envio barrado pelo navegador mostra a mensagem dele no erro do campo, sem o balão, e leva o foco ao primeiro campo. Veja [`reference/forms.md`](reference/forms.md).
@@ -338,6 +338,9 @@ O lint do app já recusa classe, estilo, elemento nativo, `clsx` e token redefin
 - texto pt-BR fixo num componente seu que deveria aceitar `labels`
 - `recharts` ou outra lib de gráfico quando `BarChart`/`LineChart` resolvem
 - informação só em cor, só em ícone ou só num `Tooltip`
+- `Separator` antes ou depois de um `Card` (ou de `Table`, `DataTable`, `Alert`… qualquer bloco com borda própria): a borda já separa, e a linha fica um traço solto no meio do espaço. Entre blocos, só o `gap` do `Stack`
+- `Card` em volta de `DataTable`, `Schedule` ou `FilterBar`, mesmo com `padding="none"`: cada um desenha a própria caixa, e saem duas molduras coladas. Eles vão direto na pilha, com o título em `Typography variant="section"`. Num `Card padding="none"` cabem `Table` (só linhas) e `List` (perde a caixa lá dentro)
+- o mesmo nome repetido em sequência: a aba "Aditivos", um título "Gestão de Aditivos" e um `Card` "Aditivos do contrato". Fica um título só, e o botão da seção ao lado dele
 
 Catálogo com correções em [`reference/anti-patterns.md`](reference/anti-patterns.md).
 

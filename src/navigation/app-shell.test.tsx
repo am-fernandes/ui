@@ -131,6 +131,11 @@ describe("AppShell", () => {
       expect(main).toHaveClass("min-h-0", "flex-1", "overflow-y-auto")
     })
 
+    it("keeps the focused field above a sticky bar of actions", () => {
+      const { main } = renderShell()
+      expect(main).toHaveClass("sm:has-[[data-sticky]]:scroll-pb-24")
+    })
+
     it("hands the scrolling <main> to mainRef, for the router's scroll restoration", () => {
       const mainRef = { current: null as HTMLElement | null }
       const { main } = renderShell({ mainRef })
@@ -1189,6 +1194,249 @@ describe("AppShell", () => {
         expect(audit).toHaveAttribute("aria-disabled", "true")
         expect(audit).toHaveAccessibleDescription("Disponível para o perfil Gestor")
         expect(within(menu).getByText("Disponível para o perfil Gestor")).toBeVisible()
+      })
+    })
+
+    describe('railGroups="expand"', () => {
+      const tree: AppShellItem[] = [
+        { id: "inicio", label: "Início", icon: LayoutDashboard, href: "#inicio" },
+        {
+          id: "servicos",
+          label: "Serviços",
+          icon: FileText,
+          items: [
+            { id: "comercial", label: "Comercial", href: "#comercial" },
+            { id: "contratos", label: "Contratos", href: "#contratos" },
+          ],
+        },
+        {
+          type: "section",
+          id: "admin",
+          label: "Administração",
+          items: [
+            {
+              id: "configuracoes",
+              label: "Configurações",
+              icon: Users,
+              items: [{ id: "usuarios", label: "Usuários", href: "#usuarios" }],
+            },
+          ],
+        },
+      ]
+      const onUsuarios = (item: AppShellItem) => item.id === "usuarios"
+
+      it("expands the menu with only the clicked group open, even away from the current page", async () => {
+        const onGroupClick = vi.fn()
+        const items = tree.map((item) =>
+          item.id === "servicos" ? { ...item, onClick: onGroupClick } : item,
+        )
+        const { root, aside } = renderShell({
+          railGroups: "expand",
+          items,
+          isActive: onUsuarios,
+        })
+        expect(root).toHaveAttribute("data-state", "collapsed")
+        const railGroup = within(aside).getByRole("button", { name: "Serviços" })
+        // A button that expands, not a menu.
+        expect(railGroup).not.toHaveAttribute("aria-haspopup")
+        expect(railGroup).toHaveAttribute("aria-expanded", "false")
+
+        await userEvent.click(railGroup)
+        expect(screen.queryByRole("menu")).not.toBeInTheDocument()
+        expect(root).toHaveAttribute("data-state", "expanded")
+        expect(window.localStorage.getItem(STORAGE_KEY)).toBe("false")
+        expect(onGroupClick).toHaveBeenCalledTimes(1)
+
+        const servicos = within(aside).getByRole("button", { name: "Serviços" })
+        expect(servicos).toHaveAttribute("aria-expanded", "true")
+        expect(servicos).toHaveFocus()
+        expect(within(aside).getByRole("link", { name: "Comercial" })).toBeInTheDocument()
+        // The group of the current page closes, and stands for it.
+        const configuracoes = within(aside).getByRole("button", { name: "Configurações" })
+        expect(configuracoes).toHaveAttribute("aria-expanded", "false")
+        expect(configuracoes).toHaveAttribute("aria-current", "true")
+        expect(within(aside).queryByRole("link", { name: "Usuários" })).not.toBeInTheDocument()
+      })
+
+      it("works from the keyboard and for a group inside a section", async () => {
+        const { aside } = renderShell({ railGroups: "expand", items: tree, isActive: onUsuarios })
+        const railGroup = within(aside).getByRole("button", { name: "Configurações" })
+        act(() => railGroup.focus())
+        await userEvent.keyboard("{Enter}")
+        const configuracoes = within(aside).getByRole("button", { name: "Configurações" })
+        expect(configuracoes).toHaveAttribute("aria-expanded", "true")
+        expect(configuracoes).toHaveFocus()
+        expect(within(aside).getByRole("link", { name: "Usuários" })).toHaveAttribute(
+          "aria-current",
+          "page",
+        )
+        expect(within(aside).getByRole("button", { name: "Serviços" })).toHaveAttribute(
+          "aria-expanded",
+          "false",
+        )
+      })
+
+      it("keeps the groups the person chose when the menu is collapsed and expanded again", async () => {
+        const { aside } = renderShell({ railGroups: "expand", items: tree })
+        await userEvent.click(within(aside).getByRole("button", { name: "Serviços" }))
+        await userEvent.click(within(aside).getByRole("button", { name: "Recolher menu" }))
+        await userEvent.click(within(aside).getByRole("button", { name: "Expandir menu" }))
+        expect(within(aside).getByRole("button", { name: "Serviços" })).toHaveAttribute(
+          "aria-expanded",
+          "true",
+        )
+        expect(within(aside).getByRole("button", { name: "Configurações" })).toHaveAttribute(
+          "aria-expanded",
+          "false",
+        )
+      })
+
+      it("asks a controlled parent to expand, and focuses nothing when it keeps the rail", async () => {
+        const onCollapsedChange = vi.fn()
+        const { aside, rerender } = renderShell({
+          railGroups: "expand",
+          items: tree,
+          collapsed: true,
+          onCollapsedChange,
+        })
+        await userEvent.click(within(aside).getByRole("button", { name: "Serviços" }))
+        expect(onCollapsedChange).toHaveBeenCalledWith(false)
+        expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull()
+
+        // The parent expands later, from the collapse button: no focus jump.
+        rerender(
+          <AppShell items={tree} railGroups="expand" collapsed={false}>
+            <p>Conteúdo da página</p>
+          </AppShell>,
+        )
+        expect(within(aside).getByRole("button", { name: "Serviços" })).not.toHaveFocus()
+      })
+
+      it("leaves the mobile menu as it is: every group in place", async () => {
+        installMatchMedia(true)
+        renderShell({ railGroups: "expand", items: tree, isActive: onUsuarios })
+        const menu = await openMobileMenu()
+        expect(within(menu).getByRole("button", { name: "Serviços" })).toHaveAttribute(
+          "aria-expanded",
+          "false",
+        )
+        expect(within(menu).getByRole("link", { name: "Usuários" })).toBeInTheDocument()
+      })
+    })
+
+    describe("openGroups (controlled)", () => {
+      const tree: AppShellItem[] = [
+        {
+          id: "servicos",
+          label: "Serviços",
+          items: [{ id: "comercial", label: "Comercial", href: "#comercial" }],
+        },
+        {
+          id: "configuracoes",
+          label: "Configurações",
+          defaultOpen: true,
+          items: [{ id: "usuarios", label: "Usuários", href: "#usuarios" }],
+        },
+      ]
+
+      it("shows the groups the parent says, and a missing one falls back to defaultOpen", () => {
+        const { aside } = renderShell({
+          defaultCollapsed: false,
+          items: tree,
+          openGroups: { servicos: true },
+        })
+        expect(within(aside).getByRole("link", { name: "Comercial" })).toBeInTheDocument()
+        expect(within(aside).getByRole("link", { name: "Usuários" })).toBeInTheDocument()
+      })
+
+      it("reports a click and waits for the parent", async () => {
+        const onOpenGroupsChange = vi.fn()
+        const { aside } = renderShell({
+          defaultCollapsed: false,
+          items: tree,
+          openGroups: {},
+          onOpenGroupsChange,
+        })
+        await userEvent.click(within(aside).getByRole("button", { name: "Configurações" }))
+        expect(onOpenGroupsChange).toHaveBeenLastCalledWith({ configuracoes: false })
+        // Refused: still open.
+        expect(within(aside).getByRole("link", { name: "Usuários" })).toBeInTheDocument()
+      })
+
+      it('reports every group when a rail group expands the menu (railGroups="expand")', async () => {
+        const onOpenGroupsChange = vi.fn()
+        const { aside } = renderShell({
+          railGroups: "expand",
+          items: tree,
+          openGroups: {},
+          onOpenGroupsChange,
+        })
+        await userEvent.click(within(aside).getByRole("button", { name: "Serviços" }))
+        expect(onOpenGroupsChange).toHaveBeenLastCalledWith({
+          servicos: true,
+          configuracoes: false,
+        })
+      })
+
+      it("lets a parent that resets the groups on every expansion keep the rail group's choice", async () => {
+        const rail: AppShellItem[] = tree.map((item) => ({ ...item, icon: FileText }))
+        function Shell() {
+          const [open, setOpen] = React.useState<Record<string, boolean>>({})
+          return (
+            <AppShell
+              items={rail}
+              railGroups="expand"
+              storageKey={false}
+              openGroups={open}
+              onOpenGroupsChange={setOpen}
+              // Expanded by the button: every group back to its default.
+              onCollapsedChange={(collapsed) => {
+                if (!collapsed) setOpen({})
+              }}
+            />
+          )
+        }
+        render(<Shell />)
+        await userEvent.click(screen.getByRole("button", { name: "Serviços" }))
+        expect(screen.getByRole("button", { name: "Serviços" })).toHaveAttribute(
+          "aria-expanded",
+          "true",
+        )
+        expect(screen.getByRole("button", { name: "Configurações" })).toHaveAttribute(
+          "aria-expanded",
+          "false",
+        )
+
+        await userEvent.click(screen.getByRole("button", { name: "Recolher menu" }))
+        await userEvent.click(screen.getByRole("button", { name: "Expandir menu" }))
+        expect(screen.getByRole("button", { name: "Configurações" })).toHaveAttribute(
+          "aria-expanded",
+          "true",
+        )
+      })
+
+      it("lets the parent reset the groups to their defaults", async () => {
+        function Shell() {
+          const [open, setOpen] = React.useState<Record<string, boolean>>({})
+          return (
+            <>
+              <button type="button" onClick={() => setOpen({})}>
+                Padrão
+              </button>
+              <AppShell
+                items={tree}
+                defaultCollapsed={false}
+                openGroups={open}
+                onOpenGroupsChange={setOpen}
+              />
+            </>
+          )
+        }
+        render(<Shell />)
+        await userEvent.click(screen.getByRole("button", { name: "Configurações" }))
+        expect(screen.queryByRole("link", { name: "Usuários" })).not.toBeInTheDocument()
+        await userEvent.click(screen.getByRole("button", { name: "Padrão" }))
+        expect(screen.getByRole("link", { name: "Usuários" })).toBeInTheDocument()
       })
     })
 

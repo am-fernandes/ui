@@ -5,6 +5,7 @@ import type * as React from "react"
 import { cn } from "@/lib/utils"
 import { ContainerGrid, contentColumnsClass } from "../primitives/_internal/container-grid"
 import type { ClosedDomProps } from "../primitives/_internal/dom-props"
+import { stickyBarClass } from "../primitives/_internal/sticky-bar"
 import { omitStyleProps } from "../primitives/_internal/strip-style-props"
 import { ButtonGroup } from "../primitives/button-group"
 
@@ -35,6 +36,13 @@ export interface FormLayoutProps extends ClosedDomProps<React.HTMLAttributes<HTM
    * `secondaryAction`, and its footer draws them.
    */
   actions?: React.ReactNode
+  /**
+   * For a long form on a page: from 640px up, the row of `actions` becomes a
+   * bar that stays at the bottom of the screen while the fields scroll, and
+   * settles under the last field. The same bar as `ButtonGroup` `sticky`.
+   * @default false
+   */
+  stickyActions?: boolean
   ref?: React.Ref<HTMLDivElement>
 }
 
@@ -44,7 +52,14 @@ export interface FormLayoutProps extends ClosedDomProps<React.HTMLAttributes<HTM
  * (`labelPosition="left"`) line up in a 160px column. In place of `grid gap-4
  * sm:grid-cols-2` and `sm:col-span-2` wrappers. Goes inside your `<form>`.
  */
-function FormLayout({ children, columns = 2, actions, ref, ...rawProps }: FormLayoutProps) {
+function FormLayout({
+  children,
+  columns = 2,
+  actions,
+  stickyActions = false,
+  ref,
+  ...rawProps
+}: FormLayoutProps) {
   const props = omitStyleProps(rawProps)
   return (
     <ContainerGrid
@@ -57,7 +72,13 @@ function FormLayout({ children, columns = 2, actions, ref, ...rawProps }: FormLa
     >
       {children}
       {actions != null ? (
-        <div data-slot="form-layout-actions" className="col-span-full">
+        // The bar is the grid's own row, so it sticks while the form is on
+        // screen: inside a box of its own size it would have nowhere to go.
+        <div
+          data-slot="form-layout-actions"
+          data-sticky={stickyActions ? "" : undefined}
+          className={cn("col-span-full", stickyActions && stickyBarClass)}
+        >
           <ButtonGroup align="end">{actions}</ButtonGroup>
         </div>
       ) : null}

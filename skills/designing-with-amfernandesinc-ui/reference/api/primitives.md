@@ -531,8 +531,9 @@ Lays out `Button` / `IconButton` (and similar actions) with a fixed gap and clos
 |---|---|---|---|
 | `children` | `React.ReactNode` | **obrigatória** | — |
 | `align` | `ButtonGroupAlign` | `"start"` | Where the buttons sit along the main axis. The group spans its container (`w-full` / `h-full`), so `start` replaces a `justify-self-start` wrapper, `end` replaces `ml-auto` / `justify-end`, and `between` spreads actions across the row. In the `footer` of a `Dialog` or a `Sheet`, a group with no `align` goes to the end. |
-| `orientation` | `ButtonGroupOrientation` | `"auto"` | `auto` is a row that becomes a column on a phone (under 640px) when it holds two or more text actions (`Button`, or a nested group): each one full width, in reading order, instead of wrapping unevenly and cutting labels. A row of `IconButton`s, or a group in the `AppShell`'s bar, stays a row. `horizontal` is a row on every screen (a toolbar); `vertical`, a column on every screen (a narrow panel). |
+| `orientation` | `ButtonGroupOrientation` | `"auto"` | `auto` is a row that stacks on a phone (under 640px) when it holds two or more text actions (`Button`, or a nested group): each one full width, in reading order, instead of wrapping unevenly and cutting labels. An `IconButton` among them (a "⋯" that opens a `DropdownMenu`, too) keeps its square, on a line with the next icons, placed by `align`. A row of `IconButton`s, or a group in the `AppShell`'s bar, stays a row. `horizontal` is a row on every screen (a toolbar); `vertical`, a column on every screen (a narrow panel), where an `IconButton` keeps its square too. |
 | `width` | `ButtonGroupWidth` | `"full"` | `full` spans the container, so `align` places the actions. `fit` hugs the actions: use it for a group nested inside `align="between"`, where the outer group already puts it at the right edge. |
+| `sticky` | `boolean` | `false` | The page's own actions at the end of a long form ("Salvar", "Cancelar"): from 640px up, the group becomes a bar that stays at the bottom of the screen while the content above it scrolls, and settles at its place when the end arrives. It sticks while its parent is on screen, so make it the last child of the content it closes (the `<form>` or the `Stack` of the page), not wrapped in a box of its own. On a phone it stays at the end. In the `AppShell`, the field that gets the focus is never left under it. In a `Dialog` or a `Sheet`, the footer already stays in view: leave it off. |
 | `aria-label` | `string` | — | Name of the group when the set of actions is meaningful ("Ações do formulário"). Omit for a purely visual cluster. |
 | `ref` | `React.Ref<HTMLDivElement>` | — | — |
 
@@ -572,12 +573,15 @@ export interface ButtonGroupProps
    */
   align?: ButtonGroupAlign
   /**
-   * `auto` is a row that becomes a column on a phone (under 640px) when it
-   * holds two or more text actions (`Button`, or a nested group): each one
-   * full width, in reading order, instead of wrapping unevenly and cutting
-   * labels. A row of `IconButton`s, or a group in the `AppShell`'s bar, stays
-   * a row. `horizontal` is a row on every screen (a toolbar); `vertical`, a
-   * column on every screen (a narrow panel).
+   * `auto` is a row that stacks on a phone (under 640px) when it holds two
+   * or more text actions (`Button`, or a nested group): each one full width,
+   * in reading order, instead of wrapping unevenly and cutting labels. An
+   * `IconButton` among them (a "⋯" that opens a `DropdownMenu`, too) keeps
+   * its square, on a line with the next icons, placed by `align`. A row of
+   * `IconButton`s, or a group in the `AppShell`'s bar, stays a row.
+   * `horizontal` is a row on every screen (a toolbar); `vertical`, a column
+   * on every screen (a narrow panel), where an `IconButton` keeps its square
+   * too.
    * @default "auto"
    */
   orientation?: ButtonGroupOrientation
@@ -588,6 +592,19 @@ export interface ButtonGroupProps
    * @default "full"
    */
   width?: ButtonGroupWidth
+  /**
+   * The page's own actions at the end of a long form ("Salvar", "Cancelar"):
+   * from 640px up, the group becomes a bar that stays at the bottom of the
+   * screen while the content above it scrolls, and settles at its place when
+   * the end arrives. It sticks while its parent is on screen, so make it the
+   * last child of the content it closes (the `<form>` or the `Stack` of the
+   * page), not wrapped in a box of its own. On a phone it stays at the end.
+   * In the `AppShell`, the field that gets the focus is never left under it.
+   * In a `Dialog` or a `Sheet`, the footer already stays in view: leave it
+   * off.
+   * @default false
+   */
+  sticky?: boolean
   /**
    * Name of the group when the set of actions is meaningful
    * ("Ações do formulário"). Omit for a purely visual cluster.
@@ -619,6 +636,7 @@ export type ButtonGroupWidth = "full" | "fit"
 | `checked` | `boolean \| "indeterminate"` | — | `true`, `false` ou `"indeterminate"`: o estado misto de um "selecionar todos" quando só parte dos itens está marcada. Um clique no estado misto marca a caixa. |
 | `defaultChecked` | `boolean \| "indeterminate"` | — | — |
 | `onCheckedChange` | `(checked: boolean) => void` | — | Recebe sempre `true` ou `false`: um clique nunca produz o estado misto. |
+| `readOnly` | `boolean` | — | Só leitura: mostra o estado, recebe foco e vai no formulário, mas o clique, o Espaço e o clique no rótulo não mudam o valor. A caixa perde o preenchimento da cor primária, como o fundo de um campo só leitura. Com `required`, o asterisco fica e o formulário não exige a marcação, como num campo de texto só leitura. |
 | `id` | `string` | — | — |
 | `ref` | `React.Ref<HTMLButtonElement>` | — | Allows getting a ref to the component instance. Once the component unmounts, React will set `ref.current` to `null` (or call the ref with `null` if you passed a callback ref). |
 
@@ -652,6 +670,14 @@ export interface CheckboxProps
   defaultChecked?: boolean | "indeterminate"
   /** Recebe sempre `true` ou `false`: um clique nunca produz o estado misto. */
   onCheckedChange?: (checked: boolean) => void
+  /**
+   * Só leitura: mostra o estado, recebe foco e vai no formulário, mas o
+   * clique, o Espaço e o clique no rótulo não mudam o valor. A caixa perde o
+   * preenchimento da cor primária, como o fundo de um campo só leitura. Com
+   * `required`, o asterisco fica e o formulário não exige a marcação, como
+   * num campo de texto só leitura.
+   */
+  readOnly?: boolean
   id?: string
   ref?: React.Ref<HTMLButtonElement>
 }
@@ -677,6 +703,7 @@ Several choices out of a short list ("Interesses: Apartamento, Casa, Terreno"): 
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | — |
 | `required` | `boolean` | — | At least one option checked. The group is announced as required, and a native form stops with "Marque pelo menos uma opção." under it. |
 | `disabled` | `boolean` | — | — |
+| `readOnly` | `boolean` | — | Só leitura: as opções mostram o estado, recebem foco e vão no formulário, mas nenhum clique (nem o "selecionar todos") muda o valor. Com `required`, o formulário não exige uma opção marcada. |
 | `name` | `string` | — | Sends each checked option in a native form, as `name=value`. |
 | `form` | `string` | — | The id of the `<form>` the values go with, when the group is outside it. |
 | `selectAll` | `React.ReactNode` | — | A box above the options that checks or clears them all, with this text ("Todas as permissões"). Shows the mixed state while only some are checked; the options are indented under it. It is not sent in the form. |
@@ -751,6 +778,12 @@ export interface CheckboxGroupProps
    */
   required?: boolean
   disabled?: boolean
+  /**
+   * Só leitura: as opções mostram o estado, recebem foco e vão no
+   * formulário, mas nenhum clique (nem o "selecionar todos") muda o valor.
+   * Com `required`, o formulário não exige uma opção marcada.
+   */
+  readOnly?: boolean
   /** Sends each checked option in a native form, as `name=value`. */
   name?: string
   /** The id of the `<form>` the values go with, when the group is outside it. */
@@ -1301,7 +1334,7 @@ export interface SegmentedControlProps
 
 `import { Separator } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/separator"`
 
-A 1px line between blocks. Vertical, it goes between the items of an `Inline` (the actions of a toolbar) and takes the height of that row.
+A 1px line between things that have no border of their own: rows inside a `Card`, sections of a form without cards. Not next to a `Card`, a table or another bordered block, where the border already separates and the line only floats in the gap. Vertical, it goes between the items of an `Inline` (the actions of a toolbar) and takes the height of that row.
 
 | Prop | Tipo | Padrão | Descrição |
 |---|---|---|---|

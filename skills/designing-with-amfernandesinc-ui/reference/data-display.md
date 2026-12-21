@@ -331,17 +331,13 @@ export function ResumoParcelas({ parcelas }: { parcelas: Parcela[] }) {
 
 ## Card
 
-`title`, `description`, `headerAction` (botão ou menu no canto), `footer`, `padding` (`"default"`, `"compact"` para dashboards, `"none"` quando o conteúdo tem bordas próprias: tabela, lista, gráfico), `headingLevel` (padrão 3; ajuste à hierarquia da página).
+`title`, `description`, `headerAction` (botão ou menu no canto), `footer`, `padding` (`"default"`, `"compact"` para dashboards, `"none"` para o que vai de borda a borda: `Table`, `List`. `DataTable`, `Schedule` e `FilterBar` desenham a própria caixa e ficam fora do `Card`), `headingLevel` (padrão 3; ajuste à hierarquia da página).
 
 ```tsx
 import { Plus } from "lucide-react"
-import { Button, Card, DataTable, type ColumnDef } from "@amfernandesinc/ui"
+import { Button, Card, Table } from "@amfernandesinc/ui"
 
 type Visita = { id: string; cliente: string; data: string }
-const columns: ColumnDef<Visita>[] = [
-  { accessorKey: "cliente", header: "Cliente" },
-  { accessorKey: "data", header: "Data" },
-]
 
 export function VisitasCard({ visitas, agendar }: { visitas: Visita[]; agendar: () => void }) {
   return (
@@ -356,7 +352,16 @@ export function VisitasCard({ visitas, agendar }: { visitas: Visita[]; agendar: 
         </Button>
       }
     >
-      <DataTable aria-label="Visitas da semana" columns={columns} data={visitas} density="compact" />
+      <Table
+        aria-label="Visitas da semana"
+        density="compact"
+        columns={[
+          { header: "Cliente", cell: (v: Visita) => v.cliente },
+          { header: "Data", cell: (v: Visita) => v.data },
+        ]}
+        rows={visitas}
+        getRowId={(v) => v.id}
+      />
     </Card>
   )
 }
@@ -581,6 +586,7 @@ export function EstruturaDoEmpreendimento({
 Agenda com visões mês, semana, dia e lista. Eventos `ScheduleEvent` (`id`, `title`, `start`, `end`, `allDay`, `color` da paleta, `description`). Busque os eventos do período em `onRangeChange` (chamado ao montar e a cada mudança, `end` exclusivo).
 
 - `onEventClick` ou `renderEventDetails` (popover com o conteúdo) tornam os eventos clicáveis; sem eles, eventos são só conteúdo.
+- Título que não cabe termina em reticências e aparece inteiro num `Tooltip` ao passar o mouse ou focar pelo teclado; não monte tooltip nem `title` seu. Ponha o que importa no começo do `title` (`"Vencimento (aviso)"`, não `"(aviso) Vencimento"`): na célula é o fim que some.
 - `onSlotClick(date)` para "novo evento" num dia ou horário (também pelo teclado).
 - Fuso: os eventos são instantes (`Date`) e aparecem em `timeZone` (`America/Sao_Paulo` por padrão), igual em qualquer máquina. Evento de dia inteiro começa à meia-noite desse fuso.
 - Renderização no servidor (Next.js): o relógio do navegador só entra depois da hidratação. Sem `today`, o servidor não marca o hoje nem a linha da hora atual; sem `date`, `defaultDate` ou `today`, manda só a moldura e o período chega no navegador. Para o servidor mandar a agenda pronta, passe `defaultDate` e `today`.

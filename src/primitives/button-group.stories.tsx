@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { BellIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
+import { BellIcon, MoreHorizontalIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { type FrameSize, StoryFrame, frame } from "../../.storybook/frame"
@@ -564,6 +564,26 @@ export const StacksOnPhone: Story = {
           </Tooltip>
         </ButtonGroup>
       </Frame>
+      <Frame label="Ações de texto + ícone que abre um menu: o ícone fica quadrado">
+        <ButtonGroup align="end" aria-label="Ações do contrato">
+          <Button variant="outline">Solicitar ART</Button>
+          <Button variant="outline">Solicitar CNO</Button>
+          <DropdownMenu
+            align="end"
+            trigger={
+              <IconButton
+                label="Mais ações do contrato"
+                icon={<MoreHorizontalIcon />}
+                variant="outline"
+              />
+            }
+            items={[
+              { label: "Inativar obra", onSelect: () => {} },
+              { label: "Excluir contrato", variant: "destructive", onSelect: () => {} },
+            ]}
+          />
+        </ButtonGroup>
+      </Frame>
       <Frame label="Só ícones: linha em qualquer tela">
         <ButtonGroup aria-label="Ferramentas">
           <IconButton label="Buscar" icon={<SearchIcon />} />
@@ -587,7 +607,55 @@ export const StacksOnPhone: Story = {
     docs: {
       description: {
         story:
-          'Abaixo de 640px, um grupo `auto` com duas ou mais ações de texto vira coluna, cada ação na largura toda e na ordem de leitura. Um `Button` que abre um menu, um `Popover` ou um `Dialog` também conta, e um `Button` desabilitado dentro de um `Tooltip` também. Ícones e `orientation="horizontal"` continuam em linha. Reduza a janela para ver.',
+          'Abaixo de 640px, um grupo `auto` com duas ou mais ações de texto vira coluna, cada ação na largura toda e na ordem de leitura. Um `Button` que abre um menu, um `Popover` ou um `Dialog` também conta, e um `Button` desabilitado dentro de um `Tooltip` também. Um `IconButton` no meio delas (o "⋯" de um `DropdownMenu`, por exemplo) mantém o quadrado e fica numa linha com os outros ícones, do lado do `align`. Ícones sozinhos e `orientation="horizontal"` continuam em linha. Reduza a janela para ver.',
+      },
+    },
+  },
+}
+
+const PROPOSAL_FIELDS = [
+  "Cliente",
+  "CNPJ",
+  "Contato",
+  "E-mail",
+  "Telefone",
+  "Cidade",
+  "Órgão",
+  "Modalidade",
+  "Número do edital",
+  "Objeto",
+  "Valor estimado",
+  "Prazo de execução",
+  "Garantia",
+  "Responsável comercial",
+]
+
+export const Sticky: Story = {
+  decorators: [frame({ maxWidth: 768 })],
+  render: () => (
+    <form noValidate onSubmit={(event) => event.preventDefault()}>
+      <Stack gap="md">
+        <Typography variant="title" as="h2">
+          Proposta comercial
+        </Typography>
+        {PROPOSAL_FIELDS.map((label) => (
+          <Input key={label} label={label} />
+        ))}
+        <ButtonGroup sticky align="between" aria-label="Ações da proposta">
+          <Button variant="outline">Cancelar</Button>
+          <ButtonGroup width="fit" aria-label="Salvar">
+            <Button variant="ghost">Salvar rascunho</Button>
+            <Button type="submit">Enviar proposta</Button>
+          </ButtonGroup>
+        </ButtonGroup>
+      </Stack>
+    </form>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`sticky`: as ações da página no fim de um formulário longo ficam no rodapé da tela enquanto os campos rolam (a partir de 640px) e param no lugar delas, sob o último campo. O grupo é o último filho do conteúdo que ele fecha. No celular, fica no fim.",
       },
     },
   },
