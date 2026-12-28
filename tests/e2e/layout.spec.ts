@@ -174,3 +174,54 @@ test.describe("Table, DescriptionList and KpiCard", () => {
     await expectNoA11yViolations(page, "#storybook-root")
   })
 })
+
+test.describe("Sticky actions", () => {
+  /** Where the bar is, and the box of the last field, in the viewport. */
+  async function boxes(page: Page, bar: string, lastField: string) {
+    const barBox = await page.getByRole("group", { name: bar, exact: true }).boundingBox()
+    const fieldBox = await page.getByLabel(lastField, { exact: true }).boundingBox()
+    if (!barBox || !fieldBox) throw new Error("no box")
+    return { bar: barBox, field: fieldBox }
+  }
+
+  test("ButtonGroup sticky stays at the bottom of the screen, then settles under the last field", async ({
+    page,
+  }) => {
+    await gotoStory(page, "primitives-buttongroup--sticky")
+    const height = page.viewportSize()?.height ?? 0
+    const top = await boxes(page, "Ações da proposta", "Responsável comercial")
+    expect(top.field.y).toBeGreaterThan(height)
+    expect(Math.abs(top.bar.y + top.bar.height - height)).toBeLessThan(1)
+
+    // Opaque, with the page's colour: the fields scroll under it.
+    const colours = await page
+      .getByRole("group", { name: "Ações da proposta" })
+      .evaluate((bar) => ({
+        bar: getComputedStyle(bar).backgroundColor,
+        page: getComputedStyle(document.body).backgroundColor,
+      }))
+    expect(colours.bar).not.toBe("rgba(0, 0, 0, 0)")
+    expect(colours.bar).toBe(colours.page)
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    const end = await boxes(page, "Ações da proposta", "Responsável comercial")
+    expect(end.bar.y).toBeGreaterThanOrEqual(end.field.y + end.field.height)
+    expect(end.bar.y + end.bar.height).toBeLessThan(height)
+  })
+
+  test("FormLayout stickyActions does the same inside a Card, in the card's colour", async ({
+    page,
+  }) => {
+    await gotoStory(page, "forms-formlayout--sticky-actions")
+    const height = page.viewportSize()?.height ?? 0
+    const actions = page.locator('[data-slot="form-layout-actions"]')
+    const box = await actions.boundingBox()
+    if (!box) throw new Error("no box")
+    expect(Math.abs(box.y + box.height - height)).toBeLessThan(1)
+    const colours = await actions.evaluate((bar) => ({
+      bar: getComputedStyle(bar).backgroundColor,
+      card: getComputedStyle(bar.closest('[data-slot="card"]') as Element).backgroundColor,
+    }))
+    expect(colours.bar).toBe(colours.card)
+  })
+})

@@ -80,6 +80,29 @@ describe("IconButton", () => {
   // An icon with no text is only explained by its tooltip. A natively disabled
   // button shows none and is skipped by Tab: in a table row nobody could tell
   // what the action was, nor that it exists and is unavailable.
+  // A ButtonGroup stacked on a phone stretches its text actions, not this
+  // square. The mark survives the slot a menu's trigger puts on the button.
+  it("is marked as an icon action, also as the trigger of a DropdownMenu", () => {
+    render(
+      <>
+        <IconButton icon={<Bell />} label="Notificações" />
+        <DropdownMenu
+          trigger={<IconButton icon={<MoreHorizontal />} label="Mais ações" variant="outline" />}
+          items={[{ label: "Editar", onSelect: () => {} }]}
+        />
+      </>,
+    )
+    for (const name of ["Notificações", "Mais ações"]) {
+      const button = screen.getByRole("button", { name })
+      expect(button).toHaveAttribute("data-icon-action", "")
+      expect(button).not.toHaveAttribute("data-text-action")
+    }
+    expect(screen.getByRole("button", { name: "Mais ações" })).toHaveAttribute(
+      "data-slot",
+      "dropdown-menu-trigger",
+    )
+  })
+
   describe("disabled", () => {
     it("is unavailable through aria-disabled, never the native attribute", () => {
       render(<IconButton icon={<Trash2 />} label="Excluir" disabled />)

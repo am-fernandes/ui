@@ -195,6 +195,13 @@ test.describe("Slider (mobile)", () => {
 })
 
 test.describe("ButtonGroup (mobile)", () => {
+  test("sticky stays at the end of the form on a phone", async ({ page }) => {
+    await page.goto(story("primitives-buttongroup--sticky"))
+    const bar = page.getByRole("group", { name: "Ações da proposta", exact: true })
+    await expect(bar).toBeAttached({ timeout: 15_000 })
+    expect(await bar.evaluate((element) => getComputedStyle(element).position)).toBe("static")
+  })
+
   test("stacks two or more text actions full width; icons and horizontal stay in a row", async ({
     page,
   }) => {
@@ -242,6 +249,22 @@ test.describe("ButtonGroup (mobile)", () => {
     const approve = await boxOf("Aprovar")
     expect(approve.y).toBeGreaterThan(giveBack.y + giveBack.height - 1)
     expect(Math.abs(approve.width - approval.width)).toBeLessThan(1)
+
+    // An IconButton among text actions keeps its square, even as a menu's
+    // trigger: not a full-width bar with "⋯" in the middle. It sits on its own
+    // line, at the end (align="end"), under the text actions at full width.
+    const contract = await groupBox("Ações do contrato")
+    const art = await boxOf("Solicitar ART")
+    const cno = await boxOf("Solicitar CNO")
+    const moreActions = await boxOf("Mais ações do contrato")
+    expect(Math.abs(art.width - contract.width)).toBeLessThan(1)
+    expect(Math.abs(cno.width - contract.width)).toBeLessThan(1)
+    expect(moreActions.y).toBeGreaterThan(cno.y + cno.height - 1)
+    expect(Math.abs(moreActions.width - moreActions.height)).toBeLessThan(1)
+    expect(moreActions.width).toBeLessThan(60)
+    expect(
+      Math.abs(moreActions.x + moreActions.width - (contract.x + contract.width)),
+    ).toBeLessThan(1)
 
     // A row of icons stays a row.
     const search = await boxOf("Buscar")

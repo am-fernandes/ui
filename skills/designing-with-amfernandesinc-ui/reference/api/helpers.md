@@ -60,7 +60,7 @@ centsToDisplay(cents: number): string
 
 `import { formatBRL } from "@amfernandesinc/ui"` ou `"@amfernandesinc/ui/lib/currency"`
 
-Formata float para exibição BRL: 1234.56 → "R$ 1.234,56"
+Formata float para exibição BRL: 1234.56 → "R$ 1.234,56". Entre "R$" e o número vai um espaço que não quebra (U+00A0), como no `Intl.NumberFormat` com `style: "currency"`: numa coluna estreita o valor desce inteiro para a linha de baixo, sem deixar o "R$" sozinho. `parseBRNumber` e `toBRLMoney` leem o texto de volta.
 
 ```ts
 formatBRL(value: number): string

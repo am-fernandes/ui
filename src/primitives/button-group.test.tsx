@@ -244,4 +244,33 @@ describe("ButtonGroup", () => {
       expect(button).toHaveAttribute("data-text-action", "")
     })
   })
+
+  describe("sticky", () => {
+    it("is a bar at the bottom of the scroll area from 640px up, on the page's surface", () => {
+      render(
+        <ButtonGroup sticky aria-label="Ações do formulário">
+          <Button variant="outline">Cancelar</Button>
+          <Button>Salvar</Button>
+        </ButtonGroup>,
+      )
+      const group = screen.getByRole("group", { name: "Ações do formulário" })
+      expect(group).toHaveAttribute("data-sticky", "")
+      expect(group).toHaveClass("sm:sticky", "sm:bottom-0", "sm:z-[2]")
+      // Opaque, with a divider: the fields scroll under it.
+      expect(group).toHaveClass("border-t", "bg-background", "in-data-[slot=card]:bg-card", "py-3")
+      // On a phone it stays at the end.
+      expect(group).not.toHaveClass("sticky")
+    })
+
+    it("is off by default", () => {
+      render(
+        <ButtonGroup aria-label="Ações">
+          <Button>Salvar</Button>
+        </ButtonGroup>,
+      )
+      const group = screen.getByRole("group", { name: "Ações" })
+      expect(group).not.toHaveAttribute("data-sticky")
+      expect(group.className).not.toMatch(/sticky|border-t|bg-background/)
+    })
+  })
 })

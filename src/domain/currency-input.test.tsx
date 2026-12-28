@@ -191,6 +191,8 @@ describe("CurrencyInput", () => {
       ["1.500,00", 1500, "1.500,00"],
       ["1500.00", 1500, "1.500,00"],
       ["R$ 2.350,90", 2350.9, "2.350,90"],
+      // O texto do formatBRL, com o espaço que não quebra.
+      ["R$\u00a02.350,90", 2350.9, "2.350,90"],
       ["0,05", 0.05, "0,05"],
     ])("%s vira %d reais", async (text, value, shown) => {
       const { input, onValueChange } = await pasteInto(text)

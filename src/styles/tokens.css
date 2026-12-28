@@ -546,24 +546,26 @@
 }
 
 /* ButtonGroup orientation="auto" on a phone: two or more text actions (a
-   Button, or a nested group) become a column, each one full width, in reading
-   order. Side by side they wrap unevenly and cut their labels. A row of icons
+   Button, or a nested group) stack, each one full width, in reading order.
+   Side by side they wrap unevenly and cut their labels. A row of icons
    stays a row, and so does a group in the AppShell's bar. A Button is counted
    by `data-text-action`, not by `data-slot`: as the trigger of a Dialog,
    Popover or menu it takes the overlay's slot (`dialog-trigger`), and the
-   span a Tooltip puts around a disabled Button has the mark too. In the
-   utilities layer, so it wins over the group's own row classes. */
+   span a Tooltip puts around a disabled Button has the mark too.
+   The group stays a wrapping row: each text action fills a line of its own,
+   and an IconButton (`data-icon-action`, kept when it is a menu's trigger)
+   keeps its square, side by side with the next icons, placed by `align`. A
+   full-width "⋯" would be a bar with a dot in the middle.
+   In the utilities layer, so it wins over the group's own row classes. */
 @layer utilities {
   @media (width < 40rem) {
     [data-slot="button-group"][data-orientation="auto"]:has(
         > :is([data-text-action], [data-slot="button-group"])
           ~ :is([data-text-action], [data-slot="button-group"])
       ):not([data-slot="app-shell-navbar"] *) {
-      flex-direction: column;
-      align-items: stretch;
       width: 100%;
       max-width: none;
-      & > * {
+      & > :not([data-icon-action]) {
         width: 100%;
         max-width: none;
       }

@@ -198,7 +198,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `REGEXP_ONLY_DIGITS` → [domain.md](./domain.md)
 - `toast` → [overlays.md](./overlays.md)
 
-## Tipos (246)
+## Tipos (247)
 
 - `AccordionItemData` → [navigation.md](./navigation.md)
 - `AccordionProps` → [navigation.md](./navigation.md)
@@ -214,6 +214,7 @@ Todo export de `@amfernandesinc/ui`, com o arquivo desta pasta onde ele está do
 - `AppShellItem` → [navigation.md](./navigation.md)
 - `AppShellLabels` → [navigation.md](./navigation.md)
 - `AppShellProps` → [navigation.md](./navigation.md)
+- `AppShellRailGroups` → [navigation.md](./navigation.md)
 - `AppShellState` → [navigation.md](./navigation.md)
 - `AspectRatio` → [primitives.md](./primitives.md)
 - `AvatarProps` → [primitives.md](./primitives.md)

@@ -87,7 +87,10 @@ export type AccordionProps = AccordionSingleProps | AccordionMultipleProps
 | `height` | `AppShellHeight` | `"viewport"` | `"viewport"` (`h-dvh`, default) fills the screen. `"container"` (`h-full`) fills the parent box — use it below an Electron title bar or global banner. |
 | `contentPadding` | `boolean` | `true` | Standard content padding: 24px on desktop and 16px below 768px. Pass `false` for edge-to-edge screens (maps, boards, full-bleed tables). |
 | `collapsed` | `boolean` | — | The desktop menu is the 64px icon rail (controlled). Pair it with `onCollapsedChange`; you then own the persistence (per user, in your backend…) and `storageKey` is not used. |
-| `onCollapsedChange` | `(collapsed: boolean) => void` | — | Called when the menu is collapsed or expanded (button or `useAppShell().toggle`). |
+| `onCollapsedChange` | `(collapsed: boolean) => void` | — | Called when the menu is collapsed or expanded (button, `useAppShell().toggle`, or a rail group with `railGroups="expand"`). |
+| `railGroups` | `AppShellRailGroups` | `"flyout"` | What a group with `items` does when clicked in the collapsed rail. `"flyout"` opens its links in a menu beside the rail and the rail stays. `"expand"` expands the menu (saved like the collapse button's choice) with only that group open: the other groups close, even the one with the current page, which then stands for it. Focus goes to the group. |
+| `openGroups` | `Readonly<Record<string, boolean>>` | — | Which groups are open, by item `id` (controlled). A group missing from the object opens by itself when it has `defaultOpen` or holds the current page. Pair it with `onOpenGroupsChange`. Without it the shell keeps the groups the person opened or closed for as long as it is mounted. |
+| `onOpenGroupsChange` | `(openGroups: Record<string, boolean>) => void` | — | Called with the state of the groups when the person opens or closes one, or when a rail group expands the menu (`railGroups="expand"`). |
 | `defaultCollapsed` | `boolean` | `true` | Initial collapsed state when the user never toggled the menu (the choice is persisted in localStorage, see `storageKey`). |
 | `storageKey` | `string \| false` | `"amf-ui:sidebar:collapsed"` | localStorage key for the user's choice. Give each app (or user, or screen) its own; `false` keeps the choice only while the page is open. |
 | `loading` | `boolean` | `false` | The shell is still loading (the session being checked, the menu being fetched): its own parts turn into skeletons, in their places, out of the tab order. Covers the account band too; `accountLoading` alone skeletons only that band, when only `account` has not arrived yet. |
@@ -329,8 +332,32 @@ export interface AppShellProps {
    * backend…) and `storageKey` is not used.
    */
   collapsed?: boolean
-  /** Called when the menu is collapsed or expanded (button or `useAppShell().toggle`). */
+  /**
+   * Called when the menu is collapsed or expanded (button,
+   * `useAppShell().toggle`, or a rail group with `railGroups="expand"`).
+   */
   onCollapsedChange?: (collapsed: boolean) => void
+  /**
+   * What a group with `items` does when clicked in the collapsed rail.
+   * `"flyout"` opens its links in a menu beside the rail and the rail stays.
+   * `"expand"` expands the menu (saved like the collapse button's choice)
+   * with only that group open: the other groups close, even the one with the
+   * current page, which then stands for it. Focus goes to the group.
+   * @default "flyout"
+   */
+  railGroups?: AppShellRailGroups
+  /**
+   * Which groups are open, by item `id` (controlled). A group missing from
+   * the object opens by itself when it has `defaultOpen` or holds the
+   * current page. Pair it with `onOpenGroupsChange`. Without it the shell
+   * keeps the groups the person opened or closed for as long as it is mounted.
+   */
+  openGroups?: Readonly<Record<string, boolean>>
+  /**
+   * Called with the state of the groups when the person opens or closes one,
+   * or when a rail group expands the menu (`railGroups="expand"`).
+   */
+  onOpenGroupsChange?: (openGroups: Record<string, boolean>) => void
   /**
    * Initial collapsed state when the user never toggled the menu (the choice
    * is persisted in localStorage, see `storageKey`).
@@ -362,6 +389,16 @@ export interface AppShellProps {
    */
   mainRef?: React.Ref<HTMLElement>
 }
+```
+
+### AppShellRailGroups
+
+`import type { AppShellRailGroups } from "@amfernandesinc/ui"`
+
+What a group with `items` does when clicked in the collapsed rail: `"flyout"` opens its links in a menu beside the rail; `"expand"` expands the menu with that group open and the other groups closed.
+
+```ts
+export type AppShellRailGroups = "flyout" | "expand"
 ```
 
 ### AppShellState

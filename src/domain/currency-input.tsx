@@ -99,7 +99,7 @@ function CurrencyInput({
         useLibraryLabels("currencyInput"),
         labels,
       )}
-      writeLimit={(text) => `R$ ${text}`}
+      writeLimit={(text) => `R$\u00a0${text}`}
       allowNegative={allowNegative}
     />
   )

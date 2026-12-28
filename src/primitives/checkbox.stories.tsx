@@ -27,6 +27,7 @@ const meta: Meta<typeof Checkbox> = {
           "- `onCheckedChange` — `(checked: boolean) => void`.",
           '- `checked` — `true`, `false` ou `"indeterminate"` (estado misto de um "selecionar todos").',
           "- `disabled`, `required` — comportamentos padrão.",
+          "- `readOnly` — mostra o estado, recebe foco e vai no formulário, mas não muda (tela de consulta).",
           "- `id` — opcional; o componente gera um ID estável quando omitido.",
           "",
           "**Exemplo:**",
@@ -62,6 +63,11 @@ const meta: Meta<typeof Checkbox> = {
     required: {
       control: "boolean",
       description: "Marca como obrigatório (asterisco no label).",
+      table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
+    },
+    readOnly: {
+      control: "boolean",
+      description: "Mostra o estado, recebe foco e vai no formulário, mas não muda.",
       table: { type: { summary: "boolean" }, defaultValue: { summary: "false" } },
     },
     id: { control: "text", description: "ID HTML (auto-gerado se omitido)." },
@@ -110,6 +116,31 @@ export const Required: Story = {
 
 export const Disabled: Story = {
   args: { label: "Opção indisponível", disabled: true },
+}
+
+export const ReadOnly: Story = {
+  render: () => (
+    <Stack>
+      <Checkbox label="Aceita consórcio (editável)" defaultChecked />
+      <Checkbox label="Valor sigiloso (somente leitura)" defaultChecked readOnly />
+      <Checkbox label="Caução (somente leitura)" readOnly />
+    </Stack>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`readOnly` é o estado de tela de consulta, como nos campos de texto: a caixa perde o preenchimento da cor primária (fica no fundo esmaecido, com a marca na cor do texto), recebe foco e vai no formulário, mas o clique, o Espaço e o clique no rótulo não mudam o valor. `disabled` (50% de opacidade, fora do Tab e do envio) é para a opção que não se aplica.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const box = canvas.getByRole("checkbox", { name: "Valor sigiloso (somente leitura)" })
+    await userEvent.click(box)
+    await expect(box).toHaveAttribute("aria-checked", "true")
+    await expect(box).toHaveAttribute("aria-readonly", "true")
+  },
 }
 
 export const Checked: Story = {

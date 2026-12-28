@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
 import { StoryFrame, frame } from "../../.storybook/frame"
+import { Card } from "../data/card"
 import { CurrencyInput } from "../domain/currency-input"
 import { Button } from "../primitives/button"
 import { Checkbox } from "../primitives/checkbox"
@@ -25,6 +26,7 @@ const meta: Meta<typeof FormLayout> = {
           "- **Colunas pela largura do formulário**, não da tela: 2 a partir de 512px, 3 a partir de 768px. Num `Dialog`, fica em uma coluna mesmo num monitor largo.",
           "- `Textarea` e `FileUpload` ocupam a linha inteira sozinhos; `FormRow` faz o mesmo com qualquer coisa.",
           "- `actions`: os botões do formulário, a secundária antes da principal. Num `Dialog`/`Sheet`, deixe `actions` de fora: passe ao modal um `primaryAction` com `form` (o `id` do seu `<form>`) e um `secondaryAction`.",
+          "- `stickyActions`: num formulário longo de página, os botões ficam no rodapé da tela enquanto os campos rolam, a partir de 640px.",
         ].join("\n"),
       },
     },
@@ -121,4 +123,46 @@ export const ThreeColumns: Story = {
       <Input label="UF" />
     </FormLayout>
   ),
+}
+
+export const StickyActions: Story = {
+  render: () => (
+    <Card title="Dados da licitação">
+      <form noValidate onSubmit={(event) => event.preventDefault()}>
+        <FormLayout
+          columns={1}
+          stickyActions
+          actions={
+            <>
+              <Button variant="outline" type="reset">
+                Limpar
+              </Button>
+              <Button type="submit">Salvar licitação</Button>
+            </>
+          }
+        >
+          <Input label="Órgão" required />
+          <Input label="Número do edital" />
+          <Input label="Modalidade" />
+          <Input label="Objeto" />
+          <CurrencyInput label="Valor estimado" />
+          <Input label="Cidade" />
+          <Input label="Responsável comercial" />
+          <Input label="Prazo de execução" />
+          <Input label="Garantia" />
+          <Input label="Data de abertura" />
+          <Textarea label="Observações" />
+        </FormLayout>
+      </form>
+    </Card>
+  ),
+  decorators: [frame({ maxWidth: 768 })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`stickyActions`: num formulário longo, a linha de `actions` fica no rodapé da tela enquanto os campos rolam (a partir de 640px) e para sob o último campo. Dentro de um `Card`, a barra tem a cor do card.",
+      },
+    },
+  },
 }

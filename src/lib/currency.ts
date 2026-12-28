@@ -66,10 +66,15 @@ export function centsToDisplay(cents: number): string {
 }
 
 /**
- * Formata float para exibição BRL: 1234.56 → "R$ 1.234,56"
+ * Formata float para exibição BRL: 1234.56 → "R$ 1.234,56".
+ *
+ * Entre "R$" e o número vai um espaço que não quebra (U+00A0), como no
+ * `Intl.NumberFormat` com `style: "currency"`: numa coluna estreita o valor
+ * desce inteiro para a linha de baixo, sem deixar o "R$" sozinho.
+ * `parseBRNumber` e `toBRLMoney` leem o texto de volta.
  */
 export function formatBRL(value: number): string {
-  return `R$ ${centsToDisplay(toCents(value))}`
+  return `R$\u00a0${centsToDisplay(toCents(value))}`
 }
 
 const brlMoney = new Intl.NumberFormat("pt-BR", {

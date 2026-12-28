@@ -416,4 +416,48 @@ describe("CheckboxGroup", () => {
       expect(new FormData(form).getAll("tipo")).toEqual(["casa"])
     })
   })
+  describe("readOnly", () => {
+    it("shows the options, takes focus and sends them, but nothing changes the value", async () => {
+      const user = userEvent.setup()
+      const onValueChange = vi.fn()
+      render(
+        <form data-testid="form">
+          <CheckboxGroup
+            label="Interesses"
+            name="tipo"
+            options={OPTIONS}
+            defaultValue={["casa"]}
+            selectAll="Todos os tipos"
+            readOnly
+            required
+            onValueChange={onValueChange}
+          />
+        </form>,
+      )
+      for (const name of ["Todos os tipos", "Apartamento", "Casa", "Terreno"]) {
+        expect(box(name)).toHaveAttribute("aria-readonly", "true")
+        expect(box(name)).not.toBeDisabled()
+      }
+      await user.click(box("Apartamento"))
+      await user.click(screen.getByText("Terreno"))
+      await user.click(box("Todos os tipos"))
+      box("Casa").focus()
+      await user.keyboard(" ")
+      expect(onValueChange).not.toHaveBeenCalled()
+      expect(box("Casa")).toHaveAttribute("aria-checked", "true")
+      expect(box("Apartamento")).toHaveAttribute("aria-checked", "false")
+      const form = screen.getByTestId("form") as HTMLFormElement
+      expect(new FormData(form).getAll("tipo")).toEqual(["casa"])
+      expect(form.checkValidity()).toBe(true)
+    })
+
+    it("with nothing checked, a required group does not block the form", () => {
+      render(
+        <form data-testid="form">
+          <CheckboxGroup label="Interesses" name="tipo" options={OPTIONS} readOnly required />
+        </form>,
+      )
+      expect((screen.getByTestId("form") as HTMLFormElement).checkValidity()).toBe(true)
+    })
+  })
 })

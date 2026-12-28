@@ -75,4 +75,31 @@ describe("FormLayout", () => {
       grid.firstElementChild?.nextElementSibling?.querySelector('[data-slot="textarea"]'),
     ).not.toBeNull()
   })
+
+  it("stickyActions turns the row of actions into the bar that stays at the bottom", () => {
+    const { container, rerender } = render(
+      <FormLayout actions={<Button>Salvar</Button>} stickyActions>
+        <Input label="Nome" />
+      </FormLayout>,
+    )
+    const actions = () =>
+      container.querySelector('[data-slot="form-layout-actions"]') as HTMLElement
+    // The grid's own row sticks, so it stays while the form is on screen.
+    expect(actions().parentElement).toHaveAttribute("data-slot", "form-layout-grid")
+    expect(actions()).toHaveAttribute("data-sticky", "")
+    expect(actions()).toHaveClass(
+      "col-span-full",
+      "sm:sticky",
+      "sm:bottom-0",
+      "border-t",
+      "bg-background",
+    )
+    rerender(
+      <FormLayout actions={<Button>Salvar</Button>}>
+        <Input label="Nome" />
+      </FormLayout>,
+    )
+    expect(actions()).not.toHaveAttribute("data-sticky")
+    expect(actions().className).not.toMatch(/sticky/)
+  })
 })

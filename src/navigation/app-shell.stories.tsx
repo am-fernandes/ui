@@ -311,6 +311,24 @@ const meta: Meta<typeof AppShell> = {
       description: "Avisa a troca do menu recolhido.",
       table: { category: "Eventos" },
     },
+    railGroups: {
+      control: "inline-radio",
+      options: ["flyout", "expand"],
+      description:
+        'O que um grupo faz no trilho: `"flyout"` abre os links num menu ao lado; `"expand"` expande o menu só com aquele grupo aberto.',
+      table: { defaultValue: { summary: '"flyout"' } },
+    },
+    openGroups: {
+      control: false,
+      description:
+        "Grupos abertos por `id` (controlado). Grupo fora do objeto segue `defaultOpen`.",
+      table: { type: { summary: "Record<string, boolean>" } },
+    },
+    onOpenGroupsChange: {
+      control: false,
+      description: "Avisa os grupos abertos quando um abre ou fecha.",
+      table: { category: "Eventos" },
+    },
     labels: {
       control: false,
       description: "Textos do shell.",
@@ -467,6 +485,66 @@ export const WithSections: Story = {
           'Um item `type: "section"` dá título a um grupo de itens (o leitor ouve o título como nome da lista; no trilho vira um divisor). `disabledReason` explica por que um item está desabilitado, num tooltip que também abre pelo teclado. `target: "_blank"` abre o link em outra aba.',
       },
     },
+  },
+}
+
+const groupedItems: AppShellItem[] = [
+  { id: "inicio", label: "Início", icon: Monitor, href: "#inicio" },
+  {
+    id: "vendas",
+    label: "Vendas",
+    icon: Calculator,
+    items: [
+      { id: "leads", label: "Leads", href: "#leads" },
+      { id: "propostas", label: "Propostas", href: "#propostas" },
+    ],
+  },
+  {
+    id: "cadastros",
+    label: "Cadastros",
+    icon: Table2,
+    items: [
+      { id: "empreendimentos", label: "Empreendimentos", href: "#empreendimentos" },
+      { id: "usuarios", label: "Usuários", href: "#usuarios" },
+    ],
+  },
+]
+
+export const RailGroupsExpand: Story = {
+  name: "Rail Groups Expand",
+  args: {
+    brand,
+    brandText: "Dash",
+    defaultCollapsed: true,
+    storageKey: false,
+    railGroups: "expand",
+    items: groupedItems,
+    isActive: (item) => item.id === "usuarios",
+    account,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Com `railGroups="expand"`, clicar num grupo do trilho expande o menu com só aquele grupo aberto, em vez do menu flutuante. O outro grupo fecha, mesmo o da página atual, e passa a marcá-la. O foco vai para o grupo aberto. Para decidir os grupos de fora (abrir todos ao expandir pelo botão, por exemplo), use `openGroups` e `onOpenGroupsChange`.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    // The rail only exists from 768px up.
+    if (window.innerWidth < 768) return
+    const canvas = within(canvasElement)
+    const aside = canvasElement.querySelector('[data-slot="app-shell-sidebar"]') as HTMLElement
+    await expect(aside).toHaveAttribute("data-state", "collapsed")
+    await userEvent.click(canvas.getByRole("button", { name: "Vendas" }))
+    await expect(aside).toHaveAttribute("data-state", "expanded")
+    const vendas = canvas.getByRole("button", { name: "Vendas" })
+    await expect(vendas).toHaveAttribute("aria-expanded", "true")
+    await expect(vendas).toHaveFocus()
+    await expect(canvas.getByRole("button", { name: "Cadastros" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    )
   },
 }
 

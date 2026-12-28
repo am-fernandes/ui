@@ -168,4 +168,81 @@ describe("Checkbox", () => {
       await waitFor(() => expect(box).toHaveAttribute("aria-checked", "false"))
     })
   })
+  describe("readOnly", () => {
+    it("shows the value, takes focus and goes with the form, but does not change", async () => {
+      const user = userEvent.setup()
+      const onCheckedChange = vi.fn()
+      render(
+        <form data-testid="form">
+          <Checkbox
+            label="Valor sigiloso"
+            name="sigiloso"
+            defaultChecked
+            readOnly
+            onCheckedChange={onCheckedChange}
+          />
+        </form>,
+      )
+      const box = screen.getByRole("checkbox", { name: "Valor sigiloso" })
+      expect(box).toHaveAttribute("aria-readonly", "true")
+      expect(box).toHaveAttribute("data-readonly")
+      expect(box).not.toBeDisabled()
+
+      await user.tab()
+      expect(box).toHaveFocus()
+      await user.keyboard(" ")
+      await user.click(box)
+      await user.click(screen.getByText("Valor sigiloso"))
+      expect(box).toHaveAttribute("aria-checked", "true")
+      expect(onCheckedChange).not.toHaveBeenCalled()
+      expect(new FormData(screen.getByTestId("form") as HTMLFormElement).get("sigiloso")).toBe("on")
+    })
+
+    it("keeps a controlled value and still runs the consumer's onClick", async () => {
+      const user = userEvent.setup()
+      const onClick = vi.fn()
+      const onCheckedChange = vi.fn()
+      render(
+        <Checkbox
+          label="Caução"
+          checked={false}
+          readOnly
+          onClick={onClick}
+          onCheckedChange={onCheckedChange}
+        />,
+      )
+      const box = screen.getByRole("checkbox", { name: "Caução" })
+      await user.click(box)
+      expect(onClick).toHaveBeenCalledTimes(1)
+      expect(onCheckedChange).not.toHaveBeenCalled()
+      expect(box).toHaveAttribute("aria-checked", "false")
+    })
+
+    it("required: keeps the asterisk and the announcement, without blocking the form", () => {
+      render(
+        <form data-testid="form">
+          <Checkbox label="Aceito os termos" name="termos" required readOnly />
+        </form>,
+      )
+      const box = screen.getByRole("checkbox", { name: "Aceito os termos" })
+      expect(box).toHaveAttribute("aria-required", "true")
+      expect(document.querySelector('[data-slot="label-required"]')).not.toBeNull()
+      expect((screen.getByTestId("form") as HTMLFormElement).checkValidity()).toBe(true)
+    })
+
+    it("loses the primary fill and the label stops inviting a click", () => {
+      render(<Checkbox label="Consórcio" defaultChecked readOnly />)
+      const box = screen.getByRole("checkbox", { name: "Consórcio" })
+      expect(box).toHaveClass("cursor-default", "data-[state=checked]:bg-muted")
+      expect(screen.getByText("Consórcio")).toHaveClass("cursor-default")
+      expect(box.closest('[data-slot="checkbox-field"]')).toHaveAttribute("data-readonly")
+    })
+
+    it("is not read-only when disabled: disabled already says it", () => {
+      render(<Checkbox label="Vistoria" readOnly disabled />)
+      const box = screen.getByRole("checkbox", { name: "Vistoria" })
+      expect(box).toBeDisabled()
+      expect(box).not.toHaveAttribute("aria-readonly")
+    })
+  })
 })

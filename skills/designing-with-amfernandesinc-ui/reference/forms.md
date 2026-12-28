@@ -12,7 +12,7 @@ A lib é uma biblioteca de UI, não um framework de formulário: não há `<Form
 | `error` | String do erro. Pinta a borda, marca `aria-invalid`, mostra a mensagem com `role="alert"`. `undefined` ou `""` = sem erro. |
 | `required` | Asterisco, obrigatório para o navegador e o leitor de tela. Todos, menos o `Slider`, que sempre tem valor. |
 | `disabled` | Indisponível e **fora** do `FormData`. |
-| `readOnly` | Mostra o valor, recebe foco, dá para copiar, **vai** no `FormData`, não edita. Use para dados que o usuário vê mas não pode mudar. Nos campos de caixa e no `FileUpload`; `Checkbox`, `CheckboxGroup`, `Switch`, `RadioGroup`, `SegmentedControl` e `Slider` não têm (use `disabled`, ou mostre o valor num `DescriptionList`). |
+| `readOnly` | Mostra o valor, recebe foco, dá para copiar, **vai** no `FormData`, não edita. Use para dados que o usuário vê mas não pode mudar. Nos campos de caixa, no `FileUpload`, no `Checkbox` e no `CheckboxGroup` (a caixa perde o preenchimento da cor primária; clique, Espaço e o rótulo não mudam o valor; com `required`, não barra o envio). `Switch`, `RadioGroup`, `SegmentedControl` e `Slider` não têm (use `disabled`, ou mostre o valor num `DescriptionList`). |
 | `size` | `"sm"` 32px, `"md"` 40px (padrão), `"lg"` 44px. Campos e botões do mesmo tamanho alinham. Nos campos de caixa (o `InputOTP` não tem); os de marcar e o `FileUpload` têm altura própria. |
 | `name`, `form` | O valor entra no `FormData` (sem máscara, ver tabela abaixo). `form` liga a um `<form>` em outro ponto da página. |
 | `id` | Id do controle; sem ele a lib gera um. |
@@ -564,7 +564,8 @@ export function DocumentosDoContrato({
 
 - Grade: `<FormLayout>` dentro do `<form>` (2 colunas por padrão, `columns={1|2|3}`). As colunas seguem a largura do próprio formulário, não da tela: num `Dialog` ele fica em uma coluna. `Textarea` e `FileUpload` ocupam a linha inteira sozinhos; para outro campo largo, `<FormRow>`. Não escreva `grid gap-4 sm:grid-cols-2` nem `sm:col-span-2`.
 - Botões: `actions` do `FormLayout` (última linha, à direita, empilham no celular).
-- Seções: um `Card` por grupo (`title`, `description`), ou `Separator` + `Typography variant="section"` (o mesmo tamanho do título do `Card`).
+- Formulário longo numa página: `stickyActions` no `FormLayout`, ou `sticky` no `ButtonGroup` das ações da página quando elas ficam fora do `FormLayout`. A partir de 640px, os botões ficam no rodapé da tela enquanto os campos rolam e param sob o último campo; no celular, ficam no fim. O `ButtonGroup` `sticky` gruda enquanto o pai dele está na tela: ele é o último filho do conteúdo que fecha (o `<form>` ou o `Stack` da página), não fica dentro de outra caixa. No `AppShell`, o campo que recebe o foco nunca fica sob a barra. Num `Dialog`/`Sheet`, o rodapé já fica à vista: não use.
+- Seções: um `Card` por grupo (`title`, `description`), ou, sem `Card`, `Separator` + `Typography variant="section"` (o mesmo tamanho do título do `Card`). Nunca os dois juntos: a borda do `Card` já separa.
 - Ordem das ações: secundária (`variant="outline"` ou `ghost`) antes da principal. Num `Dialog`/`Sheet`, as ações são `primaryAction` e `secondaryAction` (`primaryAction={{ label: "Salvar", form: "id-do-form" }}` envia o formulário do corpo).
 - Linha de filtros: `<FilterBar aria-label="Filtros">`, com os campos em `size="sm"` (224px cada; no celular, um por linha).
 - Formulário longo: `labelPosition="left"` em telas largas economiza altura; `Stepper` para dividir em etapas.

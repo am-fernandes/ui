@@ -3,7 +3,9 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { type TruncationTooltip, useTruncationTooltip } from "../../overlays/_internal/tooltip-open"
 import { Popover } from "../../overlays/popover"
+import { Tooltip } from "../../overlays/tooltip"
 import {
   type ScheduleColor,
   type ScheduleEventInput,
@@ -135,6 +137,12 @@ export function ScheduleEventButton({
     React.useContext(ScheduleContext)
   const colors = eventColors(event)
   const name = eventNameAsShown(variant, event, allDayLabel, locale, { showTime, day })
+  // A title cut by the ellipsis shows whole in the library's Tooltip on hover
+  // and keyboard focus ("Vencimento (aviso)" in a narrow month cell). A title
+  // that fits opens nothing.
+  const titleRef = React.useRef<HTMLSpanElement | null>(null)
+  const eventRef = React.useRef<HTMLElement | null>(null)
+  const truncation = useTruncationTooltip(titleRef, eventRef)
 
   let content: React.ReactNode
   let variantClass: string
@@ -155,7 +163,7 @@ export function ScheduleEventButton({
           >
             {formatTime(event.start, locale)}
           </span>{" "}
-          <span aria-hidden="true" className="min-w-0 truncate">
+          <span ref={titleRef} aria-hidden="true" className="min-w-0 truncate">
             {event.title}
           </span>
         </>
@@ -170,7 +178,7 @@ export function ScheduleEventButton({
         continuesAfter && "rounded-r-none",
       )
       content = (
-        <span aria-hidden="true" className="min-w-0 truncate">
+        <span ref={titleRef} aria-hidden="true" className="min-w-0 truncate">
           {event.title}
         </span>
       )
@@ -183,7 +191,7 @@ export function ScheduleEventButton({
       )
       content = (
         <>
-          <span aria-hidden="true" className="truncate font-medium">
+          <span ref={titleRef} aria-hidden="true" className="truncate font-medium">
             {event.title}
           </span>{" "}
           {showTime ? (
@@ -209,7 +217,7 @@ export function ScheduleEventButton({
               colors.dot,
             )}
           />
-          <span aria-hidden="true" className="min-w-0 flex-1 truncate font-medium">
+          <span ref={titleRef} aria-hidden="true" className="min-w-0 flex-1 truncate font-medium">
             {event.title}
           </span>
         </>
@@ -220,23 +228,28 @@ export function ScheduleEventButton({
   // visible parts are aria-hidden, so the full name is read from here.
   if (!onEventClick && !renderEventDetails) {
     return (
-      <div
-        data-slot="schedule-event"
-        data-event-id={event.id}
-        data-variant={variant}
-        style={style}
-        className={cn("text-left", variantClass, className)}
-      >
-        {content}
-        <span className="sr-only">{name}</span>
-      </div>
+      <Tooltip content={event.title} open={truncation.open} onOpenChange={truncation.onOpenChange}>
+        <div
+          ref={eventRef as React.Ref<HTMLDivElement>}
+          data-slot="schedule-event"
+          data-event-id={event.id}
+          data-variant={variant}
+          onPointerEnter={truncation.measure}
+          style={style}
+          className={cn("text-left", variantClass, className)}
+        >
+          {content}
+          <span className="sr-only">{name}</span>
+        </div>
+      </Tooltip>
     )
   }
 
   const button = (
-    <button
-      type="button"
-      data-slot="schedule-event"
+    <EventTrigger
+      ref={eventRef as React.Ref<HTMLButtonElement>}
+      truncation={truncation}
+      fullTitle={event.title}
       data-event-id={event.id}
       data-variant={variant}
       aria-label={name}
@@ -245,7 +258,7 @@ export function ScheduleEventButton({
       className={cn("cursor-pointer text-left transition", focusRing, variantClass, className)}
     >
       {content}
-    </button>
+    </EventTrigger>
   )
 
   if (!renderEventDetails) return button
@@ -253,5 +266,47 @@ export function ScheduleEventButton({
     <Popover trigger={button} align="start" aria-label={event.title}>
       {renderEventDetails(event)}
     </Popover>
+  )
+}
+
+type EventTriggerProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  ref?: React.Ref<HTMLButtonElement>
+  "data-event-id": string
+  "data-variant": ScheduleEventVariant
+  truncation: TruncationTooltip
+  /** The whole title, for the Tooltip (not the native `title`). */
+  fullTitle: string
+}
+
+/**
+ * The event's button inside the title Tooltip. A component of its own so
+ * that, as a Popover trigger, the props and ref the Popover puts on it reach
+ * the `<button>` (an `IconButton` in a DropdownMenu works the same way).
+ */
+function EventTrigger({
+  ref,
+  truncation,
+  fullTitle,
+  onPointerEnter,
+  onFocus,
+  ...props
+}: EventTriggerProps) {
+  return (
+    <Tooltip content={fullTitle} open={truncation.open} onOpenChange={truncation.onOpenChange}>
+      <button
+        {...props}
+        ref={ref}
+        type="button"
+        data-slot="schedule-event"
+        onPointerEnter={(e) => {
+          truncation.measure()
+          onPointerEnter?.(e)
+        }}
+        onFocus={(e) => {
+          truncation.measure()
+          onFocus?.(e)
+        }}
+      />
+    </Tooltip>
   )
 }

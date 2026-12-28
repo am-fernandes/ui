@@ -166,6 +166,7 @@ export {
   type AppShellItem,
   type AppShellLabels,
   type AppShellProps,
+  type AppShellRailGroups,
   type AppShellState,
 } from "./navigation/app-shell"
 export {

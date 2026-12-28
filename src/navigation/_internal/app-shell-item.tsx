@@ -248,6 +248,15 @@ export interface AppShellNavItemProps {
    */
   openGroups?: Readonly<Record<string, boolean>>
   onOpenGroupChange?: (id: string, open: boolean) => void
+  /**
+   * `railGroups="expand"`: a group clicked in the rail expands the menu with
+   * itself open, instead of opening the flyout.
+   */
+  onRailGroupExpand?: (id: string) => void
+  /** The group that takes focus when it appears in the expanded menu. */
+  focusGroupId?: string | null
+  /** The group in `focusGroupId` took focus. */
+  onGroupFocused?: () => void
 }
 
 /** `true` when an item below this one is the current page. */
@@ -272,9 +281,20 @@ export const AppShellNavItem = React.memo(function AppShellNavItem({
   renderLink,
   openGroups,
   onOpenGroupChange,
+  onRailGroupExpand,
+  focusGroupId,
+  onGroupFocused,
 }: AppShellNavItemProps) {
   const reasonId = React.useId()
   const sectionTitleId = React.useId()
+  const focusOnMount = React.useCallback(
+    (node: HTMLButtonElement | null) => {
+      if (node == null) return
+      node.focus()
+      onGroupFocused?.()
+    },
+    [onGroupFocused],
+  )
 
   if (item.type === "section") {
     return (
@@ -308,6 +328,9 @@ export const AppShellNavItem = React.memo(function AppShellNavItem({
               renderLink={renderLink}
               openGroups={openGroups}
               onOpenGroupChange={onOpenGroupChange}
+              onRailGroupExpand={onRailGroupExpand}
+              focusGroupId={focusGroupId}
+              onGroupFocused={onGroupFocused}
             />
           ))}
         </ul>
@@ -426,7 +449,11 @@ export const AppShellNavItem = React.memo(function AppShellNavItem({
       ? ("true" as const)
       : undefined
 
-  if (hasChildren && collapsed && depth === 0 && !item.disabled) {
+  // In the rail a group either opens the flyout or, with `railGroups="expand"`,
+  // expands the menu with itself open.
+  const expandsFromRail = hasChildren && collapsed && depth === 0 && onRailGroupExpand != null
+
+  if (hasChildren && collapsed && depth === 0 && !item.disabled && !expandsFromRail) {
     return (
       <li>
         <RailGroup
@@ -453,21 +480,25 @@ export const AppShellNavItem = React.memo(function AppShellNavItem({
 
   let trigger: React.ReactNode
   if (hasChildren) {
+    // Its links are out of sight in the rail: the group is closed there.
+    const open = expandsFromRail ? false : expanded
     trigger = (
       <button
+        ref={!collapsed && focusGroupId === item.id ? focusOnMount : undefined}
         type="button"
         data-slot="app-shell-item"
         data-active={active ? "true" : undefined}
-        data-state={expanded ? "open" : "closed"}
+        data-state={open ? "open" : "closed"}
         {...disabledProps}
         aria-current={ariaCurrent}
-        aria-expanded={expanded}
+        aria-expanded={open}
         className={baseClass}
         onClick={
           softDisabled
             ? ignoreActivation
             : (event) => {
-                setExpanded(!expanded)
+                if (expandsFromRail) onRailGroupExpand(item.id)
+                else setExpanded(!expanded)
                 item.onClick?.(event)
               }
         }
@@ -580,6 +611,9 @@ export const AppShellNavItem = React.memo(function AppShellNavItem({
               renderLink={renderLink}
               openGroups={openGroups}
               onOpenGroupChange={onOpenGroupChange}
+              onRailGroupExpand={onRailGroupExpand}
+              focusGroupId={focusGroupId}
+              onGroupFocused={onGroupFocused}
             />
           ))}
         </ul>

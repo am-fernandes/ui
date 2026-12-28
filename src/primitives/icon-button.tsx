@@ -108,6 +108,9 @@ function IconButton({
       // After the props: a menu's trigger passes its own `data-disabled`
       // (empty) through them, and the dimmed look hangs on this one.
       data-disabled={disabled ? "" : undefined}
+      // The trigger of a menu or popover renames `data-slot`; this mark stays,
+      // so a ButtonGroup stacked on a phone keeps the square at its size.
+      data-icon-action=""
       data-loading={loading ? "" : undefined}
       className={cn(
         buttonVariants({ variant, size }),

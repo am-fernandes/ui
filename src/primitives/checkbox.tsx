@@ -34,6 +34,14 @@ export interface CheckboxProps
   defaultChecked?: boolean | "indeterminate"
   /** Recebe sempre `true` ou `false`: um clique nunca produz o estado misto. */
   onCheckedChange?: (checked: boolean) => void
+  /**
+   * Só leitura: mostra o estado, recebe foco e vai no formulário, mas o
+   * clique, o Espaço e o clique no rótulo não mudam o valor. A caixa perde o
+   * preenchimento da cor primária, como o fundo de um campo só leitura. Com
+   * `required`, o asterisco fica e o formulário não exige a marcação, como
+   * num campo de texto só leitura.
+   */
+  readOnly?: boolean
   id?: string
   ref?: React.Ref<HTMLButtonElement>
 }
@@ -45,12 +53,15 @@ function Checkbox({
   error: errorProp,
   required,
   disabled,
+  readOnly,
   checked,
   onCheckedChange,
   "aria-describedby": describedBy,
+  "aria-required": ariaRequired,
   ref,
   ...props
 }: CheckboxProps) {
+  const isReadOnly = Boolean(readOnly) && !disabled
   const ids = useFieldIds(id)
   const [error, fieldRef] = useNativeError(errorProp, ids.controlId)
   const hasError = error != null && error !== ""
@@ -62,6 +73,7 @@ function Checkbox({
       ref={fieldRef}
       data-slot="checkbox-field"
       data-disabled={disabled ? "" : undefined}
+      data-readonly={isReadOnly ? "" : undefined}
       // Disabled dims the whole field once, here: box, label and messages.
       className={cn("flex w-full flex-col gap-1.5", disabled && "opacity-50")}
     >
@@ -73,7 +85,11 @@ function Checkbox({
           checked={checked}
           onCheckedChange={onCheckedChange ? (state) => onCheckedChange(state === true) : undefined}
           disabled={disabled}
-          required={required}
+          readOnly={isReadOnly}
+          // A read-only box is out of the form's checks, as a read-only text
+          // field: it cannot stop the submit. It is still announced as required.
+          required={required && !isReadOnly}
+          aria-required={ariaRequired ?? (required ? true : undefined)}
           invalid={hasError}
           aria-invalid={hasError ? true : undefined}
           aria-describedby={ids.describedBy(
@@ -90,7 +106,8 @@ function Checkbox({
               <Label
                 htmlFor={ids.controlId}
                 required={required}
-                disabled={disabled}
+                // Read-only: the label does not invite a click either.
+                disabled={disabled || isReadOnly}
                 id={ids.labelId}
               >
                 {label}
