@@ -394,6 +394,19 @@ test.describe("AppShell", () => {
     expect(await frame.evaluate((el) => el.scrollTop)).toBe(0)
   })
 
+  test("an overflowing menu has a thin scrollbar and keeps its last item reachable", async ({
+    page,
+  }) => {
+    await gotoShell(page, "navigation-appshell--default")
+    const menu = page.locator('aside[data-slot="app-shell-sidebar"]').getByRole("navigation")
+    await menu.evaluate((el) => {
+      el.style.maxHeight = "160px"
+    })
+    await expect(menu).toHaveCSS("scrollbar-width", "thin")
+    await menu.getByRole("link", { name: "Cronograma de Obra" }).focus()
+    expect(await menu.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+  })
+
   test("collapse button at the bottom switches between 256px and the 64px rail", async ({
     page,
   }) => {

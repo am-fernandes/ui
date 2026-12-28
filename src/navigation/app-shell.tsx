@@ -286,6 +286,8 @@ function groupIds(items: AppShellItem[]): string[] {
 }
 const MAIN_ID = "conteudo"
 const ACCOUNT_PLACEHOLDER_NAME = "Usuário exemplo"
+const navScrollClass =
+  "min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 [scrollbar-color:var(--input)_transparent] [scrollbar-width:thin]"
 
 /** The menu entries while the shell loads: icon blocks and bars the width of their labels. */
 function LoadingItems({ items, collapsed }: { items: AppShellItem[]; collapsed: boolean }) {
@@ -780,10 +782,7 @@ function AppShell({
           {isMobile ? (
             <div className="flex-1" />
           ) : (
-            <nav
-              aria-label={l.navigation}
-              className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4"
-            >
+            <nav aria-label={l.navigation} className={navScrollClass}>
               {loading ? (
                 <LoadingItems items={items} collapsed={collapsed} />
               ) : (
@@ -933,10 +932,7 @@ function AppShell({
                     </DialogPrimitive.Close>
                   </div>
                   <AppShellContext.Provider value={menuShell}>
-                    <nav
-                      aria-label={l.navigation}
-                      className="min-h-0 flex-1 overflow-y-auto px-3 py-4"
-                    >
+                    <nav aria-label={l.navigation} className={navScrollClass}>
                       {loading ? (
                         <LoadingItems items={items} collapsed={false} />
                       ) : (
